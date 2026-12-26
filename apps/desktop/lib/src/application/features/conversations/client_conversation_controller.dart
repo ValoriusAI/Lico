@@ -1511,17 +1511,13 @@ final class ClientConversationController extends ApplicationStateOwner {
           await _service.execute({
             'action': 'conversation.membership.add',
             'conversationId': selected.id,
-            'ownerMembershipId': owner.id,
-            'expectedRevision': selected.revision,
-            'member': {
-              'principal': {
-                'id': principalId,
-                'kind': 'agent',
-                'displayName': displayName.trim(),
-                'agentId': agentId.trim(),
-              },
-              'access': 'member',
+            'principal': {
+              'id': principalId,
+              'kind': 'agent',
+              'displayName': displayName.trim(),
+              'agentId': agentId.trim(),
             },
+            'access': 'member',
           }),
         );
         final membershipId = (added['id'] ?? '').toString().trim();
