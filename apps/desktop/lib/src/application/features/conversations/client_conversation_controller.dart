@@ -826,6 +826,48 @@ final class ClientConversationController extends ApplicationStateOwner {
     return RoomBlackboard.fromResponse(conversationId, result);
   }
 
+  /// Resolves a pending HITL decision card (`decision.resolve`), waking the
+  /// suspended Telostate task (`Suspended -> Pending`) in a single click.
+  Future<Map<String, dynamic>> resolveDecision(
+    String conversationId, {
+    required String taskId,
+    required String choice,
+    String? note,
+  }) async {
+    final author = _selectedConversation?.localOwnerMembership?.id;
+    final trimmedNote = note?.trim();
+    final result = await _service.execute({
+      'action': 'decision.resolve',
+      'conversationId': conversationId,
+      'authorMembershipId': ?author,
+      'taskId': taskId,
+      'choice': choice,
+      if (trimmedNote != null && trimmedNote.isNotEmpty) 'note': trimmedNote,
+    });
+    await refresh();
+    return result is Map
+        ? Map<String, dynamic>.from(result)
+        : const <String, dynamic>{};
+  }
+
+  /// Lazily fetches a heavy work-artifact stored in Telostate BLAKE3 CAS
+  /// `blobs/` (`blob:<digest>`).
+  Future<Map<String, dynamic>> fetchArtifactBlob(
+    String blobHandle, {
+    String? conversationId,
+  }) async {
+    final trimmedRoom = conversationId?.trim();
+    final result = await _service.execute({
+      'action': 'blob.get',
+      'blob': blobHandle,
+      if (trimmedRoom != null && trimmedRoom.isNotEmpty)
+        'conversationId': trimmedRoom,
+    });
+    return result is Map
+        ? Map<String, dynamic>.from(result)
+        : const <String, dynamic>{};
+  }
+
   Future<PrismTreePage> readPrismTree(
     String conversationId,
     String runId, {

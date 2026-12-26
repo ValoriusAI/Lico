@@ -10,7 +10,6 @@ import 'package:licoup/src/application/features/plugin_management/controller/pac
 import 'package:licoup/src/backend/features/agents/services/agent_usage_service.dart';
 import 'package:licoup/src/backend/features/devices/devices_service.dart';
 import 'package:licoup/src/backend/features/settings/services/client_update_service.dart';
-import 'package:licoup/src/backend/features/settings/services/migration_service.dart';
 import 'package:licoup/src/backend/features/settings/services/optional_collaboration_service.dart';
 import 'package:licoup/src/contracts/agent_resource_usage_models.dart';
 import 'package:licoup/src/contracts/conversation_native_port.dart';
@@ -96,15 +95,6 @@ case "$1" in
       printf '{"ok":true,"phase":"idle","runningVersion":"0.6.0","runningReleaseTrack":"stable","targetReleaseTrack":"stable"}\n'
     else
       printf '{"ok":true,"supported":true}\n'
-    fi
-    ;;
-  migrate)
-    if [ "$2" = "status" ]; then
-      printf '{"schemaVersion":"licoup.migrate.status.v1","activePatchVersion":"1.0.0","hotPatchInstalled":false,"pendingMigrations":[{"domain":"conversation","fromGeneration":"20","itemCount":4}]}\n'
-    elif [ "$2" = "run" ]; then
-      printf '{"schemaVersion":"licoup.migrate.run.v1","ok":true,"patchVersion":"1.0.0","migratedDomains":["conversation"]}\n'
-    else
-      printf '{"ok":true}\n'
     fi
     ;;
   *)
@@ -227,16 +217,6 @@ esac
       await autostart.refresh();
       expect(autostart.current.supported, isTrue);
 
-      // 7. Migrate (status + run + dismiss).
-      final migration = MigrationService(runner: service);
-      final migStatus = await migration.status();
-      expect(migStatus.hasPending, isTrue);
-      expect(migStatus.totalItemCount, 4);
-      final migRun = await migration.run();
-      expect(migRun.ok, isTrue);
-      expect(migRun.migratedDomains, ['conversation']);
-      await migration.dismiss(domain: 'conversation', fromGeneration: '20');
-
       // Verify ZERO additional conversation stdio spawns occurred.
       final conversationStartsAfter = context.startedArguments
           .where((args) => args.first == 'conversation')
@@ -266,7 +246,6 @@ esac
         'gateway',
         'network',
         'extensions',
-        'migrate',
         'system',
       ]) {
         await expectLater(

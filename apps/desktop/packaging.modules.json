@@ -149,7 +149,7 @@
       "packaging": "flutter-app"
     },
     "native-sidecar": {
-      "label": "Rust Lico client binary: CLI, gateway service, Lico Agent runtime and migration tool",
+      "label": "Rust Lico client binary: CLI, gateway service and Lico Agent runtime",
       "category": "core",
       "enabled": true,
       "required": true,

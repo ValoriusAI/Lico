@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:licoup/src/backend/features/settings/services/migration_service.dart';
 import 'package:licoup/src/composition/client_hydration.dart';
 
 import 'package:flutter/widgets.dart';
@@ -113,7 +112,6 @@ final class ClientAppComposition {
     ProjectPlanSubmission? projectPlanSubmission,
     CollaborationRunPort? collaborationRunPort,
     PluginWindowHostPort? pluginWindowHostPort,
-    MigrationService? migrationService,
   }) {
     final resolvedCompositionSet = compositionSet ?? ClientCompositionSet.full;
     final resolvedTelemetry = telemetry ?? createOptInCausalFrameTelemetry();
@@ -195,10 +193,6 @@ final class ClientAppComposition {
             skipInitialRefresh:
                 !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST'),
           ),
-      migrationService ??
-          MigrationService(runner: resolvedController.agentService),
-      migrationService != null ||
-          !(!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')),
     );
   }
 
@@ -270,8 +264,6 @@ final class ClientAppComposition {
     ProjectPlanSubmission projectPlanSubmission,
     CollaborationRunPort? collaborationRunPort,
     PluginWindowHostPort? pluginWindowHostPort,
-    this.migrationService,
-    this.autoCheckMigrations,
   ) : _collaborationRunPort = collaborationRunPort,
       _pluginWindowHostPort = pluginWindowHostPort,
       _projectionTracing = CausalProjectionSourceRegistry(telemetry),
@@ -594,8 +586,6 @@ final class ClientAppComposition {
   late final PluginWindowFeatureComposition _pluginWindow;
   final CollaborationRunPort? _collaborationRunPort;
   final PluginWindowHostPort? _pluginWindowHostPort;
-  final MigrationService migrationService;
-  final bool autoCheckMigrations;
   late final BindingShellRenderer _renderer;
 
   late final ShellBinding binding;
@@ -741,9 +731,6 @@ final class ClientAppComposition {
   }
 
   Future<void> initializeLlmGateway() => _controller.initializeLlmGateway();
-
-  Future<void> refreshConversationsAfterMigration() =>
-      _controller.clientConversationController.refresh();
 
   void attachFlutterObservation(WidgetsBinding binding) =>
       telemetry?.attachFrameObservation(binding);

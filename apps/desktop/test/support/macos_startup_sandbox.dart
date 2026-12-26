@@ -18,9 +18,8 @@ final class MacosStartupSandbox {
       _environment['HOME']!,
       PortableDataRoot.homeStateDirectoryName,
       'stores',
-      'conversation',
-      'v21',
-      'conversations.sqlite3',
+      'telostate',
+      'telostate.sqlite3',
     ),
   );
 

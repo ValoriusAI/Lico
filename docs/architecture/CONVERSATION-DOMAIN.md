@@ -511,16 +511,14 @@ sequenceDiagram
 ## 12. Trusted History and Recovery Boundary
 
 The group sidebar binds directly to the group's own associated-session subset.
-`conversation_native_sessions` is the membership authority and retains
-each confirmed `(conversationId, membershipId, nativeSessionId)` once; replacing
-the current runtime binding, changing a model, or a Membership leaving does not
-erase earlier associations. The same Agent and native session can belong to
-multiple groups only when each group has its own recorded binding. Schema 18
-is the current Conversation layout. The atomic conversion from published schema
-12 adds the current bindings and explicit dispatch provenance, and records the
-known owner of old runtime source links. Unpublished schemas 13 through 17 are
-not supported migration inputs; newer or malformed metadata is rejected before
-schema changes. Missing ownership evidence never creates a relationship.
+Conversation runtime state is persisted directly on Telostate primitives under
+`<portable_root>/stores/telostate/` (`telostate.sqlite3`, append-only
+`entries/*.jsonl`, and content-addressed `blobs/`), with idempotent table
+initialization and zero schema-version migration tiers. Replacing the current
+runtime binding, changing a model, or a Membership leaving does not erase
+earlier recorded session associations. The same Agent and native session can
+belong to multiple groups only when each group has its own recorded binding.
+Missing ownership evidence never creates a relationship.
 
 Desktop `conversation.get` opts into `includeNativeSessionReferences: true` to
 receive local `membershipId`, `agentId`, and `nativeSessionId` lookup facts. The
