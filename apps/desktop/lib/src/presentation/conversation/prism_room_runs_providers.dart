@@ -28,6 +28,14 @@ abstract interface class PrismRoomRunsPort {
   Future<void> notifyDurableEventAdvanced(String conversationId);
 }
 
+/// Optional reactive wake source implemented by production ports backed by
+/// `conversation.observe`. When a room has `activeCount == 0`, the supervisor
+/// parks on this stream with zero `waitRoom` RPC polling until a durable store
+/// change or user action wakes it.
+abstract interface class PrismRoomWakeSource {
+  Stream<void> watchRoomWake(String conversationId);
+}
+
 final class _UnavailablePrismRoomRunsPort implements PrismRoomRunsPort {
   const _UnavailablePrismRoomRunsPort();
 
@@ -330,59 +338,102 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
     var cursorEventSeq = 0;
     var cursorProgressSeq = 0;
     var initializedBaseline = false;
+    final PrismRoomWakeSource? wakeSource = port is PrismRoomWakeSource
+        ? port as PrismRoomWakeSource
+        : null;
+    final StreamIterator<void>? wakeIterator = wakeSource == null
+        ? null
+        : StreamIterator<void>(wakeSource.watchRoomWake(room));
+    // Cancel the wake subscription cleanly if the notifier is disposed while
+    // parked idle waiting on the stream.
+    ref.onDispose(() {
+      unawaited(wakeIterator?.cancel());
+    });
 
-    while (ref.mounted && _generation == generation) {
-      try {
-        if (!initializedBaseline) {
-          final snapshot = await port.listRuns(room);
-          if (!ref.mounted || _generation != generation) return;
-          cursorEventSeq = snapshot.latestEventSeq;
-          cursorProgressSeq = snapshot.latestProgressSeq;
-          initializedBaseline = true;
-          _publishCoalesced(_mergeSnapshot(state, snapshot), immediate: true);
-        }
+    try {
+      while (ref.mounted && _generation == generation) {
+        try {
+          if (!initializedBaseline) {
+            final snapshot = await port.listRuns(room);
+            if (!ref.mounted || _generation != generation) return;
+            cursorEventSeq = snapshot.latestEventSeq;
+            cursorProgressSeq = snapshot.latestProgressSeq;
+            initializedBaseline = true;
+            _publishCoalesced(_mergeSnapshot(state, snapshot), immediate: true);
+          }
 
-        final waited = Stopwatch()..start();
-        final waitResult = await port.waitRoom(
-          room,
-          sinceEventSeq: cursorEventSeq,
-          sinceProgressSeq: cursorProgressSeq,
-          timeoutMs: 2500,
-        );
-        if (!ref.mounted || _generation != generation) return;
-        if (waitResult.wakeReason == 'unavailable') return;
+          // When backed by a reactive wake source and no runs are active, park
+          // with ZERO `waitRoom` RPC polling until the conversation store or
+          // controller signals activity in this room.
+          final currentState = _stagedState ?? state;
+          if (wakeIterator != null && currentState.activeCount == 0) {
+            final hasWake = await wakeIterator.moveNext();
+            if (!hasWake || !ref.mounted || _generation != generation) return;
+            final snapshot = await port.listRuns(room);
+            if (!ref.mounted || _generation != generation) return;
+            final durableAdvanced = snapshot.latestEventSeq > cursorEventSeq;
+            if (snapshot.latestEventSeq > cursorEventSeq) {
+              cursorEventSeq = snapshot.latestEventSeq;
+            }
+            if (snapshot.latestProgressSeq > cursorProgressSeq) {
+              cursorProgressSeq = snapshot.latestProgressSeq;
+            }
+            final base = _stagedState ?? state;
+            final nextState = _mergeSnapshot(base, snapshot);
+            if (nextState != base) {
+              _publishCoalesced(nextState, immediate: true);
+            }
+            if (durableAdvanced) {
+              _scheduleDurableReload(port, room);
+            }
+            continue;
+          }
 
-        final durableAdvanced = waitResult.latestEventSeq > cursorEventSeq;
-        final advanced =
-            durableAdvanced || waitResult.latestProgressSeq > cursorProgressSeq;
-        if (waitResult.latestEventSeq > cursorEventSeq) {
-          cursorEventSeq = waitResult.latestEventSeq;
-        }
-        if (waitResult.latestProgressSeq > cursorProgressSeq) {
-          cursorProgressSeq = waitResult.latestProgressSeq;
-        }
-
-        final base = _stagedState ?? state;
-        final nextState = _mergeWaitResult(base, waitResult);
-        if (nextState != base) {
-          _publishCoalesced(
-            nextState,
-            immediate:
-                durableAdvanced ||
-                waitResult.wakeReason == 'settled' ||
-                waitResult.wakeReason == 'approval_pending',
+          final waited = Stopwatch()..start();
+          final waitResult = await port.waitRoom(
+            room,
+            sinceEventSeq: cursorEventSeq,
+            sinceProgressSeq: cursorProgressSeq,
+            timeoutMs: wakeIterator != null ? 30000 : 2500,
           );
+          if (!ref.mounted || _generation != generation) return;
+          if (waitResult.wakeReason == 'unavailable') return;
+
+          final durableAdvanced = waitResult.latestEventSeq > cursorEventSeq;
+          final advanced =
+              durableAdvanced ||
+              waitResult.latestProgressSeq > cursorProgressSeq;
+          if (waitResult.latestEventSeq > cursorEventSeq) {
+            cursorEventSeq = waitResult.latestEventSeq;
+          }
+          if (waitResult.latestProgressSeq > cursorProgressSeq) {
+            cursorProgressSeq = waitResult.latestProgressSeq;
+          }
+
+          final base = _stagedState ?? state;
+          final nextState = _mergeWaitResult(base, waitResult);
+          if (nextState != base) {
+            _publishCoalesced(
+              nextState,
+              immediate:
+                  durableAdvanced ||
+                  waitResult.wakeReason == 'settled' ||
+                  waitResult.wakeReason == 'approval_pending',
+            );
+          }
+          if (durableAdvanced || waitResult.wakeReason == 'settled') {
+            _scheduleDurableReload(port, room);
+          }
+          if (!advanced && waited.elapsed < idleWaitFloor) {
+            await Future<void>.delayed(idleWaitFloor - waited.elapsed);
+          }
+        } on Object {
+          if (!ref.mounted || _generation != generation) return;
+          await Future<void>.delayed(errorBackoff);
         }
-        if (durableAdvanced || waitResult.wakeReason == 'settled') {
-          _scheduleDurableReload(port, room);
-        }
-        if (!advanced && waited.elapsed < idleWaitFloor) {
-          await Future<void>.delayed(idleWaitFloor - waited.elapsed);
-        }
-      } on Object {
-        if (!ref.mounted || _generation != generation) return;
-        await Future<void>.delayed(errorBackoff);
       }
+    } finally {
+      await wakeIterator?.cancel();
     }
   }
 

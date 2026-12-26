@@ -636,4 +636,105 @@ void main() {
       expect(spoken.last.text, 'Done');
     },
   );
+
+  testWidgets(
+    'wake-backed idle room performs zero waitRoom calls until store wakes it',
+    (tester) async {
+      final port = _IdleWakePort();
+      final container = ProviderContainer(
+        overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await port.close();
+      });
+      container.listen(prismRoomRunsProvider('room'), (_, _) {});
+      await tester.idle();
+      await tester.pump(const Duration(seconds: 10));
+
+      expect(port.lists, 1);
+      expect(
+        port.waits,
+        0,
+        reason: 'idle room with wake source must not poll waitRoom',
+      );
+
+      port.nextSnapshot = const PrismRoomRunsSnapshot(
+        conversationId: 'room',
+        latestEventSeq: 1,
+        latestProgressSeq: 0,
+        activeCount: 0,
+        runs: [],
+      );
+      port.wake();
+      await tester.idle();
+      expect(port.lists, 2);
+      expect(port.waits, 0);
+      expect(container.read(prismRoomRunsProvider('room')).latestEventSeq, 1);
+    },
+  );
+}
+
+final class _IdleWakePort implements PrismRoomRunsPort, PrismRoomWakeSource {
+  final StreamController<void> _wakes = StreamController<void>.broadcast();
+  int lists = 0;
+  int waits = 0;
+  PrismRoomRunsSnapshot nextSnapshot = const PrismRoomRunsSnapshot(
+    conversationId: 'room',
+    latestEventSeq: 0,
+    latestProgressSeq: 0,
+    activeCount: 0,
+    runs: [],
+  );
+
+  @override
+  bool get isLive => true;
+
+  @override
+  Stream<void> watchRoomWake(String conversationId) => _wakes.stream;
+
+  void wake() => _wakes.add(null);
+
+  Future<void> close() => _wakes.close();
+
+  @override
+  Future<PrismRoomRunsSnapshot> listRuns(String conversationId) async {
+    lists += 1;
+    return nextSnapshot;
+  }
+
+  @override
+  Future<PrismRoomWaitResult> waitRoom(
+    String conversationId, {
+    int? sinceEventSeq,
+    int? sinceProgressSeq,
+    int timeoutMs = 2500,
+  }) async {
+    waits += 1;
+    return const PrismRoomWaitResult(
+      wakeReason: 'timeout',
+      latestEventSeq: 0,
+      latestProgressSeq: 0,
+      activeCount: 0,
+      stalledRunIds: [],
+      runs: [],
+      progressEvents: [],
+    );
+  }
+
+  @override
+  Future<bool> cancelRun(
+    String conversationId,
+    String runId, {
+    String? reason,
+  }) async => false;
+
+  @override
+  Future<String> resolveApproval(
+    PrismApprovalRequest request, {
+    required bool allow,
+  }) async => '';
+
+  @override
+  Future<void> notifyDurableEventAdvanced(String conversationId) async {}
 }

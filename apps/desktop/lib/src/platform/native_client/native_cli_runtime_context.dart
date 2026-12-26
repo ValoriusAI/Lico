@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -10,7 +11,8 @@ class NativeCliRuntimeContext
     implements
         NativeCliProcessContext,
         NativeCliDataHomeMutationContext,
-        NativeCliLaunchRoot {
+        NativeCliLaunchRoot,
+        NativeCliDirectSocketContext {
   NativeCliRuntimeContext({
     this.requireInstance,
     this.managedDataHome,
@@ -24,6 +26,7 @@ class NativeCliRuntimeContext
        _dataDirectory = dataDirectory,
        _dataHomeSelection = dataHomeSelection,
        _resolveCliBinaryOverride = resolveCliBinary,
+       _usesDefaultProcessLauncher = startCliExecutable == null,
        _startCliExecutable = startCliExecutable ?? _defaultStartCliExecutable;
 
   final Map<String, String> _environment;
@@ -32,7 +35,9 @@ class NativeCliRuntimeContext
   final Future<String> Function()? _dataDirectory;
   final Future<DataHomeSelection> Function()? _dataHomeSelection;
   final NativeResolveCliBinary? _resolveCliBinaryOverride;
+  final bool _usesDefaultProcessLauncher;
   final NativeStartCliExecutable _startCliExecutable;
+  String? _cachedDirectSocketPath;
 
   @override
   final Duration requestTimeout;
@@ -282,6 +287,54 @@ class NativeCliRuntimeContext
       environment['PATH'] = executablePath;
     }
     return environment;
+  }
+
+  @override
+  Future<Socket?> connectDirectConversationHost() async {
+    if (!_usesDefaultProcessLauncher ||
+        !(Platform.isMacOS || Platform.isLinux)) {
+      return null;
+    }
+    final cached = _cachedDirectSocketPath;
+    if (cached != null && cached.isNotEmpty) {
+      try {
+        return await Socket.connect(
+          InternetAddress(cached, type: InternetAddressType.unix),
+          0,
+          timeout: const Duration(seconds: 2),
+        );
+      } on Object {
+        _cachedDirectSocketPath = null;
+      }
+    }
+    final binary = await resolveCliBinary();
+    if (binary == null) return null;
+    try {
+      final result = await Process.run(
+        binary.path,
+        await launchArguments(const ['rpc', 'conversation-endpoint']),
+        environment: await buildEnvironment(),
+        includeParentEnvironment: false,
+      ).timeout(const Duration(seconds: 10));
+      if (result.exitCode != 0) return null;
+      final decoded = jsonDecode(result.stdout.toString().trim());
+      if (decoded is! Map ||
+          decoded['ok'] != true ||
+          decoded['transport'] != 'unix') {
+        return null;
+      }
+      final socketPath = decoded['socketPath'];
+      if (socketPath is! String || socketPath.trim().isEmpty) return null;
+      final socket = await Socket.connect(
+        InternetAddress(socketPath, type: InternetAddressType.unix),
+        0,
+        timeout: const Duration(seconds: 5),
+      );
+      _cachedDirectSocketPath = socketPath;
+      return socket;
+    } on Object {
+      return null;
+    }
   }
 
   @override

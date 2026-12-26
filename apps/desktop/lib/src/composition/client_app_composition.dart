@@ -738,18 +738,27 @@ final class ClientAppComposition {
   void updateConversationAttention({
     AppLifecycleState? lifecycleState,
     bool? viewFocused,
-  }) => _controller.updateConversationAttention(
-    lifecycleState: lifecycleState == null
-        ? null
-        : switch (lifecycleState) {
-            AppLifecycleState.resumed => ConversationLifecyclePhase.resumed,
-            AppLifecycleState.inactive => ConversationLifecyclePhase.inactive,
-            AppLifecycleState.hidden => ConversationLifecyclePhase.hidden,
-            AppLifecycleState.paused => ConversationLifecyclePhase.paused,
-            AppLifecycleState.detached => ConversationLifecyclePhase.detached,
-          },
-    viewFocused: viewFocused,
-  );
+  }) {
+    if (lifecycleState != null) {
+      _controller.llmGatewayLifecycleController.setLifecyclePaused(
+        lifecycleState == AppLifecycleState.hidden ||
+            lifecycleState == AppLifecycleState.paused ||
+            lifecycleState == AppLifecycleState.detached,
+      );
+    }
+    _controller.updateConversationAttention(
+      lifecycleState: lifecycleState == null
+          ? null
+          : switch (lifecycleState) {
+              AppLifecycleState.resumed => ConversationLifecyclePhase.resumed,
+              AppLifecycleState.inactive => ConversationLifecyclePhase.inactive,
+              AppLifecycleState.hidden => ConversationLifecyclePhase.hidden,
+              AppLifecycleState.paused => ConversationLifecyclePhase.paused,
+              AppLifecycleState.detached => ConversationLifecyclePhase.detached,
+            },
+      viewFocused: viewFocused,
+    );
+  }
 
   Future<void> dispose() => _disposal ??= _dispose();
 
@@ -785,13 +794,18 @@ final class ClientAppComposition {
   }
 }
 
-final class _CompositionPrismRoomRunsPort implements PrismRoomRunsPort {
+final class _CompositionPrismRoomRunsPort
+    implements PrismRoomRunsPort, PrismRoomWakeSource {
   const _CompositionPrismRoomRunsPort(this._controller);
 
   final ClientController _controller;
 
   @override
   bool get isLive => true;
+
+  @override
+  Stream<void> watchRoomWake(String conversationId) =>
+      _controller.clientConversationController.changes.map((_) {});
 
   @override
   Future<PrismRoomRunsSnapshot> listRuns(String conversationId) =>

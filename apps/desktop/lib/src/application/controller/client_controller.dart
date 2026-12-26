@@ -163,7 +163,7 @@ class ClientController extends AgentConversationController
     this.conversationRefreshPolicy = const ConversationRefreshPolicy(),
     bool? mobileClientRuntimePlatformOverride,
     CatalogConvergenceGateway? catalogConvergenceGateway,
-    Duration llmGatewayMonitorInterval = const Duration(seconds: 5),
+    Duration llmGatewayMonitorInterval = const Duration(seconds: 30),
     Duration llmGatewayRecoveryRetryDelay = const Duration(milliseconds: 500),
     LlmGatewayDiagnosticSink? llmGatewayDiagnosticSink,
     ApplicationDiagnosticSink? applicationDiagnosticSink,
@@ -259,6 +259,9 @@ class ClientController extends AgentConversationController
       diagnosticSink:
           llmGatewayDiagnosticSink ??
           LlmGatewayDiagnosticLog(portableData: this.portableData),
+      healthProbe: agentService == null
+          ? LlmGatewayLifecycleController.defaultLoopbackHealthProbe
+          : null,
     );
     _components = ClientComponentAssembly(
       portableData: this.portableData,

@@ -41,6 +41,16 @@ final class NativeStdioRpcClient
 
   Future<NativeJsonRpcConnection> _open() async {
     try {
+      if (_context is NativeCliDirectSocketContext) {
+        final socket = await (_context as NativeCliDirectSocketContext)
+            .connectDirectConversationHost();
+        if (socket != null) {
+          return _connection = NativeJsonRpcConnection.fromSocket(
+            socket,
+            observation: observation,
+          );
+        }
+      }
       final binary = await _context.resolveCliBinary();
       if (binary == null) throw const LicoClientRpcException('setup_failed');
       final process = await _context.startProcess(
@@ -131,7 +141,7 @@ final class NativeStdioRpcClient
           if (_activeCalls == 1 && identical(_connection, session)) {
             _connection = null;
             await session.close();
-            session.process.kill();
+            session.killTransport();
           }
           throw const LicoClientRpcException('timeout');
         },
@@ -146,7 +156,7 @@ final class NativeStdioRpcClient
     // not just until it has acknowledged shutdown.
     final previous = _connection;
     await _disconnect();
-    if (previous != null) await previous.process.exitCode;
+    if (previous != null) await previous.waitForTransportExit();
     return DataHomeExecutor(_context).executeExclusive(method, params);
   }
 

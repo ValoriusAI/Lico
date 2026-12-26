@@ -43,6 +43,14 @@ abstract interface class NativeCliLaunchRoot {
   Future<String?> launchDataHome();
 }
 
+/// Optional Unix domain socket connector implemented by desktop runtime
+/// contexts so [NativeStdioRpcClient] can connect directly to
+/// `conversation-host` without keeping a resident `conversation serve --stdio`
+/// byte-relay proxy process alive.
+abstract interface class NativeCliDirectSocketContext {
+  Future<Socket?> connectDirectConversationHost();
+}
+
 extension NativeCliLaunch on NativeCliProcessContext {
   Future<List<String>> launchArguments(
     List<String> command, {
