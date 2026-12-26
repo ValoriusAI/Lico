@@ -86,6 +86,17 @@ abstract interface class NativeCatalogObservationTransport {
   Stream<Map<String, dynamic>> observeCatalog(String partitionKey);
 }
 
+abstract interface class NativeConversationStoreObservationTransport {
+  Stream<Map<String, dynamic>> observeConversationStore();
+}
+
+abstract interface class NativeOrditelaStreamTransport {
+  Stream<Map<String, dynamic>> streamOrditela(
+    String method,
+    Map<String, dynamic> params,
+  );
+}
+
 class LicoClientRpcException implements Exception {
   const LicoClientRpcException(this.code) : clientError = null;
   LicoClientRpcException.fromClientError(ClientError error)

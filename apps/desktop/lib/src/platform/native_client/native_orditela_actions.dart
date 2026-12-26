@@ -74,4 +74,67 @@ final class NativeOrditelaActions {
     );
     return OrditelaPolicyOutcome.fromJson(result);
   }
+
+  /// Streams live `Orditela` `SupervisionEvent` notifications (`topic: "orditela"`)
+  /// followed by the terminal structured dispatch outcome.
+  Stream<Map<String, dynamic>> streamDispatchTask(Map<String, dynamic> params) {
+    final transport = _transport;
+    if (transport is NativeOrditelaStreamTransport) {
+      return (transport as NativeOrditelaStreamTransport).streamOrditela(
+        'orditela.task.dispatch',
+        params,
+      );
+    }
+    return Stream.fromFuture(
+      _transport.executeStructured('orditela.task.dispatch', params),
+    );
+  }
+
+  /// Streams live `Orditela` `SupervisionEvent` notifications (`topic: "orditela"`)
+  /// while dispatching inside a Canonical Conversation / Prism room.
+  Stream<Map<String, dynamic>> streamDispatchInConversationRoom({
+    required String conversationId,
+    required Map<String, dynamic> taskParams,
+  }) {
+    final payload = <String, dynamic>{
+      'action': 'conversation.room.orditela.dispatch',
+      'conversationId': conversationId,
+      ...taskParams,
+    };
+    final transport = _transport;
+    if (transport is NativeOrditelaStreamTransport) {
+      return (transport as NativeOrditelaStreamTransport).streamOrditela(
+        'client.conversation.execute',
+        payload,
+      );
+    }
+    return Stream.fromFuture(
+      _transport.executeStructured('client.conversation.execute', payload),
+    );
+  }
+
+  /// Streams live `SupervisionEvent` frames for an active Orditela task until
+  /// terminal completion.
+  Stream<Map<String, dynamic>> streamWaitTask(
+    String taskId, {
+    int afterSeq = 0,
+    String? orditelaHome,
+  }) {
+    final payload = <String, dynamic>{
+      'taskId': taskId,
+      'afterSeq': afterSeq,
+      if (orditelaHome != null && orditelaHome.isNotEmpty)
+        'orditelaHome': orditelaHome,
+    };
+    final transport = _transport;
+    if (transport is NativeOrditelaStreamTransport) {
+      return (transport as NativeOrditelaStreamTransport).streamOrditela(
+        'orditela.task.wait',
+        payload,
+      );
+    }
+    return Stream.fromFuture(
+      _transport.executeStructured('orditela.task.wait', payload),
+    );
+  }
 }

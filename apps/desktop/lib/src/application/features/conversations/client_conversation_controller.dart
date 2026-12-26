@@ -30,25 +30,28 @@ final class ClientConversationController extends ApplicationStateOwner {
     ClientMemoryDiagnosticJournal? memoryJournal,
     Duration? pendingNoticePollInterval,
     Duration? activityEchoInterval,
+    Stream<Map<String, dynamic>>? Function()? observeStoreChanges,
   }) : _service = service ?? ClientConversationService(native: native),
        _onSelectionChanged = onSelectionChanged,
        _onSnapshotApplied = onSnapshotApplied,
        _onUserPost = onUserPost,
        _completionNoticePublisher = completionNoticePublisher,
        _memoryJournal = memoryJournal,
+       _observeStoreChanges = observeStoreChanges,
        _pendingNoticePollInterval =
            pendingNoticePollInterval ?? defaultPendingNoticePollInterval,
        _activityEchoInterval =
            activityEchoInterval ?? defaultActivityEchoInterval;
 
-  /// Matches [ConversationRefreshPolicy.backgroundInterval] for idle surfaces.
+  /// Fallback poll interval used ONLY when cross-process `conversation.observe`
+  /// push notifications are unavailable (`A5` money-saver: zero idle polling
+  /// when push is active).
   static const Duration defaultPendingNoticePollInterval = Duration(
     seconds: 30,
   );
 
-  /// The activity echo reads the selected conversation, so it runs on its own
-  /// timer. The notice poll has a narrower contract — it may only ask for
-  /// pending notices — and folding a transcript read into it would break that.
+  /// Fallback activity echo interval used ONLY when cross-process
+  /// `conversation.observe` push notifications are unavailable.
   static const Duration defaultActivityEchoInterval = Duration(seconds: 30);
 
   final ClientConversationService _service;
@@ -57,10 +60,13 @@ final class ClientConversationController extends ApplicationStateOwner {
   final void Function(String conversationId, int count)? _onUserPost;
   final bool Function(Map<String, dynamic> notice)? _completionNoticePublisher;
   final ClientMemoryDiagnosticJournal? _memoryJournal;
+  final Stream<Map<String, dynamic>>? Function()? _observeStoreChanges;
   final Duration _pendingNoticePollInterval;
   final Duration _activityEchoInterval;
   Timer? _pendingNoticeTimer;
   Timer? _activityEchoTimer;
+  StreamSubscription<Map<String, dynamic>>? _storeWatchSubscription;
+  bool _storeWatchActive = false;
   Future<void>? _pendingNoticePoll;
   Future<void>? _selectedActivityPoll;
   bool _flushingCompletionNoticeAcks = false;
@@ -374,9 +380,44 @@ final class ClientConversationController extends ApplicationStateOwner {
     _freshCompletionNotices = [..._freshCompletionNotices, notice];
   }
 
+  void _startStoreWatch() {
+    if (_disposed || _storeWatchSubscription != null) return;
+    final stream = _observeStoreChanges?.call();
+    if (stream == null) return;
+    _storeWatchActive = true;
+    _storeWatchSubscription = stream.listen(
+      (event) {
+        if (_disposed) return;
+        if (event['ready'] == true) return;
+        unawaited(pollSelectedConversationActivity(refreshCatalog: true));
+        unawaited(pollPendingCompletionNotices());
+      },
+      onError: (Object _) {
+        _storeWatchActive = false;
+        _storeWatchSubscription = null;
+        if (!_disposed && _activityEchoTimer == null) {
+          _startPendingNoticePoll();
+          _startActivityEchoPoll();
+        }
+      },
+      onDone: () {
+        _storeWatchActive = false;
+        _storeWatchSubscription = null;
+        if (!_disposed && _activityEchoTimer == null) {
+          _startPendingNoticePoll();
+          _startActivityEchoPoll();
+        }
+      },
+      cancelOnError: true,
+    );
+    // Still read any already-pending completion notices once on startup,
+    // without starting a periodic idle polling timer while push is active.
+    unawaited(pollPendingCompletionNotices());
+  }
+
   void _startPendingNoticePoll() {
     _pendingNoticeTimer?.cancel();
-    if (_disposed) return;
+    if (_disposed || _storeWatchActive) return;
     _pendingNoticeTimer = Timer.periodic(_pendingNoticePollInterval, (_) {
       unawaited(pollPendingCompletionNotices());
     });
@@ -385,7 +426,7 @@ final class ClientConversationController extends ApplicationStateOwner {
 
   void _startActivityEchoPoll() {
     _activityEchoTimer?.cancel();
-    if (_disposed) return;
+    if (_disposed || _storeWatchActive) return;
     _activityEchoTimer = Timer.periodic(_activityEchoInterval, (timer) {
       // A full list includes archived rooms. For an unchanged selection,
       // run that heavier read half as often as the cheap revision check.
@@ -607,9 +648,15 @@ final class ClientConversationController extends ApplicationStateOwner {
       _startup = _Startup.ready;
     } finally {
       _initialization = null;
-      if (!_disposed && catalogAvailable && _pendingNoticeTimer == null) {
-        _startPendingNoticePoll();
-        _startActivityEchoPoll();
+      if (!_disposed &&
+          catalogAvailable &&
+          _storeWatchSubscription == null &&
+          _pendingNoticeTimer == null) {
+        _startStoreWatch();
+        if (!_storeWatchActive) {
+          _startPendingNoticePoll();
+          _startActivityEchoPoll();
+        }
       }
     }
   }
@@ -2234,6 +2281,9 @@ final class ClientConversationController extends ApplicationStateOwner {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    _storeWatchActive = false;
+    unawaited(_storeWatchSubscription?.cancel());
+    _storeWatchSubscription = null;
     _pendingNoticeTimer?.cancel();
     _pendingNoticeTimer = null;
     _activityEchoTimer?.cancel();

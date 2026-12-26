@@ -482,8 +482,7 @@ void main() {
         'revision': 3,
         'updatedByMembershipId': 'claude-code',
       });
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
+      await tap('room-board-refresh');
       expect(
         find.textContaining('External note', findRichText: true),
         findsWidgets,

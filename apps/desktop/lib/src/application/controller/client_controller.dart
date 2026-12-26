@@ -319,6 +319,9 @@ class ClientController extends AgentConversationController
       completionNoticePublisher: _publishContinuityCompletionNotice,
       memoryJournal: clientMemoryDiagnosticJournal,
       pendingNoticePollInterval: pendingNoticePollInterval,
+      observeStoreChanges: conversationNativePort == null
+          ? () => this.agentService.observeConversationStore()
+          : null,
     );
     _clientConversationControllerReady = true;
     clientConversationController.syncAvailableConversationAgents(
