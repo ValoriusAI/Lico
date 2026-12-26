@@ -52,6 +52,7 @@ class NativeCliRuntimeContext
       arguments,
       environment: environment,
       includeParentEnvironment: false,
+      runInShell: false,
     );
   }
 
@@ -292,7 +293,7 @@ class NativeCliRuntimeContext
   @override
   Future<Socket?> connectDirectConversationHost() async {
     if (!_usesDefaultProcessLauncher ||
-        !(Platform.isMacOS || Platform.isLinux)) {
+        !(Platform.isMacOS || Platform.isLinux || Platform.isWindows)) {
       return null;
     }
     final cached = _cachedDirectSocketPath;
@@ -315,6 +316,7 @@ class NativeCliRuntimeContext
         await launchArguments(const ['rpc', 'conversation-endpoint']),
         environment: await buildEnvironment(),
         includeParentEnvironment: false,
+        runInShell: false,
       ).timeout(const Duration(seconds: 10));
       if (result.exitCode != 0) return null;
       final decoded = jsonDecode(result.stdout.toString().trim());
@@ -350,6 +352,7 @@ class NativeCliRuntimeContext
         arguments,
         environment: environment,
         includeParentEnvironment: false,
+        runInShell: false,
         mode: mode,
       );
     }

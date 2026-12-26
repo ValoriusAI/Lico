@@ -11,6 +11,16 @@ export 'package:licoup/src/platform/storage/client_workspace_manifest.dart'
 
 final Object _appManagedWriterZoneKey = Object();
 
+/// OS error codes indicating another process holds an exclusive or sharing
+/// lock on a file (POSIX EAGAIN/EACCES/EWOULDBLOCK and Win32
+/// ERROR_SHARING_VIOLATION/ERROR_LOCK_VIOLATION/ERROR_USER_MAPPED_FILE).
+const fileLockContentionErrorCodes = <int>{11, 13, 32, 33, 35, 1224};
+
+/// Returns true when [error] represents lock contention rather than a fatal
+/// storage or permission failure.
+bool isFileLockContentionError(FileSystemException error) =>
+    fileLockContentionErrorCodes.contains(error.osError?.errorCode);
+
 enum DataHomeSelectionSource {
   launchArgument,
   explicitEnvironment,
@@ -364,7 +374,7 @@ class PortableDataRoot {
         await handle.lock(FileLock.exclusive);
         await handle.unlock();
       } on FileSystemException catch (error) {
-        if ([11, 13, 33, 35].contains(error.osError?.errorCode)) {
+        if (isFileLockContentionError(error)) {
           throw StateError('legacy_data_home_locked');
         }
         rethrow;
@@ -401,8 +411,18 @@ class PortableDataRoot {
       if (await staging.exists()) {
         await staging.delete(recursive: true);
       }
-      await _copyDirectoryRecursive(source, staging);
-      await _verifyDirectoryCopy(source, staging);
+      final copiedSymlinks = <String>{};
+      await _copyDirectoryRecursive(
+        source,
+        staging,
+        destinationRoot: staging.path,
+        copiedSymlinks: copiedSymlinks,
+      );
+      await _verifyDirectoryCopy(
+        source,
+        staging,
+        copiedSymlinks: copiedSymlinks,
+      );
       await staging.rename(target.path);
       await source.delete(recursive: true);
     } catch (_) {
@@ -415,41 +435,82 @@ class PortableDataRoot {
 
   Future<void> _copyDirectoryRecursive(
     Directory source,
-    Directory destination,
-  ) async {
+    Directory destination, {
+    required String destinationRoot,
+    required Set<String> copiedSymlinks,
+  }) async {
     await destination.create(recursive: true);
     await for (final entity in source.list(followLinks: false)) {
       final name = p.basename(entity.path);
       final destPath = p.join(destination.path, name);
       if (entity is Directory) {
-        await _copyDirectoryRecursive(entity, Directory(destPath));
+        await _copyDirectoryRecursive(
+          entity,
+          Directory(destPath),
+          destinationRoot: destinationRoot,
+          copiedSymlinks: copiedSymlinks,
+        );
       } else if (entity is File) {
         await entity.copy(destPath);
       } else if (entity is Link) {
-        await Link(destPath).create(await entity.target());
+        final target = await entity.target();
+        try {
+          await Link(destPath).create(target);
+        } on FileSystemException catch (error) {
+          if (!Platform.isWindows || error.osError?.errorCode != 1314) {
+            rethrow;
+          }
+          final resolvedTarget = p.isAbsolute(target)
+              ? target
+              : p.normalize(p.join(p.dirname(entity.path), target));
+          final targetType = await FileSystemEntity.type(
+            resolvedTarget,
+            followLinks: true,
+          );
+          if (targetType == FileSystemEntityType.directory) {
+            await _copyDirectoryRecursive(
+              Directory(resolvedTarget),
+              Directory(destPath),
+              destinationRoot: destinationRoot,
+              copiedSymlinks: copiedSymlinks,
+            );
+            copiedSymlinks.add(p.relative(destPath, from: destinationRoot));
+          } else if (targetType == FileSystemEntityType.file) {
+            await File(resolvedTarget).copy(destPath);
+            copiedSymlinks.add(p.relative(destPath, from: destinationRoot));
+          } else {
+            rethrow;
+          }
+        }
       }
     }
   }
 
   Future<void> _verifyDirectoryCopy(
     Directory source,
-    Directory destination,
-  ) async {
-    final sourceEntries = <String, FileSystemEntityType>{};
+    Directory destination, {
+    Set<String> copiedSymlinks = const <String>{},
+  }) async {
     await for (final entity in source.list(
       recursive: true,
       followLinks: false,
     )) {
       final rel = p.relative(entity.path, from: source.path);
       final type = await FileSystemEntity.type(entity.path, followLinks: false);
-      sourceEntries[rel] = type;
       final destPath = p.join(destination.path, rel);
       final destType = await FileSystemEntity.type(
         destPath,
         followLinks: false,
       );
       if (destType != type) {
-        throw StateError('legacy_data_home_migration_verify_failed');
+        final allowedFallback =
+            type == FileSystemEntityType.link &&
+            copiedSymlinks.contains(rel) &&
+            (destType == FileSystemEntityType.file ||
+                destType == FileSystemEntityType.directory);
+        if (!allowedFallback) {
+          throw StateError('legacy_data_home_migration_verify_failed');
+        }
       }
       if (type == FileSystemEntityType.file &&
           await File(destPath).length() != await File(entity.path).length()) {

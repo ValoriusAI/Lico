@@ -24,6 +24,7 @@ class NativeOneShotCommandExecutor implements NativeCommandExecutor {
       arguments,
       environment: environment,
       includeParentEnvironment: false,
+      runInShell: false,
     );
   }
 

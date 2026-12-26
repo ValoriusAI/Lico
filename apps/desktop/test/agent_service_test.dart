@@ -606,6 +606,9 @@ fi
     final cli = File('${tempDir.path}/licoup');
     final marker = File('${tempDir.path}/rpc-events.log');
     await _writeExecutable(cli, r'''#!/bin/sh
+case "$*" in
+  *"rpc conversation-endpoint"*) exit 1 ;;
+esac
 dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 marker="$dir/rpc-events.log"
 printf 'started\n' >> "$marker"
