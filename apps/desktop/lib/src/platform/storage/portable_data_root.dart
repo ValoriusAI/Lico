@@ -648,7 +648,19 @@ class PortableDataRoot {
     if (home.isNotEmpty) return home;
     final drive = (_environment['HOMEDRIVE'] ?? '').trim();
     final path = (_environment['HOMEPATH'] ?? '').trim();
-    return drive.isNotEmpty && path.isNotEmpty ? p.join(drive, path) : '';
+    if (drive.isEmpty || path.isEmpty) return '';
+    return combineWindowsDrivePath(drive, path);
+  }
+
+  /// Combines Windows `HOMEDRIVE` and `HOMEPATH` without letting
+  /// `package:path`'s `join('C:', r'\Users\...')` drop the drive letter.
+  static String combineWindowsDrivePath(String drive, String path) {
+    final trimmedDrive = drive.trim().replaceAll(RegExp(r'[\\/]+$'), '');
+    final trimmedPath = path.trim();
+    final combined = trimmedPath.startsWith(r'\') || trimmedPath.startsWith('/')
+        ? '$trimmedDrive$trimmedPath'
+        : '$trimmedDrive\\$trimmedPath';
+    return p.windows.normalize(combined);
   }
 
   bool get _isMobileRuntime =>

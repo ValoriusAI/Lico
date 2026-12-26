@@ -190,6 +190,21 @@ void main() {
     expect(selection.source, DataHomeSelectionSource.defaultHome);
   }, skip: !Platform.isWindows);
 
+  test('combineWindowsDrivePath preserves the drive letter', () {
+    expect(
+      PortableDataRoot.combineWindowsDrivePath('C:', r'\Users\Fixture'),
+      r'C:\Users\Fixture',
+    );
+    expect(
+      PortableDataRoot.combineWindowsDrivePath(r'C:\', r'Users\Fixture'),
+      r'C:\Users\Fixture',
+    );
+    expect(
+      PortableDataRoot.combineWindowsDrivePath('D:', '/Users/Fixture'),
+      r'D:\Users\Fixture',
+    );
+  });
+
   test('first launch creates only the canonical client state root', () async {
     final directory = await Directory.systemTemp.createTemp(
       'lico-state-root-reset-',
@@ -355,7 +370,8 @@ void main() {
     final locatorDirectory = _primaryLocatorDirectory(home.path);
     await locatorDirectory.create(recursive: true);
     final locator = File(p.join(locatorDirectory.path, 'data-home'));
-    final atLimit = '/${'x' * (32 * 1024 - 1)}';
+    final prefix = Platform.isWindows ? r'C:\' : '/';
+    final atLimit = '$prefix${'x' * (32 * 1024 - prefix.length)}';
     await locator.writeAsString(atLimit, flush: true);
 
     final accepted = await PortableDataRoot(

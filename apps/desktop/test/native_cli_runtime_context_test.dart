@@ -324,7 +324,7 @@ void main() {
           'LICOUP_HOME',
           'LICOUP_PORTABLE_DIR',
         ]) {
-          final selected = '${portableDir.path}/$variable';
+          final selected = p.join(portableDir.path, variable);
           final environmentOverride = <String, String>{
             ..._homeEnvironment(portableDir.path),
             variable: selected,
@@ -358,8 +358,9 @@ void main() {
 
     setUp(() async {
       bundleDir = await Directory.systemTemp.createTemp('lico-cli-resolve-');
-      appExecutable = File('${bundleDir.path}/lico');
-      sidecarBinary = File('${bundleDir.path}/lico');
+      final exeExt = Platform.isWindows ? '.exe' : '';
+      appExecutable = File(p.join(bundleDir.path, 'lico$exeExt'));
+      sidecarBinary = File(p.join(bundleDir.path, 'lico$exeExt'));
     });
 
     tearDown(() async {
@@ -371,13 +372,16 @@ void main() {
     test(
       'resolves the delivered lico binary before licoup fallback, never the client',
       () async {
+        final exeExt = Platform.isWindows ? '.exe' : '';
         await appExecutable.writeAsString('app');
         await sidecarBinary.writeAsString('cli');
         final artifactsDir = await Directory.systemTemp.createTemp(
           'lico-artifacts-',
         );
         addTearDown(() => artifactsDir.delete(recursive: true));
-        final legacyDelivered = File('${artifactsDir.path}/licoup');
+        final legacyDelivered = File(
+          p.join(artifactsDir.path, 'licoup$exeExt'),
+        );
         await legacyDelivered.writeAsString('legacy-cli');
         final fallbackResolved = await NativeCliRuntimeContext()
             .resolveCliBinaryFor(
@@ -390,7 +394,7 @@ void main() {
           await legacyDelivered.resolveSymbolicLinks(),
         );
 
-        final delivered = File('${artifactsDir.path}/lico');
+        final delivered = File(p.join(artifactsDir.path, 'lico$exeExt'));
         await delivered.writeAsString('cli');
         final resolved = await NativeCliRuntimeContext().resolveCliBinaryFor(
           executablePath: appExecutable.path,

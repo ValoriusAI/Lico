@@ -97,7 +97,7 @@ void main() {
     });
 
     test('test override lock path stays inside its isolated root', () async {
-      final dataDir = Directory('${stateDir.path}/portable');
+      final dataDir = Directory(p.join(stateDir.path, 'portable'));
       final first = await SingleInstanceGuard.lockFileFor(
         PortableDataRoot(dataDirectoryOverride: dataDir),
       );
@@ -108,7 +108,7 @@ void main() {
       expect(p.dirname(first.path), p.join(dataDir.path, 'client-state'));
       final other = await SingleInstanceGuard.lockFileFor(
         PortableDataRoot(
-          dataDirectoryOverride: Directory('${stateDir.path}/other'),
+          dataDirectoryOverride: Directory(p.join(stateDir.path, 'other')),
         ),
       );
       expect(other.path, isNot(first.path));
