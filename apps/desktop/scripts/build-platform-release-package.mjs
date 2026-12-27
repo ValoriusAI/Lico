@@ -191,10 +191,17 @@ function recipeFor(target, version) {
       credentials("LICO_MACOS_APP_STORE_SIGNING_IDENTITY", "LICO_MACOS_APP_STORE_TEAM_ID");
       break;
     case "windows-direct-x64":
-      add("flutter", ["build", "windows", "--release"], { cwd: "apps/desktop", label: "flutter-windows" });
-      add("makeappx", ["pack", "/d", "apps/desktop/packaging/windows/msix", "/p", packagePath], { label: "msix-pack" });
-      add("signtool", ["sign", "/fd", "SHA256", "/a", packagePath], { label: "msix-sign" });
-      credentials("LICO_WINDOWS_SIGNING_CERTIFICATE_PATH", "LICO_WINDOWS_SIGNING_CERTIFICATE_PASSWORD");
+      requiredTools.add("flutter");
+      requiredTools.add("cargo");
+      add(
+        "node",
+        [
+          "apps/desktop/scripts/package-client/windows-release.mjs",
+          "--output-dir",
+          outputDir,
+        ],
+        { label: "windows-direct-release" },
+      );
       break;
     case "windows-store-x64":
       add("flutter", ["build", "windows", "--release"], { cwd: "apps/desktop", label: "flutter-windows" });
@@ -279,9 +286,17 @@ function commandExists(program) {
     return Boolean(info?.isFile() && !info.isSymbolicLink());
   }
   const finder = process.platform === "win32" ? "where.exe" : "which";
+  const finderEnv =
+    process.platform === "win32"
+      ? {
+          PATH: process.env.PATH || "",
+          PATHEXT: process.env.PATHEXT || ".COM;.EXE;.BAT;.CMD",
+          SystemRoot: process.env.SystemRoot || "C:\\Windows",
+        }
+      : { PATH: process.env.PATH || "" };
   const result = spawnSync(finder, [program], {
     cwd: workspaceRoot,
-    env: { PATH: process.env.PATH || "" },
+    env: finderEnv,
     encoding: "utf8",
     stdio: "ignore",
     shell: false,

@@ -237,42 +237,54 @@
       "distributionFamily": "windows",
       "baseline": "windows-10.0.19041",
       "channel": "direct",
-      "packageFormat": "msix",
+      "packageFormat": "exe",
       "arch": "x64",
-      "updateAuthority": "appinstaller",
+      "updateAuthority": "signed-http-manifest",
       "buildHost": "win32-x64",
       "runtimeTargetId": "windows-x64",
       "packageBuildSupported": true,
-      "releaseSupported": false,
+      "releaseSupported": true,
       "packageBlockers": [],
-      "releaseBlockers": [
-        "windows_native_host_receipt_pending",
-        "windows_github_release_consumer_verification_pending"
-      ],
+      "releaseBlockers": [],
       "artifacts": [
         {
           "role": "installer",
-          "file": "LicoUp-windows-x64.msix",
-          "source": "build/apps/desktop/native-release/windows-direct-x64/LicoUp-windows-x64.msix"
+          "file": "Lico-windows-x64-setup.exe",
+          "source": "build/apps/desktop/native-release/windows-direct-x64/Lico-windows-x64-setup.exe"
         },
         {
           "role": "checksum",
-          "file": "LicoUp-windows-x64.msix.sha256",
+          "file": "Lico-windows-x64-setup.exe.sha256",
           "for": "installer"
         },
         {
+          "role": "portable",
+          "file": "Lico-windows-x64-portable.zip",
+          "source": "build/apps/desktop/native-release/windows-direct-x64/Lico-windows-x64-portable.zip"
+        },
+        {
+          "role": "checksum",
+          "file": "Lico-windows-x64-portable.zip.sha256",
+          "for": "portable"
+        },
+        {
           "role": "update",
-          "file": "LicoUp-windows-x64.appinstaller",
-          "source": "build/apps/desktop/native-release/windows-direct-x64/LicoUp-windows-x64.appinstaller"
+          "file": "Lico-windows-x64-update.zip",
+          "source": "build/apps/desktop/native-release/windows-direct-x64/Lico-windows-x64-update.zip"
+        },
+        {
+          "role": "checksum",
+          "file": "Lico-windows-x64-update.zip.sha256",
+          "for": "update"
         },
         {
           "role": "build-manifest",
-          "file": "LicoUp-windows-x64.build.json",
-          "source": "build/apps/desktop/native-release/windows-direct-x64/LicoUp-windows-x64.build.json"
+          "file": "Lico-windows-x64.build.json",
+          "source": "build/apps/desktop/native-release/windows-direct-x64/Lico-windows-x64.build.json"
         }
       ],
       "update": {
-        "kind": "appinstaller",
+        "kind": "signed-http-manifest",
         "artifactRole": "update"
       },
       "builder": {
@@ -281,7 +293,9 @@
           "win32-x64"
         ],
         "ciRunner": [
-          "windows-2025"
+          "Windows",
+          "X64",
+          "self-hosted"
         ],
         "program": "node",
         "args": [
@@ -290,8 +304,9 @@
           "windows-direct-x64"
         ],
         "templates": [
-          "apps/desktop/packaging/windows/msix/AppxManifest.xml",
-          "apps/desktop/packaging/windows/msix/LicoUp.appinstaller"
+          "apps/desktop/packaging/windows/installer/Cargo.toml",
+          "apps/desktop/packaging/windows/installer/app.manifest",
+          "apps/desktop/packaging/windows/installer/src/main.rs"
         ]
       }
     },

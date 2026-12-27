@@ -1,0 +1,17 @@
+[package]
+name = "lico-windows-setup"
+version = "0.6.1"
+edition = "2024"
+publish = false
+description = "Zero-UAC Per-User Windows installer and uninstaller stub for Lico."
+
+[[bin]]
+name = "lico-windows-setup"
+path = "src/main.rs"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "z"
+panic = "abort"
+strip = true

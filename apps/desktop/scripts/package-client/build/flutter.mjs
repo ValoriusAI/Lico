@@ -59,6 +59,17 @@ export function buildFlutterApp(options) {
     pubCache: pubCacheRoot,
   });
   runFlutterPubGet(stagedRoot, flutterEnv, options);
+  if (
+    options.platform === "windows" &&
+    !canCreateSymlink() &&
+    canUseWindowsJunctionPluginFallback(options)
+  ) {
+    try {
+      createDesktopPluginJunctions(stagedRoot, { platforms: ["windows"] });
+    } catch (junctionError) {
+      packageFailure(junctionError?.code || "flutter_plugin_junction_failed");
+    }
+  }
   if (options.platform === "macos" && options.mode === "release") {
     // Let Flutter resolve the generated registrant as a package URI, not a staging file URL.
     const file = path.join(stagedRoot, ".dart_tool", "package_config.json");

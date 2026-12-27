@@ -1,5 +1,30 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.14)
+
+# When multiple Visual Studio 2022 SKUs coexist (e.g. Community without C++ tools
+# alongside BuildTools with VC.Tools.x86.x64), select the C++-capable instance
+# before `project()` probes the compiler.
+if(WIN32 AND NOT CMAKE_GENERATOR_INSTANCE)
+  if(DEFINED ENV{LICO_VS_INSTANCE} AND NOT "$ENV{LICO_VS_INSTANCE}" STREQUAL "")
+    file(TO_CMAKE_PATH "$ENV{LICO_VS_INSTANCE}" _LICO_VS_INSTANCE)
+    set(CMAKE_GENERATOR_INSTANCE "${_LICO_VS_INSTANCE}" CACHE INTERNAL "" FORCE)
+  else()
+    set(_LICO_VSWHERE "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/Installer/vswhere.exe")
+    if(EXISTS "${_LICO_VSWHERE}")
+      execute_process(
+        COMMAND "${_LICO_VSWHERE}" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+        OUTPUT_VARIABLE _LICO_VS_DETECTED
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+      )
+      if(_LICO_VS_DETECTED)
+        file(TO_CMAKE_PATH "${_LICO_VS_DETECTED}" _LICO_VS_INSTANCE)
+        set(CMAKE_GENERATOR_INSTANCE "${_LICO_VS_INSTANCE}" CACHE INTERNAL "" FORCE)
+      endif()
+    endif()
+  endif()
+endif()
+
 project(lico LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change

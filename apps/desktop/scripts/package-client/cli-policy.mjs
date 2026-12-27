@@ -188,6 +188,12 @@ export function assertCliReleaseEnvironment(mode, environment) {
   if (environment.LICO_CLI_RELEASE_ARCHIVE?.trim()) {
     packageFailure("cli_release_local_archive_release_refused");
   }
+  const attestedArchive = environment.LICO_ATTESTED_CLI_ARCHIVE?.trim() || "";
+  const attestedDigest = environment.LICO_ATTESTED_CLI_SHA256?.trim() || "";
+  if (Boolean(attestedArchive) !== Boolean(attestedDigest) ||
+      (attestedDigest && !/^[a-f0-9]{64}$/iu.test(attestedDigest))) {
+    packageFailure("cli_release_attestation_invalid");
+  }
   if ([
     "LICO_CLI_ARTIFACTS_DIR",
     "LICO_CLI_BIN",

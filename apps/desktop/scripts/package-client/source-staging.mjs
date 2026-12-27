@@ -19,7 +19,10 @@ export function cleanBuildBaseRoot(environment = process.env) {
 }
 
 export function cleanBuildRoot() {
-  buildRunId ||= `run-${process.pid}-${Date.now()}-${randomUUID()}`;
+  buildRunId ||=
+    process.platform === "win32"
+      ? `r-${process.pid}-${randomUUID().slice(0, 8)}`
+      : `run-${process.pid}-${Date.now()}-${randomUUID()}`;
   const baseRoot = cleanBuildBaseRoot();
   if (!buildRunPrepared) {
     retireStaleCleanBuildRuns(baseRoot, buildRunId);
@@ -131,8 +134,10 @@ export function retireStaleCleanBuildRuns(baseRoot, currentName) {
 }
 
 export function parseCleanBuildRunOwnerPid(name) {
-  const match = /^run-([1-9]\d*)-([1-9]\d*)-([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/u
+  const fullMatch = /^run-([1-9]\d*)-([1-9]\d*)-([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/u
     .exec(name);
+  const shortMatch = /^r-([1-9]\d*)-([0-9a-f]{8})$/u.exec(name);
+  const match = fullMatch || shortMatch;
   if (!match) return null;
   const pid = Number(match[1]);
   return Number.isSafeInteger(pid) ? pid : null;

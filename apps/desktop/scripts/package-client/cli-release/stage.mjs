@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -28,16 +29,32 @@ export async function stageCliRelease({
   const target = cliReleaseTargetFor(platform, hostArch);
   const version = cliReleaseVersion(repositoryRoot);
   const localArchive = environment.LICO_CLI_RELEASE_ARCHIVE?.trim();
-  const { archive, digest } = localArchive
-    ? { archive: readLocalArchive(localArchive), digest: null }
-    : await signedCliArchive({
-        repositoryRoot,
-        version,
-        target,
-        fetchImpl,
-        now,
-        metadataToken: environment.GITHUB_ACTIONS === "true" ? environment.CLI_RELEASE_METADATA_TOKEN : undefined,
-      });
+  const attestedArchive = environment.LICO_ATTESTED_CLI_ARCHIVE?.trim();
+  const attestedSha256 = environment.LICO_ATTESTED_CLI_SHA256?.trim().toLowerCase();
+  const { archive, digest, archiveSource, digestVerified } = localArchive
+    ? {
+        archive: readLocalArchive(localArchive),
+        digest: null,
+        archiveSource: "local-archive",
+        digestVerified: false,
+      }
+    : attestedArchive
+      ? readAttestedArchive(attestedArchive, attestedSha256)
+      : {
+          ...(await signedCliArchive({
+            repositoryRoot,
+            version,
+            target,
+            fetchImpl,
+            now,
+            metadataToken:
+              environment.GITHUB_ACTIONS === "true"
+                ? environment.CLI_RELEASE_METADATA_TOKEN
+                : undefined,
+          })),
+          archiveSource: "signed-release",
+          digestVerified: true,
+        };
   const suffix = platform === "windows" ? ".exe" : "";
   const binaryCandidates = CLI_RELEASE_ARCHIVE_BINARY_NAMES.map((name) => `${name}${suffix}`);
   const members = readArchiveMembers(archive, [CONTRACT_MEMBER], binaryCandidates);
@@ -58,9 +75,9 @@ export async function stageCliRelease({
   return Object.freeze({
     cliVersion: contract.cliVersion,
     target,
-    source: localArchive ? "local-archive" : "signed-release",
+    source: archiveSource,
     sha256: digest,
-    digestVerified: !localArchive,
+    digestVerified,
     members: CLI_RELEASE_BINARIES,
   });
 }
@@ -89,4 +106,21 @@ function readLocalArchive(archivePath) {
   } catch {
     packageFailure("cli_release_local_archive_unreadable");
   }
+}
+
+function readAttestedArchive(archivePath, expectedSha256) {
+  if (!expectedSha256 || !/^[a-f0-9]{64}$/u.test(expectedSha256)) {
+    packageFailure("cli_release_attestation_invalid");
+  }
+  const archive = readLocalArchive(archivePath);
+  const actualSha256 = createHash("sha256").update(archive).digest("hex");
+  if (actualSha256 !== expectedSha256) {
+    packageFailure("cli_release_attestation_digest_mismatch");
+  }
+  return {
+    archive,
+    digest: actualSha256,
+    archiveSource: "attested-archive",
+    digestVerified: true,
+  };
 }
