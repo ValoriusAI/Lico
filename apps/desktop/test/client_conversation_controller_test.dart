@@ -288,10 +288,17 @@ void main() {
       final add = runner.requests.lastWhere(
         (request) => request['action'] == 'conversation.membership.add',
       );
-      final principal = ((add['member'] as Map)['principal']) as Map;
-      expect(principal['id'], 'profile:nova');
-      expect(principal['agentId'], 'codex');
-      expect(principal['displayName'], 'Nova');
+      expect(add, {
+        'action': 'conversation.membership.add',
+        'conversationId': 'conversation:group',
+        'principal': {
+          'id': 'profile:nova',
+          'kind': 'agent',
+          'displayName': 'Nova',
+          'agentId': 'codex',
+        },
+        'access': 'member',
+      });
       final profileUpdate = runner.requests.lastWhere(
         (request) => request['action'] == 'conversation.profile.update',
       );
@@ -1038,12 +1045,7 @@ final class _ConversationRunner implements ClientConversationNativePort {
       }
     }
     if (action == 'conversation.membership.add') {
-      final member = Map<String, dynamic>.from(
-        (request['member'] ?? request['principal']) as Map,
-      );
-      final principal = Map<String, dynamic>.from(
-        (member['principal'] ?? member) as Map,
-      );
+      final principal = Map<String, dynamic>.from(request['principal'] as Map);
       final agentId = (principal['agentId'] ?? '').toString();
       if (agentId.isNotEmpty) {
         addedAgents[agentId] = (principal['displayName'] ?? '').toString();

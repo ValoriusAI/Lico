@@ -14,7 +14,19 @@ export function runPackageProcess(command, args, options = {}) {
   } = options;
   try {
     invoke(command, args, executionOptions);
-  } catch {
+  } catch (err) {
+    if (process.env.LICO_PACKAGE_DIAGNOSTICS === "1") {
+      const stderrText = Buffer.isBuffer(err?.stderr)
+        ? err.stderr.toString("utf8")
+        : String(err?.stderr || "");
+      const stdoutText = Buffer.isBuffer(err?.stdout)
+        ? err.stdout.toString("utf8")
+        : String(err?.stdout || "");
+      const combined = `${stderrText}\n${stdoutText}`.trim();
+      if (combined) {
+        console.error(`[package-client:${stage}]`, combined.slice(-1600));
+      }
+    }
     packageFailure(failureCode, { stage: publicProcessStage(stage) });
   }
 }
@@ -76,11 +88,12 @@ function invoke(command, args, executionOptions) {
       .join(" ");
     return execFileSync(
       process.env.ComSpec || "cmd.exe",
-      ["/d", "/s", "/c", commandLine],
+      ["/d", "/s", "/c", `"${commandLine}"`],
       {
         cwd: packageClientRuntime.workspaceRoot,
         stdio: "pipe",
         windowsHide: true,
+        windowsVerbatimArguments: true,
         ...executionOptions,
       },
     );
@@ -95,7 +108,7 @@ function invoke(command, args, executionOptions) {
 function quoteWindowsCommandArg(value) {
   const text = String(value);
   if (text.length === 0) return '""';
-  if (!/[\s"&()^|<>]/u.test(text)) return text;
+  if (!/[\s"&()^|<>=,;]/u.test(text)) return text;
   return `"${text.replaceAll('"', '""')}"`;
 }
 

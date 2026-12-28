@@ -9,7 +9,11 @@ import 'stream_observation.dart';
 /// Lazily starts a single CLI bridge. Concurrent requests, notifications and
 /// controls all share its peer; a failed mutation is never replayed.
 final class NativeStdioRpcClient
-    implements NativeStdioRpcTransport, NativeCatalogObservationTransport {
+    implements
+        NativeStdioRpcTransport,
+        NativeCatalogObservationTransport,
+        NativeConversationStoreObservationTransport,
+        NativeOrditelaStreamTransport {
   NativeStdioRpcClient({
     required NativeCliProcessContext processContext,
     this.observation,
@@ -37,11 +41,21 @@ final class NativeStdioRpcClient
 
   Future<NativeJsonRpcConnection> _open() async {
     try {
+      if (_context is NativeCliDirectSocketContext) {
+        final socket = await (_context as NativeCliDirectSocketContext)
+            .connectDirectConversationHost();
+        if (socket != null) {
+          return _connection = NativeJsonRpcConnection.fromSocket(
+            socket,
+            observation: observation,
+          );
+        }
+      }
       final binary = await _context.resolveCliBinary();
       if (binary == null) throw const LicoClientRpcException('setup_failed');
       final process = await _context.startProcess(
         binary.path,
-        stdioArguments,
+        await _context.launchArguments(stdioArguments),
         await _context.buildEnvironment(),
       );
       process.stderr.drain<void>().ignore();
@@ -63,6 +77,9 @@ final class NativeStdioRpcClient
     }
     if (nativeCliTargetsConversation(arguments)) {
       throw const LicoClientRpcException('conversation_port_required');
+    }
+    if (nativeCliTargetsIsolatedDomain(arguments)) {
+      throw const LicoClientRpcException('domain_channel_isolated');
     }
     final params = {
       'args': [...arguments, if (arguments.last != '--json') '--json'],
@@ -124,7 +141,7 @@ final class NativeStdioRpcClient
           if (_activeCalls == 1 && identical(_connection, session)) {
             _connection = null;
             await session.close();
-            session.process.kill();
+            session.killTransport();
           }
           throw const LicoClientRpcException('timeout');
         },
@@ -139,7 +156,7 @@ final class NativeStdioRpcClient
     // not just until it has acknowledged shutdown.
     final previous = _connection;
     await _disconnect();
-    if (previous != null) await previous.process.exitCode;
+    if (previous != null) await previous.waitForTransportExit();
     return DataHomeExecutor(_context).executeExclusive(method, params);
   }
 
@@ -148,6 +165,14 @@ final class NativeStdioRpcClient
     'catalog.observe',
     {'partitionKey': partitionKey, 'subscribe': true},
   );
+
+  @override
+  Stream<RpcDocument> observeConversationStore() =>
+      _observe('conversation.observe', const <String, dynamic>{});
+
+  @override
+  Stream<RpcDocument> streamOrditela(String method, RpcDocument params) =>
+      _observe(method, params);
 
   @override
   Stream<RpcDocument> streamConversation(RpcDocument request) {
@@ -161,7 +186,23 @@ final class NativeStdioRpcClient
 
   Stream<RpcDocument> _observe(String method, RpcDocument params) {
     final catalog = method == 'catalog.observe';
+    final storeWatch = method == 'conversation.observe';
+    final orditela =
+        method.startsWith('orditela.') ||
+        (method == 'client.conversation.execute' &&
+            params['action'] is String &&
+            (params['action'] as String).startsWith(
+              'conversation.room.orditela.',
+            ));
     final execution = method == 'agent.conversation.execution';
+    final expectedTopic = catalog
+        ? 'catalog'
+        : storeWatch
+        ? 'conversation.store_changed'
+        : orditela
+        ? 'orditela'
+        : 'conversation';
+    final cancellable = catalog || storeWatch;
     NativeJsonRpcConnection? connection;
     RpcCall? pending;
     var cancelled = false;
@@ -185,7 +226,7 @@ final class NativeStdioRpcClient
       // acknowledgement, consume and verify the original terminal response too.
       final key = execution ? 'detached' : 'cancelled';
       // Public observers do not own Agent work.
-      if (!execution && !catalog) return;
+      if (!execution && !cancellable) return;
       final reply = execution
           ? await peer.call('agent.conversation.execution.detach', {
               for (final field in [
@@ -222,17 +263,9 @@ final class NativeStdioRpcClient
             notify: (notification) {
               if (cancelled || finished) return;
               final event = notification['event'];
-              if (notification['topic'] !=
-                      (catalog ? 'catalog' : 'conversation') ||
-                  notification['sequence'] != ++sequence ||
-                  event is! RpcDocument ||
-                  !_matchesScope(handle, event['turnHandle']) ||
-                  !_matchesScope(conversation, event['conversationId']) ||
-                  (execution &&
-                      !_matchesScope(
-                        params['membershipId'],
-                        event['membershipId'],
-                      ))) {
+              final topicMatches = notification['topic'] == expectedTopic;
+              final seqMatches = notification['sequence'] == ++sequence;
+              if (!topicMatches || !seqMatches || event is! RpcDocument) {
                 output.addError(
                   const LicoClientRpcException('invalid_response'),
                 );
@@ -240,11 +273,27 @@ final class NativeStdioRpcClient
                 output.close();
                 return;
               }
-              handle ??= event['turnHandle'];
-              conversation ??= event['conversationId'];
-              if ((execution, event['cursor']) case (false, final int next)) {
-                if (next <= cursor) return;
-                cursor = next;
+              if (!catalog && !storeWatch && !orditela) {
+                if (!_matchesScope(handle, event['turnHandle']) ||
+                    !_matchesScope(conversation, event['conversationId']) ||
+                    (execution &&
+                        !_matchesScope(
+                          params['membershipId'],
+                          event['membershipId'],
+                        ))) {
+                  output.addError(
+                    const LicoClientRpcException('invalid_response'),
+                  );
+                  cancel().ignore();
+                  output.close();
+                  return;
+                }
+                handle ??= event['turnHandle'];
+                conversation ??= event['conversationId'];
+                if ((execution, event['cursor']) case (false, final int next)) {
+                  if (next <= cursor) return;
+                  cursor = next;
+                }
               }
               output.add(event);
             },
@@ -253,10 +302,16 @@ final class NativeStdioRpcClient
             final result = await call.result;
             finished = true;
             if (!cancelled) {
-              output.add(catalog ? result : {...result, 'event': 'done'});
+              output.add(
+                (catalog || storeWatch || orditela)
+                    ? result
+                    : {...result, 'event': 'done'},
+              );
             }
           } on LicoClientRpcException catch (error) {
             if (!catalog &&
+                !storeWatch &&
+                !orditela &&
                 !execution &&
                 !resumed &&
                 !cancelled &&
@@ -268,7 +323,11 @@ final class NativeStdioRpcClient
               resumed = true;
               continue;
             }
-            if (!catalog && error.clientError != null && !cancelled) {
+            if (!catalog &&
+                !storeWatch &&
+                !orditela &&
+                error.clientError != null &&
+                !cancelled) {
               output.add({
                 'ok': false,
                 'event': 'done',

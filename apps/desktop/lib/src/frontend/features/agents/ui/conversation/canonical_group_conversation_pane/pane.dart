@@ -4,6 +4,7 @@ import 'package:licoup/src/frontend/features/agents/ui/conversation_execution_bi
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
@@ -35,9 +36,11 @@ import 'package:licoup/src/presentation/agents/agents_intent.dart';
 import 'package:licoup/src/presentation/conversation/conversation_binding.dart';
 import 'package:licoup/src/presentation/conversation/conversation_intent.dart';
 import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
+import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
 import 'package:licoup/src/presentation/presentation_semantics.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
+import 'prism_approvals.dart';
 import 'room_blackboard.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_header_bar.dart';
 
@@ -53,6 +56,7 @@ class CanonicalGroupConversationPane extends StatefulWidget {
     required this.turns,
     required this.composer,
     required this.attachments,
+    this.approvals,
     this.onOpenMemberHistory,
     this.onOpenSettings,
     this.onOpenAcativa,
@@ -67,6 +71,9 @@ class CanonicalGroupConversationPane extends StatefulWidget {
   final PersistentTurnProjection turns;
   final ComposerProjection composer;
   final ConversationAttachmentsProjection attachments;
+
+  /// Requests that wait for the user, docked above the composer.
+  final Widget? approvals;
 
   /// Opens the member's in-group conversation history anchored at the tap
   /// position; the workspace owns the member-session view it selects into.
@@ -131,6 +138,27 @@ class _CanonicalGroupConversationPaneState
       }
       // Refresh publishes projections, so it must follow the mounting frame.
       conversation.intents.send(const RefreshCanonicalAssistantProfile());
+      widget.agents.intents.send(const ReadAcativaAssistantProfile());
+      final conv = widget.canonical.conversation;
+      if (conv != null) {
+        final targetsByAgent = <String, TargetCandidate>{
+          for (final t in widget.agents.projection.current.targetDetails)
+            t.target: t,
+        };
+        final uncachedAgents = <String>{
+          for (final m in conv.activeAgentMemberships)
+            if (m.principal.agentId.trim().isNotEmpty &&
+                !(targetsByAgent[m.principal.agentId.trim()]
+                        ?.hasSelectedAgentModelCatalog ??
+                    false))
+              m.principal.agentId.trim(),
+        };
+        if (uncachedAgents.isNotEmpty) {
+          widget.agents.intents.send(
+            RefreshAcativaModelCatalogs(agentIds: uncachedAgents),
+          );
+        }
+      }
     });
   }
 
@@ -196,25 +224,32 @@ class _CanonicalGroupConversationPaneState
     return null;
   }
 
-  /// Catalog display name for the assistant's preferred model; the raw value
-  /// stays when the target or its catalog is unknown.
   String _assistantModelLabel(
     CanonicalConversationProjection canonical,
     TargetCandidate? assistantTarget,
+    LicoStrings strings,
   ) {
-    final model = canonical.assistantModel.trim();
-    if (model.isEmpty || assistantTarget == null) return model;
-    return agentOrchestrationModelDisplayName(assistantTarget, model);
+    final pretty = prettyPrintPersistedModelAndEffort(
+      target: assistantTarget,
+      rawModel: canonical.assistantModel,
+      rawEffort: canonical.assistantReasoningEffort,
+      formatEffort: strings.reasoningEffortOptionLabel,
+    );
+    return pretty.modelLabel;
   }
 
   String _assistantEffortLabel(
     CanonicalConversationProjection canonical,
+    TargetCandidate? assistantTarget,
     LicoStrings strings,
   ) {
-    final effort = canonical.assistantReasoningEffort.trim();
-    return effort.isEmpty
-        ? ''
-        : strings.reasoningEffortOptionLabel(effort, effort);
+    final pretty = prettyPrintPersistedModelAndEffort(
+      target: assistantTarget,
+      rawModel: canonical.assistantModel,
+      rawEffort: canonical.assistantReasoningEffort,
+      formatEffort: strings.reasoningEffortOptionLabel,
+    );
+    return pretty.effortLabel;
   }
 
   /// Localized permission-mode label for the readout; empty unless the stored
@@ -231,13 +266,29 @@ class _CanonicalGroupConversationPaneState
     return strings.permissionModeOptionLabel(mode, mode);
   }
 
-  Map<String, AgentParticipantRuntimeProfile> get _runtimeProfiles => {
-    for (final profile in widget.canonical.participantRuntimeProfiles)
-      profile.agentId: AgentParticipantRuntimeProfile(
-        model: profile.model,
-        reasoningEffort: profile.reasoningEffort,
-      ),
-  };
+  Map<String, AgentParticipantRuntimeProfile> get _runtimeProfiles {
+    final map = <String, AgentParticipantRuntimeProfile>{
+      for (final profile in widget.canonical.participantRuntimeProfiles)
+        profile.agentId: AgentParticipantRuntimeProfile(
+          model: profile.model,
+          reasoningEffort: profile.reasoningEffort,
+        ),
+    };
+    final assistantAgentId =
+        widget.canonical.conversation?.assistantMembership?.principal.agentId
+            .trim() ??
+        '';
+    final assistantModel = widget.canonical.assistantModel.trim();
+    final assistantEffort = widget.canonical.assistantReasoningEffort.trim();
+    if (assistantAgentId.isNotEmpty &&
+        (assistantModel.isNotEmpty || assistantEffort.isNotEmpty)) {
+      map[assistantAgentId] = AgentParticipantRuntimeProfile(
+        model: assistantModel,
+        reasoningEffort: assistantEffort,
+      );
+    }
+    return map;
+  }
 
   GroupAssistantStatusLight _assistantStatus(ClientConversation conversation) =>
       canonicalGroupAssistantStatus(
@@ -701,7 +752,12 @@ class _CanonicalGroupConversationPaneState
       },
       participantConversationIds: {
         for (final membership in conversation.activeAgentMemberships)
-          membership.principal.agentId: conversation.id,
+          membership.principal.agentId:
+              conversation.prismSessionId.trim().isNotEmpty
+              ? conversation.prismSessionId.trim()
+              : (conversation.id == ClientConversation.defaultLocalAgentGroupId
+                    ? ''
+                    : conversation.id),
       },
       participantRuntimeProfiles: _runtimeProfiles,
       assistantActive: _assistantActive(conversation),
@@ -728,8 +784,8 @@ class _CanonicalGroupConversationPaneState
         visible:
             _assistantActive(conversation) &&
             canonical.assistantModel.trim().isNotEmpty,
-        modelLabel: _assistantModelLabel(canonical, assistantTarget),
-        effortLabel: _assistantEffortLabel(canonical, strings),
+        modelLabel: _assistantModelLabel(canonical, assistantTarget, strings),
+        effortLabel: _assistantEffortLabel(canonical, assistantTarget, strings),
         permissionLabel: _assistantPermissionLabel(
           canonical,
           assistantTarget,
@@ -865,6 +921,7 @@ class _CanonicalGroupConversationPaneState
       actions: actions,
       header: membersSidePanel ? SizedBox(height: headerHeight) : roomHeader,
       topBanner: hasFailureBanner ? _failureCapsule() : null,
+      approvals: _approvals(conversation),
       framed: false,
       messageScrollController: _messageScrollController,
       onTopChromeExtentChanged: (extent) {
@@ -1044,7 +1101,19 @@ class _CanonicalGroupConversationPaneState
       onOpenChild: (childId) => widget.conversation.intents.send(
         SelectCanonicalConversation(childId),
       ),
-      child: conversationBody,
+      child: Stack(
+        fit: StackFit.passthrough,
+        clipBehavior: Clip.none,
+        children: [
+          conversationBody,
+          if (conversation.group)
+            Positioned(
+              top: 0,
+              left: 0,
+              child: _PrismRoomLiveSupervisor(conversationId: conversation.id),
+            ),
+        ],
+      ),
     );
     return widget.framed ? PanelFrame(child: scopedBody) : scopedBody;
   }
@@ -1100,6 +1169,18 @@ class _CanonicalGroupConversationPaneState
     return true;
   }
 
+  /// Requests from members' own turns and from Prism runs.
+  Widget? _approvals(ClientConversation conversation) {
+    if (!conversation.group || !_hasProviders(context)) return widget.approvals;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ?widget.approvals,
+        PrismRoomApprovals(conversationId: conversation.id),
+      ],
+    );
+  }
+
   Widget _failureCapsule() => CanonicalGroupFailureCapsule(
     code: widget.canonical.notice?.reasonCode ?? '',
     failureRef: widget.canonical.failureRef,
@@ -1107,4 +1188,33 @@ class _CanonicalGroupConversationPaneState
     copyBlob: widget.canonical.failureCopyBlob,
     onCopy: _copyText,
   );
+}
+
+bool _hasProviders(BuildContext context) {
+  try {
+    ProviderScope.containerOf(context, listen: false);
+    return true;
+  } on Object {
+    return false;
+  }
+}
+
+/// Keep the room subscription alive even when its workcards scroll offscreen.
+class _PrismRoomLiveSupervisor extends StatelessWidget {
+  const _PrismRoomLiveSupervisor({required this.conversationId});
+
+  final String conversationId;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_hasProviders(context)) return const SizedBox.shrink();
+    return Consumer(
+      builder: (context, ref, _) {
+        ref.watch(
+          prismRoomRunsProvider(conversationId).select((s) => s.activeCount),
+        );
+        return const SizedBox.shrink();
+      },
+    );
+  }
 }

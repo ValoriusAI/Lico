@@ -97,7 +97,7 @@ void main() {
     });
 
     test('test override lock path stays inside its isolated root', () async {
-      final dataDir = Directory('${stateDir.path}/portable');
+      final dataDir = Directory(p.join(stateDir.path, 'portable'));
       final first = await SingleInstanceGuard.lockFileFor(
         PortableDataRoot(dataDirectoryOverride: dataDir),
       );
@@ -108,7 +108,7 @@ void main() {
       expect(p.dirname(first.path), p.join(dataDir.path, 'client-state'));
       final other = await SingleInstanceGuard.lockFileFor(
         PortableDataRoot(
-          dataDirectoryOverride: Directory('${stateDir.path}/other'),
+          dataDirectoryOverride: Directory(p.join(stateDir.path, 'other')),
         ),
       );
       expect(other.path, isNot(first.path));
@@ -164,5 +164,153 @@ void main() {
         ]),
       );
     });
+
+    test('opens the lock file in append mode instead of truncating', () async {
+      final observedModes = <FileMode>[];
+      final guard = await SingleInstanceGuard.tryAcquireForTest(
+        lockFile,
+        openFile: (file, mode) async {
+          observedModes.add(mode);
+          return file.open(mode: mode);
+        },
+      );
+      expect(guard, isNotNull);
+      expect(observedModes, [FileMode.append]);
+      await guard!.release();
+    });
+
+    for (final code in [11, 13, 32, 33, 35, 1224]) {
+      test(
+        'treats os error $code during open as lock contention without throwing',
+        () async {
+          final result = await SingleInstanceGuard.tryAcquireForTest(
+            lockFile,
+            openFile: (file, mode) => Future.error(
+              FileSystemException('locked', file.path, OSError('locked', code)),
+            ),
+          );
+          expect(result, isNull);
+          // Contention must release the in-process lock key for later retries.
+          final retry = await SingleInstanceGuard.tryAcquire(lockFile);
+          expect(retry, isNotNull);
+          await retry!.release();
+        },
+      );
+
+      test(
+        'treats os error $code during lock as contention and closes handle',
+        () async {
+          final failing = _StubRandomAccessFile(lockErrorCode: code);
+          final result = await SingleInstanceGuard.tryAcquireForTest(
+            lockFile,
+            openFile: (_, _) async => failing,
+          );
+          expect(result, isNull);
+          expect(failing.closed, isTrue);
+          final retry = await SingleInstanceGuard.tryAcquire(lockFile);
+          expect(retry, isNotNull);
+          await retry!.release();
+        },
+      );
+    }
+
+    test(
+      'propagates non-contention os errors and closes the opened handle',
+      () async {
+        await expectLater(
+          SingleInstanceGuard.tryAcquireForTest(
+            lockFile,
+            openFile: (file, mode) => Future.error(
+              FileSystemException(
+                'disk full',
+                file.path,
+                const OSError('disk', 28),
+              ),
+            ),
+          ),
+          throwsA(
+            isA<FileSystemException>().having(
+              (e) => e.osError?.errorCode,
+              'errorCode',
+              28,
+            ),
+          ),
+        );
+
+        final failing = _StubRandomAccessFile(lockErrorCode: 28);
+        await expectLater(
+          SingleInstanceGuard.tryAcquireForTest(
+            lockFile,
+            openFile: (_, _) async => failing,
+          ),
+          throwsA(
+            isA<FileSystemException>().having(
+              (e) => e.osError?.errorCode,
+              'errorCode',
+              28,
+            ),
+          ),
+        );
+        expect(failing.closed, isTrue);
+
+        final retry = await SingleInstanceGuard.tryAcquire(lockFile);
+        expect(retry, isNotNull);
+        await retry!.release();
+      },
+    );
+
+    test('isFileLockContentionError matches POSIX and Win32 lock codes', () {
+      for (final code in [11, 13, 32, 33, 35, 1224]) {
+        expect(
+          isFileLockContentionError(
+            FileSystemException(
+              'locked',
+              lockFile.path,
+              OSError('locked', code),
+            ),
+          ),
+          isTrue,
+        );
+      }
+      for (final code in [2, 5, 28, 1314]) {
+        expect(
+          isFileLockContentionError(
+            FileSystemException('other', lockFile.path, OSError('other', code)),
+          ),
+          isFalse,
+        );
+      }
+    });
   });
+}
+
+class _StubRandomAccessFile implements RandomAccessFile {
+  _StubRandomAccessFile({required this.lockErrorCode});
+
+  final int lockErrorCode;
+  bool closed = false;
+
+  @override
+  Future<RandomAccessFile> lock([
+    FileLock mode = FileLock.exclusive,
+    int start = 0,
+    int end = -1,
+  ]) async {
+    throw FileSystemException(
+      'lock failed',
+      path,
+      OSError('lock failed', lockErrorCode),
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    closed = true;
+  }
+
+  @override
+  String get path => 'client.instance.lock';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

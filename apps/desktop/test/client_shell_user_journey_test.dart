@@ -322,7 +322,7 @@ final class _UiAgentService extends AgentService {
 
   @override
   Future<Map<String, dynamic>> runCli(List<String> args) async {
-    if (args.length >= 2 && args[0] == 'devices' && args[1] == 'status') {
+    if (args.length >= 2 && args[0] == 'network' && args[1] == 'status') {
       return const {
         'ok': true,
         'enrolled': false,
@@ -368,6 +368,10 @@ final class _JourneyPreferencesRepository
   @override
   Future<PresentationPreferences> setLoadingEffect(String id) async =>
       _preferences = _preferences.copyWith(loadingEffectId: id);
+
+  @override
+  Future<PresentationPreferences> setWallpaper(String id) async =>
+      _preferences = _preferences.copyWith(wallpaperId: id);
 
   @override
   Future<PresentationPreferences> setAppearancePreset(String id) async =>

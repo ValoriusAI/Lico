@@ -1,4 +1,6 @@
 import 'dart:io';
+
+import 'support/native_launch.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/platform/native_client/agent_service.dart';
 
@@ -10,7 +12,8 @@ void main() {
     setUp(() {
       capturedArgs = [];
       service = AgentService(
-        runCliExecutable: (executable, args, env) async {
+        runCliExecutable: (executable, launch, env) async {
+          final args = nativeCommand(launch);
           capturedArgs = args;
           // Return a dummy successful JSON response to satisfy the JSON decoder
           if (args.contains('list')) {
@@ -29,34 +32,63 @@ void main() {
     test('requestPairing uses agents pair prefix', () async {
       await service.requestPairing(agent: 'codex', target: 'codex');
       expect(capturedArgs, [
-        'agents',
+        'targets',
         'pair',
         'request',
         '--agent',
         'codex',
         '--target',
         'codex',
+        '--json',
       ]);
     });
 
     test('approvePairing uses agents pair prefix', () async {
       await service.approvePairing(agent: 'codex');
-      expect(capturedArgs, ['agents', 'pair', 'approve', '--agent', 'codex']);
+      expect(capturedArgs, [
+        'targets',
+        'pair',
+        'approve',
+        '--agent',
+        'codex',
+        '--json',
+      ]);
     });
 
     test('revokePairing uses agents pair prefix', () async {
       await service.revokePairing(agent: 'codex');
-      expect(capturedArgs, ['agents', 'pair', 'revoke', '--agent', 'codex']);
+      expect(capturedArgs, [
+        'targets',
+        'pair',
+        'revoke',
+        '--agent',
+        'codex',
+        '--json',
+      ]);
     });
 
     test('listPairings uses agents pair prefix', () async {
       await service.listPairings(agent: 'codex');
-      expect(capturedArgs, ['agents', 'pair', 'list', '--agent', 'codex']);
+      expect(capturedArgs, [
+        'targets',
+        'pair',
+        'list',
+        '--agent',
+        'codex',
+        '--json',
+      ]);
     });
 
     test('listSkills keeps skill list prefix', () async {
       await service.listSkills(agent: 'codex');
-      expect(capturedArgs, ['skill', 'list', '--agent', 'codex']);
+      expect(capturedArgs, [
+        'targets',
+        'skills',
+        'list',
+        '--agent',
+        'codex',
+        '--json',
+      ]);
     });
   });
 }

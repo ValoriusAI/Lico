@@ -1,6 +1,10 @@
+import 'dart:collection';
+
 import 'package:riverpod/riverpod.dart';
 
+import 'package:licoup/src/contracts/prism_approval.dart';
 import 'package:licoup/src/contracts/prism_tree.dart';
+import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
 
 typedef PrismTreeKey = ({String conversationId, String runId});
 
@@ -31,25 +35,58 @@ final class PrismTreeViewState {
     required this.coverage,
     required this.revision,
     required this.nextCursor,
+    this.runState,
+    this.pendingApprovals = const <PrismApprovalRequest>[],
+    this.approvalDecisions = const <PrismApprovalDecision>[],
     this.loadingMore = false,
     this.loadMoreFailure = '',
   });
 
-  factory PrismTreeViewState.fromPage(PrismTreePage page) => PrismTreeViewState(
-    nodes: List<PrismNode>.unmodifiable(page.nodes),
-    rollup: page.rollup,
-    coverage: page.coverage,
-    revision: page.revision,
-    nextCursor: page.nextCursor,
-    loadingMore: false,
-    loadMoreFailure: '',
-  );
+  factory PrismTreeViewState.fromPage(PrismTreePage page) {
+    final frozen = UnmodifiableListView<PrismNode>(
+      List<PrismNode>.of(page.nodes, growable: false),
+    );
+    final details = <String, PrismNodeDetail>{};
+    for (final node in page.nodes) {
+      final detail = prismNodeDetailFor(page.nodes, node.id);
+      if (detail != null) {
+        details[node.id] = detail;
+      }
+    }
+    attachPrismPlaintextMetadata(
+      frozen,
+      detailsById: details,
+      records: prismPlaintextRecordsFor(page.nodes),
+    );
+    attachPrismRunStatusMetadata(
+      frozen,
+      runState: page.runState,
+      agentId: page.agentId,
+      pendingApprovals: page.pendingApprovals,
+      approvalDecisions: page.approvalDecisions,
+    );
+    return PrismTreeViewState(
+      nodes: frozen,
+      rollup: page.rollup,
+      coverage: page.coverage,
+      revision: page.revision,
+      nextCursor: page.nextCursor,
+      runState: page.runState,
+      pendingApprovals: page.pendingApprovals,
+      approvalDecisions: page.approvalDecisions,
+      loadingMore: false,
+      loadMoreFailure: '',
+    );
+  }
 
   final List<PrismNode> nodes;
   final PrismUsage? rollup;
   final String coverage;
   final String revision;
   final String? nextCursor;
+  final String? runState;
+  final List<PrismApprovalRequest> pendingApprovals;
+  final List<PrismApprovalDecision> approvalDecisions;
   final bool loadingMore;
   final String loadMoreFailure;
 
@@ -61,6 +98,9 @@ final class PrismTreeViewState {
     coverage: coverage,
     revision: revision,
     nextCursor: nextCursor,
+    runState: runState,
+    pendingApprovals: pendingApprovals,
+    approvalDecisions: approvalDecisions,
     loadingMore: true,
     loadMoreFailure: '',
   );
@@ -71,6 +111,9 @@ final class PrismTreeViewState {
     coverage: coverage,
     revision: revision,
     nextCursor: nextCursor,
+    runState: runState,
+    pendingApprovals: pendingApprovals,
+    approvalDecisions: approvalDecisions,
     loadingMore: false,
     loadMoreFailure: code,
   );
@@ -81,12 +124,58 @@ final class PrismTreeViewState {
     for (final node in page.nodes) {
       if (seen.add(node.id)) merged.add(node);
     }
+    final frozen = UnmodifiableListView<PrismNode>(
+      List<PrismNode>.of(merged, growable: false),
+    );
+    final details = <String, PrismNodeDetail>{};
+    for (final node in nodes) {
+      final detail = prismNodeDetailFor(nodes, node.id);
+      if (detail != null) {
+        details[node.id] = detail;
+      }
+    }
+    for (final node in page.nodes) {
+      final detail = prismNodeDetailFor(page.nodes, node.id);
+      if (detail != null) {
+        details[node.id] = detail;
+      }
+    }
+    final existingRecords = prismPlaintextRecordsFor(nodes);
+    final nextRecords = existingRecords.isNotEmpty
+        ? existingRecords
+        : prismPlaintextRecordsFor(page.nodes);
+    final nextApprovals = page.pendingApprovals.isNotEmpty
+        ? page.pendingApprovals
+        : pendingApprovals;
+    final nextDecisions = List<PrismApprovalDecision>.unmodifiable([
+      ...approvalDecisions,
+      for (final decision in page.approvalDecisions)
+        if (!approvalDecisions.contains(decision)) decision,
+    ]);
+    final nextRunState = page.runState ?? runState;
+    attachPrismPlaintextMetadata(
+      frozen,
+      detailsById: details,
+      records: nextRecords,
+    );
+    attachPrismRunStatusMetadata(
+      frozen,
+      runState: nextRunState,
+      agentId: page.agentId.isNotEmpty
+          ? page.agentId
+          : prismRunAgentIdFor(nodes),
+      pendingApprovals: nextApprovals,
+      approvalDecisions: nextDecisions,
+    );
     return PrismTreeViewState(
-      nodes: List<PrismNode>.unmodifiable(merged),
+      nodes: frozen,
       rollup: page.rollup,
       coverage: page.coverage,
       revision: page.revision,
       nextCursor: page.nextCursor,
+      runState: nextRunState,
+      pendingApprovals: nextApprovals,
+      approvalDecisions: nextDecisions,
       loadingMore: false,
       loadMoreFailure: '',
     );
@@ -109,6 +198,22 @@ final class PrismTreeNotifier extends AsyncNotifier<PrismTreeViewState> {
   final PrismTreeKey key;
   int _generation = 0;
 
+  void _reconcilePageStatus(PrismTreePage page) {
+    if (key.conversationId.trim().isEmpty ||
+        (page.pendingApprovals.isEmpty && page.approvalDecisions.isEmpty)) {
+      return;
+    }
+    ref
+        .read(prismRoomRunsProvider(key.conversationId).notifier)
+        .reconcileRunStatus(
+          runId: key.runId,
+          agentId: page.agentId,
+          runState: page.runState,
+          pendingApprovals: page.pendingApprovals,
+          approvalDecisions: page.approvalDecisions,
+        );
+  }
+
   @override
   Future<PrismTreeViewState> build() async {
     final reader = ref.watch(prismTreeReaderProvider);
@@ -117,6 +222,7 @@ final class PrismTreeNotifier extends AsyncNotifier<PrismTreeViewState> {
     if (!ref.mounted || generation != _generation) {
       throw const _StalePrismTreeLoad();
     }
+    _reconcilePageStatus(page);
     return PrismTreeViewState.fromPage(page);
   }
 
@@ -130,6 +236,7 @@ final class PrismTreeNotifier extends AsyncNotifier<PrismTreeViewState> {
       final reader = ref.read(prismTreeReaderProvider);
       final page = await reader(key.conversationId, key.runId, cursor: cursor);
       if (!ref.mounted || generation != _generation) return;
+      _reconcilePageStatus(page);
       final latest = state.value;
       if (latest == null) return;
       if (page.revision != latest.revision &&

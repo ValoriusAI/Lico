@@ -5,13 +5,16 @@ import {
   existsSync,
   mkdirSync,
   rmSync,
-  statSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
+
+import {
+  canCreateSymlink,
+  canCreateWindowsJunction,
+  createDesktopPluginJunctions,
+} from "../../ensure-windows-plugin-junctions.mjs";
 
 import { withClientToolchainEnv } from "../../../../../tools/scripts/client-toolchain-env.mjs";
 import {
@@ -56,6 +59,17 @@ export function buildFlutterApp(options) {
     pubCache: pubCacheRoot,
   });
   runFlutterPubGet(stagedRoot, flutterEnv, options);
+  if (
+    options.platform === "windows" &&
+    !canCreateSymlink() &&
+    canUseWindowsJunctionPluginFallback(options)
+  ) {
+    try {
+      createDesktopPluginJunctions(stagedRoot, { platforms: ["windows"] });
+    } catch (junctionError) {
+      packageFailure(junctionError?.code || "flutter_plugin_junction_failed");
+    }
+  }
   if (options.platform === "macos" && options.mode === "release") {
     // Let Flutter resolve the generated registrant as a package URI, not a staging file URL.
     const file = path.join(stagedRoot, ".dart_tool", "package_config.json");
@@ -201,16 +215,17 @@ export function runnableClientRoot(options) {
 
 function cleanStaleFlutterBuildArtifacts(options) {
   if (options.platform !== "macos") return;
-  const appDir = path.join(
+  const productsDir = path.join(
     flutterBuildProjectRoot(options),
     "build",
     "macos",
     "Build",
     "Products",
     modeDirectoryName(options.mode),
-    "licoup.app",
   );
-  rmSync(appDir, { recursive: true, force: true });
+  for (const appName of [packageClientRuntime.appName, "LicoUp.app", "licoup.app"]) {
+    rmSync(path.join(productsDir, appName), { recursive: true, force: true });
+  }
 }
 
 function runFlutterPubGet(projectRoot, flutterEnv, options) {
@@ -224,7 +239,11 @@ function runFlutterPubGet(projectRoot, flutterEnv, options) {
     });
   } catch (error) {
     if (!canUseWindowsJunctionPluginFallback(options)) throw error;
-    createDesktopPluginJunctions(projectRoot);
+    try {
+      createDesktopPluginJunctions(projectRoot);
+    } catch (junctionError) {
+      packageFailure(junctionError?.code || "flutter_plugin_junction_failed");
+    }
     runFlutterProcess(args, {
       cwd: projectRoot,
       env: flutterEnv,
@@ -234,71 +253,10 @@ function runFlutterPubGet(projectRoot, flutterEnv, options) {
   }
 }
 
-function createDesktopPluginJunctions(projectRoot) {
-  const dependenciesPath = path.join(
-    projectRoot,
-    ".flutter-plugins-dependencies",
-  );
-  if (!existsSync(dependenciesPath)) {
-    packageFailure("flutter_plugin_metadata_missing");
-  }
-  const dependencies = readPackageJson(dependenciesPath);
-  for (const platform of ["windows", "linux"]) {
-    const platformRoot = path.join(projectRoot, platform);
-    const plugins = dependencies.plugins?.[platform] || [];
-    if (!existsSync(platformRoot) || plugins.length === 0) continue;
-    const linkRoot = path.join(
-      projectRoot,
-      platform,
-      "flutter",
-      "ephemeral",
-      ".plugin_symlinks",
-    );
-    mkdirSync(linkRoot, { recursive: true });
-    for (const plugin of plugins) {
-      if (!plugin?.name || !plugin?.path) continue;
-      const target = path.resolve(plugin.path);
-      if (!existsSync(target) || !statSync(target).isDirectory()) {
-        packageFailure("flutter_plugin_source_missing");
-      }
-      const link = path.join(linkRoot, plugin.name);
-      if (!existsSync(link)) symlinkSync(target, link, "junction");
-    }
-  }
-}
-
 function canUseWindowsJunctionPluginFallback(options) {
   return (
     process.platform === "win32" &&
     options.platform === "windows" &&
     canCreateWindowsJunction()
   );
-}
-
-function canCreateSymlink() {
-  return probeLink("file");
-}
-
-function canCreateWindowsJunction() {
-  return process.platform === "win32" && probeLink("junction");
-}
-
-function probeLink(kind) {
-  const root = path.join(
-    os.tmpdir(),
-    `licoup-link-probe-${process.pid}-${Date.now()}`,
-  );
-  const target = path.join(root, kind === "junction" ? "target" : "target.txt");
-  const link = path.join(root, kind === "junction" ? "link" : "link.txt");
-  try {
-    mkdirSync(root, { recursive: true });
-    if (kind === "junction") mkdirSync(target, { recursive: true });
-    else writeFileSync(target, "ok\n", "utf8");
-    symlinkSync(target, link, kind === "junction" ? "junction" : undefined);
-    return true;
-  } catch {
-    return false;
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
 }

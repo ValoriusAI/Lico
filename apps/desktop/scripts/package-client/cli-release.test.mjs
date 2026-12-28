@@ -24,8 +24,8 @@ const windows = "x86_64-pc-windows-msvc";
 const now = Date.parse("2030-01-01T00:00:00Z");
 const manifestName = "licoup-update-manifest.json";
 const nameFor = (target) => `licoup-${version}-${target}.tar.gz`;
-const api = `https://api.github.com/repos/LicoLand/LicoUp-CLI/releases/tags/v${version}`;
-const downloadBase = `https://github.com/LicoLand/LicoUp-CLI/releases/download/v${version}/`;
+const api = `https://api.github.com/repos/LicoLand/Lico-CLI/releases/tags/v${version}`;
+const downloadBase = `https://github.com/LicoLand/Lico-CLI/releases/download/v${version}/`;
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const defaultKeyIds = ["offline-root-fixture", "online-channel-stable-fixture"];
 
@@ -39,7 +39,15 @@ function tarMember(name, value) {
   return record;
 }
 
-function fixture(t, { shipped = [mac], contract = {}, keyIds = defaultKeyIds } = {}) {
+function fixture(
+  t,
+  {
+    shipped = [mac],
+    contract = {},
+    keyIds = defaultKeyIds,
+    binaryMembers = (targetId) => [targetId === windows ? "lico.exe" : "lico"],
+  } = {},
+) {
   const keys = keyIds.map((keyId) => ({ keyId, ...generateKeyPairSync("ed25519") }));
   const repositoryRoot = mkdtempSync(path.join(os.tmpdir(), "cli-release-test-"));
   t.after(() => rmSync(repositoryRoot, { force: true, recursive: true }));
@@ -67,7 +75,7 @@ function fixture(t, { shipped = [mac], contract = {}, keyIds = defaultKeyIds } =
     const fileName = nameFor(targetId);
     const archive = gzipSync(
       Buffer.concat([
-        tarMember(targetId === windows ? "licoup.exe" : "licoup", "archive member bytes"),
+        ...binaryMembers(targetId).map((memberName) => tarMember(memberName, "archive member bytes")),
         tarMember("contract.json", JSON.stringify({ cliVersion: version, target: targetId, ...contract })),
         Buffer.alloc(1024),
       ]),
@@ -148,7 +156,7 @@ test("stages only the selected signed target for the exact Desktop version", asy
     source: "signed-release",
     sha256: digest(f.assets.get(name)),
     digestVerified: true,
-    members: ["licoup"],
+    members: ["lico"],
   });
   assert.deepEqual(f.requests, [
     api,
@@ -156,7 +164,7 @@ test("stages only the selected signed target for the exact Desktop version", asy
     downloadBase + name + ".sha256",
     downloadBase + name,
   ]);
-  assert.deepEqual(readdirSync(f.options.stagingDirectory).sort(), ["contract.json", "licoup.exe"]);
+  assert.deepEqual(readdirSync(f.options.stagingDirectory).sort(), ["contract.json", "lico.exe"]);
   f.assertInputsUnchanged();
 });
 
@@ -411,7 +419,7 @@ test("debug archives skip network trust but must match the Desktop version and p
         source: "local-archive",
         sha256: null,
         digestVerified: false,
-        members: ["licoup"],
+        members: ["lico"],
       });
     }
     assert.deepEqual(f.requests, []);
@@ -423,8 +431,10 @@ test("rejects release and profile overrides before a download or file write", as
   for (const key of [
     "LICO_CLI_RELEASE_ARCHIVE",
     "LICO_CLI_ARTIFACTS_DIR",
+    "LICO_CLI_BIN",
     "LICOUP_CLI_BIN",
     "LICO_CLIENT_PATH",
+    "LICO_CLI_REPO",
     "LICOUP_CLI_REPO",
   ]) {
     for (const mode of ["release", "profile"]) {
@@ -442,7 +452,7 @@ test("rejects release and profile overrides before a download or file write", as
 test("native packaging awaits verified staging before inspecting sidecars and propagates failures", async (t) => {
   const f = fixture(t);
   const stage = () =>
-    stageNativeSidecars([{ cargoBin: "licoup" }], f.options, {
+    stageNativeSidecars([{ cargoBin: "lico" }], f.options, {
       environment: {},
       stage: (options) =>
         stageCliRelease({ ...f.options, ...options, stagingDirectory: f.options.stagingDirectory }),
@@ -452,4 +462,41 @@ test("native packaging awaits verified staging before inspecting sidecars and pr
   assert.equal(result.sha256, digest(f.assets.get(nameFor(mac))));
   f.publish(() => []);
   await assert.rejects(stage(), /cli_release_signature_invalid/u);
+});
+
+test("stages signed lico, legacy licoup, and lico.exe archives and rejects missing or ambiguous binaries", async (t) => {
+  const f = fixture(t, {
+    shipped: [mac, windows],
+    binaryMembers: (targetId) => [targetId === windows ? "lico.exe" : "lico"],
+  });
+  const macResult = await stageCliRelease(f.options);
+  assert.equal(macResult.sha256, digest(f.assets.get(nameFor(mac))));
+  assert.deepEqual(readdirSync(f.options.stagingDirectory).sort(), ["contract.json", "lico"]);
+  assert.equal(readFileSync(path.join(f.options.stagingDirectory, "lico"), "utf8"), "archive member bytes");
+
+  const legacyMac = fixture(t, {
+    shipped: [mac],
+    binaryMembers: () => ["licoup"],
+  });
+  await stageCliRelease(legacyMac.options);
+  assert.deepEqual(readdirSync(legacyMac.options.stagingDirectory).sort(), ["contract.json", "lico"]);
+
+  const winStageDir = path.join(f.options.repositoryRoot, "build", "stage-win");
+  const { platform, arch } = cliReleaseRuntimeTargetDescriptor("windows-x64");
+  const winResult = await stageCliRelease({
+    ...f.options,
+    platform,
+    hostArch: arch,
+    stagingDirectory: winStageDir,
+  });
+  assert.equal(winResult.sha256, digest(f.assets.get(nameFor(windows))));
+  assert.deepEqual(readdirSync(winStageDir).sort(), ["contract.json", "lico.exe"]);
+
+  const missing = fixture(t, { binaryMembers: () => [] });
+  await assert.rejects(stageCliRelease(missing.options), /cli_release_archive_member_missing/u);
+  assert.equal(existsSync(missing.options.stagingDirectory), false);
+
+  const ambiguous = fixture(t, { binaryMembers: () => ["lico", "licoup"] });
+  await assert.rejects(stageCliRelease(ambiguous.options), /cli_release_archive_invalid/u);
+  assert.equal(existsSync(ambiguous.options.stagingDirectory), false);
 });

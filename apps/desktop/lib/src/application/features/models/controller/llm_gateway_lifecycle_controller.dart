@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:licoup/src/application/state/application_signal.dart';
 
@@ -22,30 +24,64 @@ final class LlmGatewayLifecycleController extends ApplicationStateOwner {
   LlmGatewayLifecycleController({
     required AgentCommandRunner agentService,
     required Future<Map<String, Object?>> Function() readSettings,
-    Duration monitorInterval = const Duration(seconds: 5),
+    Duration monitorInterval = const Duration(seconds: 30),
     Duration recoveryRetryDelay = const Duration(milliseconds: 500),
     LlmGatewayDiagnosticSink diagnosticSink =
         const NoopLlmGatewayDiagnosticSink(),
+    Future<bool> Function(int port)? healthProbe,
   }) : _agentService = agentService,
        _readSettings = readSettings,
        _monitorInterval = monitorInterval,
        _recoveryRetryDelay = recoveryRetryDelay,
-       _diagnosticSink = diagnosticSink;
+       _diagnosticSink = diagnosticSink,
+       _healthProbe = healthProbe;
 
   static const int maxRecoveryAttempts = 3;
   static final RegExp _stableErrorCode = RegExp(r'^[a-z][a-z0-9_-]{0,63}$');
+
+  /// Lightweight direct loopback HTTP health check (`GET /health`) that
+  /// verifies the running LLM Gateway in-process without spawning `lico`.
+  static Future<bool> defaultLoopbackHealthProbe(int port) async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 2)
+      ..idleTimeout = const Duration(seconds: 2);
+    try {
+      final request = await client
+          .getUrl(Uri.parse('http://127.0.0.1:$port/health'))
+          .timeout(const Duration(seconds: 2));
+      request.headers.set(HttpHeaders.connectionHeader, 'close');
+      final response = await request.close().timeout(
+        const Duration(seconds: 2),
+      );
+      if (response.statusCode != HttpStatus.ok) {
+        await response.drain<void>();
+        return false;
+      }
+      final body = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 2));
+      return body.contains('licoup-llm-gateway');
+    } on Object {
+      return false;
+    } finally {
+      client.close(force: true);
+    }
+  }
 
   final AgentCommandRunner _agentService;
   final Future<Map<String, Object?>> Function() _readSettings;
   final Duration _monitorInterval;
   final Duration _recoveryRetryDelay;
   final LlmGatewayDiagnosticSink _diagnosticSink;
+  final Future<bool> Function(int port)? _healthProbe;
 
   Timer? _monitor;
   Future<void>? _pollFuture;
   Future<void>? _recoveryFuture;
   bool _disposed = false;
   bool _initialized = false;
+  bool _lifecyclePaused = false;
   bool _busy = false;
   bool _recovering = false;
   bool _expectedRunning = false;
@@ -171,8 +207,40 @@ final class LlmGatewayLifecycleController extends ApplicationStateOwner {
     return poll;
   }
 
+  /// Pauses periodic monitoring while the desktop window is hidden/backgrounded
+  /// and resumes it when the window returns to the foreground.
+  void setLifecyclePaused(bool paused) {
+    if (_disposed || _lifecyclePaused == paused) return;
+    _lifecyclePaused = paused;
+    if (paused) {
+      _monitor?.cancel();
+      _monitor = null;
+    } else if (_initialized) {
+      _startMonitor();
+    }
+  }
+
   Future<void> _pollOnce() async {
     if (_disposed || _busy || !_initialized) return;
+    // Fast in-process loopback check when healthy: 0 `lico` subprocess spawns
+    // while the gateway stays up. Falls back to `lico gateway llm status` only
+    // when the direct probe fails or when no probe is configured (e.g. tests).
+    final probe = _healthProbe;
+    if (probe != null &&
+        _expectedRunning &&
+        _state == LlmGatewayRuntimeState.running) {
+      final healthy = await probe(
+        _port,
+      ).timeout(const Duration(seconds: 3), onTimeout: () => false);
+      if (_disposed || _busy) return;
+      if (healthy) {
+        _consecutiveMonitorFailures = 0;
+        if (_notice == LlmGatewayNoticeKind.recoveryFailed) {
+          _clearRecoveryProjection();
+        }
+        return;
+      }
+    }
     try {
       final report = await _runService('status');
       _consecutiveMonitorFailures = 0;
@@ -281,7 +349,7 @@ final class LlmGatewayLifecycleController extends ApplicationStateOwner {
   Future<Map<String, dynamic>> _runService(String operation) {
     return _agentService.runCli([
       'gateway',
-      'service',
+      'llm',
       operation,
       '--port',
       '$_port',
@@ -365,7 +433,10 @@ final class LlmGatewayLifecycleController extends ApplicationStateOwner {
   }
 
   void _startMonitor() {
-    if (_disposed || _monitor != null || _monitorInterval <= Duration.zero) {
+    if (_disposed ||
+        _lifecyclePaused ||
+        _monitor != null ||
+        _monitorInterval <= Duration.zero) {
       return;
     }
     _monitor = Timer.periodic(_monitorInterval, (_) => unawaited(pollNow()));

@@ -8,7 +8,8 @@ artifact names, and update authority live in
 
 Templates are intentionally separated by ecosystem:
 
-- `windows/msix/` owns direct MSIX identity and AppInstaller metadata.
+- `windows/installer/` owns the zero-UAC Per-User Windows Setup (`Lico-windows-x64-setup.exe`) and uninstaller stub for the direct channel.
+- `windows/msix/` owns Microsoft Store MSIX identity metadata (`windows-store-x64`).
 - `linux/deb/` owns Debian-family DEB metadata for the APT channel.
 - `linux/rpm/` owns RPM-family spec metadata for RPM repositories.
 - `linux/pacman/` owns Arch Linux x64 Pacman metadata.

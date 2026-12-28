@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+import 'support/native_launch.dart';
 import 'dart:typed_data';
 
 import 'package:licoup/src/platform/native_client/agent_service.dart';
@@ -176,7 +178,7 @@ fi
       fail('expected the private runtime request to fail');
     } catch (error) {
       final message = error.toString();
-      expect(message, contains('licoup executable could not be started'));
+      expect(message, contains('lico executable could not be started'));
       expect(message, isNot(contains(svPrivatePathCanary)));
       expect(message, isNot(contains(svPrivateProcessDetailCanary)));
       expect(message, isNot(contains(svPrivateRequestCanary)));
@@ -262,7 +264,8 @@ exec sleep 5
     final captured = <List<String>>[];
     final agentService = AgentService(
       resolveCliBinary: () async => File('/synthetic/licoup'),
-      runCliExecutable: (executable, args, env) {
+      runCliExecutable: (executable, launch, env) {
+        final args = nativeCommand(launch);
         captured.add(List<String>.from(args));
         return Future.value(ProcessResult(0, 0, '{"ok":true}', ''));
       },
@@ -286,6 +289,7 @@ exec sleep 5
       'test-binary-codex',
       '--history-root',
       '/archives/codex',
+      '--json',
     ]);
   });
 
@@ -304,7 +308,7 @@ exec sleep 5
             .having(
               (e) => e.toString(),
               'message',
-              contains('licoup command failed'),
+              contains('lico command failed'),
             )
             .having(
               (e) => e.toString(),
@@ -321,7 +325,8 @@ exec sleep 5
       final captured = <List<String>>[];
       final agentService = AgentService(
         resolveCliBinary: () async => File('/synthetic/licoup'),
-        runCliExecutable: (executable, args, env) {
+        runCliExecutable: (executable, launch, env) {
+          final args = nativeCommand(launch);
           captured.add(List<String>.from(args));
           return Future.value(
             ProcessResult(
@@ -346,20 +351,56 @@ exec sleep 5
       await agentService.approvePairing(agent: 'codex');
       await agentService.revokePairing(agent: 'codex');
       await agentService.listSkills(agent: 'codex');
-      expect(captured[0], ['snapshots', 'list', '--target', 'codex']);
-      expect(captured[1], ['agents', 'pair', 'list', '--agent', 'codex']);
+      expect(captured[0], [
+        'system',
+        'snapshots',
+        'list',
+        '--target',
+        'codex',
+        '--json',
+      ]);
+      expect(captured[1], [
+        'targets',
+        'pair',
+        'list',
+        '--agent',
+        'codex',
+        '--json',
+      ]);
       expect(captured[2], [
-        'agents',
+        'targets',
         'pair',
         'request',
         '--agent',
         'codex',
         '--target',
         'manual',
+        '--json',
       ]);
-      expect(captured[3], ['agents', 'pair', 'approve', '--agent', 'codex']);
-      expect(captured[4], ['agents', 'pair', 'revoke', '--agent', 'codex']);
-      expect(captured[5], ['skill', 'list', '--agent', 'codex']);
+      expect(captured[3], [
+        'targets',
+        'pair',
+        'approve',
+        '--agent',
+        'codex',
+        '--json',
+      ]);
+      expect(captured[4], [
+        'targets',
+        'pair',
+        'revoke',
+        '--agent',
+        'codex',
+        '--json',
+      ]);
+      expect(captured[5], [
+        'targets',
+        'skills',
+        'list',
+        '--agent',
+        'codex',
+        '--json',
+      ]);
     },
   );
 
@@ -565,6 +606,9 @@ fi
     final cli = File('${tempDir.path}/licoup');
     final marker = File('${tempDir.path}/rpc-events.log');
     await _writeExecutable(cli, r'''#!/bin/sh
+case "$*" in
+  *"rpc conversation-endpoint"*) exit 1 ;;
+esac
 dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 marker="$dir/rpc-events.log"
 printf 'started\n' >> "$marker"

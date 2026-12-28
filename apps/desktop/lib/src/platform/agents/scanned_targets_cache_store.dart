@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/contracts/target_management.dart';
 import 'package:licoup/src/platform/storage/client_json_document_store.dart';
@@ -63,6 +65,20 @@ class PlatformScannedTargetsCacheStore implements ScannedTargetsCacheStore {
                 .where((action) => action != 'runtime.message.send')
                 .toList(growable: false);
       }
+      if (!candidateJson.containsKey('modelCatalog') &&
+          candidateJson['modelCatalogSummary'] is Map) {
+        final summary = Map<String, dynamic>.from(
+          candidateJson['modelCatalogSummary'] as Map,
+        );
+        candidateJson['modelCatalog'] = <String, dynamic>{
+          if (summary['status'] != null) 'status': summary['status'],
+          if (summary['defaultModel'] != null)
+            'defaultModel': summary['defaultModel'],
+          if (summary['sources'] is List) 'sources': summary['sources'],
+          if (summary['modelCount'] is int) 'modelCount': summary['modelCount'],
+          if (summary['revision'] is String) 'revision': summary['revision'],
+        };
+      }
       final candidate = TargetCandidate.fromJson(candidateJson);
       final id = candidate.target.trim();
       if (id.isEmpty || !candidate.visibleInClient || !seen.add(id)) {
@@ -85,12 +101,51 @@ class PlatformScannedTargetsCacheStore implements ScannedTargetsCacheStore {
           !seen.add(id)) {
         continue;
       }
-      candidates.add(target.toJson());
+      final serialized = Map<String, dynamic>.from(target.toJson());
+      final catalog = serialized.remove('modelCatalog');
+      if (catalog is Map && catalog.isNotEmpty) {
+        serialized['modelCatalogSummary'] = _summarizeModelCatalog(
+          Map<String, dynamic>.from(catalog),
+        );
+      }
+      candidates.add(serialized);
     }
     return _jsonStore.write(portableData, _fileName, {
       'schemaVersion': 2,
       'savedAt': DateTime.now().toUtc().toIso8601String(),
       'candidates': candidates,
     }, lock: true);
+  }
+
+  static Map<String, dynamic> _summarizeModelCatalog(
+    Map<String, dynamic> catalog,
+  ) {
+    final models = catalog['models'];
+    final modelCount = models is List
+        ? models.length
+        : (catalog['modelCount'] is int ? catalog['modelCount'] as int : 0);
+    final revision = catalog['revision'] is String
+        ? catalog['revision'] as String
+        : _fnv1a64Hex(utf8.encode(jsonEncode(catalog)));
+    return <String, dynamic>{
+      'status': catalog['status'] ?? (modelCount > 0 ? 'available' : 'empty'),
+      'modelCount': modelCount,
+      if (catalog['defaultModel'] is String &&
+          (catalog['defaultModel'] as String).isNotEmpty)
+        'defaultModel': catalog['defaultModel'],
+      if (catalog['sources'] is List) 'sources': catalog['sources'],
+      'revision': revision,
+    };
+  }
+
+  static String _fnv1a64Hex(List<int> bytes) {
+    // 64-bit FNV-1a using two 32-bit halves? Dart VM integers are 64-bit
+    // signed two's complement, which handles wrapping XOR/multiply natively.
+    var hash = 0xcbf29ce484222325;
+    for (final byte in bytes) {
+      hash ^= byte & 0xff;
+      hash = (hash * 0x100000001b3) & 0xffffffffffffffff;
+    }
+    return hash.toUnsigned(64).toRadixString(16).padLeft(16, '0');
   }
 }

@@ -16,12 +16,16 @@ import 'package:licoup/src/platform/native_client/agent_service_stdio_rpc.dart';
 import 'package:licoup/src/platform/native_client/stream_observation.dart';
 import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 import 'package:licoup/src/platform/native_client/data_home_executor.dart';
+import 'package:licoup/src/platform/native_client/native_blind_room_actions.dart';
 import 'package:licoup/src/platform/native_client/native_catalog_actions.dart';
 import 'package:licoup/src/platform/native_client/native_cli_runtime_context.dart';
 import 'package:licoup/src/platform/native_client/native_command_router.dart';
 import 'package:licoup/src/platform/native_client/native_conversation_port.dart';
+import 'package:licoup/src/platform/native_client/native_marketplace_actions.dart';
 import 'package:licoup/src/platform/native_client/native_mcp_actions.dart';
+import 'package:licoup/src/platform/native_client/native_meshrix_plugin_actions.dart';
 import 'package:licoup/src/platform/native_client/native_one_shot_command_executor.dart';
+import 'package:licoup/src/platform/native_client/native_orditela_actions.dart';
 import 'package:licoup/src/platform/native_client/native_state_actions.dart';
 import 'package:licoup/src/platform/native_client/native_work_control_gateway.dart';
 import 'package:licoup/src/platform/storage/portable_data_root.dart';
@@ -148,8 +152,16 @@ class AgentService
           privateRunner: _processIo,
         );
     _mcpActions = NativeMcpActions(privateRunner: _processIo);
+    _marketplaceActions = NativeMarketplaceActions(
+      commandExecutor: commandExecutor,
+    );
     _catalogActions = NativeCatalogActions(stdioRpcTransport: rpcTransport);
     _stateActions = NativeStateActions(stdioRpcTransport: rpcTransport);
+    _blindRoomActions = NativeBlindRoomActions(stdioRpcTransport: rpcTransport);
+    _orditelaActions = NativeOrditelaActions(stdioRpcTransport: rpcTransport);
+    _meshrixPluginActions = NativeMeshrixPluginActions(
+      stdioRpcTransport: rpcTransport,
+    );
   }
 
   late final NativeCommandExecutor _commandExecutor;
@@ -161,8 +173,29 @@ class AgentService
   late final AgentCommandRunner _processIo;
   late final NativeCommandActions _commandActions;
   late final NativeMcpActions _mcpActions;
+  late final NativeMarketplaceActions _marketplaceActions;
   late final NativeCatalogActions _catalogActions;
   late final NativeStateActions _stateActions;
+  late final NativeBlindRoomActions _blindRoomActions;
+  late final NativeOrditelaActions _orditelaActions;
+  late final NativeMeshrixPluginActions _meshrixPluginActions;
+
+  NativeMarketplaceActions get marketplaceActions => _marketplaceActions;
+  NativeStateActions get stateActions => _stateActions;
+  NativeBlindRoomActions get blindRoomActions => _blindRoomActions;
+  NativeOrditelaActions get orditelaActions => _orditelaActions;
+  NativeMeshrixPluginActions get meshrixPluginActions => _meshrixPluginActions;
+
+  /// Cross-process SQLite WAL push stream (`conversation.observe`) when the
+  /// persistent stdio RPC transport supports it; `null` on synthetic transports.
+  Stream<Map<String, dynamic>>? observeConversationStore() {
+    final transport = _stdioRpcTransport;
+    if (transport is NativeConversationStoreObservationTransport) {
+      return (transport as NativeConversationStoreObservationTransport)
+          .observeConversationStore();
+    }
+    return null;
+  }
 
   static const List<String> packagedScanTargetIds =
       NativeCommandActions.packagedScanTargetIds;
@@ -213,6 +246,7 @@ class AgentService
     String? mcpBinaryPath,
   }) {
     return runCli([
+      'targets',
       'adapter',
       'subagent-mcp',
       'status',
@@ -235,6 +269,7 @@ class AgentService
     String? mcpBinaryPath,
   }) {
     return runCli([
+      'targets',
       'adapter',
       'subagent-mcp',
       'plan',
@@ -258,6 +293,7 @@ class AgentService
     String? mcpBinaryPath,
   }) {
     return runCli([
+      'targets',
       'adapter',
       'subagent-mcp',
       'install',
@@ -481,10 +517,15 @@ class AgentService
       final binary = await _processContext.resolveCliBinary();
       if (binary == null || expired) return;
       final environment = await _processContext.buildEnvironment();
+      final arguments = await _processContext.launchArguments(const [
+        'rpc',
+        'conversation-host',
+        '--stop',
+      ]);
       if (expired) return;
       final process = helper = await _processContext.startProcess(
         binary.path,
-        const ['rpc', 'conversation-host', '--stop'],
+        arguments,
         environment,
       );
       process.stdout.drain<void>().ignore();

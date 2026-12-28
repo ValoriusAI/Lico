@@ -199,7 +199,10 @@ final class _DesktopDockBarState extends State<DesktopDockBar> {
         icon(
           key: Key('desktop-dock-plugin-${widget.plugins[index].id}'),
           item: DesktopWorkPlugin(widget.plugins[index].id),
-          glyph: _DockMonogram(name: widget.plugins[index].name),
+          glyph: KeyedSubtree(
+            key: Key('plugin-nav-${widget.plugins[index].id}'),
+            child: _DockMonogram(name: widget.plugins[index].name),
+          ),
           label: widget.plugins[index].name,
         ),
       ],
@@ -731,7 +734,9 @@ final class _DockGap extends StatelessWidget {
           width: 2,
           height: candidates.isNotEmpty ? 30 : 0,
           decoration: BoxDecoration(
-            color: candidates.isNotEmpty ? colors.accent : Colors.transparent,
+            color: candidates.isNotEmpty
+                ? colors.selectionInk
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(1),
           ),
         ),

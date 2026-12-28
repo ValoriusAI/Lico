@@ -285,7 +285,7 @@ void main() {
     expect(find.text('Installed: yes'), findsWidgets);
     expect(find.text('Enabled: yes'), findsWidgets);
     expect(find.text('Active: yes'), findsWidgets);
-    expect(find.text('This package is managed by LicoUp.'), findsWidgets);
+    expect(find.text('This package is managed by Lico.'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -394,8 +394,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.calls, [
-      ['adapter', 'antigravity', 'install'],
-      ['adapter', 'catalog'],
+      ['targets', 'adapter', 'antigravity', 'install'],
+      ['targets', 'adapter', 'catalog'],
     ]);
     expect(find.text('Adapter installed.'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -778,6 +778,10 @@ final class _PanelPreferencesRepository
       _preferences = _preferences.copyWith(loadingEffectId: id);
 
   @override
+  Future<PresentationPreferences> setWallpaper(String id) async =>
+      _preferences = _preferences.copyWith(wallpaperId: id);
+
+  @override
   Future<PresentationPreferences> setAppearancePreset(String id) async =>
       _preferences = _preferences.copyWith(appearancePresetId: id);
 
@@ -814,7 +818,10 @@ final class _PackageCatalogAgentService extends _CatalogAgentService {
 
   @override
   Future<Map<String, dynamic>> runCli(List<String> args) async {
-    if (args.length >= 2 && args[0] == 'package' && args[1] == 'catalog') {
+    if (args.length >= 3 &&
+        args[0] == 'extensions' &&
+        args[1] == 'package' &&
+        args[2] == 'catalog') {
       calls.add(List.unmodifiable(args));
       return {
         'schemaVersion': 'licoup.package-lifecycle.v1',

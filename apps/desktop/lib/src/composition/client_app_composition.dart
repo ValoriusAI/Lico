@@ -43,6 +43,7 @@ import 'package:licoup/src/contracts/presentation/mounted_destination_set.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
 import 'package:licoup/src/contracts/presentation/layout_profile.dart';
 import 'package:licoup/src/contracts/presentation/presentation_preferences.dart';
+import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/prism_tree.dart';
 import 'package:licoup/src/contracts/work_control_gateway.dart';
 import 'package:licoup/src/contracts/project_management.dart';
@@ -59,6 +60,7 @@ import 'package:licoup/src/frontend/shared/mascot/self_mascot_identity.dart';
 import 'package:licoup/src/frontend/shared/messaging/conversation_profile_registry.dart';
 import 'package:licoup/src/composition/client_platform_port_adapters.dart';
 import 'package:licoup/src/platform/agent_render_adapter/agent_render_adapter_service.dart';
+import 'package:licoup/src/platform/appearance/wallpaper_video_channel.dart';
 import 'package:licoup/src/platform/window_chrome/window_chrome_channel.dart';
 import 'package:licoup/src/presentation/agent_hub/agent_hub_binding.dart';
 import 'package:licoup/src/presentation/agents/agents_binding.dart';
@@ -67,6 +69,7 @@ import 'package:licoup/src/presentation/collaboration/collaboration_binding.dart
 import 'package:licoup/src/presentation/plugin_window/plugin_window_binding.dart';
 import 'package:licoup/src/presentation/conversation/conversation_binding.dart';
 import 'package:licoup/src/presentation/conversation/conversation_markdown_port.dart';
+import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
 import 'package:licoup/src/presentation/conversation/prism_tree_providers.dart';
 import 'package:licoup/src/presentation/devices/devices_binding.dart';
 import 'package:licoup/src/presentation/models/models_binding.dart';
@@ -99,6 +102,7 @@ import 'package:licoup/src/projections/shell/shell_projection_producer.dart';
 final class ClientAppComposition {
   factory ClientAppComposition({
     ClientController? controller,
+    PortableDataRoot? portableData,
     Future<void> Function()? requireInstance,
     PresentationObservation? telemetry,
     Stream<bool>? systemReduceMotionChanges,
@@ -118,6 +122,7 @@ final class ClientAppComposition {
         controller ??
         createProductionController(
           layout: layout,
+          portableData: portableData,
           requireInstance: requireInstance,
         );
     // The work-control lane defaults to the controller's own native service, so
@@ -148,6 +153,7 @@ final class ClientAppComposition {
           WindowChromeChannel.instance.setTrafficLightAnchor,
       dragWindow: WindowChromeChannel.instance.dragWindow,
       toggleZoom: WindowChromeChannel.instance.toggleZoom,
+      openWallpaperVideo: WallpaperVideoChannel.instance.open,
     );
     unawaited(
       resolvedController.conversationPresentationSignals.unread.bind(
@@ -240,6 +246,7 @@ final class ClientAppComposition {
           processContext ??
           NativeCliRuntimeContext(
             requireInstance: requireInstance,
+            managedDataHome: root.managedDataHome,
             dataHomeSelection: root.dataHomeSelection,
           ),
       streamObservationBackend: StreamObservationJournal(portableData: root),
@@ -618,6 +625,8 @@ final class ClientAppComposition {
   /// Stable reader instance so rebuilding the app's ProviderScope does not
   /// re-notify every tree provider and refetch expanded workcards.
   late final PrismTreeReader _prismTreeReader = _readPrismTree;
+  late final PrismRoomRunsPort _prismRoomRunsPort =
+      _CompositionPrismRoomRunsPort(_controller);
 
   Future<PrismTreePage> _readPrismTree(
     String conversationId,
@@ -652,6 +661,7 @@ final class ClientAppComposition {
     ),
     conversationMarkdownPortProvider.overrideWith(_bindConversationMarkdown),
     prismTreeReaderProvider.overrideWithValue(_prismTreeReader),
+    prismRoomRunsPortProvider.overrideWithValue(_prismRoomRunsPort),
     ..._settings.providerOverrides,
     ..._pluginManagement.providerOverrides,
     ..._skillHub.providerOverrides,
@@ -728,18 +738,27 @@ final class ClientAppComposition {
   void updateConversationAttention({
     AppLifecycleState? lifecycleState,
     bool? viewFocused,
-  }) => _controller.updateConversationAttention(
-    lifecycleState: lifecycleState == null
-        ? null
-        : switch (lifecycleState) {
-            AppLifecycleState.resumed => ConversationLifecyclePhase.resumed,
-            AppLifecycleState.inactive => ConversationLifecyclePhase.inactive,
-            AppLifecycleState.hidden => ConversationLifecyclePhase.hidden,
-            AppLifecycleState.paused => ConversationLifecyclePhase.paused,
-            AppLifecycleState.detached => ConversationLifecyclePhase.detached,
-          },
-    viewFocused: viewFocused,
-  );
+  }) {
+    if (lifecycleState != null) {
+      _controller.llmGatewayLifecycleController.setLifecyclePaused(
+        lifecycleState == AppLifecycleState.hidden ||
+            lifecycleState == AppLifecycleState.paused ||
+            lifecycleState == AppLifecycleState.detached,
+      );
+    }
+    _controller.updateConversationAttention(
+      lifecycleState: lifecycleState == null
+          ? null
+          : switch (lifecycleState) {
+              AppLifecycleState.resumed => ConversationLifecyclePhase.resumed,
+              AppLifecycleState.inactive => ConversationLifecyclePhase.inactive,
+              AppLifecycleState.hidden => ConversationLifecyclePhase.hidden,
+              AppLifecycleState.paused => ConversationLifecyclePhase.paused,
+              AppLifecycleState.detached => ConversationLifecyclePhase.detached,
+            },
+      viewFocused: viewFocused,
+    );
+  }
 
   Future<void> dispose() => _disposal ??= _dispose();
 
@@ -772,5 +791,67 @@ final class ClientAppComposition {
       _shellEffects.dispose,
       _controller.close,
     ]);
+  }
+}
+
+final class _CompositionPrismRoomRunsPort
+    implements PrismRoomRunsPort, PrismRoomWakeSource {
+  const _CompositionPrismRoomRunsPort(this._controller);
+
+  final ClientController _controller;
+
+  @override
+  bool get isLive => true;
+
+  @override
+  Stream<void> watchRoomWake(String conversationId) =>
+      _controller.clientConversationController.changes.map((_) {});
+
+  @override
+  Future<PrismRoomRunsSnapshot> listRuns(String conversationId) =>
+      _controller.clientConversationController.listPrismRuns(conversationId);
+
+  @override
+  Future<PrismRoomWaitResult> waitRoom(
+    String conversationId, {
+    int? sinceEventSeq,
+    int? sinceProgressSeq,
+    int timeoutMs = 2500,
+  }) => _controller.clientConversationController.waitPrismRoom(
+    conversationId,
+    sinceEventSeq: sinceEventSeq,
+    sinceProgressSeq: sinceProgressSeq,
+    timeoutMs: timeoutMs,
+  );
+
+  @override
+  Future<bool> cancelRun(
+    String conversationId,
+    String runId, {
+    String? reason,
+  }) => _controller.clientConversationController.cancelPrismRun(
+    conversationId,
+    runId,
+    reason: reason,
+  );
+
+  @override
+  Future<String> resolveApproval(
+    PrismApprovalRequest request, {
+    required bool allow,
+  }) => _controller.conversationGateway.resolveNativeApproval(
+    agentId: request.agentId,
+    sessionId: request.sessionId,
+    turnId: request.turnId,
+    adapterCallbackTokenRef: request.callbackToken,
+    allow: allow,
+  );
+
+  @override
+  Future<void> notifyDurableEventAdvanced(String conversationId) async {
+    final owner = _controller.clientConversationController;
+    if (owner.selectedConversationId == conversationId) {
+      await owner.reloadSelected();
+    }
   }
 }

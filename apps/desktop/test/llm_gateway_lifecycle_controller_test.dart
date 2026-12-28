@@ -28,13 +28,7 @@ void main() {
       await controller.initializeLlmGateway();
 
       expect(service.calls, [
-        [
-          'gateway',
-          'service',
-          'initialize',
-          '--port',
-          '$defaultLlmGatewayPort',
-        ],
+        ['gateway', 'llm', 'initialize', '--port', '$defaultLlmGatewayPort'],
       ]);
       expect(controller.llmVaultAuthorization.authorized, isFalse);
       expect(
@@ -58,13 +52,7 @@ void main() {
       await controller.initializeLlmGateway();
 
       expect(service.calls, [
-        [
-          'gateway',
-          'service',
-          'initialize',
-          '--port',
-          '$defaultLlmGatewayPort',
-        ],
+        ['gateway', 'llm', 'initialize', '--port', '$defaultLlmGatewayPort'],
       ]);
       expect(controller.llmVaultAuthorization.authorized, isFalse);
       expect(
@@ -88,7 +76,7 @@ void main() {
     expect(controller.notice, isNull);
     expect(runner.calls.single, [
       'gateway',
-      'service',
+      'llm',
       'initialize',
       '--port',
       '18080',
@@ -99,13 +87,7 @@ void main() {
     expect(controller.state, LlmGatewayRuntimeState.running);
     expect(controller.notice, isNull);
     expect(controller.autoRevealRevision, 1);
-    expect(runner.calls.last, [
-      'gateway',
-      'service',
-      'start',
-      '--port',
-      '18080',
-    ]);
+    expect(runner.calls.last, ['gateway', 'llm', 'start', '--port', '18080']);
     controller.dispose();
   });
 
@@ -385,6 +367,43 @@ void main() {
     await Future.wait([first, second]);
     controller.dispose();
   });
+
+  test(
+    'healthy loopback probe avoids spawning lico status and falls back on failure',
+    () async {
+      final runner = _GatewayRunner();
+      var probeHealthy = true;
+      var probeCalls = 0;
+      final controller = LlmGatewayLifecycleController(
+        agentService: runner,
+        readSettings: () async => const {},
+        monitorInterval: Duration.zero,
+        recoveryRetryDelay: Duration.zero,
+        healthProbe: (_) async {
+          probeCalls += 1;
+          return probeHealthy;
+        },
+      );
+
+      await controller.initialize();
+      await controller.pollNow();
+      expect(probeCalls, 1);
+      expect(
+        runner.statusCalls,
+        0,
+        reason: 'healthy direct loopback probe must not spawn lico status',
+      );
+
+      probeHealthy = false;
+      runner.statusState = 'stopped';
+      await controller.pollNow();
+      expect(probeCalls, 2);
+      expect(runner.statusCalls, 1);
+      expect(runner.startCalls, 1);
+      expect(controller.state, LlmGatewayRuntimeState.running);
+      controller.dispose();
+    },
+  );
 }
 
 GatewayProjection _gatewayProjection(
@@ -422,7 +441,7 @@ final class _GatewayBootstrapAgentService extends AgentService {
   Future<Map<String, dynamic>> runCli(List<String> args) async {
     calls.add(List.of(args));
     if (args.length == 3 &&
-        args[0] == 'llm-gateway' &&
+        args[0] == 'gateway' &&
         args[1] == 'credentials' &&
         args[2] == 'list') {
       return {
@@ -435,7 +454,7 @@ final class _GatewayBootstrapAgentService extends AgentService {
       };
     }
     if (args.length == 3 &&
-        args[0] == 'llm-gateway' &&
+        args[0] == 'gateway' &&
         args[1] == 'credentials' &&
         args[2] == 'authorize') {
       return const {

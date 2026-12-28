@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 
 import 'package:licoup/src/platform/storage/portable_data_root.dart';
 
-/// Enforces one running LicoUp client instance per machine.
+/// Enforces one running Lico client instance per machine.
 ///
 /// Desktop uses an exclusive operating-system lock beside the boot locator,
 /// so changing roots or recovering an unavailable volume cannot admit a
@@ -37,13 +37,32 @@ class SingleInstanceGuard {
   static Future<SingleInstanceGuard?> acquire(String lockFilePath) =>
       tryAcquire(File(lockFilePath));
 
-  static Future<SingleInstanceGuard?> tryAcquire(File lockFile) async {
+  static Future<SingleInstanceGuard?> tryAcquire(File lockFile) =>
+      _tryAcquire(lockFile, openFile: _defaultOpenLockFile);
+
+  @visibleForTesting
+  static Future<SingleInstanceGuard?> tryAcquireForTest(
+    File lockFile, {
+    required Future<RandomAccessFile> Function(File file, FileMode mode)
+    openFile,
+  }) => _tryAcquire(lockFile, openFile: openFile);
+
+  static Future<RandomAccessFile> _defaultOpenLockFile(
+    File file,
+    FileMode mode,
+  ) => file.open(mode: mode);
+
+  static Future<SingleInstanceGuard?> _tryAcquire(
+    File lockFile, {
+    required Future<RandomAccessFile> Function(File file, FileMode mode)
+    openFile,
+  }) async {
     final lockKey = p.normalize(p.absolute(lockFile.path));
     if (!_processLocks.add(lockKey)) {
       return null;
     }
     try {
-      final guard = await _claim(lockFile, lockKey);
+      final guard = await _claim(lockFile, lockKey, openFile: openFile);
       if (guard == null) _processLocks.remove(lockKey);
       return guard;
     } catch (_) {
@@ -54,18 +73,26 @@ class SingleInstanceGuard {
 
   static Future<SingleInstanceGuard?> _claim(
     File lockFile,
-    String lockKey,
-  ) async {
+    String lockKey, {
+    required Future<RandomAccessFile> Function(File file, FileMode mode)
+    openFile,
+  }) async {
     await lockFile.parent.create(recursive: true);
-    final handle = await lockFile.open(mode: FileMode.write);
+    RandomAccessFile? handle;
     try {
+      // OPEN_ALWAYS (append) avoids NTFS CREATE_ALWAYS truncation failures
+      // (os error 32/33/1224) when another instance holds LockFileEx.
+      handle = await openFile(lockFile, FileMode.append);
       await handle.lock(FileLock.exclusive);
+      return SingleInstanceGuard._(lockKey, handle);
     } on FileSystemException catch (error) {
-      await handle.close();
-      if ([11, 13, 33, 35].contains(error.osError?.errorCode)) return null;
+      await handle?.close();
+      if (isFileLockContentionError(error)) return null;
+      rethrow;
+    } catch (_) {
+      await handle?.close();
       rethrow;
     }
-    return SingleInstanceGuard._(lockKey, handle);
   }
 
   /// Releases the lock early. Process exit releases it regardless; this is for

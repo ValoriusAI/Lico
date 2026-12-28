@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
@@ -10,7 +11,8 @@ import 'package:licoup/src/platform/storage/bounded_json_lines.dart';
 import 'package:licoup/src/platform/storage/portable_data_root.dart';
 
 /// The production [StreamObservationBackend]: retains admitted transport phase
-/// records as one bounded JSON-lines file inside the client's own data root.
+/// records as a bounded 2-segment rotating JSON-lines log (`stream-observation.jsonl`
+/// + `stream-observation.jsonl.1`) inside the client's own data root.
 ///
 /// The port owns admission and this backend owns retention. Only records the
 /// port already admitted reach [acceptStreamObservation], so an identifying,
@@ -19,14 +21,15 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 ///
 /// Every bound exists because the observed stream does not:
 ///
-/// * the line is written under `<client-state>/observability/`, resolved from
+/// * files are written under `<client-state>/observability/`, resolved from
 ///   the same [PortableDataRoot] instance the client drains before a data-home
-///   relocation, so the file never leaves the client's own root;
+///   relocation, so they never leave the client's own root;
 /// * at most [maxPendingRecords] records wait for the disk; an arrival beyond
 ///   that drops the oldest waiting record instead of growing with the stream;
-/// * the file never exceeds [maxBytes]: the newest complete lines are retained
-///   when the next record would pass the bound, so the phase facts nearest a
-///   failure survive a long session;
+/// * waiting records are batched into a single `Uint8List` write per flush and
+///   appended in O(1) until the active segment reaches `maxBytes ~/ 2`, at
+///   which point the active segment atomically rotates to `.1` under an
+///   exclusive file lock — eliminating full-file read/rewrite/fsync per line;
 /// * a storage failure refuses the waiting records instead of retrying without
 ///   bound, and never propagates into the transport this backend observes.
 final class StreamObservationJournal implements StreamObservationBackend {
@@ -52,19 +55,25 @@ final class StreamObservationJournal implements StreamObservationBackend {
   /// Directory this journal owns under the client state root.
   static const String directoryName = 'observability';
 
-  /// File this journal owns inside [directoryName].
+  /// Active segment file this journal owns inside [directoryName].
   static const String fileName = 'stream-observation.jsonl';
+
+  /// Rotated archive segment file beside [fileName].
+  static const String archiveFileName = 'stream-observation.jsonl.1';
+
+  /// Lock file serializing appends and segment rotations.
+  static const String lockFileName = '.stream-observation.lock';
 
   /// Schema marker of every retained line.
   static const String schema = 'licoup.stream-observation.v1';
 
-  /// Default byte bound of the journal file.
+  /// Default total byte bound across the 2 rotating segments (256 KiB each).
   static const int defaultMaxBytes = 512 * 1024;
 
   /// Default number of records that may wait for the disk.
   static const int defaultMaxPendingRecords = 512;
 
-  /// Byte bound the journal file never exceeds.
+  /// Total byte bound the rotating segments never exceed.
   final int maxBytes;
 
   /// Records that may wait for the disk before the oldest waiting one drops.
@@ -86,6 +95,11 @@ final class StreamObservationJournal implements StreamObservationBackend {
 
   /// Records currently waiting for the disk.
   int get pendingCount => _pending.length;
+
+  int get _segmentMaxBytes {
+    final half = maxBytes ~/ 2;
+    return half > 0 ? half : maxBytes;
+  }
 
   /// The directory this journal writes under [portableData].
   static Future<Directory> directoryFor(PortableDataRoot portableData) async {
@@ -135,11 +149,19 @@ final class StreamObservationJournal implements StreamObservationBackend {
 
   Future<void> _writePending() async {
     try {
-      var appended = 0;
-      while (_pending.isNotEmpty && appended < maxPendingRecords) {
-        await _append(_pending.removeFirst());
-        appended += 1;
-        _writtenCount += 1;
+      var writtenInCall = 0;
+      while (_pending.isNotEmpty && writtenInCall < maxPendingRecords) {
+        final builder = BytesBuilder(copy: false);
+        var batchCount = 0;
+        while (_pending.isNotEmpty &&
+            writtenInCall + batchCount < maxPendingRecords) {
+          builder.add(utf8.encode(_pending.removeFirst()));
+          batchCount += 1;
+        }
+        if (batchCount == 0) break;
+        await _appendBatch(builder.takeBytes());
+        _writtenCount += batchCount;
+        writtenInCall += batchCount;
       }
     } on Object {
       // Observation is never allowed to fail the transport, and retrying a
@@ -150,10 +172,60 @@ final class StreamObservationJournal implements StreamObservationBackend {
     }
   }
 
-  Future<void> _append(String line) async {
+  Future<void> _appendBatch(Uint8List encoded) async {
     final directory = await directoryFor(_portableData);
     await _ensurePlainDirectory(directory);
     final file = File(p.join(directory.path, fileName));
+    final archive = File(p.join(directory.path, archiveFileName));
+    final lockFile = File(p.join(directory.path, lockFileName));
+
+    await _ensurePlainFileOrMissing(file);
+    await _ensurePlainFileOrMissing(archive);
+    await _ensurePlainFileOrMissing(lockFile);
+
+    final segmentLimit = _segmentMaxBytes;
+    final lockHandle = await lockFile.open(mode: FileMode.append);
+    try {
+      await lockHandle.lock(FileLock.exclusive);
+      final currentLength = await file.exists() ? await file.length() : 0;
+
+      // Fast path: O(1) pure append when the active segment stays within bound.
+      if (currentLength + encoded.length <= segmentLimit) {
+        final handle = await file.open(mode: FileMode.append);
+        try {
+          await handle.writeFrom(encoded);
+          await handle.flush();
+        } finally {
+          await handle.close();
+        }
+        return;
+      }
+
+      // Rotation path: move active segment to `.1` (O(1) rename) and write the
+      // incoming batch (trimmed in memory only if the batch itself exceeds one
+      // segment) into a fresh active segment.
+      if (currentLength > 0 && await file.exists()) {
+        if (await archive.exists()) {
+          await archive.delete();
+        }
+        await file.rename(archive.path);
+      }
+
+      final payload = encoded.length <= segmentLimit
+          ? encoded
+          : retainJsonLinesTail(const <int>[], encoded, segmentLimit);
+      await file.writeAsBytes(payload, flush: true);
+    } finally {
+      try {
+        await lockHandle.unlock();
+      } on FileSystemException {
+        // The handle may not have acquired the lock if opening failed late.
+      }
+      await lockHandle.close();
+    }
+  }
+
+  Future<void> _ensurePlainFileOrMissing(File file) async {
     final type = await FileSystemEntity.type(file.path, followLinks: false);
     if (type == FileSystemEntityType.link ||
         (type != FileSystemEntityType.notFound &&
@@ -162,31 +234,6 @@ final class StreamObservationJournal implements StreamObservationBackend {
         'Stream observation path is not a regular file.',
       );
     }
-
-    final encoded = utf8.encode(line);
-    final handle = await file.open(mode: FileMode.append);
-    try {
-      await handle.lock(FileLock.exclusive);
-      final length = await handle.length();
-      if (length + encoded.length <= maxBytes) {
-        await handle.writeFrom(encoded);
-        await handle.flush();
-        return;
-      }
-      await handle.flush();
-    } finally {
-      try {
-        await handle.unlock();
-      } on FileSystemException {
-        // The handle may not have acquired the lock if opening failed late.
-      }
-      await handle.close();
-    }
-
-    await file.writeAsBytes(
-      retainJsonLinesTail(await file.readAsBytes(), encoded, maxBytes),
-      flush: true,
-    );
   }
 
   Future<void> _ensurePlainDirectory(Directory directory) async {

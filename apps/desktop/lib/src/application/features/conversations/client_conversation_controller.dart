@@ -11,6 +11,7 @@ import 'package:licoup/src/contracts/client_memory_diagnostics.dart';
 import 'package:licoup/src/contracts/agent_conversation_attachment.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/generated/conversation.g.dart';
+import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/prism_tree.dart';
 import 'package:licoup/src/contracts/problem_codes/problem_codes.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
@@ -29,25 +30,28 @@ final class ClientConversationController extends ApplicationStateOwner {
     ClientMemoryDiagnosticJournal? memoryJournal,
     Duration? pendingNoticePollInterval,
     Duration? activityEchoInterval,
+    Stream<Map<String, dynamic>>? Function()? observeStoreChanges,
   }) : _service = service ?? ClientConversationService(native: native),
        _onSelectionChanged = onSelectionChanged,
        _onSnapshotApplied = onSnapshotApplied,
        _onUserPost = onUserPost,
        _completionNoticePublisher = completionNoticePublisher,
        _memoryJournal = memoryJournal,
+       _observeStoreChanges = observeStoreChanges,
        _pendingNoticePollInterval =
            pendingNoticePollInterval ?? defaultPendingNoticePollInterval,
        _activityEchoInterval =
            activityEchoInterval ?? defaultActivityEchoInterval;
 
-  /// Matches [ConversationRefreshPolicy.backgroundInterval] for idle surfaces.
+  /// Fallback poll interval used ONLY when cross-process `conversation.observe`
+  /// push notifications are unavailable (`A5` money-saver: zero idle polling
+  /// when push is active).
   static const Duration defaultPendingNoticePollInterval = Duration(
     seconds: 30,
   );
 
-  /// The activity echo reads the selected conversation, so it runs on its own
-  /// timer. The notice poll has a narrower contract — it may only ask for
-  /// pending notices — and folding a transcript read into it would break that.
+  /// Fallback activity echo interval used ONLY when cross-process
+  /// `conversation.observe` push notifications are unavailable.
   static const Duration defaultActivityEchoInterval = Duration(seconds: 30);
 
   final ClientConversationService _service;
@@ -56,10 +60,13 @@ final class ClientConversationController extends ApplicationStateOwner {
   final void Function(String conversationId, int count)? _onUserPost;
   final bool Function(Map<String, dynamic> notice)? _completionNoticePublisher;
   final ClientMemoryDiagnosticJournal? _memoryJournal;
+  final Stream<Map<String, dynamic>>? Function()? _observeStoreChanges;
   final Duration _pendingNoticePollInterval;
   final Duration _activityEchoInterval;
   Timer? _pendingNoticeTimer;
   Timer? _activityEchoTimer;
+  StreamSubscription<Map<String, dynamic>>? _storeWatchSubscription;
+  bool _storeWatchActive = false;
   Future<void>? _pendingNoticePoll;
   Future<void>? _selectedActivityPoll;
   bool _flushingCompletionNoticeAcks = false;
@@ -90,6 +97,7 @@ final class ClientConversationController extends ApplicationStateOwner {
   ClientConversation? _selectedConversation;
   List<ClientConversationEvent> _events = const [];
   final Map<String, _CachedClientConversation> _conversationCache = {};
+  static const int _maxCachedConversations = 8;
   static const int _eventPageSize = 20;
   final Set<String> _loadingEarlierConversations = {};
   final Map<String, String> _earlierPageErrors = {};
@@ -372,9 +380,44 @@ final class ClientConversationController extends ApplicationStateOwner {
     _freshCompletionNotices = [..._freshCompletionNotices, notice];
   }
 
+  void _startStoreWatch() {
+    if (_disposed || _storeWatchSubscription != null) return;
+    final stream = _observeStoreChanges?.call();
+    if (stream == null) return;
+    _storeWatchActive = true;
+    _storeWatchSubscription = stream.listen(
+      (event) {
+        if (_disposed) return;
+        if (event['ready'] == true) return;
+        unawaited(pollSelectedConversationActivity(refreshCatalog: true));
+        unawaited(pollPendingCompletionNotices());
+      },
+      onError: (Object _) {
+        _storeWatchActive = false;
+        _storeWatchSubscription = null;
+        if (!_disposed && _activityEchoTimer == null) {
+          _startPendingNoticePoll();
+          _startActivityEchoPoll();
+        }
+      },
+      onDone: () {
+        _storeWatchActive = false;
+        _storeWatchSubscription = null;
+        if (!_disposed && _activityEchoTimer == null) {
+          _startPendingNoticePoll();
+          _startActivityEchoPoll();
+        }
+      },
+      cancelOnError: true,
+    );
+    // Still read any already-pending completion notices once on startup,
+    // without starting a periodic idle polling timer while push is active.
+    unawaited(pollPendingCompletionNotices());
+  }
+
   void _startPendingNoticePoll() {
     _pendingNoticeTimer?.cancel();
-    if (_disposed) return;
+    if (_disposed || _storeWatchActive) return;
     _pendingNoticeTimer = Timer.periodic(_pendingNoticePollInterval, (_) {
       unawaited(pollPendingCompletionNotices());
     });
@@ -383,7 +426,7 @@ final class ClientConversationController extends ApplicationStateOwner {
 
   void _startActivityEchoPoll() {
     _activityEchoTimer?.cancel();
-    if (_disposed) return;
+    if (_disposed || _storeWatchActive) return;
     _activityEchoTimer = Timer.periodic(_activityEchoInterval, (timer) {
       // A full list includes archived rooms. For an unchanged selection,
       // run that heavier read half as often as the cheap revision check.
@@ -605,9 +648,15 @@ final class ClientConversationController extends ApplicationStateOwner {
       _startup = _Startup.ready;
     } finally {
       _initialization = null;
-      if (!_disposed && catalogAvailable && _pendingNoticeTimer == null) {
-        _startPendingNoticePoll();
-        _startActivityEchoPoll();
+      if (!_disposed &&
+          catalogAvailable &&
+          _storeWatchSubscription == null &&
+          _pendingNoticeTimer == null) {
+        _startStoreWatch();
+        if (!_storeWatchActive) {
+          _startPendingNoticePoll();
+          _startActivityEchoPoll();
+        }
       }
     }
   }
@@ -777,6 +826,48 @@ final class ClientConversationController extends ApplicationStateOwner {
     return RoomBlackboard.fromResponse(conversationId, result);
   }
 
+  /// Resolves a pending HITL decision card (`decision.resolve`), waking the
+  /// suspended Telostate task (`Suspended -> Pending`) in a single click.
+  Future<Map<String, dynamic>> resolveDecision(
+    String conversationId, {
+    required String taskId,
+    required String choice,
+    String? note,
+  }) async {
+    final author = _selectedConversation?.localOwnerMembership?.id;
+    final trimmedNote = note?.trim();
+    final result = await _service.execute({
+      'action': 'decision.resolve',
+      'conversationId': conversationId,
+      'authorMembershipId': ?author,
+      'taskId': taskId,
+      'choice': choice,
+      if (trimmedNote != null && trimmedNote.isNotEmpty) 'note': trimmedNote,
+    });
+    await refresh();
+    return result is Map
+        ? Map<String, dynamic>.from(result)
+        : const <String, dynamic>{};
+  }
+
+  /// Lazily fetches a heavy work-artifact stored in Telostate BLAKE3 CAS
+  /// `blobs/` (`blob:<digest>`).
+  Future<Map<String, dynamic>> fetchArtifactBlob(
+    String blobHandle, {
+    String? conversationId,
+  }) async {
+    final trimmedRoom = conversationId?.trim();
+    final result = await _service.execute({
+      'action': 'blob.get',
+      'blob': blobHandle,
+      if (trimmedRoom != null && trimmedRoom.isNotEmpty)
+        'conversationId': trimmedRoom,
+    });
+    return result is Map
+        ? Map<String, dynamic>.from(result)
+        : const <String, dynamic>{};
+  }
+
   Future<PrismTreePage> readPrismTree(
     String conversationId,
     String runId, {
@@ -802,6 +893,84 @@ final class ClientConversationController extends ApplicationStateOwner {
       if (normalizedCursor.isNotEmpty) 'cursor': normalizedCursor,
     });
     return parsePrismTreeResponse(run, result);
+  }
+
+  Future<PrismRoomRunsSnapshot> listPrismRuns(String conversationId) async {
+    final room = conversationId.trim();
+    final selected = _selectedConversation;
+    if (_disposed ||
+        room.isEmpty ||
+        selected == null ||
+        !selected.group ||
+        selected.id != room) {
+      return PrismRoomRunsSnapshot.empty;
+    }
+    final result = await _service.execute({
+      'action': 'conversation.room.runs.list',
+      'conversationId': room,
+    });
+    return PrismRoomRunsSnapshot.fromResponse(room, result);
+  }
+
+  Future<PrismRoomWaitResult> waitPrismRoom(
+    String conversationId, {
+    int? sinceEventSeq,
+    int? sinceProgressSeq,
+    int timeoutMs = 2500,
+  }) async {
+    final room = conversationId.trim();
+    final selected = _selectedConversation;
+    if (_disposed ||
+        room.isEmpty ||
+        selected == null ||
+        !selected.group ||
+        selected.id != room) {
+      return const PrismRoomWaitResult(
+        wakeReason: 'unavailable',
+        latestEventSeq: 0,
+        latestProgressSeq: 0,
+        activeCount: 0,
+        stalledRunIds: <String>[],
+        runs: <PrismLiveRun>[],
+        progressEvents: <PrismProgressEvent>[],
+      );
+    }
+    final result = await _service.execute({
+      'action': 'conversation.room.wait',
+      'conversationId': room,
+      'sinceEventSeq': ?sinceEventSeq,
+      'sinceProgressSeq': ?sinceProgressSeq,
+      'timeoutMs': timeoutMs.clamp(100, 15000),
+    });
+    return PrismRoomWaitResult.fromResponse(result);
+  }
+
+  Future<bool> cancelPrismRun(
+    String conversationId,
+    String runId, {
+    String? reason,
+  }) async {
+    final room = conversationId.trim();
+    final run = runId.trim();
+    final selected = _selectedConversation;
+    if (_disposed ||
+        room.isEmpty ||
+        run.isEmpty ||
+        selected == null ||
+        !selected.group ||
+        selected.id != room) {
+      return false;
+    }
+    final trimmedReason = reason?.trim() ?? '';
+    final result = _objectMap(
+      await _service.execute({
+        'action': 'conversation.room.run.cancel',
+        'conversationId': room,
+        'runId': run,
+        if (trimmedReason.isNotEmpty) 'reason': trimmedReason,
+      }),
+    );
+    return result['cancelled'] == true || result['state'] == 'cancelled';
   }
 
   /// A Prism-roster Agent discovered after group creation becomes a durable
@@ -1384,17 +1553,13 @@ final class ClientConversationController extends ApplicationStateOwner {
           await _service.execute({
             'action': 'conversation.membership.add',
             'conversationId': selected.id,
-            'ownerMembershipId': owner.id,
-            'expectedRevision': selected.revision,
-            'member': {
-              'principal': {
-                'id': principalId,
-                'kind': 'agent',
-                'displayName': displayName.trim(),
-                'agentId': agentId.trim(),
-              },
-              'access': 'member',
+            'principal': {
+              'id': principalId,
+              'kind': 'agent',
+              'displayName': displayName.trim(),
+              'agentId': agentId.trim(),
             },
+            'access': 'member',
           }),
         );
         final membershipId = (added['id'] ?? '').toString().trim();
@@ -1724,6 +1889,27 @@ final class ClientConversationController extends ApplicationStateOwner {
     _discardStaleConversationSnapshots();
   }
 
+  void _evictExcessConversationCache() {
+    if (_conversationCache.length <= _maxCachedConversations) return;
+    final removable = <String>[];
+    for (final key in _conversationCache.keys) {
+      if (key == _selectedConversationId ||
+          key == ClientConversation.defaultLocalAgentGroupId ||
+          _loadingEarlierConversations.contains(key)) {
+        continue;
+      }
+      removable.add(key);
+      if (_conversationCache.length - removable.length <=
+          _maxCachedConversations) {
+        break;
+      }
+    }
+    for (final key in removable) {
+      _conversationCache.remove(key);
+      _earlierPageErrors.remove(key);
+    }
+  }
+
   void _discardStaleConversationSnapshots() {
     final summariesById = {
       for (final summary in _summaries) summary.id: summary,
@@ -1974,7 +2160,9 @@ final class ClientConversationController extends ApplicationStateOwner {
                 : repairedWindow.nextBeforeSequence)
           : page.nextBeforeSequence,
     );
+    _conversationCache.remove(id);
     _conversationCache[id] = next;
+    _evictExcessConversationCache();
     if (_selectedConversationId != id) return;
     _selectedTaskViews = stagedTaskViews;
     _applySelectedSnapshot(conversation, events);
@@ -2131,6 +2319,9 @@ final class ClientConversationController extends ApplicationStateOwner {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    _storeWatchActive = false;
+    unawaited(_storeWatchSubscription?.cancel());
+    _storeWatchSubscription = null;
     _pendingNoticeTimer?.cancel();
     _pendingNoticeTimer = null;
     _activityEchoTimer?.cancel();

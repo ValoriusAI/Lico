@@ -11,7 +11,18 @@ export 'package:licoup/src/platform/storage/client_workspace_manifest.dart'
 
 final Object _appManagedWriterZoneKey = Object();
 
+/// OS error codes indicating another process holds an exclusive or sharing
+/// lock on a file (POSIX EAGAIN/EACCES/EWOULDBLOCK and Win32
+/// ERROR_SHARING_VIOLATION/ERROR_LOCK_VIOLATION/ERROR_USER_MAPPED_FILE).
+const fileLockContentionErrorCodes = <int>{11, 13, 32, 33, 35, 1224};
+
+/// Returns true when [error] represents lock contention rather than a fatal
+/// storage or permission failure.
+bool isFileLockContentionError(FileSystemException error) =>
+    fileLockContentionErrorCodes.contains(error.osError?.errorCode);
+
 enum DataHomeSelectionSource {
+  launchArgument,
   explicitEnvironment,
   legacyEnvironment,
   saved,
@@ -25,6 +36,14 @@ final class DataHomeSelection {
 
   final String path;
   final DataHomeSelectionSource source;
+
+  bool get managed => switch (source) {
+    DataHomeSelectionSource.launchArgument ||
+    DataHomeSelectionSource.explicitEnvironment ||
+    DataHomeSelectionSource.legacyEnvironment ||
+    DataHomeSelectionSource.testOverride => true,
+    _ => false,
+  };
 }
 
 final class MissingSavedDataHome implements Exception {
@@ -37,20 +56,38 @@ final class MissingSavedDataHome implements Exception {
 }
 
 class PortableDataRoot {
-  static const productDirectoryName = 'LicoUp';
+  static const productDirectoryName = 'Lico';
+  static const legacyProductDirectoryName = 'LicoUp';
   static const portableDataDirectoryName = 'portable-data';
 
   /// Default home-directory state folder for desktop installations.
-  static const homeStateDirectoryName = '.lico-up';
+  static const homeStateDirectoryName = '.lico';
+
+  /// Retired legacy home-directory state folder migrated once on startup.
+  static const legacyHomeStateDirectoryName = '.lico-up';
+
+  static const _legacyLockRelativePaths = <List<String>>[
+    ['.licoup-workspace.json.lock'],
+    ['client.instance.lock'],
+    ['client-state', 'client.instance.lock'],
+    ['client-state', 'conversation-runtime', 'host-owner.lock'],
+    ['host-owner.lock'],
+    ['daemon.lock'],
+    ['runtime', 'conversation-host.lock'],
+    ['conversation-host.lock'],
+    ['data-home-access.lock'],
+  ];
 
   PortableDataRoot({
+    List<String> launchArguments = const [],
     Directory? dataDirectoryOverride,
     this.requireInstance,
     Map<String, String>? environmentOverride,
     bool? mobileRuntimeOverride,
     Future<Directory> Function()? applicationSupportDirectoryResolver,
     ClientWorkspaceManifestStore? workspaceManifestStore,
-  }) : _dataDirectoryOverride = dataDirectoryOverride,
+  }) : _launchHome = _parseLaunchHome(launchArguments),
+       _dataDirectoryOverride = dataDirectoryOverride,
        _environmentOverride = environmentOverride,
        _mobileRuntimeOverride = mobileRuntimeOverride,
        _applicationSupportDirectoryResolver =
@@ -60,6 +97,7 @@ class PortableDataRoot {
            workspaceManifestStore ?? ClientWorkspaceManifestStore();
 
   final Future<void> Function()? requireInstance;
+  final String? _launchHome;
   final Directory? _dataDirectoryOverride;
   final Map<String, String>? _environmentOverride;
   final bool? _mobileRuntimeOverride;
@@ -106,13 +144,53 @@ class PortableDataRoot {
       final directory = await clientDirectory();
       return File(p.join(directory.path, 'client.instance.lock'));
     }
-    return File(
-      p.join(_dataHomeLocatorFile().parent.path, 'client.instance.lock'),
+    final primaryLocator = _dataHomeLocatorFileFor(
+      macWindowsDir: 'Lico',
+      xdgDir: 'lico',
     );
+    return File(p.join(primaryLocator.parent.path, 'client.instance.lock'));
   }
 
   Future<DataHomeSelection> dataHomeSelection() async =>
       _cachedSelection ??= await _resolveDataHomeSelection();
+
+  static String? _parseLaunchHome(List<String> arguments) {
+    String? home;
+    for (var index = 0; index < arguments.length; index++) {
+      final argument = arguments[index];
+      if (argument != '--data-home' && !argument.startsWith('--data-home=')) {
+        continue;
+      }
+      final value = argument == '--data-home'
+          ? (++index < arguments.length ? arguments[index] : '')
+          : argument.substring('--data-home='.length);
+      if (home != null || value.trim().isEmpty || value.startsWith('--')) {
+        throw const FormatException('invalid_data_home_argument');
+      }
+      home = p.normalize(p.absolute(value));
+    }
+    return home;
+  }
+
+  String? get _testHome {
+    const licoHome = String.fromEnvironment('LICO_TEST_DATA_HOME');
+    const legacyHome = String.fromEnvironment('LICOUP_TEST_DATA_HOME');
+    final home = licoHome.isNotEmpty ? licoHome : legacyHome;
+    return _environmentOverride == null && home.isNotEmpty ? home : null;
+  }
+
+  // Recovery must be able to check launch authority without reading a damaged locator.
+  bool get managedDataHome =>
+      _dataDirectoryOverride != null ||
+      (!_isMobileRuntime &&
+          (_launchHome != null ||
+              _testHome != null ||
+              _usableEnvironmentPath(_environment['LICO_HOME']) != null ||
+              _usableEnvironmentPath(_environment['LICO_PORTABLE_DIR']) !=
+                  null ||
+              _usableEnvironmentPath(_environment['LICOUP_HOME']) != null ||
+              _usableEnvironmentPath(_environment['LICOUP_PORTABLE_DIR']) !=
+                  null));
 
   Future<bool> missingSavedDataHome() async {
     final selection = await dataHomeSelection();
@@ -138,20 +216,37 @@ class PortableDataRoot {
       );
     }
 
-    final explicit = _usableEnvironmentPath(_environment['LICOUP_HOME']);
+    if (_launchHome case final String home) {
+      return DataHomeSelection(
+        path: home,
+        source: DataHomeSelectionSource.launchArgument,
+      );
+    }
+    if (_testHome case final String home) {
+      return DataHomeSelection(
+        path: home,
+        source: DataHomeSelectionSource.testOverride,
+      );
+    }
+    final explicit =
+        _usableEnvironmentPath(_environment['LICO_HOME']) ??
+        _usableEnvironmentPath(_environment['LICOUP_HOME']);
     if (explicit != null) {
       return DataHomeSelection(
         path: p.normalize(p.absolute(explicit)),
         source: DataHomeSelectionSource.explicitEnvironment,
       );
     }
-    final legacy = _usableEnvironmentPath(_environment['LICOUP_PORTABLE_DIR']);
+    final legacy =
+        _usableEnvironmentPath(_environment['LICO_PORTABLE_DIR']) ??
+        _usableEnvironmentPath(_environment['LICOUP_PORTABLE_DIR']);
     if (legacy != null) {
       return DataHomeSelection(
         path: p.normalize(p.absolute(legacy)),
         source: DataHomeSelectionSource.legacyEnvironment,
       );
     }
+    await _migrateLegacyLocatorIfNeeded();
     final saved = await _readSavedDataHome();
     if (saved != null) {
       return DataHomeSelection(
@@ -159,6 +254,7 @@ class PortableDataRoot {
         source: DataHomeSelectionSource.saved,
       );
     }
+    await _migrateLegacyDataDirectoryIfNeeded();
     final directory = await _systemDataDirectory();
     return DataHomeSelection(
       path: p.normalize(p.absolute(directory.path)),
@@ -178,7 +274,10 @@ class PortableDataRoot {
   }
 
   Future<String?> _readSavedDataHome() async {
-    final locator = _dataHomeLocatorFile();
+    final locator = _dataHomeLocatorFileFor(
+      macWindowsDir: 'Lico',
+      xdgDir: 'lico',
+    );
     final type = await FileSystemEntity.type(locator.path, followLinks: false);
     if (type == FileSystemEntityType.notFound) return null;
     if (type != FileSystemEntityType.file) {
@@ -198,14 +297,255 @@ class PortableDataRoot {
     return value;
   }
 
-  File _dataHomeLocatorFile() {
+  Future<void> _migrateLegacyLocatorIfNeeded() async {
+    final primaryLocator = _dataHomeLocatorFileFor(
+      macWindowsDir: 'Lico',
+      xdgDir: 'lico',
+    );
+    final legacyLocator = _dataHomeLocatorFileFor(
+      macWindowsDir: 'LicoUp',
+      xdgDir: 'licoup',
+    );
+    final primaryType = await FileSystemEntity.type(
+      primaryLocator.path,
+      followLinks: false,
+    );
+    if (primaryType != FileSystemEntityType.notFound) return;
+    final legacyType = await FileSystemEntity.type(
+      legacyLocator.path,
+      followLinks: false,
+    );
+    if (legacyType != FileSystemEntityType.file) return;
+
+    await _assertDirectoryNotLocked(legacyLocator.parent);
+    await primaryLocator.parent.create(recursive: true);
+    try {
+      await legacyLocator.rename(primaryLocator.path);
+    } on FileSystemException catch (error) {
+      if (error.osError?.errorCode != 18) rethrow;
+      await _copyFileVerifyAndDelete(legacyLocator, primaryLocator);
+    }
+    // Remove legacy parent only if it is now empty.
+    await _removeDirectoryIfEmpty(legacyLocator.parent);
+  }
+
+  Future<void> _migrateLegacyDataDirectoryIfNeeded() async {
+    final home = PortableDataRoot.stripMacosDataVolume(_userHomePath);
+    if (home.isEmpty) return;
+    final targetDir = Directory(p.join(home, homeStateDirectoryName));
+    final legacyDir = Directory(p.join(home, legacyHomeStateDirectoryName));
+
+    final targetType = await FileSystemEntity.type(
+      targetDir.path,
+      followLinks: false,
+    );
+    if (targetType != FileSystemEntityType.notFound) return;
+    final legacyType = await FileSystemEntity.type(
+      legacyDir.path,
+      followLinks: false,
+    );
+    if (legacyType != FileSystemEntityType.directory) return;
+
+    final legacyLocator = _dataHomeLocatorFileFor(
+      macWindowsDir: 'LicoUp',
+      xdgDir: 'licoup',
+    );
+    await _assertDirectoryNotLocked(legacyLocator.parent);
+    await _assertDirectoryNotLocked(legacyDir);
+    try {
+      await legacyDir.rename(targetDir.path);
+    } on FileSystemException catch (error) {
+      if (error.osError?.errorCode != 18) rethrow;
+      await _copyDirectoryVerifyAndSwap(legacyDir, targetDir);
+    }
+  }
+
+  Future<void> _assertDirectoryNotLocked(Directory directory) async {
+    for (final segments in _legacyLockRelativePaths) {
+      final candidate = File(p.joinAll([directory.path, ...segments]));
+      final type = await FileSystemEntity.type(
+        candidate.path,
+        followLinks: false,
+      );
+      if (type != FileSystemEntityType.file) continue;
+      RandomAccessFile? handle;
+      try {
+        handle = await candidate.open(mode: FileMode.append);
+        await handle.lock(FileLock.exclusive);
+        await handle.unlock();
+      } on FileSystemException catch (error) {
+        if (isFileLockContentionError(error)) {
+          throw StateError('legacy_data_home_locked');
+        }
+        rethrow;
+      } finally {
+        await handle?.close();
+      }
+    }
+  }
+
+  Future<void> _copyFileVerifyAndDelete(File source, File target) async {
+    final temp = File('${target.path}.migrating-$pid');
+    try {
+      final expectedBytes = await source.length();
+      await source.copy(temp.path);
+      if (await temp.length() != expectedBytes) {
+        throw StateError('legacy_locator_migration_verify_failed');
+      }
+      await temp.rename(target.path);
+      await source.delete();
+    } catch (_) {
+      if (await temp.exists()) {
+        await temp.delete();
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _copyDirectoryVerifyAndSwap(
+    Directory source,
+    Directory target,
+  ) async {
+    final staging = Directory('${target.path}.migrating-$pid');
+    try {
+      if (await staging.exists()) {
+        await staging.delete(recursive: true);
+      }
+      final copiedSymlinks = <String>{};
+      await _copyDirectoryRecursive(
+        source,
+        staging,
+        destinationRoot: staging.path,
+        copiedSymlinks: copiedSymlinks,
+      );
+      await _verifyDirectoryCopy(
+        source,
+        staging,
+        copiedSymlinks: copiedSymlinks,
+      );
+      await staging.rename(target.path);
+      await source.delete(recursive: true);
+    } catch (_) {
+      if (await staging.exists()) {
+        await staging.delete(recursive: true);
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _copyDirectoryRecursive(
+    Directory source,
+    Directory destination, {
+    required String destinationRoot,
+    required Set<String> copiedSymlinks,
+  }) async {
+    await destination.create(recursive: true);
+    await for (final entity in source.list(followLinks: false)) {
+      final name = p.basename(entity.path);
+      final destPath = p.join(destination.path, name);
+      if (entity is Directory) {
+        await _copyDirectoryRecursive(
+          entity,
+          Directory(destPath),
+          destinationRoot: destinationRoot,
+          copiedSymlinks: copiedSymlinks,
+        );
+      } else if (entity is File) {
+        await entity.copy(destPath);
+      } else if (entity is Link) {
+        final target = await entity.target();
+        try {
+          await Link(destPath).create(target);
+        } on FileSystemException catch (error) {
+          if (!Platform.isWindows || error.osError?.errorCode != 1314) {
+            rethrow;
+          }
+          final resolvedTarget = p.isAbsolute(target)
+              ? target
+              : p.normalize(p.join(p.dirname(entity.path), target));
+          final targetType = await FileSystemEntity.type(
+            resolvedTarget,
+            followLinks: true,
+          );
+          if (targetType == FileSystemEntityType.directory) {
+            await _copyDirectoryRecursive(
+              Directory(resolvedTarget),
+              Directory(destPath),
+              destinationRoot: destinationRoot,
+              copiedSymlinks: copiedSymlinks,
+            );
+            copiedSymlinks.add(p.relative(destPath, from: destinationRoot));
+          } else if (targetType == FileSystemEntityType.file) {
+            await File(resolvedTarget).copy(destPath);
+            copiedSymlinks.add(p.relative(destPath, from: destinationRoot));
+          } else {
+            rethrow;
+          }
+        }
+      }
+    }
+  }
+
+  Future<void> _verifyDirectoryCopy(
+    Directory source,
+    Directory destination, {
+    Set<String> copiedSymlinks = const <String>{},
+  }) async {
+    await for (final entity in source.list(
+      recursive: true,
+      followLinks: false,
+    )) {
+      final rel = p.relative(entity.path, from: source.path);
+      final type = await FileSystemEntity.type(entity.path, followLinks: false);
+      final destPath = p.join(destination.path, rel);
+      final destType = await FileSystemEntity.type(
+        destPath,
+        followLinks: false,
+      );
+      if (destType != type) {
+        final allowedFallback =
+            type == FileSystemEntityType.link &&
+            copiedSymlinks.contains(rel) &&
+            (destType == FileSystemEntityType.file ||
+                destType == FileSystemEntityType.directory);
+        if (!allowedFallback) {
+          throw StateError('legacy_data_home_migration_verify_failed');
+        }
+      }
+      if (type == FileSystemEntityType.file &&
+          await File(destPath).length() != await File(entity.path).length()) {
+        throw StateError('legacy_data_home_migration_verify_failed');
+      }
+    }
+  }
+
+  Future<void> _removeDirectoryIfEmpty(Directory directory) async {
+    try {
+      if (await directory.exists() && await directory.list().isEmpty) {
+        await directory.delete();
+      }
+    } on FileSystemException {
+      // Leave non-empty or concurrently modified legacy parent untouched.
+    }
+  }
+
+  File _dataHomeLocatorFileFor({
+    required String macWindowsDir,
+    required String xdgDir,
+  }) {
     final home = PortableDataRoot.stripMacosDataVolume(_userHomePath);
     if (home.isEmpty) {
       throw StateError('desktop state root requires HOME');
     }
     if (Platform.isMacOS) {
       return File(
-        p.join(home, 'Library', 'Application Support', 'LicoUp', 'data-home'),
+        p.join(
+          home,
+          'Library',
+          'Application Support',
+          macWindowsDir,
+          'data-home',
+        ),
       );
     }
     if (Platform.isWindows) {
@@ -213,7 +553,7 @@ class PortableDataRoot {
       return File(
         p.join(
           appData.isEmpty ? p.join(home, 'AppData', 'Roaming') : appData,
-          'LicoUp',
+          macWindowsDir,
           'data-home',
         ),
       );
@@ -222,7 +562,7 @@ class PortableDataRoot {
     return File(
       p.join(
         xdg.isNotEmpty && p.isAbsolute(xdg) ? xdg : p.join(home, '.config'),
-        'licoup',
+        xdgDir,
         'data-home',
       ),
     );
@@ -308,7 +648,19 @@ class PortableDataRoot {
     if (home.isNotEmpty) return home;
     final drive = (_environment['HOMEDRIVE'] ?? '').trim();
     final path = (_environment['HOMEPATH'] ?? '').trim();
-    return drive.isNotEmpty && path.isNotEmpty ? p.join(drive, path) : '';
+    if (drive.isEmpty || path.isEmpty) return '';
+    return combineWindowsDrivePath(drive, path);
+  }
+
+  /// Combines Windows `HOMEDRIVE` and `HOMEPATH` without letting
+  /// `package:path`'s `join('C:', r'\Users\...')` drop the drive letter.
+  static String combineWindowsDrivePath(String drive, String path) {
+    final trimmedDrive = drive.trim().replaceAll(RegExp(r'[\\/]+$'), '');
+    final trimmedPath = path.trim();
+    final combined = trimmedPath.startsWith(r'\') || trimmedPath.startsWith('/')
+        ? '$trimmedDrive$trimmedPath'
+        : '$trimmedDrive\\$trimmedPath';
+    return p.windows.normalize(combined);
   }
 
   bool get _isMobileRuntime =>
@@ -320,12 +672,31 @@ class PortableDataRoot {
       if (home.isEmpty) {
         throw StateError('desktop state root requires HOME');
       }
-      return Directory(p.join(home, homeStateDirectoryName));
+      final licoHome = Directory(p.join(home, homeStateDirectoryName));
+      return licoHome;
     }
     final appSupport = await _applicationSupportDirectoryResolver();
-    return Directory(
+    final target = Directory(
       p.join(appSupport.path, productDirectoryName, portableDataDirectoryName),
     );
+    final legacy = Directory(
+      p.join(
+        appSupport.path,
+        legacyProductDirectoryName,
+        portableDataDirectoryName,
+      ),
+    );
+    if (!await target.exists() && await legacy.exists()) {
+      try {
+        await target.parent.create(recursive: true);
+        await legacy.rename(target.path);
+      } on FileSystemException catch (error) {
+        if (error.osError?.errorCode != 18) rethrow;
+        await _copyDirectoryVerifyAndSwap(legacy, target);
+      }
+      await _removeDirectoryIfEmpty(legacy.parent);
+    }
+    return target;
   }
 }
 

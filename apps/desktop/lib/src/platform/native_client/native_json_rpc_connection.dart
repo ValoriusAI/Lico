@@ -9,40 +9,49 @@ import 'package:stream_channel/stream_channel.dart';
 import 'native_cli_ports.dart';
 import 'stream_observation.dart';
 
-const stdioArguments = ['serve', '--stdio'];
+const stdioArguments = ['conversation', 'serve', '--stdio'];
 const exclusiveStdioArguments = [...stdioArguments, '--exclusive-data-home'];
 const maxRpcFrameBytes = 16 * 1024 * 1024;
 
 typedef RpcDocument = Map<String, dynamic>;
 typedef RpcCall = ({int id, Future<RpcDocument> result});
 
-/// One bidirectional peer. The CLI profile adds a per-line byte bound and
-/// domain notifications; the package owns pending calls and response dispatch.
+/// One bidirectional peer backed either by a CLI stdio [Process] or directly
+/// by a Unix domain [Socket] connected to `conversation-host`.
 final class NativeJsonRpcConnection {
   NativeJsonRpcConnection(
-    this.process, {
+    Process process, {
     this.observation,
     Stream<List<int>>? stdout,
-  }) {
-    final channel = StreamChannel<Object?>.withGuarantees(
-      _documents(stdout ?? process.stdout),
-      _NdjsonSink(process.stdin),
+  }) : process = process,
+       _socket = null {
+    _attach(
+      input: stdout ?? process.stdout,
+      output: process.stdin,
+      onCloseOutput: () => process.stdin.close(),
     );
-    _peer = rpc.Peer.withoutJson(channel, idGenerator: () => ++_lastId);
-    _peer.registerMethod('licoup.stream.event', (rpc.Parameters params) {
-      final Object? value = params.value;
-      if (value is RpcDocument) _observers[value['requestId']]?.call(value);
-    });
-    _peer.listen().whenComplete(() => process.stdin.close()).ignore();
-    process.stdin.done.then<void>(
-      (_) {},
-      onError: (Object _) {
-        _peer.close().ignore();
+  }
+
+  /// Connects directly to `conversation-host`'s Unix domain socket without
+  /// keeping a resident `conversation serve --stdio` byte-relay proxy process.
+  NativeJsonRpcConnection.fromSocket(Socket socket, {this.observation})
+    : process = null,
+      _socket = socket {
+    _attach(
+      input: socket,
+      output: socket,
+      onCloseOutput: () async {
+        try {
+          await socket.close();
+        } on Object {
+          socket.destroy();
+        }
       },
     );
   }
 
-  final Process process;
+  final Process? process;
+  final Socket? _socket;
   final StreamObservationPort? observation;
   late final rpc.Peer _peer;
   int _lastId = 0;
@@ -50,6 +59,29 @@ final class NativeJsonRpcConnection {
   bool get closed => _peer.isClosed;
   int get observerCount => _observers.length;
   LicoClientRpcException? _readFailure;
+
+  void _attach({
+    required Stream<List<int>> input,
+    required IOSink output,
+    required Future<void> Function() onCloseOutput,
+  }) {
+    final channel = StreamChannel<Object?>.withGuarantees(
+      _documents(input),
+      _NdjsonSink(output),
+    );
+    _peer = rpc.Peer.withoutJson(channel, idGenerator: () => ++_lastId);
+    _peer.registerMethod('licoup.stream.event', (rpc.Parameters params) {
+      final Object? value = params.value;
+      if (value is RpcDocument) _observers[value['requestId']]?.call(value);
+    });
+    _peer.listen().whenComplete(onCloseOutput).ignore();
+    output.done.then<void>(
+      (_) {},
+      onError: (Object _) {
+        _peer.close().ignore();
+      },
+    );
+  }
 
   Stream<Object?> _documents(Stream<List<int>> stdout) async* {
     var lineBytes = 0;
@@ -161,8 +193,21 @@ final class NativeJsonRpcConnection {
 
   void forgetObserver(int id) => _observers.remove(id);
 
+  void killTransport() {
+    process?.kill();
+    _socket?.destroy();
+  }
+
+  Future<void> waitForTransportExit() async {
+    final activeProcess = process;
+    if (activeProcess != null) {
+      await activeProcess.exitCode;
+    }
+  }
+
   Future<void> close() async {
     await _peer.close();
+    _socket?.destroy();
   }
 }
 

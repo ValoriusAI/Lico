@@ -39,6 +39,36 @@ abstract interface class NativeCliProcessContext {
   });
 }
 
+abstract interface class NativeCliLaunchRoot {
+  Future<String?> launchDataHome();
+}
+
+/// Optional Unix domain socket connector implemented by desktop runtime
+/// contexts so [NativeStdioRpcClient] can connect directly to
+/// `conversation-host` without keeping a resident `conversation serve --stdio`
+/// byte-relay proxy process alive.
+abstract interface class NativeCliDirectSocketContext {
+  Future<Socket?> connectDirectConversationHost();
+}
+
+extension NativeCliLaunch on NativeCliProcessContext {
+  Future<List<String>> launchArguments(
+    List<String> command, {
+    bool mutateLocator = false,
+  }) async {
+    final context = this;
+    final home = !mutateLocator && context is NativeCliLaunchRoot
+        ? await (context as NativeCliLaunchRoot).launchDataHome()
+        : null;
+    return [
+      if (home != null) ...['--data-home', home],
+      '--owner-pid',
+      '$pid',
+      ...command,
+    ];
+  }
+}
+
 /// Environment required by the dedicated process that changes the boot
 /// locator. It deliberately omits the selected data root so recovery can run
 /// while that root is unavailable.
@@ -62,6 +92,17 @@ abstract interface class NativeStdioRpcTransport {
 
 abstract interface class NativeCatalogObservationTransport {
   Stream<Map<String, dynamic>> observeCatalog(String partitionKey);
+}
+
+abstract interface class NativeConversationStoreObservationTransport {
+  Stream<Map<String, dynamic>> observeConversationStore();
+}
+
+abstract interface class NativeOrditelaStreamTransport {
+  Stream<Map<String, dynamic>> streamOrditela(
+    String method,
+    Map<String, dynamic> params,
+  );
 }
 
 class LicoClientRpcException implements Exception {
@@ -94,8 +135,8 @@ class LicoClientRpcException implements Exception {
   @override
   String toString() {
     if (authorizationRequired) {
-      return 'licoup authorization is required.';
+      return 'lico authorization is required.';
     }
-    return 'licoup RPC request failed (code: $code).';
+    return 'lico RPC request failed (code: $code).';
   }
 }

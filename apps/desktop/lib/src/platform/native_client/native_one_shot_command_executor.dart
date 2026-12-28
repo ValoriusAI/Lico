@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
+import 'package:licoup/src/platform/native_client/native_conversation_command_policy.dart';
 
 class NativeOneShotCommandExecutor implements NativeCommandExecutor {
   NativeOneShotCommandExecutor({
@@ -18,7 +19,13 @@ class NativeOneShotCommandExecutor implements NativeCommandExecutor {
     List<String> arguments,
     Map<String, String>? environment,
   ) {
-    return Process.run(executable, arguments, environment: environment);
+    return Process.run(
+      executable,
+      arguments,
+      environment: environment,
+      includeParentEnvironment: false,
+      runInShell: false,
+    );
   }
 
   @override
@@ -29,20 +36,25 @@ class NativeOneShotCommandExecutor implements NativeCommandExecutor {
       cli = await _processContext.resolveCliBinary();
       environment = await _processContext.buildEnvironment();
     } on Object {
-      throw Exception('licoup command could not be completed.');
+      throw Exception('lico command could not be completed.');
     }
 
     // The bundled `licoup` is a core prerequisite: a missing binary is a typed
     // failure, never a PATH lookup.
     if (cli == null) {
-      throw Exception('licoup command could not be completed.');
+      throw Exception('lico command could not be completed.');
     }
 
     late ProcessResult result;
     try {
-      result = await _runCliExecutable(cli.path, arguments, environment);
+      final effectiveArguments = ensureJsonFlagForIsolatedDomain(arguments);
+      result = await _runCliExecutable(
+        cli.path,
+        await _processContext.launchArguments(effectiveArguments),
+        environment,
+      );
     } on Object {
-      throw Exception('licoup command could not be completed.');
+      throw Exception('lico command could not be completed.');
     }
     if (result.exitCode != 0) {
       throw Exception(_failureMessage(result));
@@ -61,7 +73,7 @@ class NativeOneShotCommandExecutor implements NativeCommandExecutor {
     final firstLine = result.stderr.toString().split('\n').first.trim();
     final match = _stableFailureCode.firstMatch(firstLine);
     final code = match == null ? '' : ': ${match.group(1)}';
-    return 'licoup command failed$code '
+    return 'lico command failed$code '
         '(exit code ${result.exitCode}, stderr bytes ${utf8.encode(result.stderr.toString()).length}).';
   }
 
@@ -74,6 +86,6 @@ class NativeOneShotCommandExecutor implements NativeCommandExecutor {
     } on Object {
       // The caller receives a fixed error without native command output.
     }
-    throw Exception('licoup returned an invalid JSON response.');
+    throw Exception('lico returned an invalid JSON response.');
   }
 }

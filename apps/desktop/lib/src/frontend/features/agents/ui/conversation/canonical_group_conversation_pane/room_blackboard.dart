@@ -22,7 +22,7 @@ class RoomMarkdown extends StatelessWidget {
         data: data,
         identity: identity,
         foreground: colors.text,
-        accent: colors.accent,
+        accent: colors.selectionInk,
         codeBackground: colors.surfaceSunken,
         blockBackground: colors.surfaceLow,
         borderColor: colors.line,
@@ -46,7 +46,6 @@ class RoomBlackboardDialog extends StatefulWidget {
 class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
   final _editor = TextEditingController();
   RoomBlackboard? _board;
-  Timer? _timer;
   bool _editing = false;
   bool _saving = false;
   bool _reading = false;
@@ -58,15 +57,19 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
   void initState() {
     super.initState();
     unawaited(_read());
-    _timer = Timer.periodic(
-      const Duration(seconds: 5),
-      (_) => unawaited(_read()),
-    );
+  }
+
+  @override
+  void didUpdateWidget(covariant RoomBlackboardDialog oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.room.id != oldWidget.room.id ||
+        widget.room.revision != oldWidget.room.revision) {
+      unawaited(_read());
+    }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _editor.dispose();
     super.dispose();
   }
@@ -160,6 +163,12 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
           const Icon(Icons.dashboard_customize_outlined, size: 20),
           const SizedBox(width: 10),
           Expanded(child: Text(strings.sharedBlackboard)),
+          IconButton(
+            key: const Key('room-board-refresh'),
+            onPressed: _saving ? null : () => _read(reload: true),
+            tooltip: strings.refresh,
+            icon: const Icon(Icons.refresh, size: 18),
+          ),
           IconButton(
             onPressed: _saving ? null : () => Navigator.pop(context),
             tooltip: strings.close,
