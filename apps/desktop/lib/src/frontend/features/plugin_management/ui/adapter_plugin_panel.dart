@@ -5,6 +5,7 @@ import 'package:presentation_flutter/presentation_flutter.dart';
 
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/binding/effect_listener.dart';
+import 'package:licoup/src/frontend/features/plugin_management/ui/meshrix_plugin_panel.dart';
 import 'package:licoup/src/frontend/features/plugin_management/ui/plugin_management_effect_handler.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
@@ -76,6 +77,10 @@ final class AdapterPluginPanel extends StatelessWidget {
                 ? '此 Agent 尚无可用插件。'
                 : 'No plugins are available for this Agent.',
           ),
+        if (agentId == null && binding.meshrixActions != null) ...[
+          const SizedBox(height: 12),
+          MeshrixAccountPlanSection(actions: binding.meshrixActions!),
+        ],
         if (inputs.notice != null)
           Text(
             inputs.notice!.reasonCode,

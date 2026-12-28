@@ -17,15 +17,19 @@ final class NativeMeshrixPluginActions {
     required String bearerToken,
     String? accountLabel,
     List<Map<String, dynamic>> trustedSigners = const <Map<String, dynamic>>[],
+    bool discoverSigners = true,
   }) async {
-    final result = await _transport
-        .executeStructured('plugin.meshrix.bind', <String, dynamic>{
-          'origin': origin,
-          'bearerToken': bearerToken,
-          if (accountLabel != null && accountLabel.isNotEmpty)
-            'accountLabel': accountLabel,
-          if (trustedSigners.isNotEmpty) 'trustedSigners': trustedSigners,
-        });
+    final result = await _transport.executeStructured(
+      'plugin.meshrix.bind',
+      <String, dynamic>{
+        'origin': origin,
+        'bearerToken': bearerToken,
+        if (accountLabel != null && accountLabel.isNotEmpty)
+          'accountLabel': accountLabel,
+        if (trustedSigners.isNotEmpty) 'trustedSigners': trustedSigners,
+        if (trustedSigners.isEmpty && discoverSigners) 'discoverSigners': true,
+      },
+    );
     return MeshrixPluginStatus.fromJson(result);
   }
 
@@ -63,6 +67,58 @@ final class NativeMeshrixPluginActions {
     final result = await _transport.executeStructured(
       'plugin.meshrix.plan_get',
       <String, dynamic>{'planId': planId},
+    );
+    return MeshrixPlanDetail.fromJson(result);
+  }
+
+  Future<MeshrixPlanDetail> upsertPlan({
+    required String planId,
+    String? title,
+    String? description,
+    String? status,
+    List<Object> tasks = const <Object>[],
+  }) async {
+    final result = await _transport
+        .executeStructured('plugin.meshrix.plan_upsert', <String, dynamic>{
+          'planId': planId,
+          if (title != null && title.isNotEmpty) 'title': title,
+          if (description != null && description.isNotEmpty)
+            'description': description,
+          if (status != null && status.isNotEmpty) 'status': status,
+          if (tasks.isNotEmpty) 'tasks': tasks,
+        });
+    return MeshrixPlanDetail.fromJson(result);
+  }
+
+  Future<MeshrixPlanDetail> patchPlan({
+    required String planId,
+    String? title,
+    String? description,
+    String? status,
+    List<Object> addTasks = const <Object>[],
+    List<String> completeTasks = const <String>[],
+  }) async {
+    final result = await _transport
+        .executeStructured('plugin.meshrix.plan_patch', <String, dynamic>{
+          'planId': planId,
+          if (title != null && title.isNotEmpty) 'title': title,
+          if (description != null && description.isNotEmpty)
+            'description': description,
+          if (status != null && status.isNotEmpty) 'status': status,
+          if (addTasks.isNotEmpty) 'addTasks': addTasks,
+          if (completeTasks.isNotEmpty) 'completeTasks': completeTasks,
+        });
+    return MeshrixPlanDetail.fromJson(result);
+  }
+
+  Future<MeshrixPlanDetail> setTaskStatus({
+    required String planId,
+    required String taskId,
+    required String status,
+  }) async {
+    final result = await _transport.executeStructured(
+      'plugin.meshrix.task_set',
+      <String, dynamic>{'planId': planId, 'taskId': taskId, 'status': status},
     );
     return MeshrixPlanDetail.fromJson(result);
   }
