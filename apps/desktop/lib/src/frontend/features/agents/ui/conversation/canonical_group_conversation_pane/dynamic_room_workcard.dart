@@ -51,10 +51,6 @@ class DynamicRoomWorkcard extends StatefulWidget {
 }
 
 class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
-  /// Trailing action-menu gutter reserved beside agent message bubbles in
-  /// [MessagingParticipantFlow] (`6px` gap + `28px` [ConversationExecutionMenu]).
-  static const double _agentBubbleTrailingGutter = 34;
-
   static const _bandPadding = EdgeInsets.fromLTRB(16, 0, 16, 14);
 
   late bool _expanded = widget.initiallyExpanded;
@@ -257,6 +253,10 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
     final summary = activeRun == null || activeRun.pendingApprovals.isNotEmpty
         ? ''
         : _liveProgressSummary(activeRun, strings);
+    final commentary =
+        activeRun == null || activeRun.pendingApprovals.isNotEmpty
+        ? ''
+        : redactConversationPaths(activeRun.latestCommentary.trim());
     final showSubtitle =
         summary.isNotEmpty ||
         (message.cardSubtitle.isNotEmpty &&
@@ -319,9 +319,23 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
                 ),
           ],
         ),
-        if (showSubtitle)
+        if (commentary.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
+            child: Text.rich(
+              _commentaryInlineMarkdownSpan(
+                commentary,
+                TextStyle(color: colors.text, fontSize: 12.5, height: 1.42),
+                colors,
+              ),
+              key: Key('dynamic-room-workcard-live-commentary-$runId'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        if (showSubtitle)
+          Padding(
+            padding: EdgeInsets.only(top: commentary.isNotEmpty ? 3 : 6),
             child: Text(
               summary.isNotEmpty ? summary : message.cardSubtitle,
               key: summary.isNotEmpty
@@ -330,9 +344,11 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
               maxLines: summary.isNotEmpty ? 1 : 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: 12,
-                height: 1.4,
+                color: commentary.isNotEmpty
+                    ? colors.textMuted
+                    : colors.textSecondary,
+                fontSize: commentary.isNotEmpty ? 11 : 12,
+                height: 1.35,
               ),
             ),
           ),
@@ -374,9 +390,9 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
               ),
             ),
             if (activeRun != null) ...[
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               _cancelButton(context, activeRun, conversationId, runId),
-              const SizedBox(width: 6),
+              const SizedBox(width: 16),
             ],
             if (hasDetails)
               AnimatedRotation(
@@ -441,23 +457,52 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
         ),
       ),
     );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final trailingInset =
-            constraints.hasBoundedWidth && constraints.maxWidth > 420
-            ? _agentBubbleTrailingGutter
-            : 0.0;
-        return Padding(
-          padding: EdgeInsets.only(right: trailingInset),
-          child: SizedBox(width: double.infinity, child: card),
+    return SizedBox(width: double.infinity, child: card);
+  }
+
+  Future<void> _cancel(String conversationId, String runId) async {
+    final container = _maybeContainer(context);
+    if (container == null) return;
+    final agentLabel = widget.message.participantLabel.trim().isNotEmpty
+        ? widget.message.participantLabel.trim()
+        : widget.message.participantAgentId.trim();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final dialogStrings = LicoStrings.of(dialogContext);
+        final isZh = dialogStrings.isChinese;
+        final title = isZh ? '确认取消当前专员任务？' : 'Cancel running specialist task?';
+        final body = isZh
+            ? (agentLabel.isNotEmpty
+                  ? '取消后将中断 $agentLabel 当前正在执行的回合，已产生的部分输出会保留。'
+                  : '取消后将中断当前正在执行的专员回合，已产生的部分输出会保留。')
+            : (agentLabel.isNotEmpty
+                  ? 'This will interrupt the in-flight turn for $agentLabel. Partial output will be preserved.'
+                  : 'This will interrupt the in-flight specialist turn. Partial output will be preserved.');
+        return AlertDialog(
+          key: Key('dynamic-room-workcard-cancel-dialog-$runId'),
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(
+              key: Key('dynamic-room-workcard-cancel-dismiss-$runId'),
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(isZh ? '继续运行' : 'Keep Running'),
+            ),
+            FilledButton(
+              key: Key('dynamic-room-workcard-cancel-confirm-$runId'),
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(isZh ? '确认取消' : dialogStrings.dynamicRoomCancelRun),
+            ),
+          ],
         );
       },
     );
-  }
-
-  void _cancel(String conversationId, String runId) {
-    final container = _maybeContainer(context);
-    if (container == null) return;
+    if (confirmed != true || !mounted) return;
     unawaited(
       container
           .read(prismRoomRunsProvider(conversationId).notifier)
@@ -526,6 +571,12 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
               identity: 'workcard:${widget.message.id}',
             ),
           ),
+        if (!hasMarkdown && hasActivity && canUseProvider)
+          _PrismCommentaryTimelineSection(
+            conversationId: conversationId,
+            runId: runId,
+            dividerColor: dividerColor,
+          ),
         if (hasMarkdown && hasActivity) Divider(height: 1, color: dividerColor),
         if (hasActivity)
           _PrismActivitySection(
@@ -548,6 +599,148 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
       child: child,
     );
   }
+}
+
+class _PrismCommentaryTimelineSection extends ConsumerWidget {
+  const _PrismCommentaryTimelineSection({
+    required this.conversationId,
+    required this.runId,
+    required this.dividerColor,
+  });
+
+  final String conversationId;
+  final String runId;
+  final Color dividerColor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final liveRun = ref.watch(
+      prismLiveRunProvider((conversationId: conversationId, runId: runId)),
+    );
+    final items = liveRun?.commentaryLog ?? const <String>[];
+    if (items.isEmpty) return const SizedBox.shrink();
+    final colors = context.licoColors;
+    final isZh = LicoStrings.of(context).isChinese;
+    return Column(
+      key: Key('prism-commentary-timeline-$runId'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: SelectionArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isZh ? '阶段进展摘要' : 'Milestone Progress',
+                  style: TextStyle(
+                    color: colors.textSecondary,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Container(
+                          width: 5,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i == items.length - 1
+                                ? colors.selectionInk
+                                : colors.textMuted,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text.rich(
+                          _commentaryInlineMarkdownSpan(
+                            redactConversationPaths(items[i]),
+                            TextStyle(
+                              color: i == items.length - 1
+                                  ? colors.text
+                                  : colors.textSecondary,
+                              fontSize: 12.5,
+                              height: 1.42,
+                            ),
+                            colors,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        Divider(height: 1, color: dividerColor),
+      ],
+    );
+  }
+}
+
+final RegExp _inlineCommentaryToken = RegExp(
+  r'(``+)(.+?)\1|`([^`\n]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\([^)]+\)',
+);
+
+TextSpan _commentaryInlineMarkdownSpan(
+  String text,
+  TextStyle baseStyle,
+  LicoThemeColors colors,
+) {
+  final spans = <InlineSpan>[];
+  var cursor = 0;
+  final codeStyle = baseStyle.copyWith(
+    fontFamily: 'SF Mono',
+    fontFamilyFallback: const ['Menlo', 'Consolas', 'monospace'],
+    fontSize: (baseStyle.fontSize ?? 12.5) - 0.5,
+    backgroundColor: colors.surfaceSunken,
+    color: colors.text,
+  );
+  for (final match in _inlineCommentaryToken.allMatches(text)) {
+    if (match.start > cursor) {
+      spans.add(TextSpan(text: text.substring(cursor, match.start)));
+    }
+    final multiCode = match.group(2);
+    final singleCode = match.group(3);
+    final boldText = match.group(4);
+    final linkLabel = match.group(5);
+    if (multiCode != null || singleCode != null) {
+      final code = (multiCode ?? singleCode)!.trim();
+      spans.add(TextSpan(text: ' $code ', style: codeStyle));
+    } else if (boldText != null) {
+      spans.add(
+        TextSpan(
+          text: boldText,
+          style: baseStyle.copyWith(
+            fontWeight: FontWeight.w700,
+            color: colors.text,
+          ),
+        ),
+      );
+    } else if (linkLabel != null) {
+      spans.add(
+        TextSpan(
+          text: linkLabel,
+          style: baseStyle.copyWith(color: colors.selectionInk),
+        ),
+      );
+    }
+    cursor = match.end;
+  }
+  if (cursor < text.length) {
+    spans.add(TextSpan(text: text.substring(cursor)));
+  }
+  return TextSpan(style: baseStyle, children: spans);
 }
 
 Widget _workcardChip(String label, LicoThemeColors colors) => DecoratedBox(
@@ -826,8 +1019,11 @@ class _PrismActivityProviderBody extends ConsumerStatefulWidget {
 
 class _PrismActivityProviderBodyState
     extends ConsumerState<_PrismActivityProviderBody> {
+  static const int _liveRefreshThrottleMs = 2500;
+
   final Set<String> _collapsedNodeIds = <String>{};
   final Set<String> _expandedDetailIds = <String>{};
+  int _lastLiveRefreshMs = 0;
 
   PrismTreeKey get _treeKey =>
       (conversationId: widget.conversationId, runId: widget.runId);
@@ -853,6 +1049,28 @@ class _PrismActivityProviderBodyState
     final colors = context.licoColors;
     final strings = LicoStrings.of(context);
     final provider = prismTreeProvider(_treeKey);
+    ref.listen<PrismLiveRun?>(prismLiveRunProvider(_treeKey), (previous, next) {
+      if (next == null) return;
+      final becameTerminal = (previous?.isActive ?? false) && !next.isActive;
+      if (becameTerminal) {
+        ref.invalidate(provider);
+        return;
+      }
+      if (!next.isActive ||
+          next.progressEventsCount <= (previous?.progressEventsCount ?? 0)) {
+        return;
+      }
+      final kind = next.lastProgressKind.toLowerCase();
+      if (kind.contains('chunk') || kind.contains('delta')) {
+        return;
+      }
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      if (nowMs - _lastLiveRefreshMs < _liveRefreshThrottleMs) {
+        return;
+      }
+      _lastLiveRefreshMs = nowMs;
+      ref.invalidate(provider);
+    });
     final header = widget.headerBuilder(() => ref.invalidate(provider));
     final async = ref.watch(provider);
     final data = async.value;

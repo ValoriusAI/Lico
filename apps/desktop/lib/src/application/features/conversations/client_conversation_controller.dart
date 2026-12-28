@@ -192,6 +192,26 @@ final class ClientConversationController extends ApplicationStateOwner {
     _publishChange();
   }
 
+  /// Clears the active failure banner when unscoped or matching
+  /// [conversationId]. Setting [onlyMatchingConversation] keeps unscoped
+  /// global failures (such as a catalog load error) intact.
+  void dismissFailure({
+    String conversationId = '',
+    bool onlyMatchingConversation = false,
+  }) {
+    if (_disposed || _failureCode.isEmpty) return;
+    final target = conversationId.trim();
+    if (onlyMatchingConversation) {
+      if (target.isEmpty || _failureConversationId != target) return;
+    } else if (target.isNotEmpty &&
+        _failureConversationId.isNotEmpty &&
+        _failureConversationId != target) {
+      return;
+    }
+    _clearFailure();
+    _publishChange();
+  }
+
   void _clearFailure() {
     _failureStage = '';
     _failureCode = '';
@@ -971,6 +991,82 @@ final class ClientConversationController extends ApplicationStateOwner {
       }),
     );
     return result['cancelled'] == true || result['state'] == 'cancelled';
+  }
+
+  /// Resolves a suspended Prism HITL decision card (`Law 5`) via `room.say`.
+  /// When all pending decision cards in the room have been answered and
+  /// [suppressAssistant] is `false`, dispatches to the active room Assistant.
+  Future<String?> resolvePrismDecision(
+    String conversationId, {
+    required String taskId,
+    required String choiceId,
+    String? note,
+    bool suppressAssistant = false,
+  }) async {
+    final room = conversationId.trim();
+    final normalizedTask = taskId.trim();
+    final normalizedChoice = choiceId.trim();
+    final trimmedNote = note?.trim() ?? '';
+    if (_disposed ||
+        room.isEmpty ||
+        normalizedTask.isEmpty ||
+        normalizedChoice.isEmpty) {
+      return 'invalid_request';
+    }
+    try {
+      final selected = _selectedConversation;
+      final owner = selected != null && selected.id == room
+          ? selected.localOwnerMembership
+          : null;
+      final result = _objectMap(
+        await _service.execute({
+          'action': 'room.say',
+          'room': room,
+          if (owner != null) 'authorMembershipId': owner.id,
+          'resolveTaskId': normalizedTask,
+          'resolveChoice': normalizedChoice,
+          if (trimmedNote.isNotEmpty) 'resolveNote': trimmedNote,
+        }),
+      );
+      if (result['ok'] == false) {
+        return 'decision_failed';
+      }
+      if (_failureCode.isNotEmpty &&
+          (_failureConversationId.isEmpty || _failureConversationId == room)) {
+        _clearFailure();
+      }
+      final eventId = (result['eventId'] ?? '').toString().trim();
+      final remainingRaw = result['remainingSuspendedDecisions'];
+      final remaining = remainingRaw is num ? remainingRaw.toInt() : null;
+      if (remaining == 0 && !suppressAssistant && eventId.isNotEmpty) {
+        final target = _selectedConversation;
+        if (target != null &&
+            target.id == room &&
+            target.group &&
+            target.assistantMembership != null) {
+          try {
+            final dispatched = await _service.execute({
+              'action': 'conversation.dispatch.after-post',
+              'conversationId': room,
+              'eventId': eventId,
+              'suppressAssistant': false,
+            });
+            _liveTurns = _postedLiveTurns(dispatched);
+            _dispatchPending = _liveTurns.isNotEmpty;
+          } on ClientConversationServiceFailure catch (_) {
+            // Durable decision response is already persisted; reload reconciles UI.
+          }
+        }
+      }
+      if (selectedConversationId == room) {
+        await reloadSelected();
+      }
+      return null;
+    } on ClientConversationServiceFailure catch (error) {
+      return error.code.isEmpty ? 'decision_failed' : error.code;
+    } on Object {
+      return 'decision_failed';
+    }
   }
 
   /// A Prism-roster Agent discovered after group creation becomes a durable

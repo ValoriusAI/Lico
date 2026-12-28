@@ -1086,33 +1086,42 @@ class _CanonicalGroupConversationPaneState
             ],
           );
 
-    final scopedBody = ContinuousAssistantHostScope(
-      conversationId: conversation.id,
-      progressByGoalId: continuousAssistantProgressByGoalId(
-        widget.canonical.taskViews,
-      ),
-      onCommand: (intent) => widget.conversation.intents.send(
-        ExecuteContinuousAssistantCommand(
-          conversationId: conversation.id,
-          command: intent.command.wireName,
-          goalId: intent.goalId,
+    final scopedBody = ProviderScope(
+      overrides: [
+        prismAssistantActiveProvider.overrideWithValue(
+          _assistantActive(conversation),
         ),
-      ),
-      onOpenChild: (childId) => widget.conversation.intents.send(
-        SelectCanonicalConversation(childId),
-      ),
-      child: Stack(
-        fit: StackFit.passthrough,
-        clipBehavior: Clip.none,
-        children: [
-          conversationBody,
-          if (conversation.group)
-            Positioned(
-              top: 0,
-              left: 0,
-              child: _PrismRoomLiveSupervisor(conversationId: conversation.id),
-            ),
-        ],
+      ],
+      child: ContinuousAssistantHostScope(
+        conversationId: conversation.id,
+        progressByGoalId: continuousAssistantProgressByGoalId(
+          widget.canonical.taskViews,
+        ),
+        onCommand: (intent) => widget.conversation.intents.send(
+          ExecuteContinuousAssistantCommand(
+            conversationId: conversation.id,
+            command: intent.command.wireName,
+            goalId: intent.goalId,
+          ),
+        ),
+        onOpenChild: (childId) => widget.conversation.intents.send(
+          SelectCanonicalConversation(childId),
+        ),
+        child: Stack(
+          fit: StackFit.passthrough,
+          clipBehavior: Clip.none,
+          children: [
+            conversationBody,
+            if (conversation.group)
+              Positioned(
+                top: 0,
+                left: 0,
+                child: _PrismRoomLiveSupervisor(
+                  conversationId: conversation.id,
+                ),
+              ),
+          ],
+        ),
       ),
     );
     return widget.framed ? PanelFrame(child: scopedBody) : scopedBody;
@@ -1187,6 +1196,9 @@ class _CanonicalGroupConversationPaneState
     recovery: widget.canonical.failureRecovery,
     copyBlob: widget.canonical.failureCopyBlob,
     onCopy: _copyText,
+    onDismiss: () => widget.conversation.intents.send(
+      DismissConversationFailure(widget.canonical.conversationId, ''),
+    ),
   );
 }
 

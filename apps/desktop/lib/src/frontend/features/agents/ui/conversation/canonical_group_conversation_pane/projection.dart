@@ -436,11 +436,28 @@ AgentConversationSession canonicalGroupConversationSession(
           event.parts.any(_isFailureDiagnosticPart))
         event.causationId.trim(),
   };
+  final resolvedDecisionsByTaskId =
+      <String, ({String choiceId, String note})>{};
+  for (final event in events) {
+    for (final part in event.parts) {
+      final response = _decisionResponseMetadata(part);
+      if (response != null) {
+        resolvedDecisionsByTaskId[response.taskId] = (
+          choiceId: response.choiceId,
+          note: response.note,
+        );
+      }
+    }
+  }
   final messages = <AgentConversationMessage>[];
   for (final event in events) {
     final metadata = history.metadataFor(event.id);
     if (metadata != null) {
       messages.addAll(_dynamicRoomMessages(event, metadata, history, strings));
+      continue;
+    }
+    if (event.kind == ConversationEventKind.message &&
+        event.parts.any((part) => _decisionResponseMetadata(part) != null)) {
       continue;
     }
     final author = memberships[event.authorMembershipId];
@@ -471,6 +488,44 @@ AgentConversationSession canonicalGroupConversationSession(
         : (author != null && author.id == conversation.assistantMembershipId
               ? 'assistant'
               : 'member');
+    final decisionRequest = _decisionRequestMetadata(event);
+    if (decisionRequest != null) {
+      final taskId = (decisionRequest['taskId'] ?? '').toString().trim();
+      final resolved = resolvedDecisionsByTaskId[taskId];
+      final enriched = <String, dynamic>{
+        ...decisionRequest,
+        'conversationId': event.conversationId,
+        'sequence': event.sequence,
+        if (resolved != null) ...{
+          'status': 'resolved',
+          'resolvedChoiceId': resolved.choiceId,
+          if (resolved.note.isNotEmpty) 'resolvedNote': resolved.note,
+        },
+      };
+      messages.add(
+        AgentConversationMessage(
+          id: event.id,
+          role: user ? 'user' : 'assistant',
+          text: jsonEncode(enriched),
+          createdAt: _iso(event.createdAtUnixMs),
+          layer: AgentConversationSemanticLayer.thread,
+          cardType: 'decision-request-card',
+          cardTitle: taskId,
+          stableIdentity: event.id,
+          participantAgentId: user
+              ? ''
+              : author?.principal.agentId.trim() ?? '',
+          participantLabel: user
+              ? ''
+              : author?.principal.displayName.trim() ?? '',
+          participantRole: participantRole,
+          runtimeModel: user ? '' : event.runtimeModel,
+          runtimeReasoningEffort: user ? '' : event.runtimeReasoningEffort,
+          runtimePermissionMode: user ? '' : event.runtimePermissionMode,
+        ),
+      );
+      continue;
+    }
     final correlationId = event.correlationId.trim();
     final turnIdentity = correlationId.isEmpty ? '' : correlationId;
     final executionReference = !user && correlationId.isNotEmpty
@@ -852,6 +907,42 @@ bool _isFailureDiagnosticPart(ClientConversationEventPart part) {
         (decoded['code'] ?? '').toString().trim().isNotEmpty;
   } catch (_) {
     return false;
+  }
+}
+
+Map<String, dynamic>? _decisionRequestMetadata(ClientConversationEvent event) {
+  for (final part in event.parts) {
+    if (part.kind != ConversationEventPartKind.metadata) continue;
+    try {
+      final decoded = jsonDecode(part.content);
+      if (decoded is Map &&
+          decoded['kind'] == 'decision_request' &&
+          (decoded['taskId'] ?? '').toString().trim().isNotEmpty &&
+          (decoded['question'] ?? '').toString().trim().isNotEmpty &&
+          decoded['options'] is List) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    } on Object {
+      // Ignore non-JSON metadata.
+    }
+  }
+  return null;
+}
+
+({String taskId, String choiceId, String note})? _decisionResponseMetadata(
+  ClientConversationEventPart part,
+) {
+  if (part.kind != ConversationEventPartKind.metadata) return null;
+  try {
+    final decoded = jsonDecode(part.content);
+    if (decoded is! Map || decoded['kind'] != 'decision_response') return null;
+    final taskId = (decoded['taskId'] ?? '').toString().trim();
+    final choiceId = (decoded['chosenOptionId'] ?? '').toString().trim();
+    if (taskId.isEmpty || choiceId.isEmpty) return null;
+    final note = (decoded['note'] ?? '').toString().trim();
+    return (taskId: taskId, choiceId: choiceId, note: note);
+  } on Object {
+    return null;
   }
 }
 

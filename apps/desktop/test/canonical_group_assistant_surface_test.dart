@@ -1647,6 +1647,21 @@ void main() {
     await tester.tap(copy);
     await tester.pump();
     expect(copied, [contains('codex_usage_limit_exceeded')]);
+
+    final dismiss = find.byKey(const Key('canonical-group-failure-dismiss'));
+    expect(dismiss.hitTestable(), findsOneWidget);
+    await tester.tap(dismiss);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('canonical-group-failure')), findsNothing);
+    expect(controller.failureCode, isEmpty);
+
+    controller.surfaceFailure('native/turn', 'host_lifecycle_interrupted');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('canonical-group-failure')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 11));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('canonical-group-failure')), findsNothing);
+    expect(controller.failureCode, isEmpty);
     controller.dispose();
   });
 

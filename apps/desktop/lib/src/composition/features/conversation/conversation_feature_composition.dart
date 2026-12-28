@@ -438,7 +438,10 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
             conversationId: conversationId,
           );
         }
-      case DismissConversationFailure():
+      case DismissConversationFailure(:final conversationId):
+        _controller.clientConversationController.dismissFailure(
+          conversationId: conversationId,
+        );
         _controller.dismissDeniedConversationTurn();
         _projection.publishLocalChange(trace: trace);
       case InterruptConversationTurn(

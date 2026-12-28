@@ -569,7 +569,7 @@ void main() {
   });
 
   testWidgets(
-    'one tap requests cancellation before acknowledgement without expanding',
+    'tapping cancel requires confirmation dialog before requesting cancellation without expanding',
     (tester) async {
       final port = _RoomPort();
       await _pumpCards(tester, port, _card(_active));
@@ -586,7 +586,32 @@ void main() {
         ),
       );
       expect(tester.widget<Semantics>(header).properties.expanded, isTrue);
+
+      // Dismissing confirmation leaves the active run untouched.
       await tester.tap(cancel);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('dynamic-room-workcard-cancel-dialog-run-active')),
+        findsOneWidget,
+      );
+      expect(port.cancellations, isEmpty);
+      await tester.tap(
+        find.byKey(
+          const Key('dynamic-room-workcard-cancel-dismiss-run-active'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(port.cancellations, isEmpty);
+      expect(container.read(activeProvider)?.cancelRequested, isFalse);
+
+      // Confirming cancellation submits cancel request immediately.
+      await tester.tap(cancel);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(
+          const Key('dynamic-room-workcard-cancel-confirm-run-active'),
+        ),
+      );
       await tester.pump();
       expect(port.cancellations, [('room', 'run-active')]);
       expect(container.read(activeProvider)?.cancelRequested, isTrue);

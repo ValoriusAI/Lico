@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:licoup/src/backend/features/conversations/services/client_conversation_service.dart';
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
+import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/prism_tree.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/acativa_renderer_models.dart';
@@ -19,6 +20,7 @@ import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_message_group.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
+import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
 import 'package:licoup/src/presentation/conversation/prism_tree_providers.dart';
 
 import 'support/bundled_font_loader.dart';
@@ -982,9 +984,8 @@ void main() {
       );
       expect(surfaceFinder, findsOneWidget);
       expect(tester.widget(surfaceFinder), isA<MessagingAgentBubble>());
-      // Matches full-width agent bubble column (880 - 34 trailing action gutter = 846)
-      // instead of clamping at 600px.
-      expect(tester.getSize(surfaceFinder).width, 846);
+      // Matches the full timeline column width shared with PrismDecisionRequestCard.
+      expect(tester.getSize(surfaceFinder).width, 880);
     },
   );
 
@@ -1207,6 +1208,58 @@ void main() {
         'prism-8f3c2a91e4…',
       );
       expect(formatMessagingHoverConversationId('lico-group-default'), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'live commentary timeline renders inline code and bold markdown without raw backticks',
+    (tester) async {
+      const runId = 'run-commentary-md';
+      final message = _workcardMessage(
+        status: RoomWorkStatus.running,
+        runId: runId,
+        text: '',
+      );
+      const liveRun = PrismLiveRun(
+        runId: runId,
+        agentId: 'codex',
+        state: 'running',
+        latestCommentary: 'Dashboard 的 `src/` 和 `tests/` 已确认与 **隔夜最终版** 一致。',
+        commentaryLog: ['Dashboard 的 `src/` 和 `tests/` 已确认与 **隔夜最终版** 一致。'],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            prismLiveRunProvider((
+              conversationId: 'room',
+              runId: runId,
+            )).overrideWithValue(liveRun),
+          ],
+          child: _testApp(
+            locale: const Locale('zh'),
+            home: Scaffold(
+              body: DynamicRoomWorkcard(
+                message: message,
+                conversationId: 'room',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final headerRich = tester.widget<Text>(
+        find.byKey(
+          const Key('dynamic-room-workcard-live-commentary-run-commentary-md'),
+        ),
+      );
+      final renderedPlain = headerRich.textSpan!.toPlainText();
+      expect(renderedPlain, contains('src/'));
+      expect(renderedPlain, contains('tests/'));
+      expect(renderedPlain, contains('隔夜最终版'));
+      expect(renderedPlain, isNot(contains('`')));
+      expect(renderedPlain, isNot(contains('**')));
     },
   );
 }

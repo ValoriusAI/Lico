@@ -1131,8 +1131,8 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
       case RetryConversationDispatch(:final membershipId) ||
           RetryCanonicalConversationMessage(eventId: final membershipId):
         unawaited(controller.retryMessage(membershipId));
-      case DismissConversationFailure():
-        break;
+      case DismissConversationFailure(:final conversationId):
+        controller.dismissFailure(conversationId: conversationId);
       case InterruptConversationTurn(:final membershipId):
         unawaited(_cancel(membershipId));
       case DeleteCanonicalConversationMessage(:final eventId):

@@ -19,6 +19,7 @@ import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent_bubble.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_bubble_edge_glow.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_glass_option_card.dart';
+import 'package:licoup/src/frontend/features/agents/ui/messaging/prism_decision_request_card.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_sticker_panel.dart';
 import 'package:licoup/src/frontend/shared/mascot/mascot_expression_motion.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_user_bubble_glass.dart';
@@ -514,6 +515,12 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
   Widget build(BuildContext context) {
     if (widget.message.cardType == 'continuity-task-card') {
       return _ContinuousAssistantTimelineCard(message: widget.message);
+    }
+    if (widget.message.cardType == 'decision-request-card') {
+      return PrismDecisionRequestCard(
+        message: widget.message,
+        fallbackConversationId: widget.conversationId,
+      );
     }
     final colors = context.licoColors;
     final ownBlockInk = colors.isDark

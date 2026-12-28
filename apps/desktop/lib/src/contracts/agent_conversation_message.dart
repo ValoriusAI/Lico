@@ -395,7 +395,8 @@ AgentConversationMessageKind agentConversationMessageKindFor({
       _errorConversationSemantic(normalizedRole)) {
     return AgentConversationMessageKind.error;
   }
-  if (normalizedCard == 'continuity-task-card') {
+  if (normalizedCard == 'continuity-task-card' ||
+      normalizedCard == 'decision-request-card') {
     if (normalizedRole == 'user' || normalizedRole == 'human') {
       return AgentConversationMessageKind.user;
     }

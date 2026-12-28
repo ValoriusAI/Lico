@@ -627,7 +627,7 @@ final class ClientAppComposition {
   /// Stable reader instance so rebuilding the app's ProviderScope does not
   /// re-notify every tree provider and refetch expanded workcards.
   late final PrismTreeReader _prismTreeReader = _readPrismTree;
-  late final PrismRoomRunsPort _prismRoomRunsPort =
+  late final _CompositionPrismRoomRunsPort _prismRoomRunsPort =
       _CompositionPrismRoomRunsPort(_controller);
 
   Future<PrismTreePage> _readPrismTree(
@@ -664,6 +664,7 @@ final class ClientAppComposition {
     conversationMarkdownPortProvider.overrideWith(_bindConversationMarkdown),
     prismTreeReaderProvider.overrideWithValue(_prismTreeReader),
     prismRoomRunsPortProvider.overrideWithValue(_prismRoomRunsPort),
+    prismDecisionPortProvider.overrideWithValue(_prismRoomRunsPort),
     ..._settings.providerOverrides,
     ..._pluginManagement.providerOverrides,
     ..._skillHub.providerOverrides,
@@ -797,7 +798,7 @@ final class ClientAppComposition {
 }
 
 final class _CompositionPrismRoomRunsPort
-    implements PrismRoomRunsPort, PrismRoomWakeSource {
+    implements PrismRoomRunsPort, PrismDecisionPort, PrismRoomWakeSource {
   const _CompositionPrismRoomRunsPort(this._controller);
 
   final ClientController _controller;
@@ -847,6 +848,21 @@ final class _CompositionPrismRoomRunsPort
     turnId: request.turnId,
     adapterCallbackTokenRef: request.callbackToken,
     allow: allow,
+  );
+
+  @override
+  Future<String?> resolveDecision(
+    String conversationId, {
+    required String taskId,
+    required String choiceId,
+    String? note,
+    bool suppressAssistant = false,
+  }) => _controller.clientConversationController.resolvePrismDecision(
+    conversationId,
+    taskId: taskId,
+    choiceId: choiceId,
+    note: note,
+    suppressAssistant: suppressAssistant,
   );
 
   @override

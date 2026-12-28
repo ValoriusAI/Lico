@@ -112,6 +112,7 @@ const Map<String, ProblemCode> problemCodeEntries = {
     ProblemDomain.conversation,
     1215,
   ),
+  'host_lifecycle_interrupted': ProblemCode(ProblemDomain.conversation, 1216),
   'conversation_operation_failed': ProblemCode(
     ProblemDomain.conversation,
     1402,

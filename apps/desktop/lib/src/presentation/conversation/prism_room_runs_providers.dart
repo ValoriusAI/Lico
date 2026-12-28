@@ -87,6 +87,51 @@ final prismRoomRunsPortProvider = Provider<PrismRoomRunsPort>(
   retry: (_, _) => null,
 );
 
+/// Submits a human choice on an interactive Prism HITL decision card (`Law 5`).
+abstract interface class PrismDecisionPort {
+  bool get isLive;
+
+  /// Resolves [taskId] in [conversationId] with [choiceId] and optional [note].
+  /// Returns `null` when delivered, or a non-empty failure code when rejected.
+  Future<String?> resolveDecision(
+    String conversationId, {
+    required String taskId,
+    required String choiceId,
+    String? note,
+    bool suppressAssistant = false,
+  });
+}
+
+final class _UnavailablePrismDecisionPort implements PrismDecisionPort {
+  const _UnavailablePrismDecisionPort();
+
+  @override
+  bool get isLive => false;
+
+  @override
+  Future<String?> resolveDecision(
+    String conversationId, {
+    required String taskId,
+    required String choiceId,
+    String? note,
+    bool suppressAssistant = false,
+  }) async => 'unavailable';
+}
+
+const PrismDecisionPort unavailablePrismDecisionPort =
+    _UnavailablePrismDecisionPort();
+
+final prismDecisionPortProvider = Provider<PrismDecisionPort>(
+  (ref) => unavailablePrismDecisionPort,
+  retry: (_, _) => null,
+);
+
+/// Whether the current room's designated Assistant toggle is active.
+final prismAssistantActiveProvider = Provider<bool>(
+  (ref) => true,
+  retry: (_, _) => null,
+);
+
 @immutable
 final class PrismRoomRunsViewState {
   const PrismRoomRunsViewState({
