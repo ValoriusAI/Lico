@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -26,6 +27,9 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
 
 final class _FakeDecisionPort implements PrismDecisionPort {
+  _FakeDecisionPort({this.pendingResult});
+
+  final Completer<String?>? pendingResult;
   final List<({String room, String taskId, String choiceId, String? note})>
   calls = [];
 
@@ -46,6 +50,9 @@ final class _FakeDecisionPort implements PrismDecisionPort {
       choiceId: choiceId,
       note: note,
     ));
+    if (pendingResult != null) {
+      return pendingResult!.future;
+    }
     return null;
   }
 }
@@ -170,15 +177,24 @@ void main() {
         '顺带跑完单测',
       );
 
-      // Quick tap or releasing at 1.2s (< 2.5s cooling-off) must NOT submit.
+      // Quick tap or releasing at 1.2s (< 2.5s cooling-off) must NOT submit,
+      // and the hold ring renders a pure sweep without numeric countdown text.
       final optionFinder = find.byKey(
         const Key('prism-decision-option-batch1-gateway-surgical'),
       );
+      final ringFinder = find.byKey(
+        const Key('prism-decision-hold-ring-batch1-gateway-surgical'),
+      );
+      expect(find.textContaining('2.5'), findsNothing);
       final shortHold = await tester.startGesture(
         tester.getCenter(optionFinder),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1200));
+      expect(
+        find.descendant(of: ringFinder, matching: find.byType(Text)),
+        findsNothing,
+      );
       expect(port.calls, isEmpty);
       await shortHold.up();
       await tester.pumpAndSettle();
@@ -255,6 +271,64 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(port.calls, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'PrismDecisionRequestCard morphs ring to checkmark on exact 2.5s completion frame without waiting for backend IPC',
+    (tester) async {
+      final pendingIpc = Completer<String?>();
+      final port = _FakeDecisionPort(pendingResult: pendingIpc);
+      final conversation = _fixtureConversation();
+      final requestEvent = _fixtureDecisionEvent();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismDecisionPortProvider.overrideWithValue(port)],
+          child: MaterialApp(
+            theme: buildLicoTheme(platformBrightness: Brightness.dark),
+            home: Builder(
+              builder: (context) {
+                final session = canonicalGroupConversationSession(
+                  conversation,
+                  [requestEvent],
+                  LicoStrings.of(context),
+                );
+                return Scaffold(
+                  body: PrismDecisionRequestCard(
+                    message: session.messages.single,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final optionFinder = find.byKey(
+        const Key('prism-decision-option-batch1-gateway-surgical'),
+      );
+      final hold = await tester.startGesture(tester.getCenter(optionFinder));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2500));
+
+      // Before backend IPC resolves, the ring has ALREADY entered confirmed
+      // checkmark morph with zero CircularProgressIndicator stall.
+      await tester.pump();
+      expect(port.calls, hasLength(1));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Decision recorded'), findsOneWidget);
+      expect(find.text('跳过本仓'), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('confirmed-ring-2500')),
+        findsOneWidget,
+      );
+
+      await hold.up();
+      pendingIpc.complete(null);
+      await tester.pumpAndSettle();
+      expect(find.text('Decision recorded'), findsOneWidget);
     },
   );
 

@@ -90,6 +90,8 @@ final class _PrismDecisionRequestCardState
     final note = _noteController.text.trim();
     setState(() {
       _submittingOptionId = optionId;
+      _optimisticChoiceId = optionId;
+      _optimisticNote = note;
       _failureCode = null;
       _showHoldHint = false;
     });
@@ -104,15 +106,20 @@ final class _PrismDecisionRequestCardState
           suppressAssistant: suppressAssistant,
         );
     if (!mounted) return;
-    setState(() {
-      _submittingOptionId = null;
-      if (failure == null) {
-        _optimisticChoiceId = optionId;
-        _optimisticNote = note;
-      } else {
+    if (failure != null) {
+      setState(() {
+        _submittingOptionId = null;
+        _optimisticChoiceId = null;
+        _optimisticNote = '';
         _failureCode = failure;
-      }
-    });
+      });
+      return;
+    }
+    if (_submittingOptionId != null) {
+      setState(() {
+        _submittingOptionId = null;
+      });
+    }
   }
 
   @override
@@ -278,9 +285,7 @@ final class _PrismDecisionRequestCardState
                               : null,
                         ),
                         child: Text(
-                          isZh
-                              ? '冷静期 · 长按 ${coolingOff.formattedSeconds} 秒确认'
-                              : 'Cooling-off · Hold ${coolingOff.formattedSeconds}s',
+                          isZh ? '冷静期 · 长按确认' : 'Cooling-off · Hold to confirm',
                           key: Key('prism-decision-cooling-off-badge-$taskId'),
                           style: TextStyle(
                             fontSize: 11,
@@ -408,7 +413,7 @@ final class _PrismDecisionRequestCardState
                         isDense: true,
                         hintText: coolingOff.enabled
                             ? (isZh
-                                  ? '补充备注（可选，填写后长按上方选项 ${coolingOff.formattedSeconds} 秒确认）'
+                                  ? '补充备注（可选，填写后长按上方选项确认）'
                                   : 'Optional note before holding an option to confirm…')
                             : (isZh
                                   ? '补充备注（可选，填写后再点上方选项一并提交）'
@@ -510,14 +515,9 @@ final class _DecisionOptionTile extends StatefulWidget {
 final class _DecisionOptionTileState extends State<_DecisionOptionTile>
     with SingleTickerProviderStateMixin {
   static const Duration _releaseSnapDuration = Duration(milliseconds: 180);
+  static const Cubic _strongEaseOut = Cubic(0.23, 1.0, 0.32, 1.0);
 
-  late final AnimationController _holdController =
-      AnimationController(
-          vsync: this,
-          duration: widget.coolingOff.effectiveDuration,
-        )
-        ..addListener(_handleHoldProgress)
-        ..addStatusListener(_handleHoldStatus);
+  late final AnimationController _holdController;
 
   bool _hovered = false;
   int? _activePointer;
@@ -526,8 +526,23 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
   bool get _isHolding => _activePointer != null;
 
   @override
+  void initState() {
+    super.initState();
+    _holdController =
+        AnimationController(
+            vsync: this,
+            duration: widget.coolingOff.effectiveDuration,
+          )
+          ..addListener(_handleHoldProgress)
+          ..addStatusListener(_handleHoldStatus);
+  }
+
+  @override
   void didUpdateWidget(covariant _DecisionOptionTile oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.selected && !widget.selected) {
+      _holdController.reset();
+    }
     if (!widget.enabled && _activePointer != null) {
       _cancelHold(snapBack: false);
     }
@@ -560,9 +575,16 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
 
   void _completeHold() {
     if (_activePointer == null) return;
-    _activePointer = null;
-    _holdStartedAt = null;
-    _holdController.stop();
+    if (mounted) {
+      setState(() {
+        _activePointer = null;
+        _holdStartedAt = null;
+      });
+    } else {
+      _activePointer = null;
+      _holdStartedAt = null;
+    }
+    _holdController.value = 1.0;
     if (!widget.enabled) return;
     unawaited(HapticFeedback.mediumImpact());
     widget.onConfirm();
@@ -619,7 +641,7 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
         _holdController.animateBack(
           0,
           duration: _releaseSnapDuration,
-          curve: Curves.easeOutCubic,
+          curve: _strongEaseOut,
         ),
       );
     }
@@ -628,6 +650,7 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
   @override
   Widget build(BuildContext context) {
     final colors = context.licoColors;
+    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final dimmed = widget.resolved && !widget.selected;
     final holdMode = widget.coolingOff.enabled;
     final subtitleParts = widget.compactResolved
@@ -654,9 +677,9 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
         onPointerUp: holdMode ? _handlePointerUp : null,
         onPointerCancel: holdMode ? _handlePointerCancel : null,
         child: AnimatedScale(
-          scale: _isHolding && widget.enabled ? 0.992 : 1.0,
+          scale: !reducedMotion && _isHolding && widget.enabled ? 0.992 : 1.0,
           duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOutCubic,
+          curve: _strongEaseOut,
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -718,7 +741,9 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 160),
+                                  curve: _strongEaseOut,
                                   width: 20,
                                   height: 20,
                                   margin: const EdgeInsets.only(top: 1),
@@ -729,24 +754,43 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
                                         ? colors.selectionInk
                                         : colors.textMuted.withAlpha(28),
                                   ),
-                                  child: widget.selected
-                                      ? Icon(
-                                          Icons.check_rounded,
-                                          size: 13,
-                                          color: colors.isDark
-                                              ? colors.textOnPrimary
-                                              : Colors.white,
-                                        )
-                                      : Text(
-                                          '${widget.index}',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            color: dimmed
-                                                ? colors.textMuted
-                                                : colors.textSecondary,
+                                  child: AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 160),
+                                    switchInCurve: _strongEaseOut,
+                                    transitionBuilder: (child, animation) =>
+                                        FadeTransition(
+                                          opacity: animation,
+                                          child: ScaleTransition(
+                                            scale: Tween<double>(
+                                              begin: reducedMotion ? 1.0 : 0.88,
+                                              end: 1.0,
+                                            ).animate(animation),
+                                            child: child,
                                           ),
                                         ),
+                                    child: widget.selected
+                                        ? Icon(
+                                            Icons.check_rounded,
+                                            key: const ValueKey<String>(
+                                              'selected-index-check',
+                                            ),
+                                            size: 13,
+                                            color: colors.isDark
+                                                ? colors.textOnPrimary
+                                                : Colors.white,
+                                          )
+                                        : Text(
+                                            '${widget.index}',
+                                            key: ValueKey<int>(widget.index),
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: dimmed
+                                                  ? colors.textMuted
+                                                  : colors.textSecondary,
+                                            ),
+                                          ),
+                                  ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -846,12 +890,14 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
 }
 
 /// Top-right circular confirmation indicator ("右上角圆环"):
-/// - Idle: crisp circle outline (`22×22`) that brightens on hover.
-/// - Holding (cooling-off active): sweeps a 12-o'clock clockwise progress ring
-///   with live remaining seconds until 100%.
-/// - Busy: circular loading spinner.
-/// - Confirmed: solid accent circle with checkmark.
-final class _CoolingOffHoldRing extends StatelessWidget {
+/// - Idle: crisp `22x22` circle outline that brightens with a subtle center dot
+///   on hover.
+/// - Holding (cooling-off active): sweeps a pure 12-o'clock clockwise progress
+///   ring (`0 -> 100%`) with zero numeric clutter.
+/// - Confirmed (`selected == true`): morphs immediately on the exact completion
+///   frame into a solid accent circle (`scale: 0.90 -> 1.0`, `180ms` strong
+///   ease-out) while progressively drawing a crisp two-segment checkmark.
+final class _CoolingOffHoldRing extends StatefulWidget {
   const _CoolingOffHoldRing({
     super.key,
     required this.progress,
@@ -872,35 +918,48 @@ final class _CoolingOffHoldRing extends StatelessWidget {
   final PrismDecisionCoolingOffPreference coolingOff;
 
   @override
+  State<_CoolingOffHoldRing> createState() => _CoolingOffHoldRingState();
+}
+
+final class _CoolingOffHoldRingState extends State<_CoolingOffHoldRing>
+    with SingleTickerProviderStateMixin {
+  static const Duration _confirmMorphDuration = Duration(milliseconds: 180);
+  static const Cubic _strongEaseOut = Cubic(0.23, 1.0, 0.32, 1.0);
+
+  late final AnimationController _confirmController;
+
+  @override
+  void initState() {
+    super.initState();
+    _confirmController = AnimationController(
+      vsync: this,
+      duration: _confirmMorphDuration,
+      value: widget.selected ? 1.0 : 0.0,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _CoolingOffHoldRing oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.selected && widget.selected) {
+      unawaited(_confirmController.forward(from: 0.0));
+    } else if (oldWidget.selected && !widget.selected) {
+      _confirmController.reset();
+    }
+  }
+
+  @override
+  void dispose() {
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.licoColors;
-    if (busy) {
-      return const SizedBox(
-        width: 22,
-        height: 22,
-        child: Padding(
-          padding: EdgeInsets.all(2),
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
-    }
-    if (selected) {
-      return Container(
-        width: 22,
-        height: 22,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: colors.selectionInk,
-        ),
-        child: Icon(
-          Icons.check_rounded,
-          size: 14,
-          color: colors.isDark ? colors.textOnPrimary : Colors.white,
-        ),
-      );
-    }
-    if (resolved) {
+    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+    if (widget.resolved && !widget.selected) {
       return Container(
         width: 22,
         height: 22,
@@ -911,50 +970,70 @@ final class _CoolingOffHoldRing extends StatelessWidget {
       );
     }
 
-    final remainingSec = coolingOff.enabled && progress > 0
-        ? ((1.0 - progress) * coolingOff.durationMs / 1000.0).clamp(0.0, 99.0)
-        : 0.0;
+    final checkColor = colors.isDark ? colors.textOnPrimary : Colors.white;
 
-    return SizedBox(
-      width: 22,
-      height: 22,
-      child: CustomPaint(
-        painter: _HoldRingPainter(
-          progress: progress,
-          trackColor: hovered || holding
-              ? colors.selectionInk.withAlpha(95)
-              : colors.textMuted.withAlpha(colors.isDark ? 120 : 140),
-          activeColor: colors.selectionInk,
-          fillColor: progress > 0
-              ? colors.selectionInk.withAlpha(
-                  (24 + (46 * progress).round()).clamp(0, 90),
-                )
-              : Colors.transparent,
-        ),
-        child: Center(
-          child: progress > 0.02 && coolingOff.enabled
-              ? Text(
-                  remainingSec >= 10
-                      ? '${remainingSec.ceil()}'
-                      : remainingSec.toStringAsFixed(1),
-                  style: TextStyle(
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
-                    color: colors.selectionInk,
-                    height: 1,
-                  ),
-                )
-              : AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
-                  width: hovered ? 6 : 0,
-                  height: hovered ? 6 : 0,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colors.selectionInk.withAlpha(hovered ? 180 : 0),
-                  ),
-                ),
-        ),
-      ),
+    return AnimatedBuilder(
+      animation: _confirmController,
+      builder: (context, _) {
+        final rawConfirm = widget.selected
+            ? (reducedMotion ? 1.0 : _confirmController.value.clamp(0.0, 1.0))
+            : 0.0;
+        final confirmT = _strongEaseOut.transform(rawConfirm);
+        final scale = widget.selected && !reducedMotion
+            ? 0.90 + (0.10 * confirmT)
+            : 1.0;
+        final ringProgress = widget.selected
+            ? 1.0
+            : widget.progress.clamp(0.0, 1.0);
+        final fillAlpha = widget.selected
+            ? (96 + (159 * confirmT).round()).clamp(0, 255)
+            : (ringProgress > 0
+                  ? (22 + (54 * ringProgress).round()).clamp(0, 88)
+                  : 0);
+        final checkDrawProgress = widget.selected
+            ? _strongEaseOut.transform(
+                ((rawConfirm - 0.08) / 0.92).clamp(0.0, 1.0),
+              )
+            : 0.0;
+        final centerDotRadius = widget.selected
+            ? 0.0
+            : (ringProgress > 0
+                  ? 2.0 + (1.2 * ringProgress)
+                  : (widget.hovered ? 2.4 : 0.0));
+
+        return Transform.scale(
+          scale: scale,
+          child: SizedBox(
+            key: widget.selected
+                ? ValueKey<String>(
+                    'confirmed-ring-${widget.coolingOff.durationMs}',
+                  )
+                : null,
+            width: 22,
+            height: 22,
+            child: CustomPaint(
+              painter: _HoldRingPainter(
+                progress: ringProgress,
+                selected: widget.selected,
+                checkProgress: checkDrawProgress,
+                centerDotRadius: centerDotRadius,
+                trackColor: widget.selected
+                    ? colors.selectionInk
+                    : (widget.hovered || widget.holding
+                          ? colors.selectionInk.withAlpha(105)
+                          : colors.textMuted.withAlpha(
+                              colors.isDark ? 120 : 140,
+                            )),
+                activeColor: colors.selectionInk,
+                fillColor: fillAlpha > 0
+                    ? colors.selectionInk.withAlpha(fillAlpha)
+                    : Colors.transparent,
+                checkColor: checkColor,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -962,15 +1041,23 @@ final class _CoolingOffHoldRing extends StatelessWidget {
 final class _HoldRingPainter extends CustomPainter {
   const _HoldRingPainter({
     required this.progress,
+    required this.selected,
+    required this.checkProgress,
+    required this.centerDotRadius,
     required this.trackColor,
     required this.activeColor,
     required this.fillColor,
+    required this.checkColor,
   });
 
   final double progress;
+  final bool selected;
+  final double checkProgress;
+  final double centerDotRadius;
   final Color trackColor;
   final Color activeColor;
   final Color fillColor;
+  final Color checkColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -981,42 +1068,89 @@ final class _HoldRingPainter extends CustomPainter {
     if (fillColor.a > 0) {
       canvas.drawCircle(
         center,
-        radius,
+        selected ? radius + (strokeWidth / 2) : radius,
         Paint()
           ..color = fillColor
           ..style = PaintingStyle.fill,
       );
     }
 
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..color = trackColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth,
-    );
-
-    if (progress > 0) {
-      final rect = Rect.fromCircle(center: center, radius: radius);
-      canvas.drawArc(
-        rect,
-        -math.pi / 2,
-        2 * math.pi * progress.clamp(0.0, 1.0),
-        false,
+    if (!selected) {
+      canvas.drawCircle(
+        center,
+        radius,
         Paint()
-          ..color = activeColor
+          ..color = trackColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth + 0.3
-          ..strokeCap = StrokeCap.round,
+          ..strokeWidth = strokeWidth,
       );
+
+      if (progress > 0) {
+        final rect = Rect.fromCircle(center: center, radius: radius);
+        canvas.drawArc(
+          rect,
+          -math.pi / 2,
+          2 * math.pi * progress.clamp(0.0, 1.0),
+          false,
+          Paint()
+            ..color = activeColor
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = strokeWidth + 0.3
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+
+      if (centerDotRadius > 0) {
+        canvas.drawCircle(
+          center,
+          centerDotRadius,
+          Paint()
+            ..color = activeColor.withAlpha(progress > 0 ? 220 : 175)
+            ..style = PaintingStyle.fill,
+        );
+      }
+      return;
     }
+
+    if (checkProgress <= 0) return;
+
+    final p0 = Offset(size.width * 0.29, size.height * 0.52);
+    final p1 = Offset(size.width * 0.44, size.height * 0.67);
+    final p2 = Offset(size.width * 0.73, size.height * 0.36);
+    final seg1 = (p1 - p0).distance;
+    final seg2 = (p2 - p1).distance;
+    final total = seg1 + seg2;
+    final drawn = total * checkProgress.clamp(0.0, 1.0);
+
+    final path = Path()..moveTo(p0.dx, p0.dy);
+    if (drawn <= seg1) {
+      final t = seg1 > 0 ? drawn / seg1 : 1.0;
+      path.lineTo(p0.dx + ((p1.dx - p0.dx) * t), p0.dy + ((p1.dy - p0.dy) * t));
+    } else {
+      path.lineTo(p1.dx, p1.dy);
+      final t = seg2 > 0 ? ((drawn - seg1) / seg2).clamp(0.0, 1.0) : 1.0;
+      path.lineTo(p1.dx + ((p2.dx - p1.dx) * t), p1.dy + ((p2.dy - p1.dy) * t));
+    }
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = checkColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override
   bool shouldRepaint(covariant _HoldRingPainter oldDelegate) =>
       oldDelegate.progress != progress ||
+      oldDelegate.selected != selected ||
+      oldDelegate.checkProgress != checkProgress ||
+      oldDelegate.centerDotRadius != centerDotRadius ||
       oldDelegate.trackColor != trackColor ||
       oldDelegate.activeColor != activeColor ||
-      oldDelegate.fillColor != fillColor;
+      oldDelegate.fillColor != fillColor ||
+      oldDelegate.checkColor != checkColor;
 }
