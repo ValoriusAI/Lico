@@ -837,50 +837,61 @@ class _DecisionCoolingOffDurationRow extends StatefulWidget {
 
 class _DecisionCoolingOffDurationRowState
     extends State<_DecisionCoolingOffDurationRow> {
-  late final TextEditingController _controller;
-  late final FocusNode _focusNode;
+  TextEditingController? _controller;
+  FocusNode? _focusNode;
+  bool _editing = false;
 
   String get _formatted => PrismDecisionCoolingOffPreference(
     durationMs: widget.durationMs,
   ).formattedSeconds;
 
   @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: _formatted);
-    _focusNode = FocusNode()..addListener(_handleFocusChange);
-  }
-
-  @override
   void didUpdateWidget(covariant _DecisionCoolingOffDurationRow oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.durationMs != widget.durationMs && !_focusNode.hasFocus) {
-      _controller.text = _formatted;
+    if (oldWidget.durationMs != widget.durationMs &&
+        _controller != null &&
+        !(_focusNode?.hasFocus ?? false)) {
+      _controller!.text = _formatted;
     }
   }
 
   @override
   void dispose() {
     _focusNode
-      ..removeListener(_handleFocusChange)
+      ?..removeListener(_handleFocusChange)
       ..dispose();
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
+  void _startEditing() {
+    _controller ??= TextEditingController(text: _formatted);
+    _controller!.text = _formatted;
+    _focusNode ??= FocusNode()..addListener(_handleFocusChange);
+    setState(() => _editing = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _editing) {
+        _focusNode?.requestFocus();
+      }
+    });
+  }
+
   void _handleFocusChange() {
-    if (!_focusNode.hasFocus) {
-      _commitText(_controller.text);
+    if (!(_focusNode?.hasFocus ?? false) && _editing) {
+      _commitText(_controller?.text ?? _formatted);
     }
   }
 
   void _commitText(String raw) {
     final parsed = PrismDecisionCoolingOffPreference.tryParseSecondsToMs(raw);
+    if (mounted && _editing) {
+      setState(() => _editing = false);
+    }
     if (parsed == null) {
-      _controller.text = _formatted;
+      _controller?.text = _formatted;
       return;
     }
-    _controller.text = PrismDecisionCoolingOffPreference(
+    _controller?.text = PrismDecisionCoolingOffPreference(
       durationMs: parsed,
     ).formattedSeconds;
     if (parsed != widget.durationMs) {
@@ -892,13 +903,32 @@ class _DecisionCoolingOffDurationRowState
     final next = PrismDecisionCoolingOffPreference.clampDurationMs(
       widget.durationMs + deltaMs,
     );
-    _controller.text = PrismDecisionCoolingOffPreference(
+    _controller?.text = PrismDecisionCoolingOffPreference(
       durationMs: next,
     ).formattedSeconds;
+    if (_editing) {
+      setState(() => _editing = false);
+    }
     if (next != widget.durationMs) {
       widget.onChangedMs(next);
     }
   }
+
+  Widget _stepButton({
+    required Key key,
+    required IconData icon,
+    required Color color,
+    required VoidCallback? onTap,
+  }) => GestureDetector(
+    key: key,
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: SizedBox(
+      width: 32,
+      height: settingsControlHeight,
+      child: Icon(icon, size: 16, color: color),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -909,6 +939,7 @@ class _DecisionCoolingOffDurationRowState
         widget.durationMs > PrismDecisionCoolingOffPreference.minDurationMs;
     final canIncrease =
         widget.durationMs < PrismDecisionCoolingOffPreference.maxDurationMs;
+    final unit = isZh ? '秒' : 's';
 
     return SettingsControlRow(
       key: const Key('settings-decision-cooling-off-duration-row'),
@@ -916,75 +947,89 @@ class _DecisionCoolingOffDurationRowState
       caption: isZh
           ? '自定义长按确认时长（0.5–30 秒，默认 2.5 秒）'
           : 'Custom hold duration from 0.5 to 30 seconds (default 2.5 s)',
-      control: SizedBox(
-        height: settingsControlHeight,
-        width: settingsControlWidth,
-        child: Row(
-          children: [
-            IconButton(
-              key: const Key('settings-decision-cooling-off-minus'),
-              visualDensity: VisualDensity.compact,
-              onPressed: canDecrease
-                  ? () => _stepBy(
-                      -PrismDecisionCoolingOffPreference.stepDurationMs,
-                    )
-                  : null,
-              icon: const Icon(Icons.remove_rounded, size: 16),
-              tooltip: isZh ? '减少 0.5 秒' : 'Decrease 0.5 s',
-            ),
-            Expanded(
-              child: TextField(
-                key: const Key('settings-decision-cooling-off-seconds-input'),
-                controller: _controller,
-                focusNode: _focusNode,
-                textAlign: TextAlign.center,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: colors.text,
-                ),
-                onSubmitted: _commitText,
-                decoration: InputDecoration(
-                  isDense: true,
-                  suffixText: isZh ? '秒' : 's',
-                  suffixStyle: TextStyle(
-                    fontSize: 12,
-                    color: colors.textSecondary,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  filled: true,
-                  fillColor: colors.isDark
-                      ? const Color(0x14FFFFFF)
-                      : colors.surfaceLow,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: colors.line),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: colors.line.withAlpha(140)),
-                  ),
-                ),
+      control: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.isDark ? const Color(0x14FFFFFF) : colors.surfaceLow,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: colors.line.withAlpha(140)),
+        ),
+        child: SizedBox(
+          height: settingsControlHeight,
+          width: settingsControlWidth,
+          child: Row(
+            children: [
+              _stepButton(
+                key: const Key('settings-decision-cooling-off-minus'),
+                icon: Icons.remove_rounded,
+                color: canDecrease ? colors.textSecondary : colors.textMuted,
+                onTap: canDecrease
+                    ? () => _stepBy(
+                        -PrismDecisionCoolingOffPreference.stepDurationMs,
+                      )
+                    : null,
               ),
-            ),
-            IconButton(
-              key: const Key('settings-decision-cooling-off-plus'),
-              visualDensity: VisualDensity.compact,
-              onPressed: canIncrease
-                  ? () => _stepBy(
-                      PrismDecisionCoolingOffPreference.stepDurationMs,
-                    )
-                  : null,
-              icon: const Icon(Icons.add_rounded, size: 16),
-              tooltip: isZh ? '增加 0.5 秒' : 'Increase 0.5 s',
-            ),
-          ],
+              Expanded(
+                child: _editing
+                    ? TextField(
+                        key: const Key(
+                          'settings-decision-cooling-off-seconds-input',
+                        ),
+                        controller: _controller,
+                        focusNode: _focusNode,
+                        textAlign: TextAlign.center,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: colors.text,
+                        ),
+                        onSubmitted: _commitText,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          suffixText: unit,
+                          suffixStyle: TextStyle(
+                            fontSize: 12,
+                            color: colors.textSecondary,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 6,
+                          ),
+                          border: InputBorder.none,
+                        ),
+                      )
+                    : GestureDetector(
+                        key: const Key(
+                          'settings-decision-cooling-off-seconds-display',
+                        ),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _startEditing,
+                        child: Center(
+                          child: Text(
+                            '$_formatted $unit',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: colors.text,
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+              _stepButton(
+                key: const Key('settings-decision-cooling-off-plus'),
+                icon: Icons.add_rounded,
+                color: canIncrease ? colors.textSecondary : colors.textMuted,
+                onTap: canIncrease
+                    ? () => _stepBy(
+                        PrismDecisionCoolingOffPreference.stepDurationMs,
+                      )
+                    : null,
+              ),
+            ],
+          ),
         ),
       ),
     );

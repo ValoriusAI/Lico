@@ -457,6 +457,7 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
   bool _pageRequestInFlight = false;
   int _unfoldedLimit = MessagingParticipantFlow.initialFoldWindow;
   bool _unfoldedAll = false;
+  int _lastRebuiltEntryCount = 0;
   Set<String> _recentExpandedWorkcardIds = const <String>{};
 
   /// Reverse lists keep the newest rows at offset 0. Treat a small residual
@@ -485,6 +486,7 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
       _pageRequestInFlight = false;
       _unfoldedLimit = MessagingParticipantFlow.initialFoldWindow;
       _unfoldedAll = false;
+      _lastRebuiltEntryCount = 0;
     }
     if (oldWidget.preferPeerAgents != widget.preferPeerAgents) {
       _cachedEntries = null;
@@ -666,6 +668,19 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
       }
     }
     _recentExpandedWorkcardIds = Set<String>.unmodifiable(expandedWorkcardIds);
+    if (widget.autoFoldOlderEntries &&
+        !_atLatest &&
+        !_unfoldedAll &&
+        _lastRebuiltEntryCount > 0 &&
+        display.length > _lastRebuiltEntryCount) {
+      // Preserve the reader's scrolled anchor when older pages load or new
+      // live messages arrive while reading away from latest; jumping back to
+      // latest refolds back to initialFoldWindow.
+      _unfoldedLimit =
+          math.max(_unfoldedLimit, _lastRebuiltEntryCount) +
+          (display.length - _lastRebuiltEntryCount);
+    }
+    _lastRebuiltEntryCount = display.length;
     _cachedItems = items;
     _cachedEntries = display;
     _entriesRevision += 1;

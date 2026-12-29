@@ -13,6 +13,12 @@ const MAX_ERROR_CHARS = 1600;
 export function sanitizeError(error) {
   const text = error instanceof Error ? error.message : String(error);
   return text
+    // Match the complete PEM before redacting path-like fragments in its body.
+    .replace(/-----BEGIN ((?:[A-Z0-9]+ )*PRIVATE KEY)-----[\s\S]*?-----END \1-----/gu,
+      "[pem-redacted]")
+    // Quoted drive paths can contain spaces. Also handle escaped and UNC paths.
+    .replace(/(["'])(?:[A-Za-z]:[\\/]|\\\\)[^\r\n"']*\1/gu, "$1[local-path-redacted]$1")
+    .replace(/(?:\b[A-Za-z]:[\\/]|\\\\)[^\s"']+/gu, "[local-path-redacted]")
     // OAuth / bearer tokens.
     .replace(/Bearer\s+[A-Za-z0-9._~-]+/g, "Bearer [redacted]")
     // Structured secret key-value pairs (pcToken, mobileToken, etc.).
@@ -25,19 +31,12 @@ export function sanitizeError(error) {
     // Absolute user paths.
     .replace(/\/Users\/[^\s"']+/g, "[user-path-redacted]")
     .replace(/\/home\/[^\s"']+/g, "[home-path-redacted]")
-    // Windows absolute paths.
-    .replace(/[A-Za-z]:\\(?:[^\\\s"'`]+\\)*[^\\\s"'`]*/g, "[local-path-redacted]")
     // UUIDs.
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "[uuid-redacted]")
     // GitHub tokens.
     .replace(/gh[pousr]_[A-Za-z0-9_]+/g, "[github-token-redacted]")
     // OpenAI / generic API keys.
     .replace(/sk-[A-Za-z0-9_-]+/g, "[api-key-redacted]")
-    // PEM-encoded private keys (RSA, EC, Ed25519, etc.).
-    .replace(
-      /-----BEGIN [A-Z ]+ PRIVATE KEY-----[A-Za-z0-9+/=\s]+-----END [A-Z ]+ PRIVATE KEY-----/g,
-      "[pem-redacted]",
-    )
     // file:// URLs.
     .replace(/file:\/\/\/[^\s"']+/g, "[file-url-redacted]")
     // JWT tokens (three base64url segments).
