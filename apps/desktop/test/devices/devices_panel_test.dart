@@ -7,6 +7,7 @@ import 'package:licoup/src/application/features/devices/devices_controller.dart'
 import 'package:licoup/src/backend/features/devices/devices_service.dart';
 import 'package:licoup/src/composition/features/devices/devices_feature_composition.dart';
 import 'package:licoup/src/contracts/agent_command_runner.dart';
+import 'package:licoup/src/contracts/devices/station_probe_models.dart';
 import 'package:licoup/src/frontend/features/devices/ui/devices_cards.dart';
 import 'package:licoup/src/frontend/features/devices/ui/devices_panel.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -22,6 +23,7 @@ void main() {
   Future<DevicesController> pumpPanel(
     WidgetTester tester, {
     AgentCommandRunner? runner,
+    StationProbeGateway? stationProbe,
   }) async {
     tester.view.physicalSize = const Size(1100, 1600);
     tester.view.devicePixelRatio = 1;
@@ -29,6 +31,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final controller = DevicesController(
       service: DevicesService(runner: runner ?? cli),
+      stationProbe: stationProbe,
       noticeRepository: notice,
       writeClipboard: (text) async {
         clipboard.add(text);
@@ -67,57 +70,119 @@ void main() {
     clipboard = [];
   });
 
-  testWidgets('an unenrolled device shows the enrollment card and joins', (
+  testWidgets(
+    'step 1 shows only station URL, probes requirements, and step 2 asks only for required invitation',
+    (tester) async {
+      await pumpPanel(tester);
+      expect(cli.callsOf('status'), 1);
+      expect(find.byKey(const Key('devices-enroll-card')), findsOneWidget);
+      expect(find.byKey(const Key('devices-pairing-card')), findsNothing);
+      final stationField = tester.widget<TextField>(
+        find.byKey(const Key('devices-enroll-station')),
+      );
+      expect(stationField.controller?.text, isEmpty);
+      expect(stationField.decoration?.hintText, 'https://station.example.com');
+      // Step 1 shows ONLY the station URL field — neither invitation nor CA.
+      expect(find.byKey(const Key('devices-enroll-invitation')), findsNothing);
+      expect(find.byKey(const Key('devices-enroll-ca')), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const Key('devices-enroll-station')),
+        'https://station.example.test',
+      );
+      await tester.tap(find.byKey(const Key('devices-enroll-next')));
+      await tester.pumpAndSettle();
+
+      // Step 2 for a standard WebPKI station shows ONLY the invitation field.
+      expect(
+        find.byKey(const Key('devices-enroll-probed-station')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('devices-enroll-invitation')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('devices-enroll-ca')), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const Key('devices-enroll-invitation')),
+        'btm1.synthetic',
+      );
+      await tester.tap(find.byKey(const Key('devices-enroll-submit')));
+      await tester.pumpAndSettle();
+
+      expect(
+        cli.stdinPayloads.single['station'],
+        'https://station.example.test',
+      );
+      expect(cli.stdinPayloads.single['ca'], isNull);
+      expect(find.byKey(const Key('devices-enroll-card')), findsNothing);
+      expect(find.byKey(const Key('devices-station-card')), findsOneWidget);
+      expect(find.byKey(const Key('devices-pairing-card')), findsOneWidget);
+      expect(find.text('Joined the station'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a station with a private/self-signed TLS cert prompts for CA PEM on step 2 before invitation',
+    (tester) async {
+      final probe = _PrivateCaStationProbe();
+      await pumpPanel(tester, stationProbe: probe);
+
+      await tester.enterText(
+        find.byKey(const Key('devices-enroll-station')),
+        'https://lan-station.internal',
+      );
+      await tester.tap(find.byKey(const Key('devices-enroll-next')));
+      await tester.pumpAndSettle();
+
+      // Step 2 asks for the custom CA certificate first.
+      expect(find.byKey(const Key('devices-enroll-ca')), findsOneWidget);
+      expect(find.byKey(const Key('devices-enroll-invitation')), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const Key('devices-enroll-ca')),
+        '-----BEGIN CERTIFICATE-----\nprivate-ca\n-----END CERTIFICATE-----',
+      );
+      await tester.tap(find.byKey(const Key('devices-enroll-verify-ca')));
+      await tester.pumpAndSettle();
+
+      // Once the CA verifies TLS, step 2 reveals the required invitation input.
+      expect(
+        find.byKey(const Key('devices-enroll-invitation')),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const Key('devices-enroll-invitation')),
+        'btm1.private',
+      );
+      await tester.tap(find.byKey(const Key('devices-enroll-submit')));
+      await tester.pumpAndSettle();
+
+      expect(
+        cli.stdinPayloads.single['station'],
+        'https://lan-station.internal',
+      );
+      expect(
+        cli.stdinPayloads.single['ca'],
+        '-----BEGIN CERTIFICATE-----\nprivate-ca\n-----END CERTIFICATE-----',
+      );
+      expect(find.byKey(const Key('devices-station-card')), findsOneWidget);
+    },
+  );
+
+  testWidgets('an invalid station shows the failure inline on step 1', (
     tester,
   ) async {
-    await pumpPanel(tester);
-    expect(cli.callsOf('status'), 1);
-    expect(find.byKey(const Key('devices-enroll-card')), findsOneWidget);
-    expect(find.byKey(const Key('devices-pairing-card')), findsNothing);
-    final stationField = tester.widget<TextField>(
-      find.byKey(const Key('devices-enroll-station')),
-    );
-    expect(stationField.controller?.text, isEmpty);
-    expect(stationField.decoration?.hintText, 'https://station.example.com');
-    expect(stationField.decoration?.helperText, isNull);
-    // The optional CA certificate stays collapsed behind its disclosure row.
-    expect(find.byKey(const Key('devices-enroll-ca')), findsNothing);
-    await tester.tap(find.byKey(const Key('devices-enroll-ca-toggle')));
-    await tester.pump();
-    expect(find.byKey(const Key('devices-enroll-ca')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('devices-enroll-ca-toggle')));
-    await tester.pump();
-    expect(find.byKey(const Key('devices-enroll-ca')), findsNothing);
-    await tester.tap(find.byKey(const Key('devices-enroll-ca-toggle')));
-    await tester.pump();
-
-    await tester.enterText(
-      find.byKey(const Key('devices-enroll-station')),
-      'https://station.example.test',
-    );
-    await tester.enterText(
-      find.byKey(const Key('devices-enroll-invitation')),
-      'btm1.synthetic',
-    );
-    await tester.tap(find.byKey(const Key('devices-enroll-submit')));
-    await tester.pumpAndSettle();
-
-    expect(cli.stdinPayloads.single['station'], 'https://station.example.test');
-    expect(find.byKey(const Key('devices-enroll-card')), findsNothing);
-    expect(find.byKey(const Key('devices-station-card')), findsOneWidget);
-    expect(find.byKey(const Key('devices-pairing-card')), findsOneWidget);
-    expect(find.text('Joined the station'), findsOneWidget);
-  });
-
-  testWidgets('an invalid station shows the failure inline', (tester) async {
     await pumpPanel(tester);
     await tester.enterText(
       find.byKey(const Key('devices-enroll-station')),
       'http://plain.example',
     );
-    await tester.tap(find.byKey(const Key('devices-enroll-submit')));
+    await tester.tap(find.byKey(const Key('devices-enroll-next')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('devices-failure')), findsOneWidget);
+    expect(find.byKey(const Key('devices-enroll-station')), findsOneWidget);
     expect(cli.callsOf('enroll'), 0);
   });
 
@@ -319,6 +384,29 @@ final class _GatedStatusDevicesCli implements AgentCommandRunner {
     List<String> args,
     String stdinText,
   ) => _inner.streamCliJsonLinesWithStdin(args, stdinText);
+}
+
+final class _PrivateCaStationProbe implements StationProbeGateway {
+  @override
+  Future<StationProbeResult> probe({
+    required String stationUrl,
+    String? caPem,
+  }) async {
+    if (caPem == null || caPem.trim().isEmpty) {
+      return const StationProbeResult(
+        kind: StationProbeOutcomeKind.customCaRequired,
+        stationUrl: 'https://lan-station.internal',
+        requiresCustomCa: true,
+      );
+    }
+    return const StationProbeResult(
+      kind: StationProbeOutcomeKind.ready,
+      stationUrl: 'https://lan-station.internal',
+      requiresInvitation: true,
+      requiresCustomCa: true,
+      customCaVerified: true,
+    );
+  }
 }
 
 final class _InertTimer implements Timer {

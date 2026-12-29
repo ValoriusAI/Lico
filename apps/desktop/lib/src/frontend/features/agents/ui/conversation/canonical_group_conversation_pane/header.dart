@@ -30,6 +30,8 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
     this.presenceLabel,
     this.stage = const DynamicRoomStageProjection(),
     this.assistantActive = true,
+    this.assistantWorking = false,
+    this.liveActivitySummary,
   });
 
   final ClientConversation conversation;
@@ -52,8 +54,17 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
   final String? presenceLabel;
   final DynamicRoomStageProjection stage;
   final bool assistantActive;
+  final bool assistantWorking;
+  final String? liveActivitySummary;
 
   String _subtitle(LicoStrings strings) {
+    final summary = liveActivitySummary?.trim() ?? '';
+    if (assistantWorking) {
+      return [
+        if ((presenceLabel ?? '').trim().isNotEmpty) presenceLabel!.trim(),
+        if (summary.isNotEmpty) summary,
+      ].join(' · ');
+    }
     if (stage.hasExternalSpecialists) return presenceLabel ?? '';
     final assistantId = conversation.assistantMembership?.principal.agentId;
     if (conversation.group &&

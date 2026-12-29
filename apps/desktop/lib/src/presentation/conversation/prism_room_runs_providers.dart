@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod/riverpod.dart';
 
+import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_preference.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
 
 abstract interface class PrismRoomRunsPort {
@@ -86,6 +87,68 @@ final prismRoomRunsPortProvider = Provider<PrismRoomRunsPort>(
   (ref) => unavailablePrismRoomRunsPort,
   retry: (_, _) => null,
 );
+
+/// Submits a human choice on an interactive Prism HITL decision card (`Law 5`).
+abstract interface class PrismDecisionPort {
+  bool get isLive;
+
+  /// Resolves [taskId] in [conversationId] with [choiceId] and optional [note].
+  /// Returns `null` when delivered, or a non-empty failure code when rejected.
+  Future<String?> resolveDecision(
+    String conversationId, {
+    required String taskId,
+    required String choiceId,
+    String? note,
+    bool suppressAssistant = false,
+  });
+}
+
+final class _UnavailablePrismDecisionPort implements PrismDecisionPort {
+  const _UnavailablePrismDecisionPort();
+
+  @override
+  bool get isLive => false;
+
+  @override
+  Future<String?> resolveDecision(
+    String conversationId, {
+    required String taskId,
+    required String choiceId,
+    String? note,
+    bool suppressAssistant = false,
+  }) async => 'unavailable';
+}
+
+const PrismDecisionPort unavailablePrismDecisionPort =
+    _UnavailablePrismDecisionPort();
+
+final prismDecisionPortProvider = Provider<PrismDecisionPort>(
+  (ref) => unavailablePrismDecisionPort,
+  retry: (_, _) => null,
+);
+
+/// Whether the current room's designated Assistant toggle is active.
+final prismAssistantActiveProvider = Provider<bool>(
+  (ref) => true,
+  retry: (_, _) => null,
+);
+
+/// Live source of [PrismDecisionCoolingOffPreference] overrides supplied by
+/// [ClientAppComposition]. Widget tests without an application controller fall
+/// back to [PrismDecisionCoolingOffPreference.defaults] (`2.5 s` enabled).
+final prismDecisionCoolingOffStreamProvider =
+    StreamProvider<PrismDecisionCoolingOffPreference>(
+      (_) => const Stream<PrismDecisionCoolingOffPreference>.empty(),
+      retry: (_, _) => null,
+    );
+
+final prismDecisionCoolingOffProvider =
+    Provider<PrismDecisionCoolingOffPreference>(
+      (ref) =>
+          ref.watch(prismDecisionCoolingOffStreamProvider).asData?.value ??
+          PrismDecisionCoolingOffPreference.defaults,
+      retry: (_, _) => null,
+    );
 
 @immutable
 final class PrismRoomRunsViewState {
@@ -389,12 +452,17 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
             continue;
           }
 
+          final onlySeatRuns =
+              currentState.runsById.isNotEmpty &&
+              currentState.runsById.values
+                  .where((run) => run.isActive)
+                  .every((run) => run.posture == 'seat');
           final waited = Stopwatch()..start();
           final waitResult = await port.waitRoom(
             room,
             sinceEventSeq: cursorEventSeq,
             sinceProgressSeq: cursorProgressSeq,
-            timeoutMs: wakeIterator != null ? 30000 : 2500,
+            timeoutMs: wakeIterator != null && !onlySeatRuns ? 30000 : 2500,
           );
           if (!ref.mounted || _generation != generation) return;
           if (waitResult.wakeReason == 'unavailable') return;
@@ -499,6 +567,10 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
           map[run.runId] = merged;
         }
       }
+    } else if (result.activeCount == 0 &&
+        result.progressEvents.isEmpty &&
+        result.wakeReason != 'unavailable') {
+      map.removeWhere((id, run) => run.isActive);
     }
     for (final event in result.progressEvents) {
       if (event.runId.isEmpty) continue;

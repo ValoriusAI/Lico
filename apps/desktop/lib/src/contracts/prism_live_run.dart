@@ -24,6 +24,8 @@ final class PrismLiveRun {
     this.progressEventsCount = 0,
     this.lastProgressKind = '',
     this.lastProgressSummary = '',
+    this.latestCommentary = '',
+    this.commentaryLog = const [],
     this.stalled = false,
     this.pendingApprovals = const [],
     this.approvalDecisions = const [],
@@ -55,6 +57,12 @@ final class PrismLiveRun {
       progressEventsCount: _int(raw['progressEventsCount']),
       lastProgressKind: _str(raw['lastProgressKind']),
       lastProgressSummary: _str(raw['lastProgressSummary']),
+      latestCommentary: _str(raw['latestCommentary']),
+      commentaryLog: List.unmodifiable([
+        if (raw['commentaryLog'] case final List<Object?> items)
+          for (final item in items)
+            if (_str(item).isNotEmpty) _str(item),
+      ]),
       stalled: raw['stalled'] == true,
       pendingApprovals: List.unmodifiable([
         if (raw['pendingApprovals'] case final List<Object?> approvals)
@@ -85,6 +93,8 @@ final class PrismLiveRun {
   final int progressEventsCount;
   final String lastProgressKind;
   final String lastProgressSummary;
+  final String latestCommentary;
+  final List<String> commentaryLog;
   final bool stalled;
   final List<PrismApprovalRequest> pendingApprovals;
 
@@ -118,6 +128,24 @@ final class PrismLiveRun {
         cancelRequested ||
         event.kind == 'cancel_requested' ||
         event.state == 'cancelled';
+    final isCompletedCommentary =
+        event.kind.trim().toLowerCase() == 'agent.message.completed' &&
+        event.summary.trim().isNotEmpty &&
+        !event.summary.contains('(+');
+    final nextCommentary = isCompletedCommentary
+        ? event.summary.trim()
+        : latestCommentary;
+    final nextCommentaryLog =
+        isCompletedCommentary &&
+            (commentaryLog.isEmpty || commentaryLog.last != nextCommentary)
+        ? List<String>.unmodifiable([
+            if (commentaryLog.length >= 12)
+              ...commentaryLog.skip(commentaryLog.length - 11)
+            else
+              ...commentaryLog,
+            nextCommentary,
+          ])
+        : commentaryLog;
     return PrismLiveRun(
       runId: runId,
       seatId: seatId,
@@ -140,6 +168,8 @@ final class PrismLiveRun {
       progressEventsCount: progressEventsCount + 1,
       lastProgressKind: event.kind,
       lastProgressSummary: event.summary,
+      latestCommentary: nextCommentary,
+      commentaryLog: nextCommentaryLog,
       stalled: false,
       pendingApprovals: pendingApprovals,
       approvalDecisions: switch (event.decision) {
@@ -194,6 +224,8 @@ final class PrismLiveRun {
     progressEventsCount: progressEventsCount,
     lastProgressKind: lastProgressKind,
     lastProgressSummary: lastProgressSummary,
+    latestCommentary: latestCommentary,
+    commentaryLog: commentaryLog,
     stalled: stalled,
     pendingApprovals: pendingApprovals ?? this.pendingApprovals,
     approvalDecisions: approvalDecisions ?? this.approvalDecisions,
@@ -218,6 +250,8 @@ final class PrismLiveRun {
           other.progressEventsCount == progressEventsCount &&
           other.lastProgressKind == lastProgressKind &&
           other.lastProgressSummary == lastProgressSummary &&
+          other.latestCommentary == latestCommentary &&
+          listEquals(other.commentaryLog, commentaryLog) &&
           other.stalled == stalled &&
           listEquals(other.pendingApprovals, pendingApprovals) &&
           listEquals(other.approvalDecisions, approvalDecisions) &&
@@ -239,6 +273,8 @@ final class PrismLiveRun {
     progressEventsCount,
     lastProgressKind,
     lastProgressSummary,
+    latestCommentary,
+    Object.hashAll(commentaryLog),
     stalled,
     Object.hashAll(pendingApprovals),
     Object.hashAll(approvalDecisions),

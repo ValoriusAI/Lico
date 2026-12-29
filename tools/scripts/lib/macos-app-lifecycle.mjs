@@ -273,12 +273,15 @@ function stopConversationHosts() {
   // root wedged and every send fails as transport_failed. Any `licoup rpc
   // conversation-host` on this machine serves that same state root, so the
   // install retires them all and lets the next launch spawn a fresh host.
-  const pids = capture("/bin/ps", ["-axo", "pid=,args="])
+  const pids = capture("/bin/ps", ["-axo", "pid=,comm=,args="])
     .split(/\r?\n/u).flatMap((line) => {
-      const match = /^\s*(\d+)\s+(.+)$/u.exec(line);
-      return match && /\blico(?:up)?(?:-cli)?(?:\s+\S+)*\s+rpc\s+conversation-host\b/u.test(match[2])
-        ? [Number(match[1])]
-        : [];
+      const match = /^\s*(\d+)\s+(\S+)\s+(.+)$/u.exec(line);
+      if (!match) return [];
+      const pid = Number(match[1]);
+      const exe = path.basename(match[2]);
+      if (pid === process.pid || pid === process.ppid) return [];
+      if (!/^lico(?:up)?(?:-cli)?$/u.test(exe)) return [];
+      return /\brpc\s+conversation-host\b/u.test(match[3]) ? [pid] : [];
     });
   for (const pid of pids) command("/bin/kill", [String(pid)]);
 }

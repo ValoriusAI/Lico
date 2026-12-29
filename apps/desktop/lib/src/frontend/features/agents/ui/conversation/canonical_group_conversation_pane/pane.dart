@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
+import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/continuous_assistant/continuous_assistant.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane/header.dart';
@@ -41,6 +42,7 @@ import 'package:licoup/src/presentation/presentation_semantics.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
 import 'prism_approvals.dart';
+import 'prism_live_seat_activity.dart';
 import 'room_blackboard.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_header_bar.dart';
 
@@ -118,6 +120,7 @@ class _CanonicalGroupConversationPaneState
   ClientConversation? _cachedSessionConversation;
   List<ClientConversationEvent>? _cachedSessionEvents;
   String _cachedSessionLocale = '';
+  Set<String> _cachedSessionTurnHandles = const <String>{};
   List<AgentConversationMessage>? _cachedLiveMessages;
   List<List<AgentConversationMessage>>? _cachedLiveParts;
 
@@ -290,13 +293,18 @@ class _CanonicalGroupConversationPaneState
     return map;
   }
 
-  GroupAssistantStatusLight _assistantStatus(ClientConversation conversation) =>
-      canonicalGroupAssistantStatus(
-        conversation: conversation,
-        assistantActive: _assistantActive(conversation),
-        canonical: widget.canonical,
-        turns: widget.turns,
-      );
+  GroupAssistantStatusLight _assistantStatus(
+    ClientConversation conversation, {
+    bool liveSeatActive = false,
+    bool liveSeatWaiting = false,
+  }) => canonicalGroupAssistantStatus(
+    conversation: conversation,
+    assistantActive: _assistantActive(conversation),
+    canonical: widget.canonical,
+    turns: widget.turns,
+    liveSeatActive: liveSeatActive,
+    liveSeatWaiting: liveSeatWaiting,
+  );
 
   List<AgentConversationMessage> get _timelineMessages {
     final history = widget.canonical.dynamicRoomHistory;
@@ -581,6 +589,39 @@ class _CanonicalGroupConversationPaneState
 
   @override
   Widget build(BuildContext context) {
+    final conversation = widget.canonical.conversation;
+    final Widget body;
+    if (conversation != null && conversation.group && _hasProviders(context)) {
+      body = ProviderScope(
+        overrides: [
+          prismAssistantActiveProvider.overrideWithValue(
+            _assistantActive(conversation),
+          ),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) {
+            final runsById = ref.watch(
+              prismRoomRunsProvider(conversation.id).select((s) => s.runsById),
+            );
+            return _buildPane(
+              context,
+              runsById.values,
+              wrapProviderScope: false,
+            );
+          },
+        ),
+      );
+    } else {
+      body = _buildPane(context, const <PrismLiveRun>[]);
+    }
+    return widget.framed ? PanelFrame(child: body) : body;
+  }
+
+  Widget _buildPane(
+    BuildContext context,
+    Iterable<PrismLiveRun> liveRuns, {
+    bool wrapProviderScope = true,
+  }) {
     final strings = LicoStrings.of(context);
     final canonical = widget.canonical;
     final conversation = canonical.conversation;
@@ -627,6 +668,7 @@ class _CanonicalGroupConversationPaneState
       canonical: canonical,
       turns: widget.turns,
       rosterTargets: rosterTargets,
+      liveRuns: liveRuns,
     );
     final membersSidePanel =
         !isMobileClientPlatform(context) &&
@@ -641,8 +683,24 @@ class _CanonicalGroupConversationPaneState
       canonical.canonicalEvents,
       strings,
     );
-    final assistantStatus = _assistantStatus(conversation);
     final assistant = conversation.assistantMembership;
+    final assistantAgentId = assistant?.principal.agentId.trim() ?? '';
+    PrismLiveRun? assistantLiveRun;
+    if (assistant != null) {
+      for (final run in liveRuns) {
+        if (!run.isActive) continue;
+        if (run.seatId == assistant.id ||
+            (assistantAgentId.isNotEmpty && run.agentId == assistantAgentId)) {
+          assistantLiveRun = run;
+          break;
+        }
+      }
+    }
+    final assistantStatus = _assistantStatus(
+      conversation,
+      liveSeatActive: assistantLiveRun != null,
+      liveSeatWaiting: assistantLiveRun?.isWaitingApproval ?? false,
+    );
     final assistantTarget = _assistantTarget(conversation, allTargets);
     final assistantSeat =
         assistantTarget ?? _assistantTarget(conversation, participantTargets);
@@ -890,12 +948,21 @@ class _CanonicalGroupConversationPaneState
                     _ => strings.memberStatusOnline,
                   },
           );
+    final assistantWorking =
+        assistantStatus == GroupAssistantStatusLight.working ||
+        assistantStatus == GroupAssistantStatusLight.waiting;
+    final liveActivitySummary =
+        (assistantLiveRun?.lastProgressSummary.trim().isNotEmpty ?? false)
+        ? assistantLiveRun!.lastProgressSummary.trim()
+        : (assistantLiveRun?.latestCommentary.trim() ?? '');
     final roomHeader = ValueListenableBuilder<String?>(
       valueListenable: selfMascotIdentity,
       builder: (context, mascotId, _) => CanonicalGroupConversationHeader(
         conversation: conversation,
         stage: stage,
         assistantActive: _assistantActive(conversation),
+        assistantWorking: assistantWorking,
+        liveActivitySummary: liveActivitySummary,
         rosterVisible: rosterVisible,
         memberCount: memberCount,
         rosterTargets: rosterTargets,
@@ -921,7 +988,7 @@ class _CanonicalGroupConversationPaneState
       actions: actions,
       header: membersSidePanel ? SizedBox(height: headerHeight) : roomHeader,
       topBanner: hasFailureBanner ? _failureCapsule() : null,
-      approvals: _approvals(conversation),
+      approvals: _approvals(conversation, participantTargets),
       framed: false,
       messageScrollController: _messageScrollController,
       onTopChromeExtentChanged: (extent) {
@@ -1026,45 +1093,46 @@ class _CanonicalGroupConversationPaneState
                   MessagingDesktopMetrics.groupRosterComposerGap;
               final visibleExtent =
                   constraints.maxHeight - topInset - bottomInset;
-              if (visibleExtent <
-                      MessagingDesktopMetrics.groupRosterMinimumVisibleExtent ||
-                  rosterTargets.isEmpty) {
-                return pane;
-              }
+              final showFloatingRoster =
+                  visibleExtent >=
+                      MessagingDesktopMetrics.groupRosterMinimumVisibleExtent &&
+                  rosterTargets.isNotEmpty;
               return Stack(
                 fit: StackFit.expand,
                 clipBehavior: Clip.none,
                 children: [
                   pane,
-                  Positioned(
-                    right:
-                        MessagingDesktopMetrics.conversationHeaderCapsuleInsetH,
-                    top: topInset,
-                    bottom: bottomInset,
-                    width: MessagingDesktopMetrics.groupRosterExtent,
-                    child: CanonicalGroupRosterReveal(
-                      visible: rosterVisible,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: math.min(
-                            visibleExtent,
-                            MessagingDesktopMetrics.groupRosterMaxVisibleExtent,
+                  if (showFloatingRoster)
+                    Positioned(
+                      right: MessagingDesktopMetrics
+                          .conversationHeaderCapsuleInsetH,
+                      top: topInset,
+                      bottom: bottomInset,
+                      width: MessagingDesktopMetrics.groupRosterExtent,
+                      child: CanonicalGroupRosterReveal(
+                        visible: rosterVisible,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: math.min(
+                              visibleExtent,
+                              MessagingDesktopMetrics
+                                  .groupRosterMaxVisibleExtent,
+                            ),
                           ),
-                        ),
-                        child: CanonicalGroupRosterSurface(
-                          child: CanonicalGroupRoster(
-                            conversation: conversation,
-                            targets: rosterTargets,
-                            quotaSnapshots: canonical.quotaSnapshots,
-                            onMentionAgent: (target) =>
-                                _mentionAgent(conversation, target),
-                            onOpenMemberHistory: widget.onOpenMemberHistory,
-                            onBoundaryOverscroll: _continueConversationScroll,
+                          child: CanonicalGroupRosterSurface(
+                            child: CanonicalGroupRoster(
+                              conversation: conversation,
+                              targets: rosterTargets,
+                              quotaSnapshots: canonical.quotaSnapshots,
+                              onMentionAgent: (target) =>
+                                  _mentionAgent(conversation, target),
+                              onOpenMemberHistory: widget.onOpenMemberHistory,
+                              onBoundaryOverscroll: _continueConversationScroll,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               );
             },
@@ -1086,7 +1154,7 @@ class _CanonicalGroupConversationPaneState
             ],
           );
 
-    final scopedBody = ContinuousAssistantHostScope(
+    final continuousBody = ContinuousAssistantHostScope(
       conversationId: conversation.id,
       progressByGoalId: continuousAssistantProgressByGoalId(
         widget.canonical.taskViews,
@@ -1115,7 +1183,15 @@ class _CanonicalGroupConversationPaneState
         ],
       ),
     );
-    return widget.framed ? PanelFrame(child: scopedBody) : scopedBody;
+    if (!wrapProviderScope) return continuousBody;
+    return ProviderScope(
+      overrides: [
+        prismAssistantActiveProvider.overrideWithValue(
+          _assistantActive(conversation),
+        ),
+      ],
+      child: continuousBody,
+    );
   }
 
   /// In-group session counts keyed by agent id for the member profile card's
@@ -1138,11 +1214,18 @@ class _CanonicalGroupConversationPaneState
     List<ClientConversationEvent> events,
     LicoStrings strings,
   ) {
+    final activeHandles = <String>{
+      if (widget.turns.conversationId == conversation.id)
+        for (final m in widget.turns.memberships)
+          if (m.turnHandle.trim().isNotEmpty) m.turnHandle.trim(),
+    };
     final cached = _cachedSession;
     if (cached != null &&
         identical(_cachedSessionConversation, conversation) &&
         _sameEventObjects(_cachedSessionEvents, events) &&
-        _cachedSessionLocale == strings.locale.languageCode) {
+        _cachedSessionLocale == strings.locale.languageCode &&
+        _cachedSessionTurnHandles.length == activeHandles.length &&
+        _cachedSessionTurnHandles.containsAll(activeHandles)) {
       return cached;
     }
     final session = canonicalGroupConversationSession(
@@ -1150,11 +1233,13 @@ class _CanonicalGroupConversationPaneState
       events,
       strings,
       dynamicRoomHistory: widget.canonical.dynamicRoomHistory,
+      activeTurnHandles: activeHandles,
     );
     _cachedSession = session;
     _cachedSessionConversation = conversation;
     _cachedSessionEvents = events;
     _cachedSessionLocale = strings.locale.languageCode;
+    _cachedSessionTurnHandles = Set<String>.unmodifiable(activeHandles);
     return session;
   }
 
@@ -1169,12 +1254,24 @@ class _CanonicalGroupConversationPaneState
     return true;
   }
 
-  /// Requests from members' own turns and from Prism runs.
-  Widget? _approvals(ClientConversation conversation) {
+  /// Requests from members' own turns and from Prism runs, plus live seat activity.
+  Widget? _approvals(
+    ClientConversation conversation,
+    List<TargetCandidate> participantTargets,
+  ) {
     if (!conversation.group || !_hasProviders(context)) return widget.approvals;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        PrismRoomLiveActivity(
+          conversation: conversation,
+          canonical: widget.canonical,
+          turns: widget.turns,
+          participantTargets: participantTargets,
+          assistantActive: _assistantActive(conversation),
+          assistantModel: widget.canonical.assistantModel,
+          assistantReasoningEffort: widget.canonical.assistantReasoningEffort,
+        ),
         ?widget.approvals,
         PrismRoomApprovals(conversationId: conversation.id),
       ],
@@ -1187,6 +1284,9 @@ class _CanonicalGroupConversationPaneState
     recovery: widget.canonical.failureRecovery,
     copyBlob: widget.canonical.failureCopyBlob,
     onCopy: _copyText,
+    onDismiss: () => widget.conversation.intents.send(
+      DismissConversationFailure(widget.canonical.conversationId, ''),
+    ),
   );
 }
 

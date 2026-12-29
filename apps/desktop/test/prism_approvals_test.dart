@@ -234,6 +234,9 @@ void main() {
 
       await tester.tap(key('prism-decisions-stop-run-1'));
       await settle(tester);
+      expect(host.cancelled, isEmpty);
+      await tester.tap(key('dynamic-room-workcard-cancel-confirm-run-1'));
+      await settle(tester);
       expect(host.cancelled, ['run-1']);
       expect(key('prism-decisions-stop-run-1'), findsNothing);
     },

@@ -1,6 +1,7 @@
 import 'package:presentation_contract/presentation_contract.dart';
 
 import 'package:licoup/src/contracts/presentation/presentation_preferences.dart';
+import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_preference.dart';
 import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 import 'package:licoup/src/presentation/presentation_semantics.dart';
 import 'package:licoup/src/presentation/settings/settings_projection.dart';
@@ -8,19 +9,32 @@ import 'package:licoup/src/presentation/settings/settings_projection.dart';
 /// Narrow immutable Inputs consumed by the general settings region. Locale
 /// updates install without rebuilding appearance, layout, or storage regions.
 final class SettingsGeneralInputs {
-  SettingsGeneralInputs({required Iterable<PresentationChoice> localeChoices})
-    : localeChoices = immutablePresentationList(localeChoices);
+  SettingsGeneralInputs({
+    required Iterable<PresentationChoice> localeChoices,
+    this.decisionCoolingOffEnabled =
+        PrismDecisionCoolingOffPreference.defaultEnabled,
+    this.decisionCoolingOffMs =
+        PrismDecisionCoolingOffPreference.defaultDurationMs,
+  }) : localeChoices = immutablePresentationList(localeChoices);
 
   final List<PresentationChoice> localeChoices;
+  final bool decisionCoolingOffEnabled;
+  final int decisionCoolingOffMs;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is SettingsGeneralInputs &&
-          samePresentationList(other.localeChoices, localeChoices);
+          samePresentationList(other.localeChoices, localeChoices) &&
+          other.decisionCoolingOffEnabled == decisionCoolingOffEnabled &&
+          other.decisionCoolingOffMs == decisionCoolingOffMs;
 
   @override
-  int get hashCode => Object.hashAll(localeChoices);
+  int get hashCode => Object.hash(
+    Object.hashAll(localeChoices),
+    decisionCoolingOffEnabled,
+    decisionCoolingOffMs,
+  );
 }
 
 /// Values consumed by the appearance controls. Layout and background settings

@@ -43,14 +43,18 @@ class DevicesLegacyPairingNotice extends StatelessWidget {
   }
 }
 
-/// Joins this device to a Cordinary station.
+/// Joins this device to a Cordinary station through a two-step flow:
+/// Step 1 collects only the station URL and probes its TLS trust and admission
+/// policy; Step 2 asks only for the credentials the station actually requires.
 class DevicesEnrollCard extends StatefulWidget {
   const DevicesEnrollCard({
     super.key,
+    required this.projection,
     required this.busy,
     required this.intents,
   });
 
+  final DevicesProjection projection;
   final bool busy;
   final IntentSink<DevicesIntent> intents;
 
@@ -62,7 +66,35 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
   final _station = TextEditingController();
   final _invitation = TextEditingController();
   final _ca = TextEditingController();
-  bool _caExpanded = false;
+  String _lastPrefilledStation = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _syncFromProjection();
+  }
+
+  @override
+  void didUpdateWidget(covariant DevicesEnrollCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncFromProjection();
+  }
+
+  void _syncFromProjection() {
+    final probed = widget.projection.probedStation;
+    if (probed.isNotEmpty && _station.text.trim().isEmpty) {
+      _station.text = probed;
+    }
+    if (probed.isNotEmpty && probed != _lastPrefilledStation) {
+      _lastPrefilledStation = probed;
+      final prefilled = widget.projection.prefilledInvitation;
+      if (prefilled.isNotEmpty && _invitation.text.trim().isEmpty) {
+        _invitation.text = prefilled;
+      }
+    } else if (probed.isEmpty) {
+      _lastPrefilledStation = '';
+    }
+  }
 
   @override
   void dispose() {
@@ -72,11 +104,26 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
     super.dispose();
   }
 
+  void _probeStation() =>
+      widget.intents.send(ProbeDeviceStation(station: _station.text));
+
+  void _verifyCustomCa() => widget.intents.send(
+    ProbeDeviceStation(
+      station: widget.projection.probedStation,
+      caPem: _ca.text,
+    ),
+  );
+
+  void _resetProbe() {
+    _ca.clear();
+    widget.intents.send(const ResetDeviceStationProbe());
+  }
+
   void _enroll() => widget.intents.send(
     EnrollDevice(
-      station: _station.text,
+      station: widget.projection.probedStation,
       invitation: _invitation.text,
-      caPem: _ca.text,
+      caPem: widget.projection.stationRequiresCustomCa ? _ca.text : '',
     ),
   );
 
@@ -84,7 +131,14 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
   Widget build(BuildContext context) {
     final strings = LicoStrings.of(context);
     final colors = context.licoColors;
+    final projection = widget.projection;
     final enabled = !widget.busy;
+    final onStep2 = projection.probedStation.isNotEmpty;
+    final awaitingCaVerification =
+        onStep2 &&
+        projection.stationRequiresCustomCa &&
+        !projection.stationCustomCaVerified;
+
     return Card(
       key: const Key('devices-enroll-card'),
       child: Padding(
@@ -97,93 +151,173 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
               title: strings.devicesEnrollTitle,
             ),
             const SizedBox(height: 8),
-            Text(
-              strings.devicesEnrollHint,
-              style: TextStyle(color: colors.textMuted, height: 1.35),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              key: const Key('devices-enroll-station'),
-              controller: _station,
-              enabled: enabled,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.link_outlined),
-                labelText: strings.devicesStation,
-                hintText: 'https://station.example.com',
+            if (!onStep2) ...[
+              Text(
+                strings.devicesEnrollHint,
+                style: TextStyle(color: colors.textMuted, height: 1.35),
               ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              key: const Key('devices-enroll-invitation'),
-              controller: _invitation,
-              enabled: enabled,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.confirmation_number_outlined),
-                labelText: strings.devicesInvitation,
-                hintText: 'btm1.…',
+              const SizedBox(height: 14),
+              TextField(
+                key: const Key('devices-enroll-station'),
+                controller: _station,
+                enabled: enabled,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                onSubmitted: enabled ? (_) => _probeStation() : null,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.link_outlined),
+                  labelText: strings.devicesStation,
+                  hintText: 'https://station.example.com',
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            InkWell(
-              key: const Key('devices-enroll-ca-toggle'),
-              onTap: enabled
-                  ? () => setState(() => _caExpanded = !_caExpanded)
-                  : null,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              const SizedBox(height: 14),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.icon(
+                  key: const Key('devices-enroll-next'),
+                  onPressed: enabled ? _probeStation : null,
+                  icon: widget.busy
+                      ? const SizedBox(
+                          width: 15,
+                          height: 15,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.arrow_forward_rounded, size: 18),
+                  label: Text(
+                    widget.busy
+                        ? strings.devicesProbing
+                        : strings.devicesProbeNext,
+                  ),
+                ),
+              ),
+            ] else ...[
+              Container(
+                key: const Key('devices-enroll-probed-station'),
+                padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                decoration: continuousHairlineDecoration(
+                  color: colors.isDark
+                      ? LicoPaneGlass.contentInnerCardFill
+                      : colors.surfaceLow,
+                  borderRadius: BorderRadius.circular(LicoRadius.chip),
+                  stroke: colors.line.withAlpha(95),
+                ),
                 child: Row(
                   children: [
-                    const Icon(Icons.verified_user_outlined, size: 18),
+                    Icon(
+                      awaitingCaVerification
+                          ? Icons.gpp_maybe_outlined
+                          : Icons.verified_outlined,
+                      size: 17,
+                      color: awaitingCaVerification
+                          ? colors.warning
+                          : colors.success,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        strings.devicesCaPem,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            projection.probedStation,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (!awaitingCaVerification)
+                            Text(
+                              projection.stationRequiresCustomCa
+                                  ? strings.devicesTlsCustomCaVerified
+                                  : strings.devicesTlsSystemTrusted,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: colors.textMuted,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    Icon(
-                      _caExpanded ? Icons.expand_more : Icons.chevron_right,
-                      size: 18,
+                    TextButton(
+                      key: const Key('devices-enroll-back'),
+                      onPressed: enabled ? _resetProbe : null,
+                      child: Text(strings.devicesChangeStation),
                     ),
                   ],
                 ),
               ),
-            ),
-            if (_caExpanded) ...[
-              const SizedBox(height: 6),
-              TextField(
-                key: const Key('devices-enroll-ca'),
-                controller: _ca,
-                enabled: enabled,
-                autocorrect: false,
-                enableSuggestions: false,
-                minLines: 1,
-                maxLines: 6,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.verified_user_outlined),
-                  labelText: strings.devicesCaPem,
-                  hintText: '-----BEGIN CERTIFICATE-----',
-                  alignLabelWithHint: true,
+              const SizedBox(height: 12),
+              if (awaitingCaVerification) ...[
+                Text(
+                  strings.devicesCustomCaRequiredHint,
+                  style: TextStyle(color: colors.textMuted, height: 1.35),
                 ),
-              ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('devices-enroll-ca'),
+                  controller: _ca,
+                  enabled: enabled,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  minLines: 2,
+                  maxLines: 6,
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.verified_user_outlined),
+                    labelText: strings.devicesCaPem,
+                    hintText: '-----BEGIN CERTIFICATE-----',
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    key: const Key('devices-enroll-verify-ca'),
+                    onPressed: enabled ? _verifyCustomCa : null,
+                    icon: const Icon(Icons.shield_outlined, size: 18),
+                    label: Text(strings.devicesVerifyCaAndContinue),
+                  ),
+                ),
+              ] else ...[
+                Text(
+                  projection.stationRequiresInvitation
+                      ? strings.devicesInvitationRequiredHint
+                      : strings.devicesOpenStationReadyHint,
+                  style: TextStyle(color: colors.textMuted, height: 1.35),
+                ),
+                if (projection.stationRequiresInvitation) ...[
+                  const SizedBox(height: 10),
+                  TextField(
+                    key: const Key('devices-enroll-invitation'),
+                    controller: _invitation,
+                    enabled: enabled,
+                    autofocus: true,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    onSubmitted: enabled ? (_) => _enroll() : null,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(
+                        Icons.confirmation_number_outlined,
+                      ),
+                      labelText: strings.devicesInvitation,
+                      hintText: 'btm1.…',
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    key: const Key('devices-enroll-submit'),
+                    onPressed: enabled ? _enroll : null,
+                    icon: const Icon(Icons.login, size: 18),
+                    label: Text(strings.devicesEnroll),
+                  ),
+                ),
+              ],
             ],
-            const SizedBox(height: 14),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.icon(
-                key: const Key('devices-enroll-submit'),
-                onPressed: enabled ? _enroll : null,
-                icon: const Icon(Icons.login, size: 18),
-                label: Text(strings.devicesEnroll),
-              ),
-            ),
           ],
         ),
       ),

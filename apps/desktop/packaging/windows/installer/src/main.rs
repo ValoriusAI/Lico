@@ -26,6 +26,7 @@ struct VerifiedPayload {
     stub_len: u64,
     zip_offset: u64,
     zip_len: u64,
+    zip_sha256: [u8; 32],
     zip_sha256_hex: String,
     meta: PayloadMeta,
 }
@@ -217,6 +218,7 @@ fn inspect_and_verify_payload(exe_path: &Path) -> Result<VerifiedPayload, String
         stub_len,
         zip_offset,
         zip_len,
+        zip_sha256: actual_sha,
         zip_sha256_hex: hex_encode(&actual_sha),
         meta,
     })
@@ -296,7 +298,13 @@ fn run_install(exe_path: &Path, opts: &CliOptions) -> Result<(), String> {
     let _ = fs::remove_dir_all(&stage_dir);
 
     let result = (|| -> Result<(), String> {
-        extract_embedded_zip(exe_path, verified.zip_offset, verified.zip_len, &temp_zip)?;
+        extract_embedded_zip(
+            exe_path,
+            verified.zip_offset,
+            verified.zip_len,
+            &verified.zip_sha256,
+            &temp_zip,
+        )?;
         fs::create_dir_all(&stage_dir)
             .map_err(|e| format!("stage_dir_create_failed: {e}"))?;
         win32::extract_zip_with_system_tar(&temp_zip, &stage_dir)?;
@@ -438,17 +446,19 @@ fn run_uninstall(exe_path: &Path, opts: &CliOptions) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(target_os = "windows")]
+#[cfg(any(target_os = "windows", test))]
 fn extract_embedded_zip(
     exe_path: &Path,
     zip_offset: u64,
     zip_len: u64,
+    expected_sha256: &[u8; 32],
     dest_zip: &Path,
 ) -> Result<(), String> {
     let mut src = File::open(exe_path).map_err(|e| format!("installer_reopen_failed: {e}"))?;
     src.seek(SeekFrom::Start(zip_offset))
         .map_err(|e| format!("installer_zip_seek_failed: {e}"))?;
     let mut out = File::create(dest_zip).map_err(|e| format!("temp_zip_create_failed: {e}"))?;
+    let mut hasher = Sha256::new();
     let mut remaining = zip_len;
     let mut buf = [0u8; 64 * 1024];
     while remaining > 0 {
@@ -457,11 +467,19 @@ fn extract_embedded_zip(
             .read(&mut buf[..to_read])
             .map_err(|e| format!("installer_zip_copy_failed: {e}"))?;
         if n == 0 {
+            let _ = fs::remove_file(dest_zip);
             return Err("installer_zip_copy_eof".into());
         }
+        hasher.update(&buf[..n]);
         out.write_all(&buf[..n])
             .map_err(|e| format!("temp_zip_write_failed: {e}"))?;
         remaining -= n as u64;
+    }
+    let actual_sha = hasher.finalize();
+    if &actual_sha != expected_sha256 {
+        drop(out);
+        let _ = fs::remove_file(dest_zip);
+        return Err("installer_payload_digest_mismatch".into());
     }
     out.sync_all()
         .map_err(|e| format!("temp_zip_sync_failed: {e}"))?;
@@ -970,14 +988,21 @@ if ($programsDir) {
     }
 
     pub fn schedule_self_delete_on_exit(exe_path: &Path, install_dir: &Path) {
-        let Ok(cmd) = system32_tool("cmd.exe") else { return };
-        let cmdline = format!(
-            "ping -n 2 127.0.0.1 >nul & del /f /q \"{}\" >nul 2>&1 & rmdir \"{}\" >nul 2>&1",
-            exe_path.display(),
-            install_dir.display()
-        );
-        let _ = Command::new(cmd)
-            .args(["/C", &cmdline])
+        let Ok(ps) = powershell_exe() else { return };
+        let script = r#"
+Start-Sleep -Seconds 2
+Remove-Item -LiteralPath $env:LICO_SELF_EXE -Force -ErrorAction SilentlyContinue
+if (Test-Path -LiteralPath $env:LICO_INSTALL_DIR) {
+  $remaining = Get-ChildItem -LiteralPath $env:LICO_INSTALL_DIR -Force -ErrorAction SilentlyContinue
+  if (-not $remaining) {
+    Remove-Item -LiteralPath $env:LICO_INSTALL_DIR -Force -ErrorAction SilentlyContinue
+  }
+}
+"#;
+        let _ = Command::new(ps)
+            .args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script])
+            .env("LICO_SELF_EXE", exe_path)
+            .env("LICO_INSTALL_DIR", install_dir)
             .current_dir(env::temp_dir())
             .creation_flags(CREATE_NO_WINDOW)
             .spawn();
@@ -1050,5 +1075,36 @@ mod tests {
         assert!(validate_safe_install_dir(&shallow).is_err());
         let deep = env::temp_dir().join("lico-safe-parent").join("Lico");
         assert!(validate_safe_install_dir(&deep).is_ok());
+    }
+
+    #[test]
+    fn extract_embedded_zip_rejects_digest_mismatch_and_removes_temp_file() {
+        let dir = env::temp_dir().join(format!("lico-setup-extract-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let src = dir.join("setup.exe");
+        let dest = dir.join("extracted.zip");
+
+        let stub = b"MZ-stub";
+        let zip = b"PK\x03\x04-payload-bytes";
+        let mut out = File::create(&src).unwrap();
+        out.write_all(stub).unwrap();
+        out.write_all(zip).unwrap();
+        out.sync_all().unwrap();
+
+        let mut wrong_sha = [0u8; 32];
+        wrong_sha[0] = 0xff;
+        let err = extract_embedded_zip(&src, stub.len() as u64, zip.len() as u64, &wrong_sha, &dest)
+            .unwrap_err();
+        assert_eq!(err, "installer_payload_digest_mismatch");
+        assert!(!dest.exists());
+
+        let mut hasher = Sha256::new();
+        hasher.update(zip);
+        let good_sha = hasher.finalize();
+        extract_embedded_zip(&src, stub.len() as u64, zip.len() as u64, &good_sha, &dest).unwrap();
+        assert_eq!(fs::read(&dest).unwrap(), zip);
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

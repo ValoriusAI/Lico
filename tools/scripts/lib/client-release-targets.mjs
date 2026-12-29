@@ -31,6 +31,27 @@ function stableStringList(values) {
     .map(text).filter(Boolean))].sort();
 }
 
+function validOptionalList(value) {
+  return value === undefined || (Array.isArray(value) &&
+    Array.from(value).every((entry) => typeof entry === "string" && entry.trim().length > 0));
+}
+
+// Undefined is optional for readiness. Null signals malformed or conflicting evidence.
+function releaseDigest({ artifactDigest, sha256 }) {
+  const digest = artifactDigest ?? sha256;
+  for (const value of [artifactDigest, sha256]) {
+    if (value !== undefined && (typeof value !== "string" ||
+        !/^sha256:[a-f0-9]{64}$/u.test(value) || value !== digest)) return null;
+  }
+  return digest;
+}
+
+function validEvidence(record) {
+  return validOptionalList(record.blockers) && validOptionalList(record.evidenceRefs) &&
+    (record.githubReleaseReady === undefined || typeof record.githubReleaseReady === "boolean") &&
+    releaseDigest(record) !== null;
+}
+
 function requireValue(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -397,7 +418,7 @@ function artifactByTarget(selectedTargets, artifacts) {
       text(artifact.arch) === target.arch,
       `GitHub Release artifact metadata does not match target: ${targetId}`,
     );
-    requireValue(/^sha256:[0-9a-f]{64}$/u.test(text(artifact.sha256)),
+    requireValue(artifact.sha256 && releaseDigest(artifact) === artifact.sha256,
       `GitHub Release artifact digest is missing or invalid: ${targetId}`);
     byTarget.set(targetId, artifact);
   }
@@ -428,6 +449,10 @@ export function createClientGitHubReleaseClosure({
     requireValue(targetId && knownTargetIds.has(targetId) &&
       !readinessByTarget.has(targetId),
     `GitHub Release contains invalid target readiness: ${targetId}`);
+    const digest = releaseDigest(readiness);
+    requireValue(validEvidence(readiness) &&
+      (!digest || !artifactsByTarget.has(targetId) || digest === artifactsByTarget.get(targetId).sha256),
+      "Invalid GitHub Release readiness evidence");
     readinessByTarget.set(targetId, readiness);
   }
   const selectedIds = new Set(selectedTargets.map((target) => target.id));
@@ -515,10 +540,10 @@ export function normalizeClientGitHubReleaseReadiness(value = {}) {
   const arch = text(record.arch);
   const blockers = stableStringList(record.blockers);
   const evidenceRefs = stableStringList(record.evidenceRefs);
-  const artifactDigest = text(record.artifactDigest);
+  const artifactDigest = releaseDigest(record) ?? "";
   const requestedReady = record.githubReleaseReady === true;
-  const shapeAccepted = Boolean(targetId && platform && osFamily && arch) &&
-    (!artifactDigest || /^sha256:[a-f0-9]{64}$/u.test(artifactDigest));
+  const shapeAccepted = [record.targetId, record.platform, record.osFamily, record.arch]
+    .every((field) => typeof field === "string" && field.trim()) && validEvidence(record);
   const githubReleaseReady = shapeAccepted && requestedReady && blockers.length === 0 &&
     evidenceRefs.length > 0 && Boolean(artifactDigest);
   return {
@@ -527,7 +552,7 @@ export function normalizeClientGitHubReleaseReadiness(value = {}) {
     platform,
     osFamily,
     arch,
-    status: githubReleaseReady ? "ready" : text(record.status) || "blocked",
+    status: githubReleaseReady ? "ready" : !shapeAccepted || record.status === "ready" ? "blocked" : text(record.status) || "blocked",
     githubReleaseReady,
     blockers,
     evidenceRefs,
@@ -561,7 +586,7 @@ export function createClientGitHubReleaseCanonicalClosure({
       const record = asRecord(artifact);
       return {
         targetId: text(record.targetId),
-        artifactDigest: text(record.artifactDigest || record.sha256)
+        artifactDigest: releaseDigest(record)
       };
     })
     .filter((artifact) => artifact.targetId);
@@ -587,6 +612,8 @@ export function createClientGitHubReleaseCanonicalClosure({
     return Boolean(readiness && artifact) && readiness.artifactDigest !== artifact.artifactDigest;
   });
   const githubReleaseReady = selected.length > 0 &&
+    normalizedReadiness.every((row) => row.shapeAccepted) &&
+    normalizedArtifacts.length === artifacts.length &&
     selectedDuplicates.length === 0 &&
     unknownSelectedTargetIds.length === 0 &&
     readinessDuplicates.length === 0 &&

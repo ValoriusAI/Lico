@@ -347,6 +347,7 @@ final class ClientAppComposition {
     _pluginManagement = PluginManagementFeatureComposition(
       _controller,
       beginRendererIntent: beginRendererIntent,
+      meshrixActions: _controller.agentService.meshrixPluginActions,
     );
     _agentHub = AgentHubFeatureComposition(
       _controller,
@@ -460,6 +461,7 @@ final class ClientAppComposition {
         projection: _projectionTracing.wrap(rawPluginManagement.projection),
         intents: rawPluginManagement.intents,
         effects: rawPluginManagement.effects,
+        meshrixActions: rawPluginManagement.meshrixActions,
       ),
     );
     final rawAgentHub = _agentHub.binding;
@@ -625,7 +627,7 @@ final class ClientAppComposition {
   /// Stable reader instance so rebuilding the app's ProviderScope does not
   /// re-notify every tree provider and refetch expanded workcards.
   late final PrismTreeReader _prismTreeReader = _readPrismTree;
-  late final PrismRoomRunsPort _prismRoomRunsPort =
+  late final _CompositionPrismRoomRunsPort _prismRoomRunsPort =
       _CompositionPrismRoomRunsPort(_controller);
 
   Future<PrismTreePage> _readPrismTree(
@@ -662,6 +664,14 @@ final class ClientAppComposition {
     conversationMarkdownPortProvider.overrideWith(_bindConversationMarkdown),
     prismTreeReaderProvider.overrideWithValue(_prismTreeReader),
     prismRoomRunsPortProvider.overrideWithValue(_prismRoomRunsPort),
+    prismDecisionPortProvider.overrideWithValue(_prismRoomRunsPort),
+    prismDecisionCoolingOffStreamProvider.overrideWith((ref) async* {
+      final owner = _controller.prismDecisionCoolingOffOwner;
+      yield owner.preference;
+      await for (final _ in owner.changes) {
+        yield owner.preference;
+      }
+    }),
     ..._settings.providerOverrides,
     ..._pluginManagement.providerOverrides,
     ..._skillHub.providerOverrides,
@@ -795,7 +805,7 @@ final class ClientAppComposition {
 }
 
 final class _CompositionPrismRoomRunsPort
-    implements PrismRoomRunsPort, PrismRoomWakeSource {
+    implements PrismRoomRunsPort, PrismDecisionPort, PrismRoomWakeSource {
   const _CompositionPrismRoomRunsPort(this._controller);
 
   final ClientController _controller;
@@ -845,6 +855,21 @@ final class _CompositionPrismRoomRunsPort
     turnId: request.turnId,
     adapterCallbackTokenRef: request.callbackToken,
     allow: allow,
+  );
+
+  @override
+  Future<String?> resolveDecision(
+    String conversationId, {
+    required String taskId,
+    required String choiceId,
+    String? note,
+    bool suppressAssistant = false,
+  }) => _controller.clientConversationController.resolvePrismDecision(
+    conversationId,
+    taskId: taskId,
+    choiceId: choiceId,
+    note: note,
+    suppressAssistant: suppressAssistant,
   );
 
   @override

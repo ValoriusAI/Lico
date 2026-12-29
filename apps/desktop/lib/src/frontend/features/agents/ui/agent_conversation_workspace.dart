@@ -7,7 +7,11 @@ import 'dart:math' as math;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+
+import 'package:licoup/src/contracts/prism_live_run.dart';
+import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
 
 import 'package:licoup/src/contracts/agent_conversation_attachment.dart';
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
@@ -926,120 +930,150 @@ class _AgentConversationWorkspaceState
         native.phase == PresentationPhase.loading ||
         canonical.phase == PresentationPhase.loading;
     final room = canonical.conversation;
-    final activeSeats =
-        room == null || !room.group || room.id != canonical.conversationId
-        ? 0
-        : resolveDynamicRoomStage(
-            canonical: canonical,
-            turns: widget.conversation.persistentTurns.current,
-            rosterTargets: resolveCanonicalGroupParticipantTargets(
-              room,
-              agents.targetDetails,
-            ),
-          ).activeTargets.length;
-    final strategy = LayoutAgentsStrategyScope.maybeOf(context);
-    // The pinned avatar column is the same rail in every sidebar style — the
-    // tree-style list must never be squeezed into the 64px column.
-    if (avatarColumn ||
-        strategy.sidebarStyle == AgentsSidebarStyle.flatRecencyList) {
-      return MessagingContactList(
-        unreadTracker: widget.conversation.unread,
+    var hasProviderScope = false;
+    try {
+      ProviderScope.containerOf(context, listen: false);
+      hasProviderScope = true;
+    } on Object {
+      hasProviderScope = false;
+    }
+
+    Widget buildSidebarBody(Iterable<PrismLiveRun> liveRuns) {
+      final activeSeats =
+          room == null || !room.group || room.id != canonical.conversationId
+          ? 0
+          : resolveDynamicRoomStage(
+              canonical: canonical,
+              turns: widget.conversation.persistentTurns.current,
+              rosterTargets: resolveCanonicalGroupParticipantTargets(
+                room,
+                agents.targetDetails,
+              ),
+              liveRuns: liveRuns,
+            ).activeTargets.length;
+      final strategy = LayoutAgentsStrategyScope.maybeOf(context);
+      // The pinned avatar column is the same rail in every sidebar style — the
+      // tree-style list must never be squeezed into the 64px column.
+      if (avatarColumn ||
+          strategy.sidebarStyle == AgentsSidebarStyle.flatRecencyList) {
+        return MessagingContactList(
+          unreadTracker: widget.conversation.unread,
+          targets: agents.targetDetails,
+          sessionsByAgent: sessionsByAgent,
+          selectedAgentId: agents.selectedAgentId,
+          selectedSessionId: selectedId,
+          groupConversations: canonical.groupConversations,
+          directConversations: canonical.directConversations,
+          selectedGroupConversationId: _showAgentDetailInsideGroupList
+              ? ''
+              : canonical.conversationId,
+          activeGroupSeats: activeSeats,
+          onSelectGroupConversation: selectGroup,
+          onSetGroupConversationPinned: (conversationId, pinned) => widget
+              .conversation
+              .intents
+              .send(SetCanonicalConversationPinned(conversationId, pinned)),
+          onArchiveGroupConversation: (conversationId) {
+            if (canonical.conversationId == conversationId &&
+                _showAgentDetailInsideGroupList) {
+              setState(() => _showAgentDetailInsideGroupList = false);
+            }
+            widget.conversation.intents.send(
+              ArchiveConversation(conversationId),
+            );
+          },
+          onNewGroupConversation: createGroup,
+          onNewAgentProfile: createProfile,
+          activityFor: activityFor,
+          runningFor: runningFor,
+          onSelectAgent: (agentId) {
+            afterSelect?.call();
+            widget.agents.intents.send(OpenAgentConversation(agentId));
+          },
+          onSelectAgentSession: onSelectSession,
+          onNewConversation: startConversation,
+          onSearch: widget.onSearch,
+          onRefresh: refreshSidebarCatalog,
+          onPrefetchSessions: (agentId) => widget.conversation.intents.send(
+            RefreshConversationCatalog(agentId: agentId),
+          ),
+          isPinned: (targetId) {
+            for (final target in agents.targets) {
+              if (target.id == targetId) return target.pinned;
+            }
+            return false;
+          },
+          onTogglePinned: (agentId) =>
+              widget.agents.intents.send(ToggleAgentPinned(agentId)),
+          scanning: agents.scanning,
+          loading: sidebarRefreshing,
+          loadingAgentIds: native.loadingAgentIds.toSet(),
+          loadingGroupConversationId:
+              canonical.phase == PresentationPhase.loading
+              ? canonical.conversationId
+              : '',
+          activeDestination: ClientSection.agents,
+          onSelectDestination: widget.onSelectDestination,
+          avatarColumn: avatarColumn,
+          avatarColumnLeading: avatarColumnLeading,
+          foldInactiveItems: true,
+        );
+      }
+      final nativeSidebar = AgentsWorkspaceSidebar(
         targets: agents.targetDetails,
         sessionsByAgent: sessionsByAgent,
-        selectedAgentId: agents.selectedAgentId,
         selectedSessionId: selectedId,
-        groupConversations: canonical.groupConversations,
-        directConversations: canonical.directConversations,
-        selectedGroupConversationId: _showAgentDetailInsideGroupList
-            ? ''
-            : canonical.conversationId,
-        activeGroupSeats: activeSeats,
-        onSelectGroupConversation: selectGroup,
-        onSetGroupConversationPinned: (conversationId, pinned) => widget
-            .conversation
-            .intents
-            .send(SetCanonicalConversationPinned(conversationId, pinned)),
-        onArchiveGroupConversation: (conversationId) {
-          if (canonical.conversationId == conversationId &&
-              _showAgentDetailInsideGroupList) {
-            setState(() => _showAgentDetailInsideGroupList = false);
-          }
-          widget.conversation.intents.send(ArchiveConversation(conversationId));
-        },
-        onNewGroupConversation: createGroup,
-        onNewAgentProfile: createProfile,
         activityFor: activityFor,
         runningFor: runningFor,
-        onSelectAgent: (agentId) {
-          afterSelect?.call();
-          widget.agents.intents.send(OpenAgentConversation(agentId));
-        },
-        onSelectAgentSession: onSelectSession,
+        onSelectSession: onSelectSession,
         onNewConversation: startConversation,
-        onSearch: widget.onSearch,
-        onRefresh: refreshSidebarCatalog,
         onPrefetchSessions: (agentId) => widget.conversation.intents.send(
           RefreshConversationCatalog(agentId: agentId),
         ),
-        isPinned: (targetId) {
-          for (final target in agents.targets) {
-            if (target.id == targetId) return target.pinned;
-          }
-          return false;
-        },
-        onTogglePinned: (agentId) =>
-            widget.agents.intents.send(ToggleAgentPinned(agentId)),
+        onArchive: () => unawaited(
+          showConversationArchiveDialog(
+            context,
+            actions: _archiveActions(archive),
+            sourceAgentId: '',
+          ),
+        ),
+        onAddTarget: widget.onAddTarget,
+        onRefresh: refreshSidebarCatalog,
         scanning: agents.scanning,
-        loading: sidebarRefreshing,
-        loadingAgentIds: native.loadingAgentIds.toSet(),
-        loadingGroupConversationId: canonical.phase == PresentationPhase.loading
-            ? canonical.conversationId
-            : '',
-        activeDestination: ClientSection.agents,
-        onSelectDestination: widget.onSelectDestination,
-        avatarColumn: avatarColumn,
-        avatarColumnLeading: avatarColumnLeading,
+        adding: agents.adding,
+        refreshing: sidebarRefreshing,
+        allowManualTargetActions: widget.allowManualTargetActions,
+      );
+      return Column(
+        children: [
+          CanonicalGroupConversationSidebar(
+            conversations: canonical.groupConversations,
+            activeGroupSeats: activeSeats,
+            selectedConversationId: canonical.conversationId,
+            highlightedChildConversationId: canonical.conversationId,
+            targets: agents.targetDetails,
+            onSelect: selectGroup,
+            onCreate: createGroup,
+          ),
+          Expanded(child: nativeSidebar),
+        ],
       );
     }
-    final nativeSidebar = AgentsWorkspaceSidebar(
-      targets: agents.targetDetails,
-      sessionsByAgent: sessionsByAgent,
-      selectedSessionId: selectedId,
-      activityFor: activityFor,
-      runningFor: runningFor,
-      onSelectSession: onSelectSession,
-      onNewConversation: startConversation,
-      onPrefetchSessions: (agentId) => widget.conversation.intents.send(
-        RefreshConversationCatalog(agentId: agentId),
-      ),
-      onArchive: () => unawaited(
-        showConversationArchiveDialog(
-          context,
-          actions: _archiveActions(archive),
-          sourceAgentId: '',
-        ),
-      ),
-      onAddTarget: widget.onAddTarget,
-      onRefresh: refreshSidebarCatalog,
-      scanning: agents.scanning,
-      adding: agents.adding,
-      refreshing: sidebarRefreshing,
-      allowManualTargetActions: widget.allowManualTargetActions,
-    );
-    return Column(
-      children: [
-        CanonicalGroupConversationSidebar(
-          conversations: canonical.groupConversations,
-          activeGroupSeats: activeSeats,
-          selectedConversationId: canonical.conversationId,
-          highlightedChildConversationId: canonical.conversationId,
-          targets: agents.targetDetails,
-          onSelect: selectGroup,
-          onCreate: createGroup,
-        ),
-        Expanded(child: nativeSidebar),
-      ],
-    );
+
+    if (room != null &&
+        room.group &&
+        room.id == canonical.conversationId &&
+        hasProviderScope) {
+      return Consumer(
+        builder: (context, ref, _) {
+          final runsById = ref.watch(
+            prismRoomRunsProvider(room.id).select((s) => s.runsById),
+          );
+          return buildSidebarBody(runsById.values);
+        },
+      );
+    }
+    return buildSidebarBody(const <PrismLiveRun>[]);
   }
 
   AgentConversationTabActivity _activityFor(

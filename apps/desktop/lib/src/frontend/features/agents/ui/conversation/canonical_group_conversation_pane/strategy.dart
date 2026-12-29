@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:licoup/src/contracts/client_conversation_models.dart';
+import 'package:licoup/src/contracts/generated/conversation.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_composer.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_composer_capsules.dart';
@@ -15,6 +16,7 @@ import 'package:licoup/src/frontend/shared/ui/lico_icon_button.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_light_sweep.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_status_dot.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -72,8 +74,11 @@ GroupAssistantStatusLight canonicalGroupAssistantStatus({
   required bool assistantActive,
   required CanonicalConversationProjection canonical,
   required PersistentTurnProjection turns,
+  bool liveSeatActive = false,
+  bool liveSeatWaiting = false,
 }) {
-  if (conversation.assistantMembership == null) {
+  final assistant = conversation.assistantMembership;
+  if (assistant == null) {
     return GroupAssistantStatusLight.unconfigured;
   }
   if (!assistantActive) {
@@ -82,12 +87,22 @@ GroupAssistantStatusLight canonicalGroupAssistantStatus({
   if ((canonical.notice?.reasonCode ?? '').isNotEmpty) {
     return GroupAssistantStatusLight.failure;
   }
-  if (turns.memberships.any(
-    (turn) => turn.phase == PersistentTurnPhase.waiting,
-  )) {
+  if (liveSeatWaiting ||
+      turns.memberships.any(
+        (turn) => turn.phase == PersistentTurnPhase.waiting,
+      )) {
     return GroupAssistantStatusLight.waiting;
   }
-  if (canonical.dispatchPending ||
+  final hasUnfinalizedAssistantEvent = canonical.canonicalEvents.any(
+    (event) =>
+        !event.finalized &&
+        event.kind == ConversationEventKind.message &&
+        event.authorMembershipId == assistant.id,
+  );
+  if (liveSeatActive ||
+      canonical.sending ||
+      canonical.dispatchPending ||
+      hasUnfinalizedAssistantEvent ||
       turns.memberships.any(
         (turn) =>
             (turn.participantRole.trim() != 'assistant' &&
@@ -284,25 +299,54 @@ final class AssistantToggleButton extends StatelessWidget {
                         height: 32,
                         child: Center(
                           widthFactor: 1,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 160),
-                            child: _AssistantNameLight(
-                              active: enabled,
-                              baseColor: textColor,
-                              child: Text(
-                                label,
-                                key: Key(
-                                  'canonical-group-assistant-status-${status.name}',
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (enabled &&
+                                  (status ==
+                                          GroupAssistantStatusLight.working ||
+                                      status ==
+                                          GroupAssistantStatusLight
+                                              .waiting)) ...[
+                                LicoStatusDot(
+                                  key: const Key(
+                                    'canonical-group-assistant-working-dot',
+                                  ),
+                                  color:
+                                      status ==
+                                          GroupAssistantStatusLight.waiting
+                                      ? colors.warning
+                                      : colors.success,
+                                  size: 6,
+                                  pulsing: true,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: textColor,
+                                const SizedBox(width: 6),
+                              ],
+                              Flexible(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 160,
+                                  ),
+                                  child: _AssistantNameLight(
+                                    active: enabled,
+                                    baseColor: textColor,
+                                    child: Text(
+                                      label,
+                                      key: Key(
+                                        'canonical-group-assistant-status-${status.name}',
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: textColor,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                       ),

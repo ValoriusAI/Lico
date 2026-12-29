@@ -8,6 +8,7 @@ import 'package:licoup/src/presentation/conversation/canonical_conversation_even
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/generated/conversation.g.dart';
+import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
@@ -30,6 +31,7 @@ DynamicRoomStageProjection resolveDynamicRoomStage({
   required CanonicalConversationProjection canonical,
   required PersistentTurnProjection turns,
   required List<TargetCandidate> rosterTargets,
+  Iterable<PrismLiveRun> liveRuns = const [],
 }) {
   final conversation = canonical.conversation;
   if (conversation == null || !conversation.group) {
@@ -52,23 +54,52 @@ DynamicRoomStageProjection resolveDynamicRoomStage({
       }
     }
   }
+  for (final event in canonical.canonicalEvents) {
+    if (event.finalized || event.kind != ConversationEventKind.message) {
+      continue;
+    }
+    final agent = members[event.authorMembershipId]?.principal.agentId ?? '';
+    if (agent.isNotEmpty && phases[agent] == null) {
+      phases[agent] = PersistentTurnPhase.running;
+    }
+  }
+  for (final run in liveRuns) {
+    if (!run.isActive) continue;
+    final agent = run.agentId.isNotEmpty
+        ? run.agentId
+        : (members[run.seatId]?.principal.agentId ?? '');
+    if (agent.isEmpty || phases[agent] == PersistentTurnPhase.waiting) continue;
+    phases[agent] = run.isWaitingApproval
+        ? PersistentTurnPhase.waiting
+        : PersistentTurnPhase.running;
+  }
+  if ((canonical.sending || canonical.dispatchPending) &&
+      conversation.assistantMembership != null) {
+    final assistantAgent = conversation.assistantMembership!.principal.agentId;
+    if (assistantAgent.isNotEmpty && phases[assistantAgent] == null) {
+      phases[assistantAgent] = PersistentTurnPhase.running;
+    }
+  }
   final active = <TargetCandidate>[];
   var recent = 0;
   final history = canonical.dynamicRoomHistory;
   final seen = <String>{};
   for (final target in rosterTargets) {
     final member = byAgent[target.target] ?? byAgent[target.id];
-    if (member == null || member.id == conversation.assistantMembershipId) {
+    if (member == null) {
       continue;
     }
+    final isAssistant = member.id == conversation.assistantMembershipId;
     final agent = member.principal.agentId;
     if (!seen.add(agent)) continue;
     final phase = phases[agent];
-    if (history.isActive(agent) ||
+    final working =
+        history.isActive(agent) ||
         phase == PersistentTurnPhase.running ||
-        phase == PersistentTurnPhase.waiting) {
+        phase == PersistentTurnPhase.waiting;
+    if (working) {
       active.add(target);
-    } else if (history.participated(member)) {
+    } else if (!isAssistant && history.participated(member)) {
       recent++;
     }
   }
@@ -419,6 +450,7 @@ AgentConversationSession canonicalGroupConversationSession(
   List<ClientConversationEvent> events,
   LicoStrings strings, {
   DynamicRoomHistory? dynamicRoomHistory,
+  Set<String> activeTurnHandles = const <String>{},
 }) {
   final history = dynamicRoomHistory ?? DynamicRoomHistory(events);
   final memberships = {
@@ -436,11 +468,28 @@ AgentConversationSession canonicalGroupConversationSession(
           event.parts.any(_isFailureDiagnosticPart))
         event.causationId.trim(),
   };
+  final resolvedDecisionsByTaskId =
+      <String, ({String choiceId, String note})>{};
+  for (final event in events) {
+    for (final part in event.parts) {
+      final response = _decisionResponseMetadata(part);
+      if (response != null) {
+        resolvedDecisionsByTaskId[response.taskId] = (
+          choiceId: response.choiceId,
+          note: response.note,
+        );
+      }
+    }
+  }
   final messages = <AgentConversationMessage>[];
   for (final event in events) {
     final metadata = history.metadataFor(event.id);
     if (metadata != null) {
       messages.addAll(_dynamicRoomMessages(event, metadata, history, strings));
+      continue;
+    }
+    if (event.kind == ConversationEventKind.message &&
+        event.parts.any((part) => _decisionResponseMetadata(part) != null)) {
       continue;
     }
     final author = memberships[event.authorMembershipId];
@@ -471,6 +520,44 @@ AgentConversationSession canonicalGroupConversationSession(
         : (author != null && author.id == conversation.assistantMembershipId
               ? 'assistant'
               : 'member');
+    final decisionRequest = _decisionRequestMetadata(event);
+    if (decisionRequest != null) {
+      final taskId = (decisionRequest['taskId'] ?? '').toString().trim();
+      final resolved = resolvedDecisionsByTaskId[taskId];
+      final enriched = <String, dynamic>{
+        ...decisionRequest,
+        'conversationId': event.conversationId,
+        'sequence': event.sequence,
+        if (resolved != null) ...{
+          'status': 'resolved',
+          'resolvedChoiceId': resolved.choiceId,
+          if (resolved.note.isNotEmpty) 'resolvedNote': resolved.note,
+        },
+      };
+      messages.add(
+        AgentConversationMessage(
+          id: event.id,
+          role: user ? 'user' : 'assistant',
+          text: jsonEncode(enriched),
+          createdAt: _iso(event.createdAtUnixMs),
+          layer: AgentConversationSemanticLayer.thread,
+          cardType: 'decision-request-card',
+          cardTitle: taskId,
+          stableIdentity: event.id,
+          participantAgentId: user
+              ? ''
+              : author?.principal.agentId.trim() ?? '',
+          participantLabel: user
+              ? ''
+              : author?.principal.displayName.trim() ?? '',
+          participantRole: participantRole,
+          runtimeModel: user ? '' : event.runtimeModel,
+          runtimeReasoningEffort: user ? '' : event.runtimeReasoningEffort,
+          runtimePermissionMode: user ? '' : event.runtimePermissionMode,
+        ),
+      );
+      continue;
+    }
     final correlationId = event.correlationId.trim();
     final turnIdentity = correlationId.isEmpty ? '' : correlationId;
     final executionReference = !user && correlationId.isNotEmpty
@@ -738,6 +825,33 @@ AgentConversationSession canonicalGroupConversationSession(
         ),
       );
     }
+    if (!user &&
+        !event.finalized &&
+        textFlush == 0 &&
+        pendingImages.isEmpty &&
+        (correlationId.isEmpty || !activeTurnHandles.contains(correlationId))) {
+      final identity = executionReference == null
+          ? '${event.id}:waiting'
+          : '$correlationId-assistant';
+      messages.add(
+        AgentConversationMessage(
+          id: identity,
+          role: 'assistant',
+          text: '',
+          createdAt: _iso(event.createdAtUnixMs),
+          layer: AgentConversationSemanticLayer.thread,
+          stableIdentity: identity,
+          participantAgentId: author?.principal.agentId.trim() ?? '',
+          participantLabel: author?.principal.displayName.trim() ?? '',
+          participantRole: participantRole,
+          runtimeModel: event.runtimeModel,
+          runtimeReasoningEffort: event.runtimeReasoningEffort,
+          runtimePermissionMode: event.runtimePermissionMode,
+          executionReference: executionReference,
+          waitingForReply: true,
+        ),
+      );
+    }
     if (pendingImages.isNotEmpty) {
       final identity = executionReference == null
           ? event.id
@@ -852,6 +966,42 @@ bool _isFailureDiagnosticPart(ClientConversationEventPart part) {
         (decoded['code'] ?? '').toString().trim().isNotEmpty;
   } catch (_) {
     return false;
+  }
+}
+
+Map<String, dynamic>? _decisionRequestMetadata(ClientConversationEvent event) {
+  for (final part in event.parts) {
+    if (part.kind != ConversationEventPartKind.metadata) continue;
+    try {
+      final decoded = jsonDecode(part.content);
+      if (decoded is Map &&
+          decoded['kind'] == 'decision_request' &&
+          (decoded['taskId'] ?? '').toString().trim().isNotEmpty &&
+          (decoded['question'] ?? '').toString().trim().isNotEmpty &&
+          decoded['options'] is List) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    } on Object {
+      // Ignore non-JSON metadata.
+    }
+  }
+  return null;
+}
+
+({String taskId, String choiceId, String note})? _decisionResponseMetadata(
+  ClientConversationEventPart part,
+) {
+  if (part.kind != ConversationEventPartKind.metadata) return null;
+  try {
+    final decoded = jsonDecode(part.content);
+    if (decoded is! Map || decoded['kind'] != 'decision_response') return null;
+    final taskId = (decoded['taskId'] ?? '').toString().trim();
+    final choiceId = (decoded['chosenOptionId'] ?? '').toString().trim();
+    if (taskId.isEmpty || choiceId.isEmpty) return null;
+    final note = (decoded['note'] ?? '').toString().trim();
+    return (taskId: taskId, choiceId: choiceId, note: note);
+  } on Object {
+    return null;
   }
 }
 

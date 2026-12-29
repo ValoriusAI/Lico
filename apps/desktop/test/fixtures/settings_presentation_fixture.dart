@@ -147,7 +147,11 @@ final class SettingsPresentationFixture {
       );
 
   static SettingsGeneralInputs _generalOf(SettingsProjection projection) =>
-      SettingsGeneralInputs(localeChoices: projection.localeChoices);
+      SettingsGeneralInputs(
+        localeChoices: projection.localeChoices,
+        decisionCoolingOffEnabled: projection.decisionCoolingOffEnabled,
+        decisionCoolingOffMs: projection.decisionCoolingOffMs,
+      );
 
   static SettingsAppearanceInputs _appearanceOf(
     SettingsProjection projection,

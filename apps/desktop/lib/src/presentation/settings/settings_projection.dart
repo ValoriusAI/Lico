@@ -1,5 +1,6 @@
 import 'package:licoup/src/contracts/presentation/loading_effect_preference.dart';
 import 'package:licoup/src/contracts/presentation/presentation_preferences.dart';
+import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_preference.dart';
 import 'package:licoup/src/contracts/client_update_models.dart';
 import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 import 'package:licoup/src/presentation/presentation_semantics.dart';
@@ -361,6 +362,10 @@ final class SettingsProjection {
     this.wallpaperId = WallpaperIds.theme,
     required Iterable<SettingsAppearancePresetProjection> appearancePresets,
     required Iterable<PresentationChoice> localeChoices,
+    this.decisionCoolingOffEnabled =
+        PrismDecisionCoolingOffPreference.defaultEnabled,
+    this.decisionCoolingOffMs =
+        PrismDecisionCoolingOffPreference.defaultDurationMs,
     required Iterable<PresentationChoice> layoutChoices,
     Iterable<PresentationChoice> layoutStyleChoices = const [],
     required Iterable<ArchivedConversationProjection> archivedConversations,
@@ -392,6 +397,8 @@ final class SettingsProjection {
   final String wallpaperId;
   final List<SettingsAppearancePresetProjection> appearancePresets;
   final List<PresentationChoice> localeChoices;
+  final bool decisionCoolingOffEnabled;
+  final int decisionCoolingOffMs;
   final List<PresentationChoice> layoutChoices;
 
   /// Column-arrangement choices of the committed profile; empty when it

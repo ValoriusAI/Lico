@@ -103,6 +103,11 @@ final class DevicesProjection {
     this.outstandingMessageCount = 0,
     this.busy = false,
     this.errorCode = '',
+    this.probedStation = '',
+    this.stationRequiresInvitation = true,
+    this.stationRequiresCustomCa = false,
+    this.stationCustomCaVerified = false,
+    this.prefilledInvitation = '',
   }) : peers = immutablePresentationList(peers),
        pairings = immutablePresentationList(pairings),
        results = immutablePresentationList(results);
@@ -125,6 +130,14 @@ final class DevicesProjection {
   final bool busy;
   final String errorCode;
 
+  /// Non-empty once Step 1 station probing succeeded and the UI should render
+  /// Step 2 tailored to the station's discovered requirements.
+  final String probedStation;
+  final bool stationRequiresInvitation;
+  final bool stationRequiresCustomCa;
+  final bool stationCustomCaVerified;
+  final String prefilledInvitation;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -141,7 +154,12 @@ final class DevicesProjection {
           other.offerCode == offerCode &&
           other.outstandingMessageCount == outstandingMessageCount &&
           other.busy == busy &&
-          other.errorCode == errorCode;
+          other.errorCode == errorCode &&
+          other.probedStation == probedStation &&
+          other.stationRequiresInvitation == stationRequiresInvitation &&
+          other.stationRequiresCustomCa == stationRequiresCustomCa &&
+          other.stationCustomCaVerified == stationCustomCaVerified &&
+          other.prefilledInvitation == prefilledInvitation;
 
   @override
   int get hashCode => Object.hash(
@@ -158,5 +176,10 @@ final class DevicesProjection {
     outstandingMessageCount,
     busy,
     errorCode,
+    probedStation,
+    stationRequiresInvitation,
+    stationRequiresCustomCa,
+    stationCustomCaVerified,
+    prefilledInvitation,
   );
 }

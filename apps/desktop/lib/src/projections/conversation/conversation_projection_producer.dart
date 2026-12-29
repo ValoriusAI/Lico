@@ -567,6 +567,10 @@ final class ConversationProjectionProducer {
         return;
       }
     }
+    _controller.clientConversationController.dismissFailure(
+      conversationId: turn.conversationId,
+      onlyMatchingConversation: true,
+    );
   }
 
   void _removeGroupTurn(_GroupTurn turn) {

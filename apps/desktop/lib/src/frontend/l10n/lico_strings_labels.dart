@@ -834,6 +834,7 @@ extension LicoStringsLabels on LicoStrings {
   String groupConversationFailureDetail(String stage, String code) =>
       '$stage · $code';
   String get copyFailureReport => isChinese ? '复制报错' : 'Copy error';
+  String get dismissFailureReport => isChinese ? '关闭提示' : 'Dismiss error';
   String get attachments => isChinese ? '附件' : 'Attachments';
   String get mention => isChinese ? '提及成员' : 'Mention member';
   String get stickers => isChinese ? '表情' : 'Stickers';

@@ -16,6 +16,7 @@ import 'package:licoup/src/application/controller/assembly/client_skill_componen
 import 'package:licoup/src/application/controller/assembly/client_target_component_assembly.dart';
 import 'package:licoup/src/application/controller/assembly/client_usage_component_assembly.dart';
 import 'package:licoup/src/application/features/settings/controller/appearance_preference_owner.dart';
+import 'package:licoup/src/application/features/settings/controller/prism_decision_cooling_off_owner.dart';
 import 'package:licoup/src/application/controller/functional_status_runtime.dart';
 import 'package:licoup/src/application/controller/client_lifecycle_coordinator.dart';
 import 'package:licoup/src/application/controller/locale_preference_owner.dart';
@@ -207,6 +208,8 @@ final class ClientComponentAssembly {
 
   AppearancePreferenceOwner get appearancePreferenceOwner =>
       presentation.appearancePreferenceOwner;
+  PrismDecisionCoolingOffOwner get prismDecisionCoolingOffOwner =>
+      presentation.prismDecisionCoolingOffOwner;
   LocalePreferenceOwner get localePreferenceOwner =>
       presentation.localePreferenceOwner;
   LocaleResourceOwner get localeResourceOwner =>

@@ -5,6 +5,7 @@ import 'package:licoup/src/application/controller/client_controller.dart';
 import 'package:licoup/src/application/features/plugin_management/models/adapter_plugin_catalog.dart';
 import 'package:licoup/src/composition/features/semantic_feature_channel.dart';
 import 'package:licoup/src/composition/renderer_intent_trace.dart';
+import 'package:licoup/src/platform/native_client/native_meshrix_plugin_actions.dart';
 import 'package:licoup/src/presentation/plugin_management/plugin_management_binding.dart';
 import 'package:licoup/src/presentation/plugin_management/plugin_management_effect.dart';
 import 'package:licoup/src/presentation/plugin_management/plugin_management_inputs.dart';
@@ -17,6 +18,7 @@ final class PluginManagementFeatureComposition {
   PluginManagementFeatureComposition(
     ClientController controller, {
     RendererIntentTraceFactory? beginRendererIntent,
+    NativeMeshrixPluginActions? meshrixActions,
   }) : _controller = controller,
        _beginRendererIntent = beginRendererIntent {
     _projection = PluginManagementProjectionProducer(
@@ -31,6 +33,7 @@ final class PluginManagementFeatureComposition {
       projection: _projection,
       intents: _intents,
       effects: _effects,
+      meshrixActions: meshrixActions,
     );
     _catalogSource = pluginCatalogPresentationSource(_projection);
     _collaborationSource = pluginCollaborationPresentationSource(_projection);
