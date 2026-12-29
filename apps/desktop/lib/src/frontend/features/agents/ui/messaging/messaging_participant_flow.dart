@@ -256,6 +256,7 @@ class MessagingParticipantFlow extends StatefulWidget {
     this.messagePageError = '',
     this.hasEarlier = false,
     this.onLoadEarlier,
+    this.autoFoldOlderEntries = false,
   });
 
   /// Minimum distance from the top of the loaded history that starts loading
@@ -263,6 +264,11 @@ class MessagingParticipantFlow extends StatefulWidget {
   /// [_loadEarlierOnScroll]) so the request lands before a fast fling reaches
   /// the oldest loaded edge.
   static const double earlierPageLeadIn = 120;
+
+  /// Number of newest flow entries kept mounted before older inactive entries
+  /// are folded behind an explicit disclosure capsule.
+  static const int initialFoldWindow = 24;
+  static const int unfoldBatchStep = 24;
 
   /// Timeline items in the message-list cache order (newest first).
   final List<ConversationTimelineItem> items;
@@ -310,6 +316,11 @@ class MessagingParticipantFlow extends StatefulWidget {
   final String messagePageError;
   final bool hasEarlier;
   final Future<void> Function()? onLoadEarlier;
+
+  /// When true, long transcripts fold entries older than [initialFoldWindow]
+  /// behind a lightweight disclosure capsule so hundreds of historical
+  /// Markdown blocks and cards do not mount simultaneously.
+  final bool autoFoldOlderEntries;
 
   @override
   State<MessagingParticipantFlow> createState() =>
@@ -441,8 +452,12 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
   List<_FlowSlot> _cachedSlots = const [];
   int _cachedSlotsRevision = -1;
   bool _cachedSlotsShowEarlier = false;
+  int _cachedSlotsVisibleCap = -1;
   int _entriesRevision = 0;
   bool _pageRequestInFlight = false;
+  int _unfoldedLimit = MessagingParticipantFlow.initialFoldWindow;
+  bool _unfoldedAll = false;
+  Set<String> _recentExpandedWorkcardIds = const <String>{};
 
   /// Reverse lists keep the newest rows at offset 0. Treat a small residual
   /// as still "at latest" so the control does not flicker.
@@ -468,6 +483,8 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
       // A different conversation starts from its own newest window.
       _atLatest = true;
       _pageRequestInFlight = false;
+      _unfoldedLimit = MessagingParticipantFlow.initialFoldWindow;
+      _unfoldedAll = false;
     }
     if (oldWidget.preferPeerAgents != widget.preferPeerAgents) {
       _cachedEntries = null;
@@ -506,6 +523,14 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
   }
 
   void _jumpToLatest() {
+    if (widget.autoFoldOlderEntries &&
+        (_unfoldedAll ||
+            _unfoldedLimit > MessagingParticipantFlow.initialFoldWindow)) {
+      setState(() {
+        _unfoldedAll = false;
+        _unfoldedLimit = MessagingParticipantFlow.initialFoldWindow;
+      });
+    }
     if (!_scrollController.hasClients) {
       return;
     }
@@ -568,6 +593,11 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
     };
     if (!movingEarlier) return false;
     final metrics = notification.metrics;
+    if (widget.autoFoldOlderEntries &&
+        !_unfoldedAll &&
+        (_cachedEntries?.length ?? 0) > _unfoldedLimit) {
+      return false;
+    }
     if (!widget.hasEarlier ||
         widget.messagePageLoading ||
         _pageRequestInFlight) {
@@ -619,6 +649,23 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
       preferPeerAgents: widget.preferPeerAgents,
     );
     final display = entries.reversed.toList(growable: false);
+    final expandedWorkcardIds = <String>{};
+    var completedWorkcardsSeen = 0;
+    for (final entry in display) {
+      if (entry case MessagingFlowNotice(:final item)) {
+        final msg = item.message;
+        final work = msg.workcard;
+        if (msg.cardType == 'dynamic-room.workcard' && work != null) {
+          if (work.status != RoomWorkStatus.completed) {
+            expandedWorkcardIds.add(msg.id);
+          } else if (completedWorkcardsSeen < 2) {
+            expandedWorkcardIds.add(msg.id);
+            completedWorkcardsSeen += 1;
+          }
+        }
+      }
+    }
+    _recentExpandedWorkcardIds = Set<String>.unmodifiable(expandedWorkcardIds);
     _cachedItems = items;
     _cachedEntries = display;
     _entriesRevision += 1;
@@ -633,19 +680,27 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
   /// list's identity: the lazy list neither re-indexes its keys nor re-captures
   /// the reading anchor mid-reply.
   List<_FlowSlot> _displaySlots(List<MessagingFlowEntry> entries) {
+    final visibleCap = !widget.autoFoldOlderEntries || _unfoldedAll
+        ? entries.length
+        : math.min(entries.length, _unfoldedLimit);
+    final foldedCount = entries.length - visibleCap;
     final showEarlier =
-        widget.hasEarlier ||
-        widget.messagePageLoading ||
-        widget.messagePageError.isNotEmpty;
+        foldedCount == 0 &&
+        (widget.hasEarlier ||
+            widget.messagePageLoading ||
+            widget.messagePageError.isNotEmpty);
     if (_cachedSlotsRevision == _entriesRevision &&
-        showEarlier == _cachedSlotsShowEarlier) {
+        showEarlier == _cachedSlotsShowEarlier &&
+        visibleCap == _cachedSlotsVisibleCap) {
       return _cachedSlots;
     }
     _cachedSlotsRevision = _entriesRevision;
     _cachedSlotsShowEarlier = showEarlier;
+    _cachedSlotsVisibleCap = visibleCap;
     _cachedSlots = List<_FlowSlot>.unmodifiable(<_FlowSlot>[
-      for (var index = 0; index < entries.length; index += 1)
+      for (var index = 0; index < visibleCap; index += 1)
         _FlowSlot.entry(index),
+      if (foldedCount > 0) _FlowSlot.foldedHistory(foldedCount),
       if (showEarlier) const _FlowSlot.earlierPage(),
     ]);
     return _cachedSlots;
@@ -684,17 +739,15 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
             items: displaySlots,
             itemKey: (slot) => slot.isEarlierPage
                 ? 'messaging-flow-earlier-page'
+                : slot.isFoldedHistory
+                ? 'messaging-flow-folded-history'
                 : _entryKey(displayEntries[slot.entryIndex]),
             controller: _scrollController,
             reverse: true,
             // A streamed reply changes one slot per frame. Without a repaint
             // boundary per slot the whole visible flow repaints with it.
             wrapWithRepaintBoundary: true,
-            // Retain enough offscreen runway so scrolling all the way to the
-            // oldest edge and back down never garbage-collects tall cards below
-            // the fold or triggers upward SliverGeometry scrollOffsetCorrection
-            // jumps mid-gesture.
-            scrollCacheExtent: 4.0,
+            scrollCacheExtent: widget.autoFoldOlderEntries ? 1.5 : 4.0,
             padding: EdgeInsets.fromLTRB(
               LicoContentSpacing.item,
               LicoContentSpacing.item + widget.topOverlayInset,
@@ -708,6 +761,17 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
                     loading: widget.messagePageLoading,
                     errorCode: widget.messagePageError,
                     onRetry: widget.onLoadEarlier,
+                  )
+                : slot.isFoldedHistory
+                ? _MessagingFoldedOlderHistoryRow(
+                    foldedCount: slot.foldedCount,
+                    onUnfoldBatch: () => setState(() {
+                      _unfoldedLimit +=
+                          MessagingParticipantFlow.unfoldBatchStep;
+                    }),
+                    onUnfoldAll: () => setState(() {
+                      _unfoldedAll = true;
+                    }),
                   )
                 : _entryContent(context, displayEntries[slot.entryIndex]),
           ),
@@ -796,6 +860,9 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
             item.message.participantAgentId,
             participantLabel: item.message.participantLabel,
           ),
+          workcardInitiallyExpanded: _recentExpandedWorkcardIds.contains(
+            item.message.id,
+          ),
         ),
       ),
       MessagingFlowSubagent(:final item) => Padding(
@@ -821,11 +888,131 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
 /// entries, or the earlier-page slot at the oldest end.
 @immutable
 final class _FlowSlot {
-  const _FlowSlot.entry(this.entryIndex) : isEarlierPage = false;
-  const _FlowSlot.earlierPage() : entryIndex = -1, isEarlierPage = true;
+  const _FlowSlot.entry(this.entryIndex)
+    : isEarlierPage = false,
+      foldedCount = 0;
+  const _FlowSlot.earlierPage()
+    : entryIndex = -1,
+      isEarlierPage = true,
+      foldedCount = 0;
+  const _FlowSlot.foldedHistory(this.foldedCount)
+    : entryIndex = -2,
+      isEarlierPage = false;
 
   final int entryIndex;
   final bool isEarlierPage;
+  final int foldedCount;
+
+  bool get isFoldedHistory => foldedCount > 0;
+}
+
+final class _MessagingFoldedOlderHistoryRow extends StatelessWidget {
+  const _MessagingFoldedOlderHistoryRow({
+    required this.foldedCount,
+    required this.onUnfoldBatch,
+    required this.onUnfoldAll,
+  });
+
+  final int foldedCount;
+  final VoidCallback onUnfoldBatch;
+  final VoidCallback onUnfoldAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.licoColors;
+    final isZh = LicoStrings.of(context).isChinese;
+    final batchCount = math.min(
+      foldedCount,
+      MessagingParticipantFlow.unfoldBatchStep,
+    );
+    return Padding(
+      key: const Key('messaging-folded-older-history'),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.isDark ? const Color(0xCC181924) : colors.surfaceLow,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: colors.isDark
+                  ? const Color(0x26FFFFFF)
+                  : colors.line.withAlpha(150),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.unfold_more_rounded,
+                      size: 15,
+                      color: colors.textMuted,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      isZh
+                          ? '已折叠更早的 $foldedCount 条对话记录以保持流畅'
+                          : '$foldedCount older entries folded for performance',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                InkWell(
+                  key: const Key('messaging-unfold-older-batch'),
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: onUnfoldBatch,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      isZh ? '展开更早 $batchCount 条' : 'Show $batchCount earlier',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colors.selectionInk,
+                      ),
+                    ),
+                  ),
+                ),
+                if (foldedCount > batchCount)
+                  InkWell(
+                    key: const Key('messaging-unfold-older-all'),
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: onUnfoldAll,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      child: Text(
+                        isZh ? '展开全部' : 'Expand all',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: colors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 final class _MessagingEarlierPageRow extends StatelessWidget {

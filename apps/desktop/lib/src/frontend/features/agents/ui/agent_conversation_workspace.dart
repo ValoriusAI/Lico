@@ -999,6 +999,7 @@ class _AgentConversationWorkspaceState
         onSelectDestination: widget.onSelectDestination,
         avatarColumn: avatarColumn,
         avatarColumnLeading: avatarColumnLeading,
+        foldInactiveItems: true,
       );
     }
     final nativeSidebar = AgentsWorkspaceSidebar(

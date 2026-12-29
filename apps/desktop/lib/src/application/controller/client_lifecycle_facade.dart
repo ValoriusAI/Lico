@@ -5,6 +5,7 @@ import 'package:licoup/src/application/controller/client_appearance_commands.dar
 import 'package:licoup/src/application/controller/client_functional_status_commands.dart';
 import 'package:licoup/src/application/controller/client_locale_commands.dart';
 import 'package:licoup/src/application/controller/client_lifecycle_coordinator.dart';
+import 'package:licoup/src/application/features/settings/controller/prism_decision_cooling_off_owner.dart';
 import 'package:licoup/src/contracts/presentation/loading_effect_preference.dart';
 import 'package:licoup/src/contracts/presentation/presentation_preferences.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
@@ -50,6 +51,8 @@ mixin ClientLifecycleFacade
   @override
   LlmGatewayLifecycleController get llmGatewayLifecycleController;
   LlmVaultAuthorization get llmVaultAuthorization;
+  PrismDecisionCoolingOffOwner get prismDecisionCoolingOffOwner;
+  Future<void> loadDecisionCoolingOffPreference();
   @override
   Future<void> loadConversationSessions(String agentId);
 
@@ -207,6 +210,7 @@ mixin ClientLifecycleFacade
     // Installed language resources render the interface strings. A first launch
     // has none, and the compiled baseline renders instead.
     await loadInstalledLocaleResources();
+    await loadDecisionCoolingOffPreference();
     await layoutManager.initialize(loadStoredState: true);
   }
 

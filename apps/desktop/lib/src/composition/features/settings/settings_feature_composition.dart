@@ -194,6 +194,15 @@ final class _SettingsIntents implements IntentSink<SettingsIntent> {
           () => _controller.setLocalePreference(preference, cause: cause),
           trace,
         );
+      case SetDecisionCoolingOffPreference(:final enabled, :final durationMs):
+        _run(
+          () => _controller.setDecisionCoolingOffPreference(
+            enabled: enabled,
+            durationMs: durationMs,
+            cause: cause,
+          ),
+          trace,
+        );
       case SetReduceMotionPreference(:final preference):
         _run(
           () => _controller.setReduceMotion(preference, cause: cause),

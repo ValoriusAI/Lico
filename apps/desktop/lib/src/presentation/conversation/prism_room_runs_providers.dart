@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod/riverpod.dart';
 
+import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_preference.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
 
 abstract interface class PrismRoomRunsPort {
@@ -131,6 +132,23 @@ final prismAssistantActiveProvider = Provider<bool>(
   (ref) => true,
   retry: (_, _) => null,
 );
+
+/// Live source of [PrismDecisionCoolingOffPreference] overrides supplied by
+/// [ClientAppComposition]. Widget tests without an application controller fall
+/// back to [PrismDecisionCoolingOffPreference.defaults] (`2.5 s` enabled).
+final prismDecisionCoolingOffStreamProvider =
+    StreamProvider<PrismDecisionCoolingOffPreference>(
+      (_) => const Stream<PrismDecisionCoolingOffPreference>.empty(),
+      retry: (_, _) => null,
+    );
+
+final prismDecisionCoolingOffProvider =
+    Provider<PrismDecisionCoolingOffPreference>(
+      (ref) =>
+          ref.watch(prismDecisionCoolingOffStreamProvider).asData?.value ??
+          PrismDecisionCoolingOffPreference.defaults,
+      retry: (_, _) => null,
+    );
 
 @immutable
 final class PrismRoomRunsViewState {

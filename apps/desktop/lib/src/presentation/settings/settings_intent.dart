@@ -19,6 +19,17 @@ final class SetLocalePreference extends SettingsIntent {
   final String preference;
 }
 
+final class SetDecisionCoolingOffPreference extends SettingsIntent {
+  const SetDecisionCoolingOffPreference({
+    this.enabled,
+    this.durationMs,
+    super.trace,
+  });
+
+  final bool? enabled;
+  final int? durationMs;
+}
+
 final class SetReduceMotionPreference extends SettingsIntent {
   const SetReduceMotionPreference(this.preference, {super.trace});
   final ReduceMotionPreference preference;

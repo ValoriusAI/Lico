@@ -16,6 +16,7 @@ import 'package:licoup/src/application/controller/client_navigation_facade.dart'
 import 'package:licoup/src/application/controller/client_routing_facade.dart';
 import 'package:licoup/src/application/features/settings/controller/appearance_file_sync.dart';
 import 'package:licoup/src/application/features/settings/controller/appearance_preference_owner.dart';
+import 'package:licoup/src/application/features/settings/controller/prism_decision_cooling_off_owner.dart';
 import 'package:licoup/src/application/controller/functional_status_runtime.dart';
 import 'package:licoup/src/application/controller/locale_preference_owner.dart';
 import 'package:licoup/src/application/controller/locale_resource_owner.dart';
@@ -71,6 +72,7 @@ import 'package:licoup/src/contracts/conversation_attachment_release.dart';
 import 'package:licoup/src/contracts/conversation_image_byte_reader.dart';
 import 'package:licoup/src/contracts/optional_collaboration_gateway.dart';
 import 'package:licoup/src/contracts/presentation/presentation_preferences.dart';
+import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_preference.dart';
 import 'package:licoup/src/presentation/environment/locale_preferences.dart';
 import 'package:licoup/src/contracts/presentation/client_current_view.dart';
 import 'package:licoup/src/contracts/presentation/composer_drafts.dart';
@@ -95,6 +97,7 @@ import 'package:licoup/src/platform/process/client_process_lifecycle.dart';
 import 'package:licoup/src/platform/presentation/client_current_view_store.dart';
 import 'package:licoup/src/platform/presentation/composer_draft_store.dart';
 import 'package:licoup/src/platform/presentation/file_presentation_preferences_repository.dart';
+import 'package:licoup/src/platform/presentation/file_prism_decision_cooling_off_store.dart';
 import 'package:licoup/src/platform/runtime_platform_bridge.dart';
 import 'package:licoup/src/platform/skill_hub/skill_hub_preferences_store.dart';
 import 'package:licoup/src/platform/storage/client_log_export_service.dart';
@@ -498,6 +501,34 @@ class ClientController extends AgentConversationController
   @override
   AppearancePreferenceOwner get appearancePreferenceOwner =>
       _components.appearancePreferenceOwner;
+  @override
+  PrismDecisionCoolingOffOwner get prismDecisionCoolingOffOwner =>
+      _components.prismDecisionCoolingOffOwner;
+  PrismDecisionCoolingOffPreference get decisionCoolingOffPreference =>
+      prismDecisionCoolingOffOwner.preference;
+  @override
+  Future<void> loadDecisionCoolingOffPreference({
+    ApplicationCause? cause,
+  }) async {
+    final loaded = await const FilePrismDecisionCoolingOffStore().load(
+      portableData,
+    );
+    prismDecisionCoolingOffOwner.replace(loaded, cause: cause);
+  }
+
+  Future<void> setDecisionCoolingOffPreference({
+    bool? enabled,
+    int? durationMs,
+    ApplicationCause? cause,
+  }) async {
+    final next = prismDecisionCoolingOffOwner.preference.copyWith(
+      enabled: enabled,
+      durationMs: durationMs,
+    );
+    prismDecisionCoolingOffOwner.replace(next, cause: cause);
+    await const FilePrismDecisionCoolingOffStore().save(portableData, next);
+  }
+
   @override
   LocalePreferenceOwner get localePreferenceOwner =>
       _components.localePreferenceOwner;

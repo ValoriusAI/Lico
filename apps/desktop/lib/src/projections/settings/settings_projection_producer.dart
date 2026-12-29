@@ -19,6 +19,9 @@ final class SettingsProjectionProducer
       _controller.appearancePreferenceOwner.changes.listen(
         _onApplicationChange,
       ),
+      _controller.prismDecisionCoolingOffOwner.changes.listen(
+        _onApplicationChange,
+      ),
       _controller.localePreferenceOwner.changes.listen(_onApplicationChange),
       _controller.clientUpdateController.changes.listen(_onApplicationChange),
       _controller.clientLogExportController.changes.listen(
@@ -131,6 +134,9 @@ final class SettingsProjectionProducer
                 preference,
           ),
       ],
+      decisionCoolingOffEnabled:
+          controller.decisionCoolingOffPreference.enabled,
+      decisionCoolingOffMs: controller.decisionCoolingOffPreference.durationMs,
       layoutChoices: [
         for (final profile in layout.catalog.profiles)
           PresentationChoice(
@@ -236,6 +242,8 @@ final class SettingsProjectionProducer
       left.wallpaperId == right.wallpaperId &&
       samePresentationList(left.appearancePresets, right.appearancePresets) &&
       samePresentationList(left.localeChoices, right.localeChoices) &&
+      left.decisionCoolingOffEnabled == right.decisionCoolingOffEnabled &&
+      left.decisionCoolingOffMs == right.decisionCoolingOffMs &&
       samePresentationList(left.layoutChoices, right.layoutChoices) &&
       samePresentationList(left.layoutStyleChoices, right.layoutStyleChoices) &&
       left.archivedConversationsLoading == right.archivedConversationsLoading &&

@@ -87,6 +87,7 @@ class MessagingContactList extends StatefulWidget {
     this.avatarColumnLeading,
     this.unreadCursorStore,
     this.unreadTracker,
+    this.foldInactiveItems = false,
   });
 
   final List<TargetCandidate> targets;
@@ -168,6 +169,14 @@ class MessagingContactList extends StatefulWidget {
   final MessagingUnreadCursorStore? unreadCursorStore;
   final MessagingUnreadTracker? unreadTracker;
 
+  /// When true, unpinned conversations/contacts with zero unread that have not
+  /// been used in over [inactiveFoldThreshold] fold into a compact disclosure
+  /// section at the bottom of the list to keep the sidebar brisk.
+  final bool foldInactiveItems;
+
+  static const Duration inactiveFoldThreshold = Duration(days: 14);
+  static const int minActiveBeforeFolding = 3;
+
   @override
   State<MessagingContactList> createState() => _MessagingContactListState();
 }
@@ -176,6 +185,7 @@ class _MessagingContactListState extends State<MessagingContactList> {
   final _createMenuAnchorKey = GlobalKey();
   final Set<String> _prefetchedTargetIds = <String>{};
   _MessagingConversationFilter _filter = _MessagingConversationFilter.all;
+  bool _inactiveExpanded = false;
 
   late MessagingUnreadTracker _unread;
   late StreamSubscription<void> _unreadSubscription;
@@ -330,15 +340,97 @@ class _MessagingContactListState extends State<MessagingContactList> {
     widget.onSelectAgent(agentId);
   }
 
+  bool _isSelectedListItem(_MessagingListItem item) {
+    final conversation = item.groupConversation;
+    if (conversation != null) {
+      return conversation.id == widget.selectedGroupConversationId;
+    }
+    final entry = item.contact!;
+    return widget.selectedGroupConversationId.isEmpty &&
+        entry.group.members.any(
+          (member) =>
+              member.id == widget.selectedAgentId ||
+              member.target == widget.selectedAgentId,
+        );
+  }
+
+  bool _isItemBusyOrUnread(_MessagingListItem item) {
+    final conversation = item.groupConversation;
+    if (conversation != null) {
+      if (conversation.id == widget.loadingGroupConversationId) return true;
+      return _unreadFor(conversation.id, conversation.eventCount) > 0;
+    }
+    final entry = item.contact!;
+    final latest = entry.latestSession;
+    if (latest != null && (widget.runningFor?.call(latest) ?? false)) {
+      return true;
+    }
+    if (entry.group.members.any(
+      (member) =>
+          widget.loadingAgentIds.contains(member.id) ||
+          widget.loadingAgentIds.contains(member.target),
+    )) {
+      return true;
+    }
+    return _unreadTotal(entry) > 0;
+  }
+
+  ({List<_MessagingListItem> active, List<_MessagingListItem> inactive})
+  _partitionInactiveItems(List<_MessagingListItem> items) {
+    if (!widget.foldInactiveItems ||
+        items.length <= MessagingContactList.minActiveBeforeFolding + 1) {
+      return (active: items, inactive: const <_MessagingListItem>[]);
+    }
+    var referenceMs = DateTime.now().millisecondsSinceEpoch;
+    for (final item in items) {
+      if (item.updatedAt > referenceMs) {
+        referenceMs = item.updatedAt;
+      }
+    }
+    final cutoffMs =
+        referenceMs - MessagingContactList.inactiveFoldThreshold.inMilliseconds;
+    final active = <_MessagingListItem>[];
+    final inactive = <_MessagingListItem>[];
+    for (final item in items) {
+      final keepActive =
+          active.length < MessagingContactList.minActiveBeforeFolding ||
+          item.pinned ||
+          _isSelectedListItem(item) ||
+          _isItemBusyOrUnread(item) ||
+          item.updatedAt >= cutoffMs;
+      if (keepActive) {
+        active.add(item);
+      } else {
+        inactive.add(item);
+      }
+    }
+    if (inactive.length < 2) {
+      return (active: items, inactive: const <_MessagingListItem>[]);
+    }
+    return (active: active, inactive: inactive);
+  }
+
   void _prefetchUnloadedSessions() {
     final prefetch = widget.onPrefetchSessions;
     if (prefetch == null) {
       return;
     }
+    var prefetchedInPass = 0;
     for (final target in widget.targets) {
       if (!target.isConversationAgent) {
         continue;
       }
+      final isSelectedOrPinned =
+          target.id == widget.selectedAgentId ||
+          target.target == widget.selectedAgentId ||
+          _isPinned(target);
+      if (widget.foldInactiveItems &&
+          !_inactiveExpanded &&
+          !isSelectedOrPinned &&
+          prefetchedInPass >= 6) {
+        continue;
+      }
+      prefetchedInPass += 1;
       final hasCatalog =
           widget.sessionsByAgent.containsKey(target.id) ||
           widget.sessionsByAgent.containsKey(target.target);
@@ -783,6 +875,15 @@ class _MessagingContactListState extends State<MessagingContactList> {
         loading: widget.loading,
       );
     }
+    final partitioned = _partitionInactiveItems(listItems);
+    final activeItems = partitioned.active;
+    final inactiveItems = partitioned.inactive;
+    final hasInactiveToggle = inactiveItems.isNotEmpty;
+    final visibleInactiveCount = hasInactiveToggle && _inactiveExpanded
+        ? inactiveItems.length
+        : 0;
+    final totalConversationRows =
+        activeItems.length + (hasInactiveToggle ? 1 : 0) + visibleInactiveCount;
     final footerCount = archivedChildren.isEmpty ? 0 : 1;
     return ScrollConfiguration(
       behavior: const _MessagingSlimScrollbarBehavior(),
@@ -790,9 +891,9 @@ class _MessagingContactListState extends State<MessagingContactList> {
         key: const Key('messaging-contact-scroll'),
         physics: messagingListScrollPhysics,
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-        itemCount: listItems.length + footerCount,
+        itemCount: totalConversationRows + footerCount,
         itemBuilder: (context, index) {
-          if (index >= listItems.length) {
+          if (index >= totalConversationRows) {
             return CanonicalArchivedContinuityChildren(
               toggleKey: const Key('messaging-archived-continuity-toggle'),
               children: archivedChildren,
@@ -801,7 +902,58 @@ class _MessagingContactListState extends State<MessagingContactList> {
               onSelect: widget.onSelectGroupConversation ?? (_) {},
             );
           }
-          final item = listItems[index];
+          if (hasInactiveToggle && index == activeItems.length) {
+            final colors = context.licoColors;
+            final isZh = strings.isChinese;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              child: InkWell(
+                key: const Key('messaging-inactive-conversations-toggle'),
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => setState(() {
+                  _inactiveExpanded = !_inactiveExpanded;
+                  if (_inactiveExpanded) {
+                    _refreshVisibleContacts();
+                  }
+                }),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _inactiveExpanded
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        size: 16,
+                        color: colors.textMuted,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          isZh
+                              ? '太久未用 (${inactiveItems.length})'
+                              : 'Inactive (${inactiveItems.length})',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+          final item = index < activeItems.length
+              ? activeItems[index]
+              : inactiveItems[index - activeItems.length - 1];
           final conversation = item.groupConversation;
           if (conversation != null) {
             final setPinned = widget.onSetGroupConversationPinned;

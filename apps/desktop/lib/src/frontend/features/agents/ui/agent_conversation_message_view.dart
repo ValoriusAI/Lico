@@ -435,6 +435,7 @@ class AgentConversationMessageListState
             messagePageError: widget.messagePageError,
             hasEarlier: _hasEarlierMessages,
             onLoadEarlier: widget.onLoadEarlier,
+            autoFoldOlderEntries: true,
             onCopyText: widget.onCopyText,
             onRetryMessage: widget.onRetryMessage,
             onDeleteMessage: widget.onDeleteMessage,

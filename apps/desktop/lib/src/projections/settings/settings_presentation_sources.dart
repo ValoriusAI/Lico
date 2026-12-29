@@ -188,6 +188,7 @@ final class SettingsPresentationHub {
   void _subscribe() {
     _subscriptions.addAll(<StreamSubscription<ApplicationChange>>[
       _controller.appearancePreferenceOwner.changes.listen(_onChange),
+      _controller.prismDecisionCoolingOffOwner.changes.listen(_onChange),
       _controller.localePreferenceOwner.changes.listen(_onChange),
       _controller.clientUpdateController.changes.listen(_onChange),
       _controller.clientLogExportController.changes.listen(_onChange),
@@ -266,6 +267,7 @@ final class SettingsPresentationHub {
       SourcePosition(epoch: _epoch, version: SourceVersion(_version));
 
   static SettingsGeneralInputs _readGeneral(ClientController controller) {
+    final coolingOff = controller.decisionCoolingOffPreference;
     return SettingsGeneralInputs(
       localeChoices: [
         for (final preference in LocalePreference.values)
@@ -277,6 +279,8 @@ final class SettingsPresentationHub {
                 preference,
           ),
       ],
+      decisionCoolingOffEnabled: coolingOff.enabled,
+      decisionCoolingOffMs: coolingOff.durationMs,
     );
   }
 

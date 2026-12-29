@@ -1,4 +1,5 @@
 import 'package:licoup/src/application/features/settings/controller/appearance_preference_owner.dart';
+import 'package:licoup/src/application/features/settings/controller/prism_decision_cooling_off_owner.dart';
 import 'package:licoup/src/application/controller/functional_status_runtime.dart';
 import 'package:licoup/src/application/controller/locale_preference_owner.dart';
 import 'package:licoup/src/application/controller/locale_resource_owner.dart';
@@ -10,6 +11,7 @@ final class ClientPresentationComponentAssembly {
     required this.layoutCatalog,
     required this.layoutManager,
   }) : appearancePreferenceOwner = AppearancePreferenceOwner(),
+       prismDecisionCoolingOffOwner = PrismDecisionCoolingOffOwner(),
        localePreferenceOwner = LocalePreferenceOwner(),
        localeResourceOwner = LocaleResourceOwner(),
        functionalStatusRuntime = FunctionalStatusRuntime() {
@@ -19,6 +21,7 @@ final class ClientPresentationComponentAssembly {
   }
 
   final AppearancePreferenceOwner appearancePreferenceOwner;
+  final PrismDecisionCoolingOffOwner prismDecisionCoolingOffOwner;
   final LocalePreferenceOwner localePreferenceOwner;
   final LocaleResourceOwner localeResourceOwner;
   final FunctionalStatusRuntime functionalStatusRuntime;
@@ -30,6 +33,7 @@ final class ClientPresentationComponentAssembly {
     functionalStatusRuntime.dispose();
     localeResourceOwner.dispose();
     localePreferenceOwner.dispose();
+    prismDecisionCoolingOffOwner.dispose();
     appearancePreferenceOwner.dispose();
   }
 }

@@ -82,10 +82,12 @@ class ConversationNotice extends StatelessWidget {
     required this.message,
     this.conversationId = '',
     this.target,
+    this.workcardInitiallyExpanded = true,
   });
   final AgentConversationMessage message;
   final String conversationId;
   final TargetCandidate? target;
+  final bool workcardInitiallyExpanded;
   @override
   Widget build(BuildContext context) {
     if (message.cardType == 'dynamic-room.workcard' &&
@@ -95,6 +97,7 @@ class ConversationNotice extends StatelessWidget {
         message: message,
         conversationId: conversationId,
         target: target,
+        initiallyExpanded: workcardInitiallyExpanded,
       );
     }
     final colors = context.licoColors;

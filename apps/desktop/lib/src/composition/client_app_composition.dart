@@ -665,6 +665,13 @@ final class ClientAppComposition {
     prismTreeReaderProvider.overrideWithValue(_prismTreeReader),
     prismRoomRunsPortProvider.overrideWithValue(_prismRoomRunsPort),
     prismDecisionPortProvider.overrideWithValue(_prismRoomRunsPort),
+    prismDecisionCoolingOffStreamProvider.overrideWith((ref) async* {
+      final owner = _controller.prismDecisionCoolingOffOwner;
+      yield owner.preference;
+      await for (final _ in owner.changes) {
+        yield owner.preference;
+      }
+    }),
     ..._settings.providerOverrides,
     ..._pluginManagement.providerOverrides,
     ..._skillHub.providerOverrides,

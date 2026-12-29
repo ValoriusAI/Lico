@@ -54,6 +54,7 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
   static const _bandPadding = EdgeInsets.fromLTRB(16, 0, 16, 14);
 
   late bool _expanded = widget.initiallyExpanded;
+  bool _userToggled = false;
   bool _hovered = false;
 
   @override
@@ -61,6 +62,11 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
     super.didUpdateWidget(oldWidget);
     final oldWork = oldWidget.message.workcard;
     final nextWork = widget.message.workcard;
+    if (oldWidget.initiallyExpanded != widget.initiallyExpanded &&
+        !_userToggled &&
+        nextWork?.status == RoomWorkStatus.completed) {
+      _expanded = widget.initiallyExpanded;
+    }
     final oldRun = oldWidget.message.prismRunId?.trim() ?? '';
     final nextRun = widget.message.prismRunId?.trim() ?? '';
     // The settled specialist-turn event is the native terminal notification;
@@ -114,7 +120,10 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
   }
 
   void _toggleExpanded() {
-    setState(() => _expanded = !_expanded);
+    setState(() {
+      _userToggled = true;
+      _expanded = !_expanded;
+    });
   }
 
   @override

@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 import 'package:presentation_contract/presentation_contract.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
+import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_preference.dart';
 import 'package:licoup/src/contracts/presentation/reduce_motion_preference.dart';
 import 'package:licoup/src/contracts/appearance/appearance_preset_config.dart';
 import 'package:licoup/src/presentation/environment/locale_preferences.dart';
@@ -753,47 +754,241 @@ class _GeneralSettings extends StatelessWidget {
   final SettingsBinding binding;
 
   @override
-  Widget build(BuildContext context) =>
-      AsyncRegion<SettingsGeneralInputs, IntentSink<SettingsIntent>>(
-        source: settingsGeneralInputsProvider,
-        actions: binding.intents,
-        loading: (_, _) => const SizedBox.shrink(),
-        data: (context, inputs, intents) {
-          final locale = _selectedChoiceId(inputs.localeChoices);
-          final strings = LicoStrings.of(context);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LicoSectionHeader(
-                key: const Key('settings-section-header-general'),
-                title: strings.general,
-                leading: Icon(
-                  Icons.tune_outlined,
-                  size: 18,
-                  color: context.licoColors.textSecondary,
+  Widget build(
+    BuildContext context,
+  ) => AsyncRegion<SettingsGeneralInputs, IntentSink<SettingsIntent>>(
+    source: settingsGeneralInputsProvider,
+    actions: binding.intents,
+    loading: (_, _) => const SizedBox.shrink(),
+    data: (context, inputs, intents) {
+      final locale = _selectedChoiceId(inputs.localeChoices);
+      final strings = LicoStrings.of(context);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LicoSectionHeader(
+            key: const Key('settings-section-header-general'),
+            title: strings.general,
+            leading: Icon(
+              Icons.tune_outlined,
+              size: 18,
+              color: context.licoColors.textSecondary,
+            ),
+            padding: layoutSettingsPresentationOf(context).sectionHeaderPadding,
+          ),
+          SettingsDropdownRow<String>(
+            dropdownKey: const Key('settings-locale-dropdown'),
+            title: strings.language,
+            value: locale,
+            items: [
+              for (final preference in LocalePreference.values)
+                SettingsDropdownItem(
+                  value: preference,
+                  label: strings.localePreferenceLabel(preference),
+                  key: Key('settings-locale-$preference'),
                 ),
-                padding: layoutSettingsPresentationOf(
-                  context,
-                ).sectionHeaderPadding,
-              ),
-              SettingsDropdownRow<String>(
-                dropdownKey: const Key('settings-locale-dropdown'),
-                title: strings.language,
-                value: locale,
-                items: [
-                  for (final preference in LocalePreference.values)
-                    SettingsDropdownItem(
-                      value: preference,
-                      label: strings.localePreferenceLabel(preference),
-                      key: Key('settings-locale-$preference'),
-                    ),
-                ],
-                onSelected: (value) => intents.send(SetLocalePreference(value)),
-              ),
             ],
-          );
-        },
+            onSelected: (value) => intents.send(SetLocalePreference(value)),
+          ),
+          SettingsControlRow(
+            title: strings.isChinese ? '决策冷静期' : 'Decision cooling-off',
+            caption: strings.isChinese
+                ? '启用后需长按 Prism 决策选项卡右上角圆环确认选择，防止误触'
+                : 'Hold the option ring on Prism decision cards to confirm and prevent accidental taps',
+            control: SettingsSegmentedControl<bool>(
+              key: const Key('settings-decision-cooling-off-toggle'),
+              segments: [
+                (value: true, label: strings.isChinese ? '开启' : 'On'),
+                (value: false, label: strings.isChinese ? '关闭' : 'Off'),
+              ],
+              selected: inputs.decisionCoolingOffEnabled,
+              segmentMinWidth: 72,
+              width: settingsControlWidth,
+              onChanged: (enabled) => intents.send(
+                SetDecisionCoolingOffPreference(enabled: enabled),
+              ),
+            ),
+          ),
+          if (inputs.decisionCoolingOffEnabled)
+            _DecisionCoolingOffDurationRow(
+              durationMs: inputs.decisionCoolingOffMs,
+              onChangedMs: (ms) =>
+                  intents.send(SetDecisionCoolingOffPreference(durationMs: ms)),
+            ),
+        ],
       );
+    },
+  );
+}
+
+class _DecisionCoolingOffDurationRow extends StatefulWidget {
+  const _DecisionCoolingOffDurationRow({
+    required this.durationMs,
+    required this.onChangedMs,
+  });
+
+  final int durationMs;
+  final ValueChanged<int> onChangedMs;
+
+  @override
+  State<_DecisionCoolingOffDurationRow> createState() =>
+      _DecisionCoolingOffDurationRowState();
+}
+
+class _DecisionCoolingOffDurationRowState
+    extends State<_DecisionCoolingOffDurationRow> {
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+
+  String get _formatted => PrismDecisionCoolingOffPreference(
+    durationMs: widget.durationMs,
+  ).formattedSeconds;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: _formatted);
+    _focusNode = FocusNode()..addListener(_handleFocusChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant _DecisionCoolingOffDurationRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.durationMs != widget.durationMs && !_focusNode.hasFocus) {
+      _controller.text = _formatted;
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_handleFocusChange)
+      ..dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (!_focusNode.hasFocus) {
+      _commitText(_controller.text);
+    }
+  }
+
+  void _commitText(String raw) {
+    final parsed = PrismDecisionCoolingOffPreference.tryParseSecondsToMs(raw);
+    if (parsed == null) {
+      _controller.text = _formatted;
+      return;
+    }
+    _controller.text = PrismDecisionCoolingOffPreference(
+      durationMs: parsed,
+    ).formattedSeconds;
+    if (parsed != widget.durationMs) {
+      widget.onChangedMs(parsed);
+    }
+  }
+
+  void _stepBy(int deltaMs) {
+    final next = PrismDecisionCoolingOffPreference.clampDurationMs(
+      widget.durationMs + deltaMs,
+    );
+    _controller.text = PrismDecisionCoolingOffPreference(
+      durationMs: next,
+    ).formattedSeconds;
+    if (next != widget.durationMs) {
+      widget.onChangedMs(next);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.licoColors;
+    final strings = LicoStrings.of(context);
+    final isZh = strings.isChinese;
+    final canDecrease =
+        widget.durationMs > PrismDecisionCoolingOffPreference.minDurationMs;
+    final canIncrease =
+        widget.durationMs < PrismDecisionCoolingOffPreference.maxDurationMs;
+
+    return SettingsControlRow(
+      key: const Key('settings-decision-cooling-off-duration-row'),
+      title: isZh ? '冷静期时长' : 'Cooling-off duration',
+      caption: isZh
+          ? '自定义长按确认时长（0.5–30 秒，默认 2.5 秒）'
+          : 'Custom hold duration from 0.5 to 30 seconds (default 2.5 s)',
+      control: SizedBox(
+        height: settingsControlHeight,
+        width: settingsControlWidth,
+        child: Row(
+          children: [
+            IconButton(
+              key: const Key('settings-decision-cooling-off-minus'),
+              visualDensity: VisualDensity.compact,
+              onPressed: canDecrease
+                  ? () => _stepBy(
+                      -PrismDecisionCoolingOffPreference.stepDurationMs,
+                    )
+                  : null,
+              icon: const Icon(Icons.remove_rounded, size: 16),
+              tooltip: isZh ? '减少 0.5 秒' : 'Decrease 0.5 s',
+            ),
+            Expanded(
+              child: TextField(
+                key: const Key('settings-decision-cooling-off-seconds-input'),
+                controller: _controller,
+                focusNode: _focusNode,
+                textAlign: TextAlign.center,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: colors.text,
+                ),
+                onSubmitted: _commitText,
+                decoration: InputDecoration(
+                  isDense: true,
+                  suffixText: isZh ? '秒' : 's',
+                  suffixStyle: TextStyle(
+                    fontSize: 12,
+                    color: colors.textSecondary,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  filled: true,
+                  fillColor: colors.isDark
+                      ? const Color(0x14FFFFFF)
+                      : colors.surfaceLow,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: colors.line),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: colors.line.withAlpha(140)),
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              key: const Key('settings-decision-cooling-off-plus'),
+              visualDensity: VisualDensity.compact,
+              onPressed: canIncrease
+                  ? () => _stepBy(
+                      PrismDecisionCoolingOffPreference.stepDurationMs,
+                    )
+                  : null,
+              icon: const Icon(Icons.add_rounded, size: 16),
+              tooltip: isZh ? '增加 0.5 秒' : 'Increase 0.5 s',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _AppearanceSettings extends StatelessWidget {
