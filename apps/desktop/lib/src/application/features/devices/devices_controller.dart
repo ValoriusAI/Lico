@@ -4,8 +4,10 @@ import 'package:uuid/uuid.dart';
 
 import 'package:licoup/src/application/state/application_signal.dart';
 import 'package:licoup/src/backend/features/devices/devices_service.dart';
+import 'package:licoup/src/backend/features/devices/station_probe_service.dart';
 import 'package:licoup/src/contracts/devices/devices_models.dart';
 import 'package:licoup/src/contracts/devices/devices_notice_repository.dart';
+import 'package:licoup/src/contracts/devices/station_probe_models.dart';
 
 typedef DevicesClipboardWriter = Future<bool> Function(String text);
 typedef DevicesTimerFactory =
@@ -24,16 +26,19 @@ final class DevicesController extends ApplicationStateOwner {
     required DevicesService service,
     required DevicesNoticeRepository noticeRepository,
     required DevicesClipboardWriter writeClipboard,
+    StationProbeGateway? stationProbe,
     this.progressInterval = const Duration(seconds: 3),
     DevicesTimerFactory? createTimer,
     String Function()? newIntentId,
   }) : _service = service,
+       _stationProbe = stationProbe ?? const _HermeticStationProbe(),
        _noticeRepository = noticeRepository,
        _writeClipboard = writeClipboard,
        _createTimer = createTimer ?? Timer.new,
        _newIntentId = newIntentId ?? const Uuid().v4;
 
   final DevicesService _service;
+  final StationProbeGateway _stationProbe;
   final DevicesNoticeRepository _noticeRepository;
   final DevicesClipboardWriter _writeClipboard;
   final DevicesTimerFactory _createTimer;
@@ -51,6 +56,7 @@ final class DevicesController extends ApplicationStateOwner {
   String _errorCode = '';
   bool _legacyNoticeAcknowledged = false;
   bool _noticeWritable = true;
+  StationProbeResult? _probeResult;
 
   DevicesStatus get status => _status;
 
@@ -62,6 +68,7 @@ final class DevicesController extends ApplicationStateOwner {
   Set<String> get outstandingCommandIds =>
       Set<String>.unmodifiable(_outstandingCommandIds);
   String get errorCode => _errorCode;
+  StationProbeResult? get stationProbeResult => _probeResult;
 
   /// Whether the one-time "pair your devices again" notice should show.
   bool get showLegacyPairingNotice =>
@@ -95,25 +102,74 @@ final class DevicesController extends ApplicationStateOwner {
 
   Future<bool> refresh() => _enqueue(_readState);
 
+  void resetStationProbe() {
+    if (_probeResult == null && _errorCode.isEmpty) return;
+    _probeResult = null;
+    _errorCode = '';
+    publishChange();
+  }
+
+  Future<bool> probeStation({required String station, String caPem = ''}) {
+    final normalized = normalizeStationInput(station);
+    if (normalized == null) {
+      return Future.value(_reject('devices_station_invalid'));
+    }
+    final trimmedCa = caPem.trim();
+    if (_probeResult?.requiresCustomCa == true && trimmedCa.isEmpty) {
+      return Future.value(_reject('devices_ca_required'));
+    }
+    return _enqueue(() async {
+      final result = await _stationProbe.probe(
+        stationUrl: station,
+        caPem: trimmedCa.isEmpty ? null : trimmedCa,
+      );
+      switch (result.kind) {
+        case StationProbeOutcomeKind.ready:
+        case StationProbeOutcomeKind.customCaRequired:
+          _probeResult = result;
+        case StationProbeOutcomeKind.customCaInvalid:
+          throw const DevicesCommandFailure('devices_ca_invalid');
+        case StationProbeOutcomeKind.unreachable:
+          throw const DevicesCommandFailure('devices_station_unreachable');
+        case StationProbeOutcomeKind.notStation:
+          throw const DevicesCommandFailure('devices_station_not_recognized');
+      }
+    });
+  }
+
   Future<bool> enroll({
     required String station,
     required String invitation,
     String caPem = '',
   }) {
-    final normalizedStation = station.trim();
-    final uri = Uri.tryParse(normalizedStation);
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+    final normalized = normalizeStationInput(station);
+    if (normalized == null) {
       return Future.value(_reject('devices_station_invalid'));
     }
-    if (invitation.trim().isEmpty) {
+    final normalizedStation = normalized.stationUrl;
+    final effectiveInvitation = invitation.trim().isNotEmpty
+        ? invitation.trim()
+        : normalized.invitation.isNotEmpty
+        ? normalized.invitation
+        : (_probeResult?.prefilledInvitation ?? '');
+    final requiresInvitation = _probeResult?.stationUrl == normalizedStation
+        ? _probeResult!.requiresInvitation
+        : true;
+    if (requiresInvitation && effectiveInvitation.isEmpty) {
       return Future.value(_reject('devices_invitation_required'));
+    }
+    if (_probeResult?.stationUrl == normalizedStation &&
+        _probeResult!.requiresCustomCa &&
+        caPem.trim().isEmpty) {
+      return Future.value(_reject('devices_ca_required'));
     }
     return _enqueue(() async {
       await _service.enroll(
         station: normalizedStation,
-        invitation: invitation.trim(),
+        invitation: effectiveInvitation,
         caPem: caPem.trim().isEmpty ? null : caPem.trim(),
       );
+      _probeResult = null;
       await _readState();
     });
   }
@@ -252,5 +308,34 @@ final class DevicesController extends ApplicationStateOwner {
     _progressTimer?.cancel();
     _progressTimer = null;
     super.dispose();
+  }
+}
+
+/// Default hermetic probe used in tests that construct [DevicesController]
+/// without injecting a live [HttpStationProbeService].
+final class _HermeticStationProbe implements StationProbeGateway {
+  const _HermeticStationProbe();
+
+  @override
+  Future<StationProbeResult> probe({
+    required String stationUrl,
+    String? caPem,
+  }) async {
+    final normalized = normalizeStationInput(stationUrl);
+    if (normalized == null) {
+      return StationProbeResult(
+        kind: StationProbeOutcomeKind.notStation,
+        stationUrl: stationUrl.trim(),
+      );
+    }
+    final hasCa = caPem != null && caPem.trim().isNotEmpty;
+    return StationProbeResult(
+      kind: StationProbeOutcomeKind.ready,
+      stationUrl: normalized.stationUrl,
+      requiresInvitation: true,
+      requiresCustomCa: hasCa,
+      customCaVerified: hasCa,
+      prefilledInvitation: normalized.invitation,
+    );
   }
 }

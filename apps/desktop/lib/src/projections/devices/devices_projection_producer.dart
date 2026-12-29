@@ -18,6 +18,7 @@ ApplicationProjectionSource<DevicesProjection> devicesProjectionSource(
 DevicesProjection devicesProjectionOf(DevicesController controller) {
   final status = controller.status;
   final offer = controller.offer;
+  final probe = controller.stationProbeResult;
   final results = [...controller.results]
     ..sort((left, right) => right.completedAt.compareTo(left.completedAt));
   return DevicesProjection(
@@ -72,6 +73,11 @@ DevicesProjection devicesProjectionOf(DevicesController controller) {
     outstandingMessageCount: controller.outstandingCommandIds.length,
     busy: controller.busy,
     errorCode: controller.errorCode,
+    probedStation: probe?.stationUrl ?? '',
+    stationRequiresInvitation: probe?.requiresInvitation ?? true,
+    stationRequiresCustomCa: probe?.requiresCustomCa ?? false,
+    stationCustomCaVerified: probe?.customCaVerified ?? false,
+    prefilledInvitation: probe?.prefilledInvitation ?? '',
   );
 }
 

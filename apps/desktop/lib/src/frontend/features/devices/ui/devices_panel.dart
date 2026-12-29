@@ -87,7 +87,11 @@ class _DevicesPanelState extends State<DevicesPanel> {
                   projection.phase == PresentationPhase.loading))
             const SizedBox.shrink()
           else if (!projection.enrolled)
-            DevicesEnrollCard(busy: busy, intents: intents)
+            DevicesEnrollCard(
+              projection: projection,
+              busy: busy,
+              intents: intents,
+            )
           else ...[
             DevicesStationCard(projection: projection),
             const SizedBox(height: 12),

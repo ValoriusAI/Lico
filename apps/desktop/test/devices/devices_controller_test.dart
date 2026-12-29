@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/application/features/devices/devices_controller.dart';
 import 'package:licoup/src/backend/features/devices/devices_service.dart';
+import 'package:licoup/src/backend/features/devices/station_probe_service.dart';
 import 'package:licoup/src/contracts/agent_command_runner.dart';
 import 'package:licoup/src/contracts/devices/devices_models.dart';
 import 'package:licoup/src/presentation/devices/devices_projection.dart';
@@ -344,6 +345,19 @@ void main() {
       await controller.acknowledgeLegacyPairingNotice();
       expect(controller.showLegacyPairingNotice, isFalse);
       expect(notice.writes, 0);
+    },
+  );
+
+  test(
+    'normalizeStationInput cleans trailing slash and extracts embedded btm1 invite',
+    () {
+      final parsed = normalizeStationInput(
+        'https://station.example.test/#btm1.embedded_token',
+      );
+      expect(parsed, isNotNull);
+      expect(parsed!.stationUrl, 'https://station.example.test');
+      expect(parsed.invitation, 'btm1.embedded_token');
+      expect(normalizeStationInput('http://plain.example'), isNull);
     },
   );
 

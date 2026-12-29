@@ -10,6 +10,21 @@ final class RefreshDevices extends DevicesIntent {
   const RefreshDevices({super.trace});
 }
 
+final class ProbeDeviceStation extends DevicesIntent {
+  const ProbeDeviceStation({
+    required this.station,
+    this.caPem = '',
+    super.trace,
+  });
+
+  final String station;
+  final String caPem;
+}
+
+final class ResetDeviceStationProbe extends DevicesIntent {
+  const ResetDeviceStationProbe({super.trace});
+}
+
 final class EnrollDevice extends DevicesIntent {
   const EnrollDevice({
     required this.station,

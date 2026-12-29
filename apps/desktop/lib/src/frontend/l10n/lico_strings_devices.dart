@@ -17,9 +17,46 @@ extension LicoStringsDevices on LicoStrings {
   String get devicesEnrollHint => localized(
     'devicesEnrollHint',
     isChinese
-        ? '输入 Cordinary 站点地址和邀请码，让这台设备可以与其他桌面配对。'
-        : 'Enter a Cordinary station address and invitation so this device can '
-              'pair with other desktops.',
+        ? '输入站点地址，Lico 会自动探测该站点是否需要邀请码或私有证书。'
+        : 'Enter a station address. Lico will automatically detect whether an '
+              'invitation or private certificate is required.',
+  );
+  String get devicesProbeNext =>
+      localized('devicesProbeNext', isChinese ? '下一步' : 'Next');
+  String get devicesProbing =>
+      localized('devicesProbing', isChinese ? '探测站点中…' : 'Detecting station…');
+  String get devicesChangeStation =>
+      localized('devicesChangeStation', isChinese ? '更换站点' : 'Change');
+  String get devicesTlsSystemTrusted => localized(
+    'devicesTlsSystemTrusted',
+    isChinese ? 'TLS 证书已受系统信任' : 'TLS certificate trusted by system',
+  );
+  String get devicesTlsCustomCaVerified => localized(
+    'devicesTlsCustomCaVerified',
+    isChinese ? '已通过站点根证书核验 TLS' : 'TLS verified with custom CA',
+  );
+  String get devicesCustomCaRequiredHint => localized(
+    'devicesCustomCaRequiredHint',
+    isChinese
+        ? '探测到该站点使用自签名或内网私有 TLS 证书（非公共机构签发），系统默认不信任，请粘贴站点根证书以继续核验。'
+        : 'This station uses a self-signed or private TLS certificate not in '
+              'the system trust store. Provide its CA certificate PEM to continue.',
+  );
+  String get devicesVerifyCaAndContinue => localized(
+    'devicesVerifyCaAndContinue',
+    isChinese ? '验证证书并继续' : 'Verify certificate',
+  );
+  String get devicesInvitationRequiredHint => localized(
+    'devicesInvitationRequiredHint',
+    isChinese
+        ? '该站点要求邀请码准入，请填写邀请码完成加入。'
+        : 'This station requires an invitation code to join.',
+  );
+  String get devicesOpenStationReadyHint => localized(
+    'devicesOpenStationReadyHint',
+    isChinese
+        ? '站点探测通过，无需邀请码或额外证书，可直接加入。'
+        : 'Station verified. No invitation or custom certificate is required.',
   );
   String get devicesStation =>
       localized('devicesStation', isChinese ? '站点地址' : 'Station address');
@@ -27,7 +64,7 @@ extension LicoStringsDevices on LicoStrings {
       localized('devicesInvitation', isChinese ? '邀请码' : 'Invitation');
   String get devicesCaPem => localized(
     'devicesCaPem',
-    isChinese ? 'CA 证书 PEM（可选）' : 'CA certificate PEM (optional)',
+    isChinese ? '站点根证书（CA PEM）' : 'Station CA certificate (PEM)',
   );
   String get devicesEnroll =>
       localized('devicesEnroll', isChinese ? '加入' : 'Join');
@@ -143,6 +180,22 @@ extension LicoStringsDevices on LicoStrings {
       isChinese
           ? '站点地址必须是 https 地址。'
           : 'The station address must be an https URL.',
+    'devices_station_unreachable' =>
+      isChinese
+          ? '无法连接该站点，请检查站点地址或网络连通性。'
+          : 'Could not reach the station. Check the URL and network connection.',
+    'devices_station_not_recognized' =>
+      isChinese
+          ? '该地址未响应 Cordinary 站点协议，请核对站点地址。'
+          : 'The address did not respond as a Cordinary station.',
+    'devices_ca_required' =>
+      isChinese
+          ? '该站点使用私有证书，请粘贴站点根证书（CA PEM）。'
+          : 'Paste the station CA certificate PEM.',
+    'devices_ca_invalid' =>
+      isChinese
+          ? '提供的根证书无效或与该站点 TLS 证书不匹配。'
+          : 'The CA certificate is invalid or does not match the station.',
     'devices_invitation_required' =>
       isChinese ? '请输入邀请码。' : 'Enter the invitation.',
     'devices_pairing_code_required' =>

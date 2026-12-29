@@ -1,5 +1,6 @@
 import 'package:licoup/src/application/features/devices/devices_controller.dart';
 import 'package:licoup/src/backend/features/devices/devices_service.dart';
+import 'package:licoup/src/backend/features/devices/station_probe_service.dart';
 import 'package:licoup/src/contracts/agent_command_runner.dart';
 import 'package:licoup/src/contracts/devices/devices_notice_repository.dart';
 import 'package:licoup/src/platform/client_clipboard_service.dart';
@@ -14,6 +15,7 @@ final class ClientDevicesComponentAssembly {
     DevicesNoticeRepository? noticeRepository,
   }) : controller = DevicesController(
          service: DevicesService(runner: runner),
+         stationProbe: const HttpStationProbeService(),
          noticeRepository:
              noticeRepository ??
              PlatformDevicesNoticeStore(portableData: portableData),

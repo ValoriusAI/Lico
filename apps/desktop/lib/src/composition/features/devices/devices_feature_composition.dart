@@ -41,6 +41,14 @@ final class DevicesFeatureComposition {
     switch (intent) {
       case RefreshDevices():
         await _report(await _controller.refresh(), null, trace);
+      case ProbeDeviceStation(:final station, :final caPem):
+        await _report(
+          await _controller.probeStation(station: station, caPem: caPem),
+          null,
+          trace,
+        );
+      case ResetDeviceStationProbe():
+        _controller.resetStationProbe();
       case EnrollDevice(:final station, :final invitation, :final caPem):
         await _report(
           await _controller.enroll(
