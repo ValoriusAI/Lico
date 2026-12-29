@@ -1021,6 +1021,8 @@ class _MessagingContactListState extends State<MessagingContactList> {
                       ),
               );
             }
+            final isSelectedGroup =
+                conversation.id == widget.selectedGroupConversationId;
             return _MessagingCanonicalGroupRow(
               key: ValueKey<String>(
                 'messaging-group-conversation-${conversation.id}',
@@ -1031,12 +1033,11 @@ class _MessagingContactListState extends State<MessagingContactList> {
                 widget.targets,
               ),
               hasLocalOwner: conversation.hasLocalOwner,
-              subtitleLabel:
-                  conversation.id == widget.selectedGroupConversationId &&
-                      widget.activeGroupSeats > 0
+              subtitleLabel: isSelectedGroup && widget.activeGroupSeats > 0
                   ? strings.dynamicRoomActiveStage(widget.activeGroupSeats)
                   : strings.dynamicRoomSidebarSubtitle,
-              selected: conversation.id == widget.selectedGroupConversationId,
+              selected: isSelectedGroup,
+              working: isSelectedGroup && widget.activeGroupSeats > 0,
               loading: conversation.id == widget.loadingGroupConversationId,
               unreadCount: _unreadFor(conversation.id, conversation.eventCount),
               onAvatarTap: (rect) =>
@@ -1135,7 +1136,9 @@ class _MessagingContactListState extends State<MessagingContactList> {
                     ),
                     selected:
                         conversation.id == widget.selectedGroupConversationId,
-                    working: false,
+                    working:
+                        conversation.id == widget.selectedGroupConversationId &&
+                        widget.activeGroupSeats > 0,
                     onTap: widget.onSelectGroupConversation == null
                         ? null
                         : () {
@@ -1354,6 +1357,7 @@ class _MessagingCanonicalGroupRow extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.unreadCount = 0,
+    this.working = false,
     this.loading = false,
     this.onAvatarTap,
     this.onSecondaryTapDown,
@@ -1384,6 +1388,9 @@ class _MessagingCanonicalGroupRow extends StatelessWidget {
 
   /// Unread events since the local read cursor; zero hides the badge.
   final int unreadCount;
+
+  /// Whether at least one Agent seat in the group is actively working.
+  final bool working;
 
   /// Whether the conversation's content is loading — the subtitle and the
   /// timestamp render as [MessagingLoadingBar] skeletons.
@@ -1558,7 +1565,14 @@ class _MessagingCanonicalGroupRow extends StatelessWidget {
                           maxLines: 1,
                           style: unreadCount > 0 ? ramp.metaUnread : ramp.meta,
                         ),
-                      if (unreadCount > 0)
+                      if (working)
+                        _MessagingRowStatus(
+                          key: const Key('messaging-group-row-status-working'),
+                          label: strings.memberStatusWorking,
+                          color: colors.success,
+                          pulsing: true,
+                        )
+                      else if (unreadCount > 0)
                         _MessagingUnreadBadge(
                           key: Key('messaging-unread-badge-${conversation.id}'),
                           count: unreadCount,

@@ -1013,8 +1013,13 @@ final class ClientConversationController extends ApplicationStateOwner {
         normalizedChoice.isEmpty) {
       return 'invalid_request';
     }
+    final selected = _selectedConversation;
+    final markSending = selected != null && selected.id == room && !_sending;
+    if (markSending) {
+      _sending = true;
+      _publishChange();
+    }
     try {
-      final selected = _selectedConversation;
       final owner = selected != null && selected.id == room
           ? selected.localOwnerMembership
           : null;
@@ -1066,6 +1071,11 @@ final class ClientConversationController extends ApplicationStateOwner {
       return error.code.isEmpty ? 'decision_failed' : error.code;
     } on Object {
       return 'decision_failed';
+    } finally {
+      if (markSending) {
+        _sending = false;
+        _publishChange();
+      }
     }
   }
 

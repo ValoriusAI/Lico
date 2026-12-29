@@ -452,12 +452,17 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
             continue;
           }
 
+          final onlySeatRuns =
+              currentState.runsById.isNotEmpty &&
+              currentState.runsById.values
+                  .where((run) => run.isActive)
+                  .every((run) => run.posture == 'seat');
           final waited = Stopwatch()..start();
           final waitResult = await port.waitRoom(
             room,
             sinceEventSeq: cursorEventSeq,
             sinceProgressSeq: cursorProgressSeq,
-            timeoutMs: wakeIterator != null ? 30000 : 2500,
+            timeoutMs: wakeIterator != null && !onlySeatRuns ? 30000 : 2500,
           );
           if (!ref.mounted || _generation != generation) return;
           if (waitResult.wakeReason == 'unavailable') return;
@@ -562,6 +567,10 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
           map[run.runId] = merged;
         }
       }
+    } else if (result.activeCount == 0 &&
+        result.progressEvents.isEmpty &&
+        result.wakeReason != 'unavailable') {
+      map.removeWhere((id, run) => run.isActive);
     }
     for (final event in result.progressEvents) {
       if (event.runId.isEmpty) continue;

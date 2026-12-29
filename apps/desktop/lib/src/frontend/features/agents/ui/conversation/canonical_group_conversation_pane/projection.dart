@@ -8,6 +8,7 @@ import 'package:licoup/src/presentation/conversation/canonical_conversation_even
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/generated/conversation.g.dart';
+import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
@@ -30,6 +31,7 @@ DynamicRoomStageProjection resolveDynamicRoomStage({
   required CanonicalConversationProjection canonical,
   required PersistentTurnProjection turns,
   required List<TargetCandidate> rosterTargets,
+  Iterable<PrismLiveRun> liveRuns = const [],
 }) {
   final conversation = canonical.conversation;
   if (conversation == null || !conversation.group) {
@@ -52,23 +54,52 @@ DynamicRoomStageProjection resolveDynamicRoomStage({
       }
     }
   }
+  for (final event in canonical.canonicalEvents) {
+    if (event.finalized || event.kind != ConversationEventKind.message) {
+      continue;
+    }
+    final agent = members[event.authorMembershipId]?.principal.agentId ?? '';
+    if (agent.isNotEmpty && phases[agent] == null) {
+      phases[agent] = PersistentTurnPhase.running;
+    }
+  }
+  for (final run in liveRuns) {
+    if (!run.isActive) continue;
+    final agent = run.agentId.isNotEmpty
+        ? run.agentId
+        : (members[run.seatId]?.principal.agentId ?? '');
+    if (agent.isEmpty || phases[agent] == PersistentTurnPhase.waiting) continue;
+    phases[agent] = run.isWaitingApproval
+        ? PersistentTurnPhase.waiting
+        : PersistentTurnPhase.running;
+  }
+  if ((canonical.sending || canonical.dispatchPending) &&
+      conversation.assistantMembership != null) {
+    final assistantAgent = conversation.assistantMembership!.principal.agentId;
+    if (assistantAgent.isNotEmpty && phases[assistantAgent] == null) {
+      phases[assistantAgent] = PersistentTurnPhase.running;
+    }
+  }
   final active = <TargetCandidate>[];
   var recent = 0;
   final history = canonical.dynamicRoomHistory;
   final seen = <String>{};
   for (final target in rosterTargets) {
     final member = byAgent[target.target] ?? byAgent[target.id];
-    if (member == null || member.id == conversation.assistantMembershipId) {
+    if (member == null) {
       continue;
     }
+    final isAssistant = member.id == conversation.assistantMembershipId;
     final agent = member.principal.agentId;
     if (!seen.add(agent)) continue;
     final phase = phases[agent];
-    if (history.isActive(agent) ||
+    final working =
+        history.isActive(agent) ||
         phase == PersistentTurnPhase.running ||
-        phase == PersistentTurnPhase.waiting) {
+        phase == PersistentTurnPhase.waiting;
+    if (working) {
       active.add(target);
-    } else if (history.participated(member)) {
+    } else if (!isAssistant && history.participated(member)) {
       recent++;
     }
   }
@@ -419,6 +450,7 @@ AgentConversationSession canonicalGroupConversationSession(
   List<ClientConversationEvent> events,
   LicoStrings strings, {
   DynamicRoomHistory? dynamicRoomHistory,
+  Set<String> activeTurnHandles = const <String>{},
 }) {
   final history = dynamicRoomHistory ?? DynamicRoomHistory(events);
   final memberships = {
@@ -790,6 +822,33 @@ AgentConversationSession canonicalGroupConversationSession(
           runtimePermissionMode: user ? '' : event.runtimePermissionMode,
           executionReference: executionReference,
           replyTerminalState: terminalState,
+        ),
+      );
+    }
+    if (!user &&
+        !event.finalized &&
+        textFlush == 0 &&
+        pendingImages.isEmpty &&
+        (correlationId.isEmpty || !activeTurnHandles.contains(correlationId))) {
+      final identity = executionReference == null
+          ? '${event.id}:waiting'
+          : '$correlationId-assistant';
+      messages.add(
+        AgentConversationMessage(
+          id: identity,
+          role: 'assistant',
+          text: '',
+          createdAt: _iso(event.createdAtUnixMs),
+          layer: AgentConversationSemanticLayer.thread,
+          stableIdentity: identity,
+          participantAgentId: author?.principal.agentId.trim() ?? '',
+          participantLabel: author?.principal.displayName.trim() ?? '',
+          participantRole: participantRole,
+          runtimeModel: event.runtimeModel,
+          runtimeReasoningEffort: event.runtimeReasoningEffort,
+          runtimePermissionMode: event.runtimePermissionMode,
+          executionReference: executionReference,
+          waitingForReply: true,
         ),
       );
     }
