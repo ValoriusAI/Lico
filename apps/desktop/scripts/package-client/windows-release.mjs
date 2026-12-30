@@ -93,27 +93,6 @@ function runCapturedJson(program, args, { cwd = packageClientRuntime.workspaceRo
   }
 }
 
-function stageOptionalMeshrixSidecar(helpersDir) {
-  const exePath = String(process.env.LICO_ATTESTED_MESHRIX_ENTRY_EXE || "").trim();
-  const expectedSha = String(process.env.LICO_ATTESTED_MESHRIX_ENTRY_SHA256 || "")
-    .trim()
-    .toLowerCase();
-  if (!exePath && !expectedSha) return;
-  if (!exePath || !/^[a-f0-9]{64}$/u.test(expectedSha) || !existsSync(exePath)) {
-    packageFailure("windows_meshrix_sidecar_attestation_invalid");
-  }
-  const raw = readFileSync(exePath);
-  const actualSha = createHash("sha256").update(raw).digest("hex");
-  if (actualSha !== expectedSha) {
-    packageFailure("windows_meshrix_sidecar_digest_mismatch");
-  }
-  const pe = inspectWindowsPeFile(exePath);
-  if (pe.architecture !== "x64" || pe.format !== "PE32+") {
-    packageFailure("windows_meshrix_sidecar_pe_invalid");
-  }
-  copyFileSync(exePath, path.join(helpersDir, "meshrix-entry.exe"));
-}
-
 function createZipArchive(tarExe, sourceDir, memberArgs, destinationZip) {
   rmSync(destinationZip, { force: true });
   runChecked(
@@ -257,7 +236,6 @@ export async function buildWindowsReleaseArtifacts(argv = process.argv.slice(2))
   try {
     mkdirSync(portableRoot, { recursive: true });
     cpSync(bundleSource, portableLicoDir, { recursive: true });
-    stageOptionalMeshrixSidecar(path.join(portableLicoDir, "helpers"));
 
     for (const legalFile of ["LICENSE", "NOTICE"]) {
       const src = path.join(workspaceRoot, legalFile);

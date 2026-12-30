@@ -13,7 +13,7 @@ npm run client:get
 npm run client:stage:cli
 ```
 
-Staging verifies the official stable `LicoLand/Lico-CLI` release `v<version>`
+Staging verifies the official stable `ValoriusAI/Lico-CLI` release `v<version>`
 for the `productVersion` in `tools/client-version.json`. If that archive is
 unavailable, you can skip staging and set `LICO_CLI_BIN` to a matching
 development build of `lico` for a local macOS launch only.
@@ -193,14 +193,29 @@ exact prompt over the authenticated SSH transport.
 ## Manage agent adapter plugins
 
 Open **Plugin Management** from the desktop navigation to inspect every
-packaged agent adapter. Native Support and Native ACP lanes need no additional
-installation. A Lico Adaptive Bridge owns the target-specific adaptation
-when neither category applies. Install or uninstall appears only when its
-catalog entry declares a real lifecycle action. Each bridge action requires
-direct confirmation and changes only Lico-owned files or namespaced hooks.
-Discovery and installation do not by themselves prove that an agent is ready
-for conversation. Plugin readiness is reported separately from the native
-Assistant workflow and Acativa authorities.
+packaged agent adapter and installed `.licopkg` extension. Native Support and
+Native ACP lanes need no additional installation. A Lico Adaptive Bridge owns
+the target-specific adaptation when neither category applies. Install or
+uninstall appears only when its catalog entry declares a real lifecycle action.
+Each bridge action requires direct confirmation and changes only Lico-owned
+files or namespaced hooks. Discovery and installation do not by themselves
+prove that an agent is ready for conversation. Plugin readiness is reported
+separately from the native Assistant workflow and Acativa authorities.
+
+External workflow and collaboration integrations are not hardcoded into the
+desktop client; any installed `.licopkg` plugin renders exclusively through the
+host's declarative `C13`/`C14` UI primitives (`licoup.ui.page-resource.v1`).
+When a plugin projects an upstream organizational task via C14
+`host.project.upsert_virtual_node`, Lico enforces the configured wakeup policy
+(`notify_only`, `project_and_confirm`, or `auto_dispatch`) and lets you or a
+local Agent decompose the admitted virtual node into personal local sub-tasks
+(`lico project virtual-node list` / `decompose`).
+
+For remote Streamable HTTP MCP servers, use `lico mcp remote register`,
+`status`, `tools`, `call`, or `stdio` with shared `host.custody` `Bearer` /
+OAuth authentication and flat CLI options (`--preset`, `--token-stdin`,
+`--tool`, `--arg key=value`) without storing plaintext tokens in command lines
+or duplicating credentials.
 
 Optional collaboration remains outside the default client. Installation or
 enablement never grants continuing transfer permission. Assembly does not

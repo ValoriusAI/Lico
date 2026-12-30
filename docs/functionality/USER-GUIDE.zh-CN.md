@@ -13,7 +13,7 @@ npm run client:get
 npm run client:stage:cli
 ```
 
-暂存时会校验 `LicoLand/Lico-CLI` 的官方稳定版 `v<version>`，其中 `<version>`
+暂存时会校验 `ValoriusAI/Lico-CLI` 的官方稳定版 `v<version>`，其中 `<version>`
 取自 `tools/client-version.json` 的 `productVersion`。若对应归档不可用，仅在 macOS
 本地开发启动时可跳过暂存，将 `LICO_CLI_BIN` 指向版本匹配的 `lico` 开发构建。
 [发布打包](../releases/PROMOTION-GATES.zh-CN.md) 不允许替换 CLI。
@@ -158,8 +158,19 @@ Lico 通过系统 SSH 客户端启动 `openclaw acp` 或 `hermes acp`，并使�
 Native Support 和 Native ACP 无需额外安装。当目标不属于这两类时，由
 Lico Adaptive Bridge 负责针对该目标的交互适配。只有目录条目声明了真实的
 生命周期操作时，页面才会显示安装或卸载。每个桥接操作都需要直接确认，
-并且只能修改 Lico 自有文件或命名空间 Hook。发现或安装成功本身不代表
-智能体已经可以对话。插件就绪状态始终与原生 Assistant 工作流和适应性飞轮 route 权威分开报告。
+并且只能修改 Lico 自有文件或命名空间 Hook。发现或安装成功本身不代表智能体已经可以对话。插件就绪状态始终与原生 Assistant 工作流和适应性飞轮 route 权威分开报告。
+
+外部工作流与协作集成不会硬编码在桌面客户端中；所有已安装的 `.licopkg` 插件均完全
+通过宿主的声明式 `C13`/`C14` 界面原语（`licoup.ui.page-resource.v1`）渲染。当插件
+通过 C14 `host.project.upsert_virtual_node` 投影上游组织任务时，Lico 按用户配置的
+唤醒策略（`notify_only`、`project_and_confirm` 或 `auto_dispatch`）执行，并允许用户或
+本机智能体通过 `lico project virtual-node list` / `decompose` 将准入的虚拟节点拆解为
+个人本地子任务。
+
+对于远程 Streamable HTTP MCP 服务器，可使用 `lico mcp remote register`、`status`、
+`tools`、`call` 或 `stdio`，复用共享 `host.custody` 的 `Bearer` / OAuth 鉴权与扁平 CLI
+参数（`--preset`、`--token-stdin`、`--tool`、`--arg key=value`），无需在命令行暴露明文令牌
+或重复登录。
 
 可选协作始终位于默认客户端之外。安装或启用不会授予持续传输权限；组装不会自动启动服务端。
 导入签名公钥、组装固定签名运行器、在 loopback 上启动它，以及批准

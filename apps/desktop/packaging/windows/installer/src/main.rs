@@ -867,7 +867,7 @@ mod win32 {
         let Ok(ps) = powershell_exe() else { return };
         let script = r#"
 $target = [System.IO.Path]::GetFullPath($env:LICO_INSTALL_TARGET).TrimEnd('\') + '\'
-Get-CimInstance Win32_Process -Filter "Name='lico.exe' OR Name='meshrix-entry.exe'" -ErrorAction SilentlyContinue |
+Get-CimInstance Win32_Process -Filter "Name='lico.exe'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($target, [System.StringComparison]::OrdinalIgnoreCase) } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 "#;

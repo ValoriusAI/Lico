@@ -167,7 +167,7 @@ The Rust workspace — `crates/lico/` (Rust client core, commands and
 platform bridges, Tiers 3 and 4) plus the gateway, workflow, conversation,
 agent-runtime, platform-bridge, endpoint-core, protocol-binding, client-state,
 adapter and convergence crates — lives in the
-[Lico-CLI](https://github.com/LicoLand/Lico-CLI) component repository.
+[Lico-CLI](https://github.com/ValoriusAI/Lico-CLI) component repository.
 This repository consumes its delivered binaries and package payloads; it does
 not carry or build Rust sources.
 

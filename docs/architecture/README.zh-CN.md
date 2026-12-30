@@ -166,7 +166,7 @@ Rust workspace——`crates/lico/`（Rust 客户端核心、命令与平台桥�
 第 3 层与第 4 层）以及 gateway、workflow、conversation、agent-runtime、
 platform-bridge、endpoint-core、protocol-binding、client-state、adapter 与
 convergence crate——位于组件仓库
-[Lico-CLI](https://github.com/LicoLand/Lico-CLI)。本仓库消费其交付的
+[Lico-CLI](https://github.com/ValoriusAI/Lico-CLI)。本仓库消费其交付的
 二进制与包载荷，不携带也不构建 Rust 源码。
 
 计划、临时脚本、本地技能、原始证据和运行时数据属于本地工作材料，不进入公开源码。

@@ -11,7 +11,7 @@
 English · [简体中文](README.zh-CN.md)
 
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat-square)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/LicoLand/Lico?style=flat-square)](https://github.com/LicoLand/Lico/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/ValoriusAI/Lico?style=flat-square)](https://github.com/ValoriusAI/Lico/releases/latest)
 [![Platform: macOS (Apple silicon)](https://img.shields.io/badge/platform-macOS_%28Apple_silicon%29-3a2d84?style=flat-square)](docs/platforms/MACOS-DIRECT-DISTRIBUTION.md)
 
 </div>
@@ -34,13 +34,13 @@ the station only ever relays ciphertext.
 Download the latest macOS (Apple silicon) installer and drag Lico into
 Applications:
 
-**[LicoUp-macos-arm64.dmg](https://github.com/LicoLand/Lico/releases/latest/download/LicoUp-macos-arm64.dmg)**
+**[LicoUp-macos-arm64.dmg](https://github.com/ValoriusAI/Lico/releases/latest/download/LicoUp-macos-arm64.dmg)**
 
 Every release is Developer ID signed, notarized, and staple-verified, and
 in-app updates only install a build that passes the same Developer ID
 signature, notarization, and Gatekeeper checks as the original install.
 Digests and the source archive are on the
-[latest release](https://github.com/LicoLand/Lico/releases/latest) page.
+[latest release](https://github.com/ValoriusAI/Lico/releases/latest) page.
 
 To build and run from source instead:
 
@@ -58,7 +58,7 @@ npm run client:run:macos  # use the normal desktop data location
 ```
 
 Desktop reads `productVersion` from `tools/client-version.json` and stages
-the official stable [Lico-CLI](https://github.com/LicoLand/Lico-CLI)
+the official stable [Lico-CLI](https://github.com/ValoriusAI/Lico-CLI)
 release `v<version>` for that product version. Build numbers are independent.
 The Rust workspace lives in the CLI repository. For local development only,
 you can skip staging and set `LICO_CLI_BIN` to a matching `lico` build.
@@ -79,7 +79,7 @@ See [adapter readiness](tools/agent-conversation-readiness.json) for verificatio
 | **Model Gateway** | Route model traffic through the local gateway, with provider keys held in the Keychain under a single biometric custody. |
 | **Token Usage Analytics** | Per-agent and per-model usage and quota insight from locally recorded token and request counts; records without token fields stay request counts, never estimates. |
 | **Custom Workflows** | Acativa is a strategy generator for your way of working: one-shot pipelines, branching flows, or self-looping agent cycles that keep iterating toward the goal. Bind each role's agent, model, and reasoning effort, authorize the exact revision, and let the conversation run it. |
-| **Skills and MCP** | Discover local skills, resources, and MCP servers and put them to work for your agents. |
+| **Skills and MCP** | Discover local skills, resources, and local or authenticated remote Streamable HTTP MCP servers (`Bearer` / OAuth via shared host custody), and extend the client through declarative `.licopkg` (`C13`/`C14`) packages including local virtual-node plan decomposition. |
 | **Privacy and Security** | Peer transfers are end-to-end encrypted before they leave the sender, and no protected content leaves the client without explicit approval, unless you choose Telegram or another external messenger as a trusted channel — details in [Privacy concerns](#privacy-concerns). |
 
 ## Privacy concerns

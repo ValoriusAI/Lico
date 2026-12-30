@@ -347,7 +347,6 @@ final class ClientAppComposition {
     _pluginManagement = PluginManagementFeatureComposition(
       _controller,
       beginRendererIntent: beginRendererIntent,
-      meshrixActions: _controller.agentService.meshrixPluginActions,
     );
     _agentHub = AgentHubFeatureComposition(
       _controller,
@@ -461,7 +460,6 @@ final class ClientAppComposition {
         projection: _projectionTracing.wrap(rawPluginManagement.projection),
         intents: rawPluginManagement.intents,
         effects: rawPluginManagement.effects,
-        meshrixActions: rawPluginManagement.meshrixActions,
       ),
     );
     final rawAgentHub = _agentHub.binding;

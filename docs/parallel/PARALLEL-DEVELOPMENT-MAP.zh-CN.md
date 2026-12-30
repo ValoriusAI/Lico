@@ -22,7 +22,7 @@
 - **Flutter 客户端** — `apps/desktop/`（contracts、平台服务、后端服务、应用用例、composition、presentation/projections 与 frontend 各层）。
 - **Node 工具链与共享套件** — `tools/scripts/` 和 `apps/desktop/scripts/` 包含构建脚本及其测试。`docs/`、`schemas/`、`packages/` 是低变更率的横切目录。
 
-Rust workspace——`crates/lico/` 及其集成的组件 crate——位于兄弟组件仓库 [Lico-CLI](https://github.com/LicoLand/Lico-CLI)，Rust 构建归其所有。桌面端从 `tools/client-version.json` 读取 `productVersion`，选择对应的 CLI 官方稳定版 `v<version>`。两者的构建号各自独立。本仓库不携带 Rust 源码，因此两个仓库的改动不会涉及同一文件。
+Rust workspace——`crates/lico/` 及其集成的组件 crate——位于兄弟组件仓库 [Lico-CLI](https://github.com/ValoriusAI/Lico-CLI)，Rust 构建归其所有。桌面端从 `tools/client-version.json` 读取 `productVersion`，选择对应的 CLI 官方稳定版 `v<version>`。两者的构建号各自独立。本仓库不携带 Rust 源码，因此两个仓库的改动不会涉及同一文件。
 
 两个仓库还共享客户端–原生桥接契约：与已暂存 sidecar 通信的 JSON-RPC 2.0 消息、`schemas/client_bridge/` 下的桥接契约，以及 `apps/desktop/lib/src/contracts/generated/` 下的 Dart 生成契约。
 

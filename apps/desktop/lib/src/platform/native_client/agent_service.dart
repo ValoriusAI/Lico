@@ -23,7 +23,6 @@ import 'package:licoup/src/platform/native_client/native_command_router.dart';
 import 'package:licoup/src/platform/native_client/native_conversation_port.dart';
 import 'package:licoup/src/platform/native_client/native_marketplace_actions.dart';
 import 'package:licoup/src/platform/native_client/native_mcp_actions.dart';
-import 'package:licoup/src/platform/native_client/native_meshrix_plugin_actions.dart';
 import 'package:licoup/src/platform/native_client/native_one_shot_command_executor.dart';
 import 'package:licoup/src/platform/native_client/native_orditela_actions.dart';
 import 'package:licoup/src/platform/native_client/native_state_actions.dart';
@@ -159,9 +158,6 @@ class AgentService
     _stateActions = NativeStateActions(stdioRpcTransport: rpcTransport);
     _blindRoomActions = NativeBlindRoomActions(stdioRpcTransport: rpcTransport);
     _orditelaActions = NativeOrditelaActions(stdioRpcTransport: rpcTransport);
-    _meshrixPluginActions = NativeMeshrixPluginActions(
-      stdioRpcTransport: rpcTransport,
-    );
   }
 
   late final NativeCommandExecutor _commandExecutor;
@@ -178,13 +174,11 @@ class AgentService
   late final NativeStateActions _stateActions;
   late final NativeBlindRoomActions _blindRoomActions;
   late final NativeOrditelaActions _orditelaActions;
-  late final NativeMeshrixPluginActions _meshrixPluginActions;
 
   NativeMarketplaceActions get marketplaceActions => _marketplaceActions;
   NativeStateActions get stateActions => _stateActions;
   NativeBlindRoomActions get blindRoomActions => _blindRoomActions;
   NativeOrditelaActions get orditelaActions => _orditelaActions;
-  NativeMeshrixPluginActions get meshrixPluginActions => _meshrixPluginActions;
 
   /// Cross-process SQLite WAL push stream (`conversation.observe`) when the
   /// persistent stdio RPC transport supports it; `null` on synthetic transports.
