@@ -1,5 +1,7 @@
+import 'package:licoup/src/composition/features/chrome/chrome_feature_composition.dart';
 import 'package:licoup/src/contracts/generated/conversation_protocol.g.dart';
 import 'package:licoup/src/platform/storage/client_memory_diagnostic_log.dart';
+import 'package:licoup/src/presentation/chrome/chrome_intent.dart';
 import 'package:path/path.dart' as p;
 
 import 'fixtures/client_controller/support/client_controller_scenario_dependencies.dart';
@@ -71,6 +73,49 @@ void main() {
       );
     },
   );
+
+  for (final (sessionId, expectedId) in const [
+    ('', 'catalog-id'),
+    ('  private-original  ', 'private-original'),
+  ]) {
+    test('Chrome notification focuses $expectedId without standby', () async {
+      const target = AgentConversationSession(
+        id: 'catalog-id',
+        nativeSessionId: 'native-id',
+        agentId: 'codex',
+        title: 'Synthetic',
+        createdAt: '',
+        updatedAt: '',
+        messages: [],
+      );
+      client.selectedConversationAgentId = 'claude-code';
+      client.conversationSessionsByAgent = {
+        'codex': [_session, target],
+      };
+      peer.conversationSessions = {
+        'codex': [_session.toJson(), target.toJson()],
+      };
+      final chrome = ChromeFeatureComposition(client);
+      addTearDown(chrome.close);
+
+      chrome.binding.intents.send(
+        OpenChromeAgentConversation(
+          agentId: 'codex',
+          sessionId: sessionId,
+          nativeSessionId: '  native-id  ',
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        peer.opens.where((request) => request['standby'] == true),
+        isEmpty,
+      );
+      expect(client.selectedConversationAgentId, 'codex');
+      expect(client.selectedConversationSession?.id, expectedId);
+      expect(client.preparingNewConversation, isFalse);
+    });
+  }
 
   test(
     'history intent, selected sessions, mobile, remote and unsupported targets stay cold',
