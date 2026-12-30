@@ -11,7 +11,7 @@
 [English](README.md) · 简体中文
 
 [![许可证：AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat-square)](LICENSE)
-[![最新发布版本](https://img.shields.io/github/v/release/LicoLand/Lico?style=flat-square)](https://github.com/LicoLand/Lico/releases/latest)
+[![最新发布版本](https://img.shields.io/github/v/release/ValoriusAI/Lico?style=flat-square)](https://github.com/ValoriusAI/Lico/releases/latest)
 [![平台：macOS（Apple 芯片）](https://img.shields.io/badge/platform-macOS_%28Apple_silicon%29-3a2d84?style=flat-square)](docs/platforms/MACOS-DIRECT-DISTRIBUTION.zh-CN.md)
 
 </div>
@@ -30,11 +30,11 @@ Lico 是一款开源、本地优先的通讯客户端（Messenger），把人与
 
 下载最新的 macOS（Apple 芯片）安装包，打开后将 Lico 拖入“应用程序”：
 
-**[LicoUp-macos-arm64.dmg](https://github.com/LicoLand/Lico/releases/latest/download/LicoUp-macos-arm64.dmg)**
+**[LicoUp-macos-arm64.dmg](https://github.com/ValoriusAI/Lico/releases/latest/download/LicoUp-macos-arm64.dmg)**
 
 每个版本都经过 Developer ID 签名、公证与 stapled 票据校验；应用内更新只安装
 与首次安装一样通过相同 Developer ID 签名、公证与 Gatekeeper 检查的构建。摘要
-与源码归档见[最新发布](https://github.com/LicoLand/Lico/releases/latest)页面。
+与源码归档见[最新发布](https://github.com/ValoriusAI/Lico/releases/latest)页面。
 
 也可以从源码构建并运行：
 
@@ -52,7 +52,7 @@ npm run client:run:macos  # 使用日常桌面数据位置
 ```
 
 桌面端从 `tools/client-version.json` 读取 `productVersion`，暂存
-[Lico-CLI](https://github.com/LicoLand/Lico-CLI) 对应的官方稳定版 `v<version>`。
+[Lico-CLI](https://github.com/ValoriusAI/Lico-CLI) 对应的官方稳定版 `v<version>`。
 两者的构建号各自独立。Rust 工作区位于 CLI 仓库。仅在本地开发时，可以跳过暂存，
 将 `LICO_CLI_BIN` 指向版本匹配的 `lico` 构建。
 [发布打包](docs/releases/PROMOTION-GATES.zh-CN.md) 必须使用校验通过的官方归档，不允许替换 CLI。
@@ -70,7 +70,7 @@ npm run client:run:macos  # 使用日常桌面数据位置
 | **模型网关** | 通过本地网关路由模型流量；服务商密钥保存在钥匙串中，由一次生物识别统一保管。 |
 | **Token 用量分析** | 按智能体、按模型的用量与配额洞察，来自本地记录的 token 与请求计数；不含 token 字段的记录只计入请求数，从不估算。 |
 | **自定义工作流** | Acativa 是一套策略生成器，为你的工作方式生成专属工作流：一次性流水线、分支流程，或可自循环、围绕目标持续迭代的智能体循环。为每个角色绑定智能体、模型与思考强度，授权确切版本，再让会话驱动运行。 |
-| **技能与 MCP** | 发现本机技能、资源与 MCP 服务器，并让它们为你的智能体工作。 |
+| **技能与 MCP** | 发现本机技能、资源及本机或带 `Bearer` / OAuth 共享托管鉴权的远程 Streamable HTTP MCP 服务器，并通过声明式 `.licopkg`（`C13`/`C14`）扩展包支持本地虚拟节点计划拆解。 |
 | **隐私与安全** | 对端传输在离开发送端之前完成端到端加密；没有明确确认，受保护内容不会离开客户端，除非你选择了 Telegram 等外部通讯软件作为你的可信通道——详见下方[隐私关切](#隐私关切)。 |
 
 ## 隐私关切

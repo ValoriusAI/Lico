@@ -25,7 +25,7 @@ later `nightly` tip into the same in-flight publication.
 
 ## Matching Desktop and CLI releases
 
-Publish the official stable `LicoLand/Lico-CLI` release `v<version>` before
+Publish the official stable `ValoriusAI/Lico-CLI` release `v<version>` before
 packaging Desktop, where `<version>` is `productVersion` in
 `tools/client-version.json`. Desktop and CLI share the product version but
 number their builds independently. Both Stable and Nightly Desktop builds use
@@ -104,7 +104,7 @@ node tools/scripts/macos-release/build.mjs
    manifest covering the update ZIP:
 
    ```sh
-   node tools/scripts/macos-release/write-update-manifest.mjs --tag "$tag" --repository LicoLand/Lico --version "$version"
+   node tools/scripts/macos-release/write-update-manifest.mjs --tag "$tag" --repository ValoriusAI/Lico --version "$version"
    ```
 
    Supply the offline-root and online-channel Ed25519 keys through

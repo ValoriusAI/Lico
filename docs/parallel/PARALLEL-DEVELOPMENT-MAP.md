@@ -36,7 +36,7 @@ verifies it:
 
 The Rust workspace — `crates/lico/` and the component crates it
 integrates — lives in the sibling
-[Lico-CLI](https://github.com/LicoLand/Lico-CLI) component repository,
+[Lico-CLI](https://github.com/ValoriusAI/Lico-CLI) component repository,
 which owns the Rust build. Desktop reads `productVersion` from
 `tools/client-version.json` to select the official stable CLI release
 `v<version>`. Build numbers are independent. This repository carries no Rust

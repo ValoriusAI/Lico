@@ -23,7 +23,7 @@
 
 ## 桌面端与 CLI 同版本发布
 
-桌面端打包前，须先在 `LicoLand/Lico-CLI` 发布官方稳定版 `v<version>`，其中
+桌面端打包前，须先在 `ValoriusAI/Lico-CLI` 发布官方稳定版 `v<version>`，其中
 `<version>` 取自 `tools/client-version.json` 的 `productVersion`。桌面端与 CLI
 使用相同的产品版本号，构建号各自独立。桌面端的 Stable 和 Nightly 构建均使用该
 CLI 标签，不使用 `latest`，也无需在源码中维护 CLI 摘要文件。
@@ -82,7 +82,7 @@ node tools/scripts/macos-release/build.mjs
    Nightly 的 `tag` 为 `nightly`。从仓库根目录签署绑定更新 ZIP 的清单：
 
    ```sh
-   node tools/scripts/macos-release/write-update-manifest.mjs --tag "$tag" --repository LicoLand/Lico --version "$version"
+   node tools/scripts/macos-release/write-update-manifest.mjs --tag "$tag" --repository ValoriusAI/Lico --version "$version"
    ```
 
    通过 `LICO_UPDATE_OFFLINE_ROOT_KEY` 和 `LICO_UPDATE_ONLINE_SIGNING_KEY` 提供离线根和在线通道的
