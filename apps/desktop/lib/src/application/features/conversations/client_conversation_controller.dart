@@ -2421,12 +2421,20 @@ final class ClientConversationController extends ApplicationStateOwner {
     );
   }
 
+  Future<void>? _storeWatchCancellation;
+
+  /// The RPC connection must remain open until the observer detaches.
+  Future<void> close() {
+    dispose();
+    return _storeWatchCancellation ?? Future<void>.value();
+  }
+
   @override
   void dispose() {
     if (_disposed) return;
     _disposed = true;
     _storeWatchActive = false;
-    unawaited(_storeWatchSubscription?.cancel());
+    _storeWatchCancellation = _storeWatchSubscription?.cancel();
     _storeWatchSubscription = null;
     _pendingNoticeTimer?.cancel();
     _pendingNoticeTimer = null;

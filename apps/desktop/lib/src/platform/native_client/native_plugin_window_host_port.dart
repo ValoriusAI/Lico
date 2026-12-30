@@ -9,7 +9,8 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 import 'package:licoup/src/platform/storage/portable_data_root.dart';
 
 /// Production [PluginWindowHostPort] backed by `licoup extension-host`.
-final class NativePluginWindowHostPort implements PluginWindowHostPort {
+final class NativePluginWindowHostPort
+    implements PluginWindowHostPort, PluginActivityPort {
   NativePluginWindowHostPort({
     required NativeCommandExecutor executor,
     required Future<String> Function() dataRoot,
@@ -73,6 +74,92 @@ final class NativePluginWindowHostPort implements PluginWindowHostPort {
     dataRoot: _dataRoot,
     onBadgeCount: (count) => _updateBadgeCount(pluginId, count),
   );
+
+  Future<Map<String, dynamic>> _activity(List<String> args) async {
+    final response = _unwrapData(await _executor.execute(args));
+    if (response['isError'] == true ||
+        response['status'] == 'failed' ||
+        response['ok'] == false) {
+      throw StateError('plugin_activity_unavailable');
+    }
+    return response;
+  }
+
+  @override
+  Future<List<PluginNotice>> notices(String pluginId) async {
+    final data = await _activity([
+      'extensions',
+      'ui',
+      'notices',
+      await _dataRoot(),
+      pluginId,
+    ]);
+    return [
+      for (final entry in data['notices'] as List<Object?>)
+        if (entry case {'title': final String title, 'body': final String body})
+          (title: title, body: body),
+    ];
+  }
+
+  @override
+  Future<List<PluginWorkItem>> workItems(String pluginId) async {
+    final data = await _activity([
+      'project',
+      'virtual-node',
+      'list',
+      '--plugin-id',
+      pluginId,
+    ]);
+    return [
+      for (final project in data['projects'] as List<Object?>)
+        if (project case {
+          'projectId': final String id,
+          'slices': final List<Object?> slices,
+        })
+          for (final slice in slices)
+            if (slice case {
+              'sourceKind': final String kind,
+              'workItems': final List<Object?> items,
+            })
+              for (final item in items)
+                if (item case {
+                  'workItemId': final String key,
+                  'outcome': final String outcome,
+                })
+                  (
+                    projectId: id,
+                    id: key,
+                    outcome: outcome,
+                    virtual: kind == 'organizational-virtual-node',
+                  ),
+    ];
+  }
+
+  @override
+  Future<void> decompose(
+    PluginWorkItem node,
+    Map<String, String> subtasks,
+  ) async {
+    if (!node.virtual || subtasks.isEmpty) {
+      throw ArgumentError('virtual_node_required');
+    }
+    final result = await _activity([
+      'project',
+      'virtual-node',
+      'decompose',
+      '--project-id',
+      node.projectId,
+      '--virtual-node',
+      node.id,
+      for (final entry in subtasks.entries) ...[
+        '--subtask',
+        '${entry.key}=${entry.value}',
+      ],
+    ]);
+    if (result['status'] != 'ok') {
+      throw StateError('decomposition_failed');
+    }
+  }
 
   Future<void> _refreshCatalog() async {
     if (_refreshInFlight || _disposed) return;
@@ -442,6 +529,15 @@ final class _AgentServiceCommandExecutor implements NativeCommandExecutor {
   final AgentService _service;
 
   @override
-  Future<Map<String, dynamic>> execute(List<String> arguments) =>
-      _service.runCli(arguments);
+  Future<Map<String, dynamic>> execute(List<String> arguments) {
+    // Open and act on the session owned by conversation-host. The marketplace
+    // and the catalog still use their isolated, one-shot commands.
+    if (arguments case ['extensions', 'ui', final operation, ...final rest]
+        when operation == 'open' ||
+            operation == 'action' ||
+            operation == 'notices') {
+      return _service.runCli(['extension-host', 'ui-$operation', ...rest]);
+    }
+    return _service.runCli(arguments);
+  }
 }

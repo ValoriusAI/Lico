@@ -72,11 +72,20 @@ final class MacosStartupSandbox {
       '(version 1)(allow default)(deny network*)'
       '(allow network* (local unix-socket) (remote unix-socket))'
       '(deny file-read-data file-write* (subpath "/Users"))'
+      // Repository-local temporary homes may be under /Users on macOS.
+      '(allow file-read-data file-write* (subpath (param "FIXTURE")))'
       '(allow file-read* (literal (param "HELPER")))'
       '(deny process-exec)'
       '(allow process-exec (literal (param "HELPER")) (subpath "/usr/bin") (subpath "/bin"))';
   static const _sandbox = '/usr/bin/sandbox-exec';
-  late final _options = ['-D', 'HELPER=${_helper.path}', '-p', _policy];
+  late final _options = [
+    '-D',
+    'HELPER=${_helper.path}',
+    '-D',
+    "FIXTURE=${_environment['HOME']!}",
+    '-p',
+    _policy,
+  ];
   late final context = NativeCliRuntimeContext(
     environment: _environment,
     dataHomeSelection: root.dataHomeSelection,

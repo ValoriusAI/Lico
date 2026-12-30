@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:licoup/src/platform/native_client/native_plugin_window_host_port.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/application/features/conversations/client_conversation_controller.dart';
@@ -126,7 +127,73 @@ final class _FakeConversationPort implements ClientConversationNativePort {
   }
 }
 
+final class _ActivityExecutor implements NativeCommandExecutor {
+  final calls = <List<String>>[];
+  @override
+  Future<Map<String, dynamic>> execute(List<String> args) async {
+    calls.add(args);
+    if (args.contains('notices')) {
+      return {
+        'notices': [
+          {'title': 'Ready', 'body': 'Review'},
+        ],
+      };
+    }
+    if (args.contains('list')) {
+      return {
+        'status': 'ok',
+        'projects': [
+          {
+            'projectId': 'p1',
+            'slices': [
+              {
+                'sourceKind': 'organizational-virtual-node',
+                'workItems': [
+                  {'workItemId': 'node-1', 'outcome': 'Review changes'},
+                ],
+              },
+            ],
+          },
+        ],
+      };
+    }
+    return {'status': 'ok'};
+  }
+}
+
 void main() {
+  test('Plugin notices and virtual tasks use scoped native commands', () async {
+    final executor = _ActivityExecutor();
+    final port = NativePluginWindowHostPort(
+      executor: executor,
+      dataRoot: () async => '/fixture',
+    );
+    expect((await port.notices('io.example.workflow')).single.title, 'Ready');
+    final node = (await port.workItems('io.example.workflow')).single;
+    expect(node.virtual, isTrue);
+    await port.decompose(node, {
+      'test': 'Check result',
+      'review': 'Verify output',
+    });
+    expect(executor.calls, [
+      ['extensions', 'ui', 'notices', '/fixture', 'io.example.workflow'],
+      ['project', 'virtual-node', 'list', '--plugin-id', 'io.example.workflow'],
+      [
+        'project',
+        'virtual-node',
+        'decompose',
+        '--project-id',
+        'p1',
+        '--virtual-node',
+        'node-1',
+        '--subtask',
+        'test=Check result',
+        '--subtask',
+        'review=Verify output',
+      ],
+    ]);
+  });
+
   test(
     'ClientConversationController reacts immediately to conversation.store_changed push without idle polling',
     () async {

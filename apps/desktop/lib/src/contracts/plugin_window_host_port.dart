@@ -95,3 +95,17 @@ final class _UnsupportedPluginWindowSession implements PluginWindowSession {
   @override
   Future<void> close() => Future<void>.value();
 }
+
+typedef PluginNotice = ({String title, String body});
+typedef PluginWorkItem = ({
+  String projectId,
+  String id,
+  String outcome,
+  bool virtual,
+});
+
+abstract interface class PluginActivityPort {
+  Future<List<PluginNotice>> notices(String pluginId);
+  Future<List<PluginWorkItem>> workItems(String pluginId);
+  Future<void> decompose(PluginWorkItem node, Map<String, String> subtasks);
+}

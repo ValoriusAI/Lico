@@ -4,6 +4,18 @@ import 'package:licoup/src/frontend/l10n/lico_strings_base.dart';
 /// Plugin window copy: window states, the permission sheet and the sandbox
 /// popover.
 extension LicoStringsPluginWindow on LicoStrings {
+  String get pluginNotices => isChinese ? '通知' : 'Notices';
+  String get pluginTasks => isChinese ? '项目任务' : 'Project tasks';
+  String get pluginSplit => isChinese ? '拆解任务' : 'Split task';
+  String get pluginEmpty => isChinese ? '暂无记录' : 'Nothing here yet';
+  String get pluginTaskHint => isChinese
+      ? '每行输入一个子任务，如 step-1=运行测试'
+      : 'One subtask per line, e.g. step-1=Run tests';
+  String get pluginTaskInvalid => isChinese
+      ? '请填写不重复的任务 ID 和内容'
+      : 'Enter unique IDs and a description for each task';
+  String get pluginActivityError =>
+      isChinese ? '操作失败，请重试' : 'Could not complete the request. Try again.';
   String get pluginWindowLoading =>
       isChinese ? '正在加载插件…' : 'Loading the plugin…';
   String get pluginWindowNotInstalled =>
