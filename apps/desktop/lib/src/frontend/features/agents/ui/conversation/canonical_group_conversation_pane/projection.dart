@@ -126,8 +126,8 @@ Iterable<AgentConversationMessage> _dynamicRoomMessages(
   final createdAt = _iso(event.createdAtUnixMs);
   if (kind == DynamicRoomHistory.promoted ||
       (pending && (posture == 'speech' || posture == 'workcard'))) {
-    final openWorkcard = posture == 'workcard' && history.isOpen(event.id);
-    if (pending && posture == 'workcard' && !openWorkcard) return;
+    final openSummon = history.isOpen(event.id);
+    if (pending && posture == 'workcard' && !openSummon) return;
     final files = metadata['promotedFiles'];
     yield AgentConversationMessage(
       id: event.id,
@@ -141,7 +141,7 @@ Iterable<AgentConversationMessage> _dynamicRoomMessages(
           ? strings.dynamicRoomSummonedSpeech(label)
           : strings.dynamicRoomSummonedWorkcard(label),
     );
-    if (!openWorkcard) return;
+    if (!openSummon) return;
   }
   if (posture != 'speech' && posture != 'workcard') return;
   final failed = metadata['ok'] == false;
@@ -171,7 +171,7 @@ Iterable<AgentConversationMessage> _dynamicRoomMessages(
   final permissionMode = metadata['permissionMode'] is String
       ? (metadata['permissionMode'] as String).trim()
       : '';
-  if (posture == 'speech') {
+  if (!pending && posture == 'speech') {
     yield AgentConversationMessage(
       id: event.id,
       stableIdentity: event.id,
