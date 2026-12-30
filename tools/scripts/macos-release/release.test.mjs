@@ -257,7 +257,7 @@ for (const [releaseTrack, branch] of [["nightly", "nightly"], ["stable", "releas
     const artifact = body.releases[0].artifacts[0];
     assert.equal(artifact.sha256, `sha256:${createHash("sha256").update(content).digest("hex")}`);
     assert.equal(artifact.size, content.length);
-    assert.equal(artifact.url, `https://github.com/LicoLand/Lico/releases/download/${args[1]}/${artifact.fileName}`);
+    assert.equal(artifact.url, `https://github.com/ValoriusAI/Lico/releases/download/${args[1]}/${artifact.fileName}`);
     assert.deepEqual(signatures.map((s) => s.keyId), Object.keys(publicKeys));
     for (const { keyId, signature } of signatures) {
       assert.ok(verify(null, Buffer.from(canonicalJson(body)), publicKeys[keyId], Buffer.from(signature, "base64")));

@@ -116,6 +116,15 @@ bool localProjectDirectoryExists(String path) {
   }
 }
 
+/// Standby must never block the composer on a potentially slow volume.
+Future<bool> conversationDirectoryExists(String path) async {
+  try {
+    return await io.Directory(path).exists();
+  } on Object {
+    return false;
+  }
+}
+
 bool _localDirectoryExists(String path) {
   try {
     return io.Directory(path).existsSync();

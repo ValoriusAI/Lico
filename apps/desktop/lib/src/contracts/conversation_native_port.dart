@@ -65,6 +65,7 @@ abstract interface class ClientConversationNativePort {
 abstract interface class AgentConversationNativePort {
   Future<Map<String, dynamic>> open(
     AgentConversationSessionScope session, {
+    bool standby = false,
     AgentDispatchBind bind = const AgentDispatchBind(),
   });
 

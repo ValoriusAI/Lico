@@ -153,7 +153,10 @@ final class _SearchIntents implements IntentSink<SearchIntent> {
           _controller.selectSection(ClientSection.agents);
         }
         unawaited(() async {
-          await _controller.selectConversationAgent(identity.first);
+          await _controller.selectConversationAgent(
+            identity.first,
+            prepareStandby: false,
+          );
           _controller.selectConversationSession(identity.last);
         }());
       case 'skill':

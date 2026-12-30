@@ -96,7 +96,10 @@ final class _ChromeIntents implements IntentSink<ChromeIntent> {
   Future<void> _openAgentConversation(String agentId, String sessionId) async {
     _controller.selectSection(ClientSection.agents);
     if (_controller.selectedConversationAgentId != agentId) {
-      await _controller.selectConversationAgent(agentId);
+      await _controller.selectConversationAgent(
+        agentId,
+        prepareStandby: sessionId.isEmpty,
+      );
     }
     if (sessionId.isNotEmpty) {
       _controller.selectConversationSession(sessionId);

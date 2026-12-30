@@ -1,7 +1,23 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:licoup/src/contracts/agent_dispatch_lane.dart';
 import 'package:licoup/src/contracts/client_memory_diagnostics.dart';
+
+/// Only explicit facts cross into the journal. Resume alone is not a cache hit.
+Iterable<ClientMemoryDiagnosticObservation> continuityDiagnostics(
+  AgentContinuityReceipt receipt,
+  ClientMemoryDiagnosticSurface surface,
+) sync* {
+  for (final event in [
+    if (receipt.rotated) ClientMemoryDiagnosticEvent.sessionRotated,
+    if (receipt.cacheHit) ClientMemoryDiagnosticEvent.cacheHit,
+    if (receipt.standbyHit) ClientMemoryDiagnosticEvent.standbyHit,
+    if (receipt.preCompacted) ClientMemoryDiagnosticEvent.preCompacted,
+  ]) {
+    yield ClientMemoryDiagnosticObservation(event: event, surface: surface);
+  }
+}
 
 const int clientMemoryDiagnosticRssStepBytes = 32 * 1024 * 1024;
 
@@ -36,14 +52,22 @@ final class ClientMemoryDiagnosticJournal {
 
   void observe(ClientMemoryDiagnosticObservation observation) {
     if (_disposed) return;
-    _latest = observation;
     switch (observation.event) {
+      case ClientMemoryDiagnosticEvent.standbyRequested:
+      case ClientMemoryDiagnosticEvent.sessionRotated:
+      case ClientMemoryDiagnosticEvent.cacheHit:
+      case ClientMemoryDiagnosticEvent.standbyHit:
+      case ClientMemoryDiagnosticEvent.preCompacted:
+        // Out-of-band diagnostics must not reopen sampling or reset the RSS step.
+        _write(observation, updateBaseline: false);
       case ClientMemoryDiagnosticEvent.conversationOpened:
       case ClientMemoryDiagnosticEvent.liveTurnOpened:
       case ClientMemoryDiagnosticEvent.liveTurnClosed:
       case ClientMemoryDiagnosticEvent.conversationClosed:
+        _latest = observation;
         _write(observation);
       case ClientMemoryDiagnosticEvent.sample:
+        _latest = observation;
         _writeIfRssStepped(observation);
     }
   }
@@ -65,9 +89,13 @@ final class ClientMemoryDiagnosticJournal {
     }
   }
 
-  void _write(ClientMemoryDiagnosticObservation observation, {int? rss}) {
+  void _write(
+    ClientMemoryDiagnosticObservation observation, {
+    int? rss,
+    bool updateBaseline = true,
+  }) {
     rss ??= _rssBytes();
-    _lastWrittenRssBytes = rss;
+    if (updateBaseline) _lastWrittenRssBytes = rss;
     unawaited(
       _sink
           .record(

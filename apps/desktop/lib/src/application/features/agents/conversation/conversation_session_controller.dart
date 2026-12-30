@@ -11,6 +11,8 @@ import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/agent_dispatch_lane.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
+import 'package:licoup/src/contracts/client_memory_diagnostics.dart';
+import 'package:licoup/src/platform/native_client/native_rpc_priority.dart';
 
 const int _conversationMessagePageSize = 20;
 
@@ -372,7 +374,12 @@ mixin AgentConversationSessionController
     // an exact-session read on the requested message page instead of falling
     // back to the browse preview.
     final resolvedSessionId =
-        _resolveNativeSessionIdForRead(agentId, sessionId) ?? sessionId;
+        _resolveNativeSessionIdForRead(
+          agentId,
+          sessionId,
+          earlier: messageBefore.isNotEmpty,
+        ) ??
+        sessionId;
     final effectiveMessageLimit = resolvedSessionId.isEmpty
         ? messageLimit
         : messageLimit ?? _conversationMessagePageSize;
@@ -878,6 +885,7 @@ mixin AgentConversationSessionController
     final selected = selectedConversationSession;
     final nativeSessionId = selected?.nativeSessionId.trim() ?? '';
     if (agentId.isEmpty || selected == null || nativeSessionId.isEmpty) return;
+    if (!earlier && selected.earlierNativeSessionId.isNotEmpty) return;
     if (earlier && !selected.messagePage.hasEarlier) return;
     final key = selectedConversationMessagePageKey;
     if (!conversationMessagePageLoadingKeys.add(key)) return;
@@ -891,7 +899,9 @@ mixin AgentConversationSessionController
       final AgentConversationSession incoming;
       final page = await readConversationSessionPage(
         agentId,
-        sessionId: nativeSessionId,
+        sessionId: earlier && selected.earlierNativeSessionId.isNotEmpty
+            ? selected.id
+            : nativeSessionId,
         offset: 0,
         pageSize: 1,
         messageBefore: messageBefore,
@@ -922,6 +932,15 @@ mixin AgentConversationSessionController
           selectedConversationSession?.nativeSessionId.trim() !=
               nativeSessionId) {
         return;
+      }
+      if (merged.earlierNativeSessionId.isNotEmpty) {
+        committedConversationTurnsByAgent = {
+          ...committedConversationTurnsByAgent,
+          agentId: insertConversationSessionByUpdatedAt(
+            committedConversationTurnsByAgent[agentId] ?? const [],
+            merged,
+          ),
+        };
       }
       _replaceConversationSession(agentId, merged);
       lastError = '';
@@ -1094,6 +1113,7 @@ mixin AgentConversationSessionController
       ...newConversationWorkingDirectories,
       agent.target: normalized,
     };
+    warmNewConversationStandby();
     lastError = '';
     agentWorkspaceSetLocalizedStatusMessage(
       '已更新工作目录。',
@@ -1182,6 +1202,71 @@ mixin AgentConversationSessionController
     return changed;
   }
 
+  final _standbyClock = Stopwatch()..start();
+  final _standbyRequests = <(String, String), Duration>{};
+
+  void warmNewConversationStandby() {
+    unawaited(
+      runWithRpcPriorityToken(
+        RpcPriorityToken(background: true),
+        _warmNewConversationStandby,
+      ),
+    );
+  }
+
+  Future<void> _warmNewConversationStandby() async {
+    final agent = selectedConversationAgent;
+    if (agent == null ||
+        agentWorkspaceDisposed ||
+        agentWorkspaceMobileRuntime ||
+        groupNativeSessions.conversationId.isNotEmpty ||
+        !preparingNewConversation ||
+        selectedConversationSessionId.isNotEmpty ||
+        agent.location != 'local' ||
+        agent.hasValidVirtualMachineConnection ||
+        agent.runtimeConnection.isNotEmpty ||
+        (agent.target != 'claude-code' && agent.target != 'codex')) {
+      return;
+    }
+    final draft = newConversationWorkingDirectories[agent.target]?.trim() ?? '';
+    var directory = '';
+    if (isBoundableConversationWorkingDirectory(
+      draft,
+      dataHome: agentWorkspaceDataRoot,
+    )) {
+      if (await conversationDirectoryExists(draft)) directory = draft;
+      if (agentWorkspaceDisposed ||
+          !identical(agent, selectedConversationAgent) ||
+          !preparingNewConversation ||
+          selectedConversationSessionId.isNotEmpty ||
+          groupNativeSessions.conversationId.isNotEmpty ||
+          newConversationWorkingDirectories[agent.target]?.trim() != draft) {
+        return;
+      }
+    }
+    final now = _standbyClock.elapsed;
+    _standbyRequests.removeWhere(
+      (_, sent) => now - sent >= const Duration(seconds: 60),
+    );
+    final key = (agent.target, directory);
+    if (_standbyRequests.containsKey(key)) return;
+    _standbyRequests[key] = now;
+    observeClientMemory(
+      const ClientMemoryDiagnosticObservation(
+        event: ClientMemoryDiagnosticEvent.standbyRequested,
+        surface: ClientMemoryDiagnosticSurface.workspace,
+      ),
+    );
+    try {
+      await conversationGateway.warmStandby(
+        agentId: agent.target,
+        workingDirectory: directory,
+      );
+    } on Object {
+      // Standby is optional. The first send owns runtime error reporting.
+    }
+  }
+
   void startNewConversationSession() {
     final agent = selectedConversationAgent;
     if (agent == null) {
@@ -1191,6 +1276,7 @@ mixin AgentConversationSessionController
     conversationPrimeNewConversationDraft();
     selectedConversationSessionId = '';
     beginNewConversationDraft(agent.target);
+    warmNewConversationStandby();
     lastError = '';
     agentWorkspaceSetLocalizedStatusMessage(
       '已准备 ${agent.label} 新对话，发送首条消息后创建。',
@@ -1239,7 +1325,10 @@ mixin AgentConversationSessionController
     }
   }
 
-  Future<void> selectConversationAgent(String agentId) async {
+  Future<void> selectConversationAgent(
+    String agentId, {
+    bool prepareStandby = true,
+  }) async {
     final normalizedAgentId = agentId.trim();
     if (normalizedAgentId.isEmpty) {
       return;
@@ -1289,6 +1378,7 @@ mixin AgentConversationSessionController
         }
         conversationPrimeNewConversationDraft();
       }
+      if (prepareStandby) warmNewConversationStandby();
       acknowledgeConversationTabWorkFinished(normalizedAgentId);
       conversationAttentionContextChanged();
       agentWorkspaceNotifyStateChanged();
@@ -1317,6 +1407,7 @@ mixin AgentConversationSessionController
     conversationPrimeNewConversationDraft();
     selectedConversationSessionId = '';
     beginNewConversationDraft(normalizedAgentId);
+    if (prepareStandby) warmNewConversationStandby();
     agentWorkspaceRecordCurrentAgentView();
     agentWorkspaceNotifyConversationStructureChanged();
     agentWorkspaceNotifyStateChanged();
@@ -1331,6 +1422,9 @@ mixin AgentConversationSessionController
       return;
     }
     await loadConversationSessions(normalizedAgentId);
+    if (prepareStandby && selectedConversationAgentId == normalizedAgentId) {
+      warmNewConversationStandby();
+    }
     agentWorkspaceRecordCurrentAgentView();
   }
 
@@ -1581,13 +1675,20 @@ mixin AgentConversationSessionController
   /// reader matches, when the local catalog knows the mapping. Returns null
   /// when [sessionId] is empty or the session has no native identity, so the
   /// caller keeps using the display id (catalog browse path).
-  String? _resolveNativeSessionIdForRead(String agentId, String sessionId) {
+  String? _resolveNativeSessionIdForRead(
+    String agentId,
+    String sessionId, {
+    required bool earlier,
+  }) {
     if (sessionId.isEmpty) {
       return null;
     }
     final sessions = conversationSessionCatalogFor(agentId);
     for (final session in sessions) {
       if (session.id == sessionId) {
+        if (earlier && session.earlierNativeSessionId.isNotEmpty) {
+          return session.earlierNativeSessionId;
+        }
         final nativeId = session.nativeSessionId.trim();
         return nativeId.isNotEmpty ? nativeId : null;
       }

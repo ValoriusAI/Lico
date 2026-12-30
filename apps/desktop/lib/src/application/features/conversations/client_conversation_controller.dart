@@ -2269,9 +2269,68 @@ final class ClientConversationController extends ApplicationStateOwner {
     _conversationCache.remove(id);
     _conversationCache[id] = next;
     _evictExcessConversationCache();
+    if (window != null && _memoryJournal != null) {
+      _observeSettlements(window, next);
+    }
     if (_selectedConversationId != id) return;
     _selectedTaskViews = stagedTaskViews;
     _applySelectedSnapshot(conversation, events);
+  }
+
+  // Compare only newly finalized replies, never an initial history page,
+  // a page-back, or a rebuild. Native returns the latest receipt per member.
+  void _observeSettlements(
+    _CachedClientConversation before,
+    _CachedClientConversation after,
+  ) {
+    final last = before.events.lastOrNull?.sequence ?? 0;
+    final pending = {
+      for (final event in before.events)
+        if (!event.finalized) event.id,
+    };
+    final members = {
+      for (final member in after.conversation.activeAgentMemberships) member.id,
+    };
+    final settled = <String, int>{};
+    for (final event in after.events.reversed) {
+      if (event.sequence <= last && pending.isEmpty) break;
+      if (event.sequence <= last && !pending.remove(event.id)) continue;
+      if (event.finalized &&
+          event.kind == ConversationEventKind.message &&
+          members.contains(event.authorMembershipId)) {
+        settled.putIfAbsent(
+          event.authorMembershipId,
+          () => event.createdAtUnixMs,
+        );
+      }
+    }
+    if (settled.isEmpty) return;
+    unawaited(
+      runWithRpcPriorityToken(
+        RpcPriorityToken(background: true),
+        () => _readContinuityDiagnostics(after.conversation.id, settled),
+      ),
+    );
+  }
+
+  Future<void> _readContinuityDiagnostics(
+    String id,
+    Map<String, int> settled,
+  ) async {
+    try {
+      final receipts = await _service.continuityReceipts(id, settled);
+      if (_disposed) return;
+      for (final receipt in receipts.values) {
+        for (final observation in continuityDiagnostics(
+          receipt,
+          ClientMemoryDiagnosticSurface.canonical,
+        )) {
+          _memoryJournal?.observe(observation);
+        }
+      }
+    } on Object {
+      // Diagnostics are optional and never change the conversation or its status.
+    }
   }
 
   Future<List<ClientConversationEvent>> _recoverAnchoredCardEvents(

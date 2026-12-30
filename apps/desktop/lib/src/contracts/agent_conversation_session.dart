@@ -19,6 +19,7 @@ class AgentConversationSession {
     this.semantic,
     this.adapterId = '',
     this.nativeSessionId = '',
+    this.earlierNativeSessionId = '',
     this.parentSessionId = '',
     this.lineageRootId = '',
     this.sourceKind = '',
@@ -50,6 +51,10 @@ class AgentConversationSession {
   final String updatedAt;
   final String adapterId;
   final String nativeSessionId;
+
+  /// Local projection only. The earlier-page cursor belongs to this original
+  /// transcript, while new turns use [nativeSessionId].
+  final String earlierNativeSessionId;
   final String parentSessionId;
   final String lineageRootId;
   final String sourceKind;
@@ -124,6 +129,7 @@ class AgentConversationSession {
       semantic: semantic,
       adapterId: adapterId,
       nativeSessionId: nativeSessionId,
+      earlierNativeSessionId: earlierNativeSessionId,
       parentSessionId: parentSessionId,
       lineageRootId: lineageRootId,
       sourceKind: sourceKind,
@@ -160,6 +166,7 @@ class AgentConversationSession {
       semantic: semantic,
       adapterId: adapterId,
       nativeSessionId: nativeSessionId,
+      earlierNativeSessionId: earlierNativeSessionId,
       parentSessionId: parentSessionId,
       lineageRootId: lineageRootId,
       sourceKind: sourceKind,
@@ -189,7 +196,13 @@ class AgentConversationSession {
     AgentConversationSession incoming, {
     bool allowMessageRevisions = false,
   }) {
-    final expectedNative = nativeSessionId.trim();
+    final originalPage =
+        earlierNativeSessionId.isNotEmpty &&
+        incoming.nativeSessionId == earlierNativeSessionId &&
+        incoming.messagePage.endExclusive == messagePage.start;
+    final expectedNative = originalPage
+        ? earlierNativeSessionId
+        : nativeSessionId.trim();
     final incomingNative = incoming.nativeSessionId.trim();
     if (agentId.trim() != incoming.agentId.trim() ||
         expectedNative.isEmpty ||
@@ -275,7 +288,7 @@ class AgentConversationSession {
       nextBefore: start > 0 && merged.isNotEmpty ? merged.first.id : '',
     );
     return _copyFrom(
-      incoming,
+      originalPage ? this : incoming,
       messages: List<AgentConversationMessage>.unmodifiable(merged),
       messagePage: page,
       sourceMessageCount: page.total,
@@ -322,6 +335,7 @@ class AgentConversationSession {
       semantic: metadata.semantic ?? semantic,
       adapterId: metadata.adapterId,
       nativeSessionId: metadata.nativeSessionId,
+      earlierNativeSessionId: metadata.earlierNativeSessionId,
       parentSessionId: metadata.parentSessionId,
       lineageRootId: metadata.lineageRootId,
       sourceKind: metadata.sourceKind,

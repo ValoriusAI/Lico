@@ -110,14 +110,14 @@ void main() {
         agentService: runner,
         force: true,
         source: 'github',
-        repo: 'LicoLand/Lico',
+        repo: 'ValoriusAI/Lico',
         stagingRoot: '/data/client-update-staging',
         stateRoot: '/data/client-update-state',
       );
       await service.download(
         agentService: runner,
         source: 'github',
-        repo: 'LicoLand/Lico',
+        repo: 'ValoriusAI/Lico',
         stagingRoot: '/data/client-update-staging',
         stateRoot: '/data/client-update-state',
       );
@@ -125,7 +125,7 @@ void main() {
         agentService: runner,
         execute: true,
         source: 'github',
-        repo: 'LicoLand/Lico',
+        repo: 'ValoriusAI/Lico',
         stagingRoot: '/data/client-update-staging',
         stateRoot: '/data/client-update-state',
         dataRoot: '/data/lico',
@@ -133,7 +133,7 @@ void main() {
       expect(runner.calls, hasLength(3));
       for (final args in runner.calls) {
         expect(args, containsAll(['--source', 'github']));
-        expect(args, containsAll(['--repo', 'LicoLand/Lico']));
+        expect(args, containsAll(['--repo', 'ValoriusAI/Lico']));
         expect(
           args,
           containsAll(['--staging-root', '/data/client-update-staging']),

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:licoup/src/application/features/conversations/client_memory_diagnostic_journal.dart';
+import 'package:licoup/src/contracts/client_memory_diagnostics.dart';
+
 import 'package:licoup/src/application/features/agents/conversation/conversation_live_projection_controller.dart';
 import 'package:licoup/src/application/features/agents/conversation/conversation_runtime_result_policy.dart';
 import 'package:licoup/src/application/features/agents/conversation/conversation_session_controller.dart';

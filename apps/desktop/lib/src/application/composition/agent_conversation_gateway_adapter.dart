@@ -135,6 +135,13 @@ final class AgentConversationGatewayAdapter
           bind: bind,
         );
   @override
+  Future<void> warmStandby({
+    required String agentId,
+    required String workingDirectory,
+  }) =>
+      service.warmStandby(agentId: agentId, workingDirectory: workingDirectory);
+
+  @override
   Future<AgentDispatchSession> openOrResume({
     required String agentId,
     String sessionId = '',

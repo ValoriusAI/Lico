@@ -78,6 +78,7 @@ extension _ConversationTurnDispatch on AgentConversationMessageController {
         final streamedTextByParticipant = <String, String>{};
         Map<String, dynamic>? terminalResult;
         var conflictingTerminal = false;
+        var continuity = const AgentContinuityReceipt();
         await for (final event in conversationGateway.sendStreaming(
           agentId: agent.target,
           text: messageText,
@@ -113,6 +114,7 @@ extension _ConversationTurnDispatch on AgentConversationMessageController {
             conflictingTerminal |=
                 terminalResult != null || event.kind == 'dispatch.turn.failed';
             terminalResult = Map<String, dynamic>.from(event.payload);
+            continuity = event.continuity;
           }
           if (agentWorkspaceDisposed) continue;
           _capturePersistentTurn(event);
@@ -243,11 +245,20 @@ extension _ConversationTurnDispatch on AgentConversationMessageController {
                     '')
                 .toString()
                 .trim();
+        final rotated =
+            direct &&
+            !conflictingTerminal &&
+            continuity.rotated &&
+            sessionId.isNotEmpty &&
+            returnedSessionId != sessionId &&
+            selectedSession != null;
         if (agentWorkspaceDisposed) {
           return !conflictingTerminal &&
               result['ok'] == true &&
               returnedSessionId.isNotEmpty &&
-              (sessionId.isEmpty || returnedSessionId == sessionId) &&
+              (sessionId.isEmpty ||
+                  returnedSessionId == sessionId ||
+                  rotated) &&
               ConversationRuntimeResultPolicy.effectiveSettingsMatch(
                 result,
                 requestedModel: queuedTurn.model,
@@ -276,7 +287,9 @@ extension _ConversationTurnDispatch on AgentConversationMessageController {
             statusCaption = 'Agent chat';
             break;
           }
-          if (sessionId.isNotEmpty && returnedSessionId != sessionId) {
+          if (sessionId.isNotEmpty &&
+              returnedSessionId != sessionId &&
+              !rotated) {
             if (conversationComposerScopeKey == queuedTurn.scopeKey) {
               setSelectedConversationSessionId(
                 agent.target,
@@ -349,6 +362,12 @@ extension _ConversationTurnDispatch on AgentConversationMessageController {
           statusCaption = 'Agent chat';
           break;
         }
+        for (final observation in continuityDiagnostics(
+          continuity,
+          ClientMemoryDiagnosticSurface.workspace,
+        )) {
+          observeClientMemory(observation);
+        }
         engagePrompt(returnedSessionId);
         onAccepted?.call();
         if (agentWorkspaceDisposed) return true;
@@ -369,6 +388,7 @@ extension _ConversationTurnDispatch on AgentConversationMessageController {
           nativeSessionId: returnedSessionId,
           messages: conversationStateHolder.messagesFor(queuedTurn.scopeKey),
           mergeWithSelectedSession: sessionId.isNotEmpty,
+          rotated: rotated,
           workingDirectory: workingDirectory,
           sourcePath: selectedSession?.sourcePath.trim() ?? '',
         );
@@ -601,7 +621,24 @@ extension _ConversationTurnDispatch on AgentConversationMessageController {
         agentWorkspaceNotifyStateChanged();
         return;
       }
-      await _sendConversationTurn(next);
+      // Follow-ups queued before settlement still belong to the same
+      // composer, even if the host retired its original native transcript.
+      final current = committedConversationTurnsByAgent[next.agent.target]
+          ?.where(
+            (row) =>
+                row.id == next.session?.id &&
+                row.nativeSessionId != next.nativeSessionId &&
+                row.earlierNativeSessionId.isNotEmpty,
+          )
+          .firstOrNull;
+      await _sendConversationTurn(
+        current == null || next.groupId.isNotEmpty
+            ? next
+            : next.bindActiveSession(
+                current.nativeSessionId,
+                rotation: current,
+              ),
+      );
     });
   }
 }

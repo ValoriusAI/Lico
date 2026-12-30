@@ -179,7 +179,7 @@ void main() {
         availableVersion: '1.1.0',
         updateAvailable: true,
         githubReleaseUrl:
-            'https://github.com/LicoLand/Lico/releases/tag/v1.1.0',
+            'https://github.com/ValoriusAI/Lico/releases/tag/v1.1.0',
       ),
     );
     await _pumpCard(tester, fixture);
