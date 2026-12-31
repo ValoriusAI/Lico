@@ -6,6 +6,35 @@ import 'package:licoup/src/platform/native_client/native_one_shot_command_execut
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test(
+    'native migration warning takes precedence over successful state read',
+    () async {
+      final executor = NativeOneShotCommandExecutor(
+        processContext: _FakeProcessContext(),
+        runCliExecutable: (executable, arguments, environment) async {
+          expect(
+            arguments,
+            containsAllInOrder([
+              'system',
+              'state',
+              'get',
+              '--collection',
+              'settings',
+              '--json',
+            ]),
+          );
+          return ProcessResult(
+            0,
+            0,
+            '{"ok":true}',
+            'Lico warning: legacy data home migration isolated: private diagnostic',
+          );
+        },
+      );
+      expect(await executor.prepareLegacyHome(), isFalse);
+    },
+  );
+
   test('one-shot process does not inherit the ambient home', () async {
     expect(Platform.environment.containsKey('HOME'), isTrue);
     final home = await Directory.systemTemp.createTemp('native-launch-');

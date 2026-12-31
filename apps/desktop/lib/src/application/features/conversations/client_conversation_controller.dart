@@ -23,6 +23,7 @@ final class ClientConversationController extends ApplicationStateOwner {
   ClientConversationController({
     required ClientConversationNativePort native,
     ClientConversationService? service,
+    void Function(Map<String, dynamic>)? onStartupStatus,
     void Function(String conversationId)? onSelectionChanged,
     void Function(ClientConversation conversation)? onSnapshotApplied,
     void Function(String conversationId, int count)? onUserPost,
@@ -31,7 +32,12 @@ final class ClientConversationController extends ApplicationStateOwner {
     Duration? pendingNoticePollInterval,
     Duration? activityEchoInterval,
     Stream<Map<String, dynamic>>? Function()? observeStoreChanges,
-  }) : _service = service ?? ClientConversationService(native: native),
+  }) : _service =
+           service ??
+           ClientConversationService(
+             native: native,
+             onStartupStatus: onStartupStatus,
+           ),
        _onSelectionChanged = onSelectionChanged,
        _onSnapshotApplied = onSnapshotApplied,
        _onUserPost = onUserPost,

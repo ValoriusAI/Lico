@@ -1251,6 +1251,26 @@ extension LicoStringsLabels on LicoStrings {
             '"problems" lists anything that could not be used.\n'
             'What I would like: ';
   String get portableData => isChinese ? 'Lico 数据目录' : 'Lico Data Directory';
+  String get uninstallTitle => localized(
+    'uninstallTitle',
+    isChinese ? '卸载与残留清理…' : 'Uninstall & Residue Cleanup…',
+  );
+  String get uninstallLegacy => localized(
+    'uninstallLegacy',
+    isChinese ? '仅清理旧版 LicoUp 残留' : 'Clean Legacy LicoUp Residue Only',
+  );
+  String get uninstallAction =>
+      localized('uninstallAction', isChinese ? '卸载 Lico' : 'Uninstall Lico');
+  String get uninstallComplete => localized(
+    'uninstallComplete',
+    isChinese ? '卸载操作已完成。请退出 Lico。' : 'Uninstall finished. Please quit Lico.',
+  );
+  String get uninstallBusy => localized(
+    'uninstallBusy',
+    isChinese ? '正在卸载 Lico…' : 'Uninstalling Lico…',
+  );
+  String get quitLico =>
+      localized('quitLico', isChinese ? '退出 Lico' : 'Quit Lico');
   String dataHomeSource(String source) => switch (source) {
     'launchArgument' => isChinese ? '由 --data-home 指定' : 'Set by --data-home',
     'explicitEnvironment' =>
@@ -1349,6 +1369,10 @@ extension LicoStringsLabels on LicoStrings {
     String operation,
     String code,
   ) => switch (code) {
+    'uninstall_failed' =>
+      isChinese
+          ? '卸载未完成。请重新检查剩余项目。'
+          : 'Uninstall did not finish. Review the remaining items.',
     'data_home_destination_exists' ||
     'data_home_destination_nested' ||
     'data_home_destination_invalid' ||

@@ -1,3 +1,6 @@
+import 'package:licoup/app.dart';
+import 'package:licoup/src/composition/client_app_composition.dart';
+import 'package:licoup/src/composition/client_hydration.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 
 import 'package:flutter/material.dart';
@@ -26,6 +29,78 @@ import '../support/agent_conversation_workspace_fixture.dart';
 import '../support/fake_conversation_transport.dart';
 
 void main() {
+  for (final warning in ['migration_degraded', 'cold_start']) {
+    testWidgets(
+      '$warning allows sending and starting a new chat',
+      (tester) async {
+        tester.view.physicalSize = const Size(1180, 820);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final service = _GroupNavigationAgentService()
+          ..acceptPosts = true
+          ..warning = warning;
+        final controller = _GroupNavigationController(
+          agentService: service,
+          conversationNativePort: service,
+          llmGatewayMonitorInterval: Duration.zero,
+        )..scannedTargets = [_groupTarget];
+        final composition = ClientAppComposition(controller: controller);
+        final panel = controller.clientConversationController;
+        await tester.pumpWidget(
+          LicoApp(
+            compositionFactory: () => composition,
+            overrides: [
+              hydrationPortsProvider.overrideWithValue(
+                ClientHydrationPorts(
+                  lifecycle: (admit) async => admit(),
+                  conversations: () async {
+                    await panel.initialize();
+                    await panel.selectConversation('conversation:local');
+                  },
+                  catalog: () async {},
+                  gateway: () async {},
+                ),
+              ),
+            ],
+          ),
+        );
+
+        await tester.pumpAndSettle();
+        final banner = find.byKey(const Key('startup-advisory'));
+        expect(banner, findsOneWidget);
+        expect(find.byKey(const Key('hydration-retry')), findsNothing);
+        final input = find.byKey(
+          const Key('agent-conversation-composer-input'),
+        );
+        await tester.enterText(input, 'Still available');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const Key('agent-conversation-composer-send')),
+        );
+        await tester.pumpAndSettle();
+        expect(service.posts, 1);
+        await tester.tap(
+          find.byKey(const Key('messaging-create-conversation')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('New Chat'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('quick-switcher-agent:codex')));
+        await tester.pumpAndSettle();
+        expect(controller.selectedNewConversationDraftToken, isNotEmpty);
+        expect(banner, findsOneWidget);
+        await tester.tap(
+          find.descendant(of: banner, matching: find.byType(IconButton)),
+        );
+        await tester.pump();
+        expect(banner, findsNothing);
+        await tester.runAsync(composition.dispose);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+  }
+
   for (final hasTarget in [false, true]) {
     testWidgets(
       'New Chat preserves the group until an Agent is chosen (targets: $hasTarget)',
@@ -620,6 +695,7 @@ final class _GroupNavigationController extends ClientController {
 
 final class _GroupNavigationAgentService extends AgentService
     implements ClientConversationNativePort {
+  String? warning;
   int posts = 0;
   bool acceptPosts = false;
   _GroupNavigationAgentService()
@@ -643,6 +719,7 @@ final class _GroupNavigationAgentService extends AgentService
     if (request['action'] == 'conversation.message.post') posts++;
     return {
       'ok': true,
+      if (request['action'] == 'conversation.list') 'warningCode': warning,
       'result': switch (request['action']) {
         'conversation.message.post' when acceptPosts => {
           'event': {'id': 'event:posted'},

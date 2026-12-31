@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'dart:ui' show ViewFocusEvent, ViewFocusState;
+import 'dart:ui' show AppExitType, ViewFocusEvent, ViewFocusState;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:licoup/src/frontend/appearance/loading_effect_catalog.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_effect.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'src/composition/client_app_composition.dart';
 import 'src/composition/client_hydration_banner.dart';
+import 'src/presentation/settings/settings_providers.dart';
 import 'src/contracts/presentation/semantic_destination.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'src/presentation/settings/settings_effect.dart';
@@ -127,6 +129,29 @@ class _LicoAppState extends State<LicoApp> with WidgetsBindingObserver {
           WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed,
     );
     return composition;
+  }
+
+  Future<void> _uninstall(Future<void> Function() apply) async {
+    if (!mounted || _dataHomeRelocating) return;
+    setState(() {
+      _dataHomeRelocating = true;
+      _dataHomeOperation = 'uninstall';
+      _dataHomePhase = 'stopping-writers';
+    });
+    await _settingsEffects?.cancel();
+    try {
+      await _composition.dispose();
+      await apply();
+      // Rebuilding a composition here would recreate the removed stores.
+      if (mounted) setState(() => _dataHomePhase = 'complete');
+    } on Object {
+      if (!mounted) return;
+      _replaceComposition();
+      setState(() {
+        _dataHomeRelocating = false;
+        _dataHomeFailure = 'uninstall_failed';
+      });
+    }
   }
 
   Future<void> _relocateDataHome(String destinationParent) async {
@@ -359,7 +384,12 @@ class _LicoAppState extends State<LicoApp> with WidgetsBindingObserver {
     // sources into the previous composition's runtime.
     final scoped = ProviderScope(
       key: ObjectKey(_composition),
-      overrides: _composition.presentationOverrides,
+      overrides: [
+        ..._composition.presentationOverrides,
+        previewUninstallProvider.overrideWithValue(
+          () => _composition.previewUninstall(_uninstall),
+        ),
+      ],
       child: widget.overrides.isEmpty
           ? app
           : ProviderScope(overrides: widget.overrides, child: app),
@@ -398,6 +428,30 @@ final class _DataHomeRelocationProgress extends StatelessWidget {
       builder: (context) {
         final strings = LicoStrings.of(context);
         final label = strings.dataHomeMovePhase(phase);
+        if (operation == 'uninstall') {
+          final done = phase == 'complete';
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!done) const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(
+                    done ? strings.uninstallComplete : strings.uninstallBusy,
+                  ),
+                  if (done)
+                    TextButton(
+                      onPressed: () => ServicesBinding.instance.exitApplication(
+                        AppExitType.required,
+                      ),
+                      child: Text(strings.quitLico),
+                    ),
+                ],
+              ),
+            ),
+          );
+        }
         return Scaffold(
           body: Center(
             child: ConstrainedBox(

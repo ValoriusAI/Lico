@@ -305,6 +305,7 @@ class ClientController extends AgentConversationController
       sink: memoryDiagnosticSink ?? _memoryDiagnosticLog,
     );
     clientConversationController = ClientConversationController(
+      onStartupStatus: lifecycleController.observeStartupStatus,
       native:
           conversationNativePort ?? this.agentService.conversationNativePort,
       onSelectionChanged: (conversationId) {

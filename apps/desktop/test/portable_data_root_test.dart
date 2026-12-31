@@ -565,6 +565,45 @@ void main() {
     );
   });
 
+  for (final damaged in ['locator', 'history', 'native failure']) {
+    test(
+      'desktop isolates legacy $damaged before admitting the new store',
+      () async {
+        final home = await Directory.systemTemp.createTemp('lico-upgrade-');
+        addTearDown(() => home.delete(recursive: true));
+        final legacy = Directory(p.join(home.path, '.lico-up'));
+        await legacy.create();
+        final file = File(
+          damaged == 'locator'
+              ? p.join(_locatorDirectory(home.path).path, 'data-home')
+              : p.join(
+                  legacy.path,
+                  damaged == 'history'
+                      ? 'stores/telostate/telostate.sqlite3'
+                      : 'marker',
+                ),
+        );
+        await file.create(recursive: true);
+        await file.writeAsString('invalid');
+        var attempts = 0;
+        final root = PortableDataRoot(
+          environmentOverride: {'HOME': home.path},
+          prepareLegacyHome: () async {
+            attempts++;
+            return false;
+          },
+        );
+        expect(
+          (await root.dataHomeSelection()).source,
+          DataHomeSelectionSource.migrationRecovery,
+        );
+        expect((await root.dataDirectory()).path, p.join(home.path, '.lico'));
+        expect(await file.readAsString(), 'invalid');
+        expect(attempts, damaged == 'native failure' ? 1 : 0);
+      },
+    );
+  }
+
   group('one-time legacy ~/.lico-up -> ~/.lico migration', () {
     test(
       'migrates legacy ~/.lico-up directory atomically on default startup',
@@ -696,6 +735,26 @@ void main() {
         );
         expect(await legacy.exists(), isTrue);
         expect(await Directory(p.join(home.path, '.lico')).exists(), isFalse);
+        final startup = PortableDataRoot(
+          environmentOverride: {'HOME': home.path},
+          prepareLegacyHome: () async =>
+              fail('locked store must stay isolated'),
+        );
+        final selections = await Future.wait([
+          startup.dataHomeSelection(),
+          startup.dataHomeSelection(),
+        ]);
+        expect(selections.first, same(selections.last));
+        expect(
+          selections.first.source,
+          DataHomeSelectionSource.migrationRecovery,
+        );
+        expect(selections.first.managed, isTrue);
+        expect(
+          (await startup.dataDirectory()).path,
+          p.join(home.path, '.lico'),
+        );
+        expect(await lockFile.exists(), isTrue);
       },
       skip: Platform.isWindows,
     );

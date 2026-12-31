@@ -27,6 +27,7 @@ enum DataHomeSelectionSource {
   legacyEnvironment,
   saved,
   defaultHome,
+  migrationRecovery,
   mobileSandbox,
   testOverride,
 }
@@ -41,6 +42,7 @@ final class DataHomeSelection {
     DataHomeSelectionSource.launchArgument ||
     DataHomeSelectionSource.explicitEnvironment ||
     DataHomeSelectionSource.legacyEnvironment ||
+    DataHomeSelectionSource.migrationRecovery ||
     DataHomeSelectionSource.testOverride => true,
     _ => false,
   };
@@ -82,6 +84,7 @@ class PortableDataRoot {
     List<String> launchArguments = const [],
     Directory? dataDirectoryOverride,
     this.requireInstance,
+    this.prepareLegacyHome,
     Map<String, String>? environmentOverride,
     bool? mobileRuntimeOverride,
     Future<Directory> Function()? applicationSupportDirectoryResolver,
@@ -97,6 +100,8 @@ class PortableDataRoot {
            workspaceManifestStore ?? ClientWorkspaceManifestStore();
 
   final Future<void> Function()? requireInstance;
+  final Future<bool> Function()? prepareLegacyHome;
+  Future<DataHomeSelection>? _selecting;
   final String? _launchHome;
   final Directory? _dataDirectoryOverride;
   final Map<String, String>? _environmentOverride;
@@ -151,8 +156,14 @@ class PortableDataRoot {
     return File(p.join(primaryLocator.parent.path, 'client.instance.lock'));
   }
 
-  Future<DataHomeSelection> dataHomeSelection() async =>
-      _cachedSelection ??= await _resolveDataHomeSelection();
+  /// Inspection must not trigger a first-time migration or create a root.
+  DataHomeSelection? get resolvedSelection => _cachedSelection;
+
+  Future<DataHomeSelection> dataHomeSelection() async {
+    // Concurrent state readers must share one migration attempt and one root.
+    return _cachedSelection ??= await (_selecting ??=
+        _resolveDataHomeSelection().whenComplete(() => _selecting = null));
+  }
 
   static String? _parseLaunchHome(List<String> arguments) {
     String? home;
@@ -243,20 +254,81 @@ class PortableDataRoot {
             : DataHomeSelectionSource.legacyEnvironment,
       );
     }
-    await _migrateLegacyLocatorIfNeeded();
-    final saved = await _readSavedDataHome();
-    if (saved != null) {
-      return DataHomeSelection(
-        path: p.normalize(p.absolute(saved)),
-        source: DataHomeSelectionSource.saved,
-      );
-    }
-    await _migrateLegacyDataDirectoryIfNeeded();
+    final prepare = prepareLegacyHome;
+    if (prepare == null) await _migrateLegacyLocatorIfNeeded();
     final directory = await _systemDataDirectory();
+    var saved = await _readSavedDataHome();
+    var recovered = false;
+    if (saved == null) {
+      if (prepare == null) {
+        await _migrateLegacyDataDirectoryIfNeeded();
+      } else {
+        recovered = !await _prepareDesktopHome(directory, prepare);
+        saved = await _readSavedDataHome();
+      }
+    }
     return DataHomeSelection(
-      path: p.normalize(p.absolute(directory.path)),
-      source: DataHomeSelectionSource.defaultHome,
+      path: p.normalize(p.absolute(saved ?? directory.path)),
+      // Pin the new root for all CLI launches so the host cannot independently
+      // retry the same failed migration or open a different store.
+      source: recovered
+          ? DataHomeSelectionSource.migrationRecovery
+          : saved == null
+          ? DataHomeSelectionSource.defaultHome
+          : DataHomeSelectionSource.saved,
     );
+  }
+
+  // The bundled CLI owns migration and SQLite integrity checks. Never rename
+  // a legacy store underneath it. Only pay for a native launch on upgrade.
+  Future<bool> _prepareDesktopHome(
+    Directory current,
+    Future<bool> Function() prepare,
+  ) async {
+    final legacy = Directory(
+      p.join(current.parent.path, legacyHomeStateDirectoryName),
+    );
+    final locator = _dataHomeLocatorFileFor(
+      macWindowsDir: 'LicoUp',
+      xdgDir: 'licoup',
+    );
+    try {
+      final saved = await _readLocator(locator);
+      if (saved == null && (await current.exists() || !await legacy.exists())) {
+        return true;
+      }
+      await _assertDirectoryNotLocked(locator.parent);
+      await _assertDirectoryNotLocked(legacy);
+      final source = saved == null ? legacy : Directory(saved);
+      if (!await source.exists()) return false;
+      // Earlier helpers rename even an invalid database. Recognize a
+      // truncated or non-SQLite source before handing them the directory.
+      final database = File(
+        p.join(source.path, 'stores', 'telostate', 'telostate.sqlite3'),
+      );
+      final type = await FileSystemEntity.type(
+        database.path,
+        followLinks: false,
+      );
+      if (type != FileSystemEntityType.notFound) {
+        if (type != FileSystemEntityType.file ||
+            await database.length() < 100) {
+          return false;
+        }
+        final header = await database
+            .openRead(0, 16)
+            .fold<List<int>>([], (bytes, part) => bytes..addAll(part));
+        if (String.fromCharCodes(header) != 'SQLite format 3\x00') return false;
+      }
+      return await prepare();
+    } on FileSystemException {
+      return false;
+    } on FormatException {
+      return false;
+    } on StateError catch (error) {
+      if (error.message != 'legacy_data_home_locked') rethrow;
+      return false;
+    }
   }
 
   String? _usableEnvironmentPath(String? value) {
@@ -270,11 +342,11 @@ class PortableDataRoot {
     return trimmed;
   }
 
-  Future<String?> _readSavedDataHome() async {
-    final locator = _dataHomeLocatorFileFor(
-      macWindowsDir: 'Lico',
-      xdgDir: 'lico',
-    );
+  Future<String?> _readSavedDataHome() => _readLocator(
+    _dataHomeLocatorFileFor(macWindowsDir: 'Lico', xdgDir: 'lico'),
+  );
+
+  Future<String?> _readLocator(File locator) async {
     final type = await FileSystemEntity.type(locator.path, followLinks: false);
     if (type == FileSystemEntityType.notFound) return null;
     if (type != FileSystemEntityType.file) {

@@ -168,6 +168,7 @@ void main() {
       360,
       scrollable: scrollable,
     );
+    expect(find.text('Uninstall & Residue Cleanup…'), findsOneWidget);
     expect(find.text('Lico Data Directory'), findsOneWidget);
     expect(find.text('Lico Backup Directory'), findsOneWidget);
     expect(

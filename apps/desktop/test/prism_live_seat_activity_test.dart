@@ -374,12 +374,18 @@ void main() {
       });
       expect(find.text('已撤销'), findsOneWidget);
       await tap('prism-cancel-r0');
-      expect(find.byKey(const ValueKey('prism-cancel-dialog-r0')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('prism-cancel-dialog-r0')),
+        findsOneWidget,
+      );
       expect(port.cancelled, isEmpty);
       await tester.tap(find.byKey(const ValueKey('prism-cancel-dismiss-r0')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const ValueKey('prism-cancel-dialog-r0')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('prism-cancel-dialog-r0')),
+        findsNothing,
+      );
       expect(port.cancelled, isEmpty);
       await tap('prism-cancel-r0');
       await tester.tap(find.byKey(const ValueKey('prism-cancel-confirm-r0')));

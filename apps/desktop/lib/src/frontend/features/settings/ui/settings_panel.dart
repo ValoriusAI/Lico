@@ -28,6 +28,7 @@ import 'package:licoup/src/frontend/features/settings/ui/diagnostics_settings_se
 import 'package:licoup/src/frontend/features/settings/ui/layout_profile_selector.dart';
 import 'package:licoup/src/frontend/features/settings/ui/loading_effect_selector.dart';
 import 'package:licoup/src/frontend/features/settings/ui/settings_panel_widgets.dart';
+import 'package:licoup/src/frontend/features/settings/ui/uninstall_dialog.dart';
 import 'package:licoup/src/frontend/features/settings/ui/wallpaper_selector.dart';
 import 'package:licoup/src/frontend/shared/settings_section_catalog.dart';
 import 'package:licoup/src/frontend/features/settings/ui/startup_autostart_card.dart';
@@ -1529,6 +1530,14 @@ class _StorageSettingsState extends State<_StorageSettingsBody> {
             ),
           ],
         ),
+        if (_supportsDesktopDataHome(Theme.of(context).platform))
+          Padding(
+            padding: presentation.rowPadding,
+            child: const Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: UninstallButton(),
+            ),
+          ),
       ],
     );
   }

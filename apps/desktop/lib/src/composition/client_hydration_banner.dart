@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:licoup/src/application/controller/client_lifecycle_coordinator.dart';
 import 'package:licoup/src/composition/client_hydration.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
 import 'package:licoup/src/frontend/binding/projection_builder.dart';
@@ -41,6 +42,7 @@ class ClientHydrationBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lifecycle = enabled ? ref.watch(shellHydrationProvider) : null;
     final phase = lifecycle?.value;
+    final notice = enabled ? ref.watch(startupNoticeProvider).value : null;
     final panels = <HydrationPanel, AsyncValue<void>>{
       if (phase != null)
         for (final panel in HydrationPanel.values)
@@ -108,6 +110,21 @@ class ClientHydrationBanner extends ConsumerWidget {
           );
         }
         final operationFailed = dataHomeFailure != null;
+        final advisory = switch (notice) {
+          StartupNotice.migration => strings.localized(
+            'migrationDegraded',
+            strings.isChinese
+                ? '旧数据迁移未完成。你仍可新建对话并发送消息。'
+                : 'Previous data migration is incomplete. You can still start a chat and send messages.',
+          ),
+          StartupNotice.coldStart => strings.localized(
+            'coldStart',
+            strings.isChinese
+                ? '首次启动正在准备后台服务。你可以继续聊天。'
+                : 'Background services are starting. You can continue chatting.',
+          ),
+          null => null,
+        };
         return PanelRecovery(
           section: section,
           retryConversations:
@@ -123,6 +140,7 @@ class ClientHydrationBanner extends ConsumerWidget {
               : conversations?.hasError == true
               ? strings.unavailable
               : null,
+          advisory: message == null && !operationFailed ? advisory : null,
           footer: message == null && !operationFailed
               ? null
               : (

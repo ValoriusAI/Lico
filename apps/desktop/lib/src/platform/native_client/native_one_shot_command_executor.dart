@@ -28,8 +28,36 @@ class NativeOneShotCommandExecutor implements NativeCommandExecutor {
     );
   }
 
+  /// Opening a root-backed collection triggers the helper's one-time legacy
+  /// migration. This context must not depend on the pending root selection.
+  Future<bool> prepareLegacyHome() async {
+    try {
+      final result = await _run([
+        'system',
+        'state',
+        'get',
+        '--collection',
+        'settings',
+        '--json',
+      ]);
+      return result.exitCode == 0 &&
+          !result.stderr.toString().contains('Lico warning: legacy ') &&
+          _decodeResponse(result.stdout)['ok'] == true;
+    } on Exception {
+      return false;
+    }
+  }
+
   @override
   Future<Map<String, dynamic>> execute(List<String> arguments) async {
+    final result = await _run(arguments);
+    if (result.exitCode != 0) {
+      throw Exception(_failureMessage(result));
+    }
+    return _decodeResponse(result.stdout);
+  }
+
+  Future<ProcessResult> _run(List<String> arguments) async {
     late File? cli;
     late Map<String, String>? environment;
     try {
@@ -56,10 +84,7 @@ class NativeOneShotCommandExecutor implements NativeCommandExecutor {
     } on Object {
       throw Exception('lico command could not be completed.');
     }
-    if (result.exitCode != 0) {
-      throw Exception(_failureMessage(result));
-    }
-    return _decodeResponse(result.stdout);
+    return result;
   }
 
   /// Failure text stays bounded: only a stable snake_case failure code from

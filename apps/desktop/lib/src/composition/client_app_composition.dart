@@ -84,6 +84,9 @@ import 'package:licoup/src/presentation/environment/locale_preferences.dart';
 import 'package:licoup/src/application/features/layout/layout_manager.dart';
 import 'package:licoup/src/platform/presentation/file_presentation_preferences_repository.dart';
 import 'package:licoup/src/platform/presentation/macos_reduce_motion_channel.dart';
+import 'package:licoup/src/contracts/system_uninstall.dart';
+import 'package:licoup/src/platform/native_client/system_uninstall.dart';
+import 'package:licoup/src/platform/native_client/native_one_shot_command_executor.dart';
 import 'package:licoup/src/platform/storage/portable_data_root.dart';
 import 'package:licoup/src/platform/native_client/data_home_executor.dart';
 import 'package:licoup/src/platform/native_client/native_project_management_gateway.dart';
@@ -196,6 +199,17 @@ final class ClientAppComposition {
     );
   }
 
+  static PortableDataRoot productionRoot({
+    List<String> launchArguments = const [],
+    Future<void> Function()? requireInstance,
+  }) => PortableDataRoot(
+    launchArguments: launchArguments,
+    requireInstance: requireInstance,
+    prepareLegacyHome: NativeOneShotCommandExecutor(
+      processContext: NativeCliRuntimeContext(requireInstance: requireInstance),
+    ).prepareLegacyHome,
+  );
+
   /// Builds the client controller every production application startup owns.
   ///
   /// This is the composition point: it owns the client's data root instance and
@@ -216,7 +230,7 @@ final class ClientAppComposition {
     NativeCliProcessContext? processContext,
   }) {
     final root =
-        portableData ?? PortableDataRoot(requireInstance: requireInstance);
+        portableData ?? productionRoot(requireInstance: requireInstance);
     final preferredLayout = switch (defaultTargetPlatform) {
       TargetPlatform.macOS ||
       TargetPlatform.windows ||
@@ -645,6 +659,11 @@ final class ClientAppComposition {
   /// presentation sources. The app root wraps its tree in a `ProviderScope`
   /// with these; feature tests install their own synthetic overrides instead.
   List<Override> get presentationOverrides => <Override>[
+    startupNoticeProvider.overrideWith((ref) async* {
+      final lifecycle = _controller.lifecycleController;
+      yield lifecycle.notice;
+      yield* lifecycle.changes.map((_) => lifecycle.notice).distinct();
+    }),
     hydrationPortsProvider.overrideWithValue(
       ClientHydrationPorts(
         lifecycle: (admitted) async {
@@ -703,6 +722,12 @@ final class ClientAppComposition {
     ref.onDispose(preparation.dispose);
     return preparation;
   }
+
+  Future<UninstallPreview> previewUninstall(ConfirmUninstall confirm) =>
+      SystemUninstall(
+        _controller.agentService,
+        _controller.portableData,
+      ).preview(confirm);
 
   Future<void> initialize() => _controller.initialize();
 

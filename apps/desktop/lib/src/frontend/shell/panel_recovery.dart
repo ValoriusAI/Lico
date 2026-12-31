@@ -10,6 +10,7 @@ final class PanelRecovery extends InheritedWidget {
     super.key,
     required this.section,
     required this.footer,
+    this.advisory,
     required this.conversationPlaceholder,
     required this.scanFailed,
     required this.bootstrapping,
@@ -18,6 +19,7 @@ final class PanelRecovery extends InheritedWidget {
   });
 
   final ClientSection section;
+  final String? advisory;
   final ({String message, List<Widget> actions})? footer;
   final String? conversationPlaceholder;
   final bool scanFailed;
@@ -34,6 +36,7 @@ final class PanelRecovery extends InheritedWidget {
   @override
   bool updateShouldNotify(PanelRecovery oldWidget) =>
       section != oldWidget.section ||
+      advisory != oldWidget.advisory ||
       footer != oldWidget.footer ||
       scanFailed != oldWidget.scanFailed ||
       bootstrapping != oldWidget.bootstrapping ||
@@ -86,6 +89,9 @@ final class DestinationBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(child: child),
+        if (recovery.section == section)
+          if (recovery.advisory case final String message)
+            _StartupAdvisory(message: message),
         if (footer != null)
           ConstrainedBox(
             constraints: BoxConstraints(
@@ -113,6 +119,39 @@ final class DestinationBody extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _StartupAdvisory extends StatefulWidget {
+  const _StartupAdvisory({required this.message});
+  final String message;
+  @override
+  State<_StartupAdvisory> createState() => _StartupAdvisoryState();
+}
+
+class _StartupAdvisoryState extends State<_StartupAdvisory> {
+  String? _dismissed;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_dismissed == widget.message) return const SizedBox.shrink();
+    return Material(
+      key: const Key('startup-advisory'),
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Row(
+        children: [
+          const SizedBox(width: 12),
+          Expanded(
+            child: Semantics(liveRegion: true, child: Text(widget.message)),
+          ),
+          IconButton(
+            tooltip: LicoStrings.of(context).dismiss,
+            onPressed: () => setState(() => _dismissed = widget.message),
+            icon: const Icon(Icons.close, size: 16),
+          ),
+        ],
+      ),
     );
   }
 }

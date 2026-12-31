@@ -26,6 +26,8 @@ import 'package:licoup/src/application/features/targets/controller/target_contro
 import 'package:licoup/src/contracts/appearance/appearance_preset_config.dart';
 import 'package:licoup/src/contracts/llm_vault_authorization.dart';
 import 'package:licoup/src/presentation/environment/locale_preferences.dart';
+import 'package:licoup/src/platform/storage/portable_data_root.dart'
+    show DataHomeSelectionSource;
 
 mixin ClientLifecycleFacade
     on
@@ -170,6 +172,9 @@ mixin ClientLifecycleFacade
     final dataDir = await portableData.dataDirectory();
     portableDataPath = dataDir.path;
     portableDataSource = selection.source.name;
+    if (selection.source == DataHomeSelectionSource.migrationRecovery) {
+      lifecycleController.reportNotice(StartupNotice.migration);
+    }
     // The conversation list can finish before preferences and the target
     // cache. Neither its completion nor an empty cache settles discovery.
     targetController.beginInitialDiscovery();
@@ -178,6 +183,7 @@ mixin ClientLifecycleFacade
   Future<void> _loadPreviousRootStatus() async {
     try {
       final status = await agentService.dataHomeStatus();
+      lifecycleController.observeStartupStatus(status);
       portableDataPreviousRootPath = status['previousRootPath'] is String
           ? status['previousRootPath'] as String
           : '';
