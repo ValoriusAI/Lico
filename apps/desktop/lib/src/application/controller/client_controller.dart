@@ -589,14 +589,14 @@ class ClientController extends AgentConversationController
     disposeAgentWorkspace();
     llmGatewayLifecycleController.dispose();
     messagingNotificationCenter.dispose();
-    clientConversationController.dispose();
+    final conversationClosed = clientConversationController.close();
     clientMemoryDiagnosticJournal.dispose();
     llmVaultAuthorization.dispose();
     _components.dispose();
     super.dispose();
     await Future.wait<void>([
       appearanceFiles,
-      _disposeRuntimeServices(),
+      conversationClosed.whenComplete(_disposeRuntimeServices),
       _memoryDiagnosticLog.flush(),
     ]);
   }

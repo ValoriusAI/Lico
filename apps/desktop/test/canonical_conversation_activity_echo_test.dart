@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:licoup/src/application/features/conversations/client_memory_diagnostic_journal.dart';
+import 'package:licoup/src/contracts/client_memory_diagnostics.dart';
 
 import 'package:licoup/src/application/features/conversations/client_conversation_controller.dart';
 import 'package:licoup/src/contracts/conversation_native_port.dart';
@@ -8,7 +12,60 @@ import 'package:licoup/src/contracts/conversation_native_port.dart';
 /// step. Every reload path is otherwise user-driven, so those events used to
 /// stay invisible until the next interaction — the conversation looked stalled
 /// while an Agent was in fact working inside it.
+final class _Sink implements ClientMemoryDiagnosticSink {
+  final records = <ClientMemoryDiagnosticRecord>[];
+
+  @override
+  Future<void> record(ClientMemoryDiagnosticRecord record) async {
+    records.add(record);
+  }
+}
+
 void main() {
+  test(
+    'late continuity receipts never replace the visible reply or draft',
+    () async {
+      final runner = _ActivityRunner()..receipt = Completer<void>();
+      final sink = _Sink();
+      final journal = ClientMemoryDiagnosticJournal(sink: sink);
+      addTearDown(journal.dispose);
+      final controller = ClientConversationController(
+        native: runner,
+        memoryJournal: journal,
+      );
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.selectConversation('lico-group-default');
+      controller.updateDraft('private-next');
+      runner.appendExternalReply();
+      await controller.pollSelectedConversationActivity();
+      expect(controller.events.map((e) => e.sequence), [1, 2]);
+      final events = controller.events;
+      runner.receipt!.complete();
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.events, same(events));
+      expect(controller.draft, 'private-next');
+      expect(controller.failureCode, isEmpty);
+      await controller.reloadSelected();
+      expect(
+        runner.requests.where(
+          (r) => r['action'] == 'conversation.continuity.receipt',
+        ),
+        hasLength(1),
+      );
+      expect(
+        sink.records
+            .map((r) => r.event.wireName)
+            .where((e) => e == 'session_rotated' || e == 'cache_hit'),
+        ['session_rotated', 'cache_hit'],
+      );
+      for (final record in sink.records) {
+        expect(record.toJson().toString(), isNot(contains('membership:')));
+        expect(record.toJson().toString(), isNot(contains('private-')));
+      }
+    },
+  );
+
   test(
     'Prism normalizes legacy titles and the catalog sees external groups without a selection',
     () async {
@@ -159,6 +216,7 @@ void main() {
 
 final class _ActivityRunner implements ClientConversationNativePort {
   final List<Map<String, dynamic>> requests = <Map<String, dynamic>>[];
+  Completer<void>? receipt;
   int eventPageReads = 0;
   int conversationReads = 0;
   bool failConversationReads = false;
@@ -177,6 +235,27 @@ final class _ActivityRunner implements ClientConversationNativePort {
   ) async {
     final request = command.payload;
     requests.add(request);
+    if (request['action'] == 'conversation.continuity.receipt') {
+      await receipt?.future;
+      return _ok({
+        'conversationId': request['conversationId'],
+        'sessions': [
+          {
+            'membershipId': 'membership:assistant',
+            'settledAt': 1010,
+            'rotation': 'Warm',
+            'cacheHit': true,
+            'path': '/private-secret',
+            'nativeSessionId': 'private-session',
+          },
+          {
+            'membershipId': 'membership:other',
+            'settledAt': 1010,
+            'rotation': 'ColdCliff',
+          },
+        ],
+      });
+    }
     return switch (request['action']) {
       'conversation.list' => _ok([
         _summary(),

@@ -97,7 +97,7 @@ void main() {
     expect(resolved.prismRunId, 'run-1');
   });
 
-  test('backstage stays invisible and speech behavior is unchanged', () {
+  test('backstage stays invisible', () {
     final backstageSummon = _event(
       id: 'event:scout',
       sequence: 1,
@@ -139,7 +139,9 @@ void main() {
       strings,
     );
     expect(backstageSession.messages, isEmpty);
+  });
 
+  test('speech shows a live workcard only until the reply arrives', () {
     final speechSummon = _event(
       id: 'event:speech',
       sequence: 1,
@@ -155,6 +157,17 @@ void main() {
         'runId': 'run-speech',
       },
     );
+    final live = canonicalGroupConversationSession(_roomConversation(), [
+      speechSummon,
+    ], strings);
+    expect(live.messages.map((message) => message.cardType), [
+      'availability',
+      'dynamic-room.workcard',
+    ]);
+    final card = live.messages.last;
+    expect(card.prismRunId, 'run-speech');
+    expect(card.workcard, (model: 'example', status: RoomWorkStatus.running));
+
     final speechTurn = _event(
       id: 'event:speech-turn',
       sequence: 2,
@@ -179,6 +192,7 @@ void main() {
       [speechSummon, speechTurn],
       strings,
     );
+    expect(speechSession.messages, hasLength(2));
     final speechNotice = speechSession.messages.singleWhere(
       (message) => message.cardType == 'availability',
     );

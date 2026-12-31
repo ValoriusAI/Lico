@@ -23,6 +23,11 @@ abstract interface class AgentConversationGateway {
     AgentDispatchBind bind = const AgentDispatchBind(),
   });
 
+  Future<void> warmStandby({
+    required String agentId,
+    required String workingDirectory,
+  });
+
   Future<AgentDispatchSession> openOrResume({
     required String agentId,
     String sessionId = '',

@@ -21,9 +21,11 @@ final class StdioConversationNativePort
   @override
   Future<Map<String, dynamic>> open(
     AgentConversationSessionScope session, {
+    bool standby = false,
     AgentDispatchBind bind = const AgentDispatchBind(),
   }) => _execute(ConversationProtocolMethod.agentConversationOpen, {
     ..._sessionFields(session),
+    if (standby) 'standby': true,
     ..._bindFields(bind),
   });
 

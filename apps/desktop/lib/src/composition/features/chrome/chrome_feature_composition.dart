@@ -88,18 +88,40 @@ final class _ChromeIntents implements IntentSink<ChromeIntent> {
         _controller.messagingNotificationCenter.dismiss(notificationId);
       case RecoverChromeGateway():
         unawaited(_controller.llmGatewayLifecycleController.restart());
-      case OpenChromeAgentConversation(:final agentId, :final sessionId):
-        unawaited(_openAgentConversation(agentId, sessionId));
+      case OpenChromeAgentConversation():
+        unawaited(_openAgentConversation(intent));
     }
   }
 
-  Future<void> _openAgentConversation(String agentId, String sessionId) async {
+  Future<void> _openAgentConversation(
+    OpenChromeAgentConversation intent,
+  ) async {
+    final agentId = intent.agentId.trim();
+    final sessionId = intent.sessionId.trim();
+    final targetSession = sessionId.isNotEmpty
+        ? sessionId
+        : intent.nativeSessionId.trim();
     _controller.selectSection(ClientSection.agents);
     if (_controller.selectedConversationAgentId != agentId) {
-      await _controller.selectConversationAgent(agentId);
+      await _controller.selectConversationAgent(
+        agentId,
+        prepareStandby: targetSession.isEmpty,
+      );
     }
-    if (sessionId.isNotEmpty) {
-      _controller.selectConversationSession(sessionId);
+    if (targetSession.isEmpty ||
+        _controller.agentWorkspaceDisposed ||
+        _controller.selectedConversationAgentId != agentId) {
+      return;
     }
+    // A rotated native session can have a different, stable catalog ID.
+    final catalogId = sessionId.isNotEmpty
+        ? sessionId
+        : _controller.selectedConversationSessions
+              .where(
+                (session) => session.nativeSessionId.trim() == targetSession,
+              )
+              .firstOrNull
+              ?.id;
+    _controller.selectConversationSession(catalogId ?? targetSession);
   }
 }

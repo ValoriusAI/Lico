@@ -148,6 +148,36 @@ final class AgentDispatchCapabilities {
   final bool exactResume;
 }
 
+/// Native continuity facts for one settlement. No transcript or session data.
+final class AgentContinuityReceipt {
+  const AgentContinuityReceipt({
+    this.rotated = false,
+    this.cacheHit = false,
+    this.standbyHit = false,
+    this.preCompacted = false,
+  });
+
+  factory AgentContinuityReceipt.fromJson(Map<dynamic, dynamic> value) {
+    final usage = value['usage'];
+    final read = usage is Map ? usage['cacheRead'] : null;
+    return AgentContinuityReceipt(
+      rotated: const {
+        'ColdCliff',
+        'Warm',
+        'ScopeChanged',
+      }.contains(value['rotation']),
+      cacheHit: value['cacheHit'] == true || (read is int && read > 0),
+      standbyHit: value['standbyHit'] == true,
+      preCompacted: value['preCompacted'] == true,
+    );
+  }
+
+  final bool rotated;
+  final bool cacheHit;
+  final bool standbyHit;
+  final bool preCompacted;
+}
+
 /// Semantic dispatch event; maps into the conversation event model in callers.
 final class AgentDispatchEvent {
   const AgentDispatchEvent({
@@ -155,16 +185,23 @@ final class AgentDispatchEvent {
     this.sessionId = '',
     this.turnId = '',
     this.payload = const <String, dynamic>{},
+    this.continuity = const AgentContinuityReceipt(),
   });
 
   final String kind;
   final String sessionId;
   final String turnId;
   final Map<String, dynamic> payload;
+  final AgentContinuityReceipt continuity;
 }
 
 /// Single dispatch lane for all conversation send paths.
 abstract class AgentConversationLane {
+  Future<void> warmStandby({
+    required String agentId,
+    required String workingDirectory,
+  });
+
   Future<AgentDispatchSession> openOrResume({
     required String agentId,
     String sessionId = '',

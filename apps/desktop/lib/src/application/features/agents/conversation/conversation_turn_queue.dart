@@ -76,14 +76,23 @@ final class ConversationQueuedTurn {
   /// the path is never encoded into prompt text.
   final List<ConversationAttachment> attachments;
 
-  ConversationQueuedTurn bindActiveSession(String sessionId) {
+  ConversationQueuedTurn bindActiveSession(
+    String sessionId, {
+    AgentConversationSession? rotation,
+  }) {
     final normalized = sessionId.trim();
-    if (!awaitActiveSession || normalized.isEmpty) return this;
+    if (normalized.isEmpty) return this;
+    if (!awaitActiveSession &&
+        (rotation == null ||
+            rotation.id != session?.id ||
+            rotation.nativeSessionId != normalized)) {
+      return this;
+    }
     return ConversationQueuedTurn(
       submissionId: submissionId,
       agent: agent,
       text: text,
-      session: session,
+      session: rotation ?? session,
       nativeSessionId: normalized,
       workingDirectory: workingDirectory,
       model: model,
@@ -97,7 +106,9 @@ final class ConversationQueuedTurn {
       promoteToCurrentConversationOnSuccess:
           promoteToCurrentConversationOnSuccess,
       dailyQuotaFallbackAttemptedKeys: dailyQuotaFallbackAttemptedKeys,
-      scopeKey: 'session:${agent.target}:$normalized',
+      scopeKey: rotation == null
+          ? 'session:${agent.target}:$normalized'
+          : scopeKey,
       groupId: groupId,
       attachmentScopeKey: attachmentScopeKey,
       attachments: attachments,

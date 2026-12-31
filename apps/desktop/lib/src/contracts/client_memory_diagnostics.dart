@@ -1,13 +1,18 @@
-/// Privacy-safe memory-pressure events for local crash diagnosis.
+/// Privacy-safe memory-pressure and continuity events for local crash diagnosis.
 ///
-/// Records carry only counts and process RSS. Conversation ids, titles,
-/// transcripts, paths, and exception text are never accepted.
+/// Records carry only event enums, timing, counts and process RSS.
+/// Conversation ids, titles, transcripts, paths, and exception text are never accepted.
 enum ClientMemoryDiagnosticEvent {
   sample('sample'),
   conversationOpened('conversation_opened'),
   conversationClosed('conversation_closed'),
   liveTurnOpened('live_turn_opened'),
-  liveTurnClosed('live_turn_closed');
+  liveTurnClosed('live_turn_closed'),
+  standbyRequested('standby_requested'),
+  sessionRotated('session_rotated'),
+  cacheHit('cache_hit'),
+  standbyHit('standby_hit'),
+  preCompacted('pre_compacted');
 
   const ClientMemoryDiagnosticEvent(this.wireName);
 

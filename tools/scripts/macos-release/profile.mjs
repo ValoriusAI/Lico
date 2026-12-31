@@ -33,7 +33,7 @@ export function releaseProfile(track, root = workspace) {
       entitlements: "apps/desktop/macos/Runner/ProductionRelease.entitlements",
       privacyManifest: "apps/desktop/packaging/macos/PrivacyInfo.xcprivacy",
     },
-    github: { repository: "LicoLand/Lico", tagTemplate: nightly ? "nightly" : "v{version}" },
+    github: { repository: "ValoriusAI/Lico", tagTemplate: nightly ? "nightly" : "v{version}" },
     artifacts: [
       ["installer", file("installer")],
       ["installer-digest", file("checksum", "installer")],

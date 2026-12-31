@@ -266,7 +266,10 @@ final class _AgentsIntents implements IntentSink<AgentsIntent> {
             nativeSessionId,
           );
           if (_controller.selectedConversationAgentId != agentId) {
-            await _controller.selectConversationAgent(agentId);
+            await _controller.selectConversationAgent(
+              agentId,
+              prepareStandby: false,
+            );
           }
           if (resolved.isNotEmpty) {
             _controller.selectConversationSession(resolved);
@@ -310,7 +313,10 @@ final class _AgentsIntents implements IntentSink<AgentsIntent> {
       case OpenAgentConversation(:final agentId):
         _run(() async {
           _controller.clientConversationController.clearSelection();
-          final selection = _controller.selectConversationAgent(agentId);
+          final selection = _controller.selectConversationAgent(
+            agentId,
+            prepareStandby: false,
+          );
           final scope = _controller.conversationComposerScopeKey;
           final draft = _controller.conversationComposerDraft;
           final attachments = _controller.conversationComposerAttachments;
@@ -349,7 +355,9 @@ final class _AgentsIntents implements IntentSink<AgentsIntent> {
             }
           }
           if (latest == null) {
-            if (!_controller.preparingNewConversation) {
+            if (_controller.preparingNewConversation) {
+              _controller.warmNewConversationStandby();
+            } else {
               _controller.startNewConversationSession();
             }
           } else {

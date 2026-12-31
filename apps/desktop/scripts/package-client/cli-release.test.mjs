@@ -24,8 +24,8 @@ const windows = "x86_64-pc-windows-msvc";
 const now = Date.parse("2030-01-01T00:00:00Z");
 const manifestName = "licoup-update-manifest.json";
 const nameFor = (target) => `licoup-${version}-${target}.tar.gz`;
-const api = `https://api.github.com/repos/LicoLand/Lico-CLI/releases/tags/v${version}`;
-const downloadBase = `https://github.com/LicoLand/Lico-CLI/releases/download/v${version}/`;
+const api = `https://api.github.com/repos/ValoriusAI/Lico-CLI/releases/tags/v${version}`;
+const downloadBase = `https://github.com/ValoriusAI/Lico-CLI/releases/download/v${version}/`;
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const defaultKeyIds = ["offline-root-fixture", "online-channel-stable-fixture"];
 
@@ -400,6 +400,40 @@ test("refuses mismatched checksums, sizes and contracts before staging", async (
     const f = fixture(t, { contract });
     await assert.rejects(stageCliRelease(f.options), /cli_release_(?:target|version)_mismatch/u);
     assert.equal(existsSync(f.options.stagingDirectory), false);
+  }
+});
+
+test("attested archives require both the pinned digest and the Desktop version offline", async (t) => {
+  for (const scenario of ["valid", "wrong digest", "wrong version"]) {
+    const f = fixture(t, { contract: scenario === "wrong version" ? { cliVersion: "1.2.4" } : {} });
+    const archive = f.assets.get(nameFor(mac));
+    const file = path.join(f.options.repositoryRoot, nameFor(mac));
+    writeFileSync(file, archive);
+    const stage = stageCliRelease({
+      ...f.options,
+      environment: {
+        LICO_ATTESTED_CLI_ARCHIVE: file,
+        LICO_ATTESTED_CLI_SHA256: scenario === "wrong digest" ? "0".repeat(64) : digest(archive),
+      },
+    });
+    if (scenario === "valid") {
+      assert.deepEqual(await stage, {
+        cliVersion: version,
+        target: mac,
+        source: "attested-archive",
+        sha256: digest(archive),
+        digestVerified: true,
+        members: ["lico"],
+      });
+    } else {
+      await assert.rejects(stage, {
+        code: scenario === "wrong digest"
+          ? "cli_release_attestation_digest_mismatch"
+          : "cli_release_version_mismatch",
+      });
+      assert.equal(existsSync(f.options.stagingDirectory), false);
+    }
+    assert.deepEqual(f.requests, []);
   }
 });
 

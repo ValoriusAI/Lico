@@ -383,6 +383,9 @@ final class ClientAppComposition {
     _pluginWindow = PluginWindowFeatureComposition(
       port: _pluginWindowHostPort,
       wrapBinding: (source) => PluginWindowBinding(
+        activity: _pluginWindowHostPort is PluginActivityPort
+            ? _pluginWindowHostPort as PluginActivityPort
+            : null,
         projection: _projectionTracing.wrap(source),
         intents: source,
         effects: source,

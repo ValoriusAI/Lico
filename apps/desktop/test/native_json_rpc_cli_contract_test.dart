@@ -32,11 +32,15 @@ void main() {
     service = AgentService(
       processContext: sandbox,
       stdioRpcTransport: rpc,
+      runCliExecutable: sandbox.runOneShot,
       persistentStdioRpcEnabled: true,
     );
     addTearDown(() async {
       try {
         await service.dispose();
+        // Startup can launch catalog probes independently of the stdio pipe.
+        // Let every child release its SQLite files before removing this home.
+        await sandbox.drainChildren();
         // Drain the sandbox-owned host even if a test failed mid-subscription.
         final stop = await sandbox.run(['rpc', 'conversation-host', '--stop']);
         expect(stop.exitCode, 0);
@@ -474,6 +478,32 @@ final class _Sandbox implements NativeCliProcessContext, NativeCliLaunchRoot {
         : p.join(root.path, 'lico', 'data-home'),
   );
   final starts = <List<String>>[];
+  final _children = <Future<void>>[];
+
+  Future<ProcessResult> runOneShot(
+    String executable,
+    List<String> arguments,
+    Map<String, String>? env,
+  ) {
+    final run = Process.run(
+      executable,
+      arguments,
+      environment: env,
+      includeParentEnvironment: false,
+      workingDirectory: root.path,
+    );
+    _children.add(run.then<void>((_) {}));
+    return run;
+  }
+
+  Future<void> drainChildren() async {
+    while (_children.isNotEmpty) {
+      final running = _children.toList();
+      _children.clear();
+      await Future.wait(running);
+    }
+  }
+
   Map<String, String> get environment => {
     'HOME': root.path,
     'USERPROFILE': root.path,
@@ -499,7 +529,7 @@ final class _Sandbox implements NativeCliProcessContext, NativeCliLaunchRoot {
     List<String> arguments,
     Map<String, String>? env, {
     ProcessStartMode mode = ProcessStartMode.normal,
-  }) {
+  }) async {
     final exclusive = arguments.contains('--exclusive-data-home');
     for (final key in [
       'LICOUP_HOME',
@@ -519,7 +549,7 @@ final class _Sandbox implements NativeCliProcessContext, NativeCliLaunchRoot {
     starts.add(
       nativeCommand(arguments, dataHome: exclusive ? null : home.path),
     );
-    return Process.start(
+    final child = await Process.start(
       executable,
       arguments,
       environment: env,
@@ -527,6 +557,8 @@ final class _Sandbox implements NativeCliProcessContext, NativeCliLaunchRoot {
       workingDirectory: root.path,
       includeParentEnvironment: false,
     );
+    _children.add(child.exitCode.then<void>((_) {}));
+    return child;
   }
 
   Future<ProcessResult> run(List<String> args) async => Process.run(

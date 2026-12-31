@@ -180,9 +180,17 @@ final class _Controller extends ClientController {
   }
 
   @override
-  Future<void> selectConversationAgent(String agentId) async {
+  Future<void> selectConversationAgent(
+    String agentId, {
+    bool prepareStandby = true,
+  }) async {
     calls.add('selectAgent:$agentId');
-    if (bindingGate != null) return super.selectConversationAgent(agentId);
+    if (bindingGate != null) {
+      return super.selectConversationAgent(
+        agentId,
+        prepareStandby: prepareStandby,
+      );
+    }
     selectedConversationAgentId = agentId;
   }
 

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:licoup/src/backend/features/conversations/services/client_conversation_service.dart';
+
 import 'package:licoup/src/contracts/conversation_execution.dart';
 import 'package:licoup/src/contracts/conversation_execution_port.dart';
 
@@ -637,6 +639,18 @@ class AgentConversationService
   }
 
   @override
+  Future<void> warmStandby({
+    required String agentId,
+    required String workingDirectory,
+  }) async {
+    await _conversation.open(
+      AgentConversationSessionScope(agentId: agentId),
+      standby: true,
+      bind: AgentDispatchBind(workingDirectory: workingDirectory),
+    );
+  }
+
+  @override
   Future<AgentDispatchSession> openOrResume({
     required String agentId,
     String sessionId = '',
@@ -743,6 +757,7 @@ class AgentConversationService
     List<ConversationAttachment> attachments = const [],
     AgentDispatchBind bind = const AgentDispatchBind(),
   }) async* {
+    final startedAt = DateTime.now().millisecondsSinceEpoch;
     var streamSessionId = sessionId.trim();
     final context = _PersistentTurnContext();
 
@@ -772,10 +787,20 @@ class AgentConversationService
                     streamSessionId)
                 .toString()
                 .trim();
+        var continuity = AgentContinuityReceipt.fromJson(line);
+        if (line['ok'] == true &&
+            sessionId.isNotEmpty &&
+            returnedSession.isNotEmpty &&
+            returnedSession != sessionId) {
+          // Only the local store can authorize replacing a resumed session.
+          // Never accept a different provider ID on its own.
+          continuity = await _replacementReceipt(line, startedAt);
+        }
         yield AgentDispatchEvent(
           kind: line['ok'] == true
               ? 'dispatch.turn.completed'
               : 'dispatch.turn.failed',
+          continuity: continuity,
           sessionId: returnedSession,
           turnId: (line['turnId'] ?? '').toString(),
           payload: Map<String, dynamic>.from(line),
@@ -803,6 +828,31 @@ class AgentConversationService
               }
             : Map<String, dynamic>.from(line),
       );
+    }
+  }
+
+  Future<AgentContinuityReceipt> _replacementReceipt(
+    Map<String, dynamic> terminal,
+    int startedAt,
+  ) async {
+    final native = _native;
+    final room = terminal['conversationId'];
+    final member = terminal['membershipId'];
+    if (native is! ClientConversationNativePort ||
+        room is! String ||
+        room.isEmpty ||
+        member is! String ||
+        member.isEmpty) {
+      return const AgentContinuityReceipt();
+    }
+    try {
+      final receipts = await ClientConversationService(
+        native: native as ClientConversationNativePort,
+      ).continuityReceipts(room, {member: startedAt});
+      return receipts[member] ?? const AgentContinuityReceipt();
+    } on Object {
+      // Unconfirmed replacements retain the existing mismatch protection.
+      return const AgentContinuityReceipt();
     }
   }
 

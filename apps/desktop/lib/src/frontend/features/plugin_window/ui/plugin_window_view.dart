@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/features/plugin_window/ui/plugin_activity.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -80,7 +81,14 @@ final class PluginWindowView extends StatelessWidget {
         ),
         builder: (context, slice) => KeyedSubtree(
           key: ValueKey<String>('plugin-window-$pluginId'),
-          child: _body(context, slice),
+          child: binding.activity != null
+              ? Column(
+                  children: [
+                    PluginActivity(pluginId: pluginId, port: binding.activity!),
+                    Expanded(child: _body(context, slice)),
+                  ],
+                )
+              : _body(context, slice),
         ),
       );
 

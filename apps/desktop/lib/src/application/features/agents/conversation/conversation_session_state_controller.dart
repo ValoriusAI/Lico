@@ -60,6 +60,20 @@ mixin AgentConversationSessionStateController
     final durable =
         committedConversationTurnsByAgent[agentId] ?? const <Never>[];
     if (durable.isNotEmpty) {
+      // A rotated session spans multiple provider transcripts. The current
+      // transcript alone cannot replace that logical conversation.
+      if (clearLiveProjectionFromProviderReadback) {
+        final rotated = {
+          for (final session in durable)
+            if (session.earlierNativeSessionId.isNotEmpty)
+              session.nativeSessionId,
+        };
+        if (rotated.isNotEmpty) {
+          next = next
+              .where((row) => !rotated.contains(row.nativeSessionId))
+              .toList();
+        }
+      }
       next = mergeConversationSessionsByUpdatedAt(durable, next);
       next = _conversationPreserveSummarizedTitles(durable, next);
     }
@@ -77,7 +91,14 @@ mixin AgentConversationSessionStateController
         : liveConversationMessagesByScope[conversationComposerScopeKey] ??
               const <AgentConversationMessage>[];
     AgentConversationSession? providerReadback;
-    if (previousSelected != null && liveProjection.isNotEmpty) {
+    if (previousSelected != null &&
+        liveProjection.isNotEmpty &&
+        (clearLiveProjectionFromProviderReadback ||
+            !next.any(
+              (row) =>
+                  row.id == previousSelected.id &&
+                  row.earlierNativeSessionId.isNotEmpty,
+            ))) {
       // A completed streamed turn is already an authoritative local session.
       // Provider history can expose the same session identity before its
       // messages catch up, so identity alone cannot authorize replacement.
@@ -656,6 +677,7 @@ mixin AgentConversationSessionStateController
     required String nativeSessionId,
     required List<AgentConversationMessage> messages,
     required bool mergeWithSelectedSession,
+    bool rotated = false,
     String? originatingScope,
     String? originatingGroupId,
     AgentConversationSession? originatingSession,
@@ -676,7 +698,9 @@ mixin AgentConversationSessionStateController
             conversationComposerScopeKey == originatingScope);
     if (ownsSelection) conversationClearNativeSessionPending(normalizedAgent);
     AgentConversationSession? previous;
-    if (mergeWithSelectedSession) {
+    if (rotated) {
+      previous = originatingSession;
+    } else if (mergeWithSelectedSession) {
       final selected = selectedConversationSession;
       if (sameGroup &&
           selectedConversationAgentId == normalizedAgent &&
@@ -702,7 +726,8 @@ mixin AgentConversationSessionStateController
         )
         .toList(growable: false);
     final mergedMessages =
-        previous != null && previous.nativeSessionId.trim() == normalizedSession
+        previous != null &&
+            (rotated || previous.nativeSessionId.trim() == normalizedSession)
         ? [
             ...previous.messages,
             for (final message in committedMessages)
@@ -713,8 +738,16 @@ mixin AgentConversationSessionStateController
           ]
         : committedMessages;
     final now = DateTime.now().toUtc().toIso8601String();
-    final projectedSessionId = normalizedSession;
-    final resolvedSourcePath = sourcePath.trim().isNotEmpty
+    // Keep the composer's logical identity across native rotations. A new
+    // provider transcript cannot be resumed with the archived source path.
+    final continuing =
+        previous != null &&
+        groupId.isEmpty &&
+        (rotated || previous.earlierNativeSessionId.isNotEmpty);
+    final projectedSessionId = continuing ? previous.id : normalizedSession;
+    final resolvedSourcePath = rotated
+        ? ''
+        : sourcePath.trim().isNotEmpty
         ? sourcePath.trim()
         : previous?.sourcePath.trim() ?? '';
     final groupPage =
@@ -731,6 +764,11 @@ mixin AgentConversationSessionStateController
       createdAt: previous?.createdAt ?? now,
       updatedAt: now,
       nativeSessionId: normalizedSession,
+      earlierNativeSessionId: !continuing
+          ? ''
+          : previous.earlierNativeSessionId.isEmpty
+          ? previous.nativeSessionId
+          : previous.earlierNativeSessionId,
       adapterId: '',
       sourceKind: '',
       sourceClient: '',
