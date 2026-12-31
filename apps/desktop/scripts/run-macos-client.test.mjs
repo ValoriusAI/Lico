@@ -158,3 +158,13 @@ test("after a real cargo build the resolver finds the binary in the external tar
   assert.equal(realpathSync(resolved), realpathSync(path.join(f.dir, "external-target/debug/lico")));
   assert.equal(execFileSync(resolved, { encoding: "utf8" }).trim(), "fresh");
 });
+
+test("launch selects the first nonblank current or legacy data root", t => {
+  const { dir } = layout(t);
+  const env = Object.fromEntries(["LICO_HOME", "LICO_PORTABLE_DIR", "LICOUP_HOME", "LICOUP_PORTABLE_DIR"]
+    .map(key => [key, path.join(dir, key)]));
+  for (const [key, value] of Object.entries(env)) {
+    assert.deepEqual(macosLaunchOptions([], env, dir).openArgs, ["--args", "--data-home", value]);
+    env[key] = " ";
+  }
+});

@@ -37,7 +37,6 @@ import 'package:licoup/src/application/features/agents/conversation/agent_conver
 import 'package:licoup/src/application/features/agents/policy/conversation_refresh_policy.dart';
 import 'package:licoup/src/application/features/conversations/client_conversation_controller.dart';
 import 'package:licoup/src/application/features/conversations/client_memory_diagnostic_journal.dart';
-import 'package:licoup/src/contracts/appearance/appearance_state_sync_port.dart';
 import 'package:licoup/src/contracts/client_memory_diagnostics.dart';
 import 'package:licoup/src/application/features/layout/layout_manager.dart';
 import 'package:licoup/src/presentation/layout/built_in_layout_catalog.dart';
@@ -150,7 +149,6 @@ class ClientController extends AgentConversationController
     ComposerDraftStore? composerDraftStore,
     AgentToolAllowlistRepository? agentToolAllowlistRepository,
     AppearancePresetCatalogService? appearancePresetCatalogService,
-    AppearanceStateSyncPort? appearanceStateSyncPort,
     PresentationMountPlanService? presentationMountPlanService,
     WallpaperLibraryService? wallpaperLibraryService,
     LocaleResourceCatalogService? localeResourceCatalogService,
@@ -196,7 +194,6 @@ class ClientController extends AgentConversationController
        appearancePresetCatalogService =
            appearancePresetCatalogService ??
            const AppearancePresetCatalogService(),
-       _appearanceStateSyncPort = appearanceStateSyncPort,
        presentationMountPlanService =
            presentationMountPlanService ?? const PresentationMountPlanService(),
        wallpaperLibraryService =
@@ -398,7 +395,6 @@ class ClientController extends AgentConversationController
   final PresentationMountPlanService presentationMountPlanService;
   @override
   final WallpaperLibraryService wallpaperLibraryService;
-  final AppearanceStateSyncPort? _appearanceStateSyncPort;
   @override
   late final AppearanceFileSync appearanceFileSync = AppearanceFileSync(
     portableData: portableData,
@@ -407,7 +403,6 @@ class ClientController extends AgentConversationController
     locale: localePreferenceOwner,
     presets: appearancePresetCatalogService,
     importWallpaper: importWallpaper,
-    stateSyncPort: _appearanceStateSyncPort,
   );
   @override
   final LocaleResourceCatalogService localeResourceCatalogService;

@@ -228,22 +228,19 @@ class PortableDataRoot {
         source: DataHomeSelectionSource.testOverride,
       );
     }
-    final explicit =
-        _usableEnvironmentPath(_environment['LICO_HOME']) ??
-        _usableEnvironmentPath(_environment['LICOUP_HOME']);
-    if (explicit != null) {
+    for (final key in const [
+      'LICO_HOME',
+      'LICO_PORTABLE_DIR',
+      'LICOUP_HOME',
+      'LICOUP_PORTABLE_DIR',
+    ]) {
+      final path = _usableEnvironmentPath(_environment[key]);
+      if (path == null) continue;
       return DataHomeSelection(
-        path: p.normalize(p.absolute(explicit)),
-        source: DataHomeSelectionSource.explicitEnvironment,
-      );
-    }
-    final legacy =
-        _usableEnvironmentPath(_environment['LICO_PORTABLE_DIR']) ??
-        _usableEnvironmentPath(_environment['LICOUP_PORTABLE_DIR']);
-    if (legacy != null) {
-      return DataHomeSelection(
-        path: p.normalize(p.absolute(legacy)),
-        source: DataHomeSelectionSource.legacyEnvironment,
+        path: p.normalize(p.absolute(path)),
+        source: key.endsWith('_HOME')
+            ? DataHomeSelectionSource.explicitEnvironment
+            : DataHomeSelectionSource.legacyEnvironment,
       );
     }
     await _migrateLegacyLocatorIfNeeded();

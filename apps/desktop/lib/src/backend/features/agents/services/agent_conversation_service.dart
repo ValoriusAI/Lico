@@ -624,15 +624,22 @@ class AgentConversationService
           ]);
     await for (final event in events) {
       final eventName = (event['event'] ?? '').toString();
-      if ((eventName == 'session' || eventName == 'session-preview') &&
-          event['session'] is Map<String, dynamic>) {
+      if (eventName == 'session' || eventName == 'session-preview') {
+        if (event['session'] is! Map<String, dynamic>) {
+          throw const FormatException('invalid_session_event');
+        }
         final session = AgentConversationSession.fromJson(
           event['session'] as Map<String, dynamic>,
         );
-        if (session.id.isNotEmpty) {
-          yield session;
+        if (session.id.isEmpty) {
+          throw const FormatException('invalid_session_id');
         }
+        yield session;
       } else if (eventName == 'done' && event['ok'] == false) {
+        if (event['code'] == 'unsupported_command' ||
+            event['error'] == 'stream_unsupported') {
+          throw UnsupportedError('conversations stream');
+        }
         throw Exception(event['error'] ?? 'conversation stream failed');
       }
     }

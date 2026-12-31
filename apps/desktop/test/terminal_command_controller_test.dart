@@ -71,6 +71,34 @@ TerminalCommandController _controller(_FakePort port, {String? target}) =>
     );
 
 void main() {
+  test(
+    'install follows the bundled helper across replacements',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('lico-link-');
+      addTearDown(() => dir.delete(recursive: true));
+      final link = Link('${dir.path}/lico');
+      final helper = File(
+        bundledCustodyExecutable('${dir.path}/Lico.app/Contents/MacOS/Lico')!,
+      );
+      await helper.create(recursive: true);
+      final port = DarwinTerminalCommandPort(linkPath: link.path);
+      final controller = TerminalCommandController(
+        port: port,
+        bundledTarget: () => helper.path,
+      );
+      expect(
+        (await controller.install()).$1,
+        TerminalCommandActionResult.installed,
+      );
+      expect(await link.target(), helper.path);
+      final next = await File('${dir.path}/next').writeAsString('updated');
+      await next.rename(helper.path);
+      expect(await File(link.path).readAsString(), 'updated');
+      expect((await port.inspect()).status, TerminalCommandStatus.installed);
+    },
+    skip: !Platform.isMacOS,
+  );
+
   setUpAll(() {
     _bundled = File('${Directory.systemTemp.path}/licoup-test-bundled').path;
     File(_bundled).createSync(recursive: true);

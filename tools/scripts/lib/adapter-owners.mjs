@@ -11,7 +11,7 @@ export function shippedAdapters(repo) {
 
 export function resolveConverterRepo(repo, cliRepo, env) {
   if (cliRepo) return path.resolve(cliRepo);
-  const candidate = path.resolve(repo, env.LICOUP_CLI_REPO || "../LicoUp-CLI");
+  const candidate = path.resolve(repo, env.LICO_CLI_REPO || env.LICOUP_CLI_REPO || "../Lico-CLI");
   return existsSync(path.join(candidate, "Cargo.toml")) ? candidate : null;
 }
 

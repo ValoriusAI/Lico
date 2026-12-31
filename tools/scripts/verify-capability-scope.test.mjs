@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 import { affectedTests, buildPlan, classify } from "./verify-capability-scope.mjs";
 import { assertLocalModelReady, cachedSmoke, modelMatches, resolveLocalModelId, resolveLocalModelOrigin, smokeAdapter } from "./lib/capability-live.mjs";
-import { manifestDir, shippedAdapters } from "./lib/adapter-owners.mjs";
+import { manifestDir, resolveConverterRepo, shippedAdapters } from "./lib/adapter-owners.mjs";
 import { transcriptDigest } from "./lib/transcript-digest.mjs";
 import { createDesktopTestHomes } from "../../apps/desktop/scripts/desktop-test-environment.mjs";
 
@@ -353,15 +353,35 @@ else process.stdin.once("data", data => {
     probe: (env = {}) => smokeAdapter(null, home, repo, "codex", cache, undefined, { CODEX_PATH: executable, ...env }) };
 }
 
+test("converter lookup prefers explicit paths and current names before legacy environment", t => {
+  const dir = temp(t);
+  const repo = path.join(dir, "desktop");
+  const current = path.join(dir, "current");
+  const legacy = path.join(dir, "legacy");
+  for (const sibling of [current, legacy]) put(sibling, "Cargo.toml", "[workspace]");
+  const env = { LICO_CLI_REPO: current, LICOUP_CLI_REPO: legacy };
+  assert.equal(resolveConverterRepo(repo, dir, env), dir);
+  assert.equal(resolveConverterRepo(repo, null, env), current);
+  assert.equal(resolveConverterRepo(repo, null, { LICOUP_CLI_REPO: legacy }), legacy);
+});
+
 test("conventional sibling converter changes invalidate smoke without explicit cliRepo", async t => {
   const f = codexSmoke(t);
-  const sibling = path.join(f.dir, "LicoUp-CLI");
-  const crate = "crates/licoup-agent-codex";
+  const sibling = path.join(f.dir, "Lico-CLI");
+  const crate = "crates/lico-agent-codex";
   put(sibling, "Cargo.toml", "[workspace]");
   put(sibling, `${crate}/package/package-release.json`, '{"converter":{"sourceFormat":"codex.app-server.v1"}}');
   assert.equal(await f.probe(), "verified");
   assert.equal(await f.probe(), "cached");
   put(sibling, `${crate}/src/lib.rs`, "changed");
+  assert.equal(await f.probe(), "verified");
+  assert.equal(f.calls(), "11");
+});
+
+test("externally packaged converters are probed without caching a partial fingerprint", async t => {
+  const f = codexSmoke(t);
+  put(path.join(f.dir, "Lico-CLI"), "Cargo.toml", "[workspace]");
+  assert.equal(await f.probe(), "verified");
   assert.equal(await f.probe(), "verified");
   assert.equal(f.calls(), "11");
 });

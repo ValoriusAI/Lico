@@ -14,6 +14,7 @@ import path from "node:path";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
 
+import { assertArm64Bundle } from "../build-linux-verification-carrier.mjs";
 import { stageNativeSidecars } from "./build/native.mjs";
 import { stageCliRelease } from "./cli-release/stage.mjs";
 import { cliReleaseRuntimeTargetDescriptor } from "./cli-release/targets.mjs";
@@ -533,4 +534,19 @@ test("stages signed lico, legacy licoup, and lico.exe archives and rejects missi
   const ambiguous = fixture(t, { binaryMembers: () => ["lico", "licoup"] });
   await assert.rejects(stageCliRelease(ambiguous.options), /cli_release_archive_invalid/u);
   assert.equal(existsSync(ambiguous.options.stagingDirectory), false);
+});
+
+test("ARM64 carrier checks the current GUI and staged helper names", {
+  skip: process.arch !== "arm64" || !existsSync("/usr/bin/file") || !existsSync("/usr/bin/true"),
+}, t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "lico-arm64-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "helpers"));
+  const executable = readFileSync("/usr/bin/true");
+  writeFileSync(path.join(root, "licoup"), executable);
+  assert.throws(() => assertArm64Bundle(root), /missing lico\./);
+  writeFileSync(path.join(root, "lico"), executable);
+  assert.throws(() => assertArm64Bundle(root), /missing helpers\/lico\./);
+  writeFileSync(path.join(root, "helpers", "lico"), executable);
+  assertArm64Bundle(root);
 });

@@ -10,8 +10,6 @@ import 'package:licoup/src/application/features/settings/controller/appearance_f
 import 'package:licoup/src/application/features/settings/controller/appearance_preference_owner.dart';
 import 'package:licoup/src/application/features/settings/controller/appearance_variables.dart';
 import 'package:licoup/src/contracts/appearance/appearance_preset_config.dart';
-import 'package:licoup/src/contracts/appearance/appearance_state_sync_port.dart';
-import 'package:licoup/src/contracts/generated/client_state.g.dart';
 import 'package:licoup/src/contracts/presentation/presentation_preferences.dart';
 import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 import 'package:licoup/src/presentation/layout/built_in_layout_catalog.dart';
@@ -264,95 +262,4 @@ void main() {
     await draft.rename(settings().path);
     await changed.timeout(const Duration(seconds: 10));
   });
-
-  test(
-    'syncs appearance preferences and variables through client-state port',
-    () async {
-      final fakeState = _FakeAppearanceStatePort();
-      final root = await Directory.systemTemp.createTemp('lico-state-sync-');
-      addTearDown(() => root.delete(recursive: true));
-      final data = PortableDataRoot(dataDirectoryOverride: root);
-      final localLayout = createManager(
-        FilePresentationPreferencesRepository(
-          portableData: data,
-          fallback: preferences(),
-        ),
-        catalog: createBuiltInLayoutCatalog(),
-      );
-      await localLayout.initialize();
-      final localAppearance = AppearancePreferenceOwner();
-      final localLocale = LocalePreferenceOwner();
-      final synced = AppearanceFileSync(
-        portableData: data,
-        layoutManager: localLayout,
-        appearance: localAppearance,
-        locale: localLocale,
-        presets: const AppearancePresetCatalogService(),
-        importWallpaper: (_) async {},
-        stateSyncPort: fakeState,
-        settle: const Duration(milliseconds: 20),
-      );
-      addTearDown(() async {
-        await synced.dispose();
-        localLayout.dispose();
-      });
-
-      await synced.reload();
-      expect(fakeState.writes.map((req) => req.collection).toSet(), {
-        ClientStateCollection.appearancePreferences,
-        ClientStateCollection.appearanceVariables,
-      });
-
-      fakeState.stored = ClientStateDocument(
-        schemaVersion: clientStateSchemaVersion,
-        collection: ClientStateCollection.appearancePreferences,
-        content: const {
-          'appearancePresetId': AppearancePresetIds.taroWaffle,
-          'reduceMotion': 'on',
-          'localePreference': 'zh',
-        },
-      );
-      final problems = await synced.syncFromClientState();
-      expect(problems, isEmpty);
-      expect(localAppearance.presetId, AppearancePresetIds.taroWaffle);
-      expect(localAppearance.reduceMotion.name, 'on');
-      expect(localLocale.preference, 'zh');
-    },
-  );
-}
-
-final class _FakeAppearanceStatePort implements AppearanceStateSyncPort {
-  final writes = <ClientStateSetRequest>[];
-  ClientStateDocument? stored;
-
-  @override
-  Future<ClientStateGetResult> get(ClientStateGetRequest request) async {
-    final document = stored;
-    if (document == null) {
-      throw const FormatException('missing');
-    }
-    return ClientStateGetResult(
-      collection: request.collection,
-      document: document,
-    );
-  }
-
-  @override
-  Future<ClientStateSetResult> set(ClientStateSetRequest request) async {
-    writes.add(request);
-    if (request.collection == ClientStateCollection.appearancePreferences) {
-      stored = request.document;
-    }
-    return ClientStateSetResult(
-      collection: request.collection,
-      document: request.document,
-      activity: const ClientStateActivity(
-        schemaVersion: clientStateSchemaVersion,
-        eventId: 'evt-1',
-        type: 'state.collection.saved',
-        target: 'appearance',
-        createdAt: '2026-12-25T00:00:00Z',
-      ),
-    );
-  }
 }

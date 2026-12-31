@@ -6,6 +6,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
+  test(
+    'current portable overrides legacy home in mixed launch environments',
+    () async {
+      final env = {
+        for (final name in [
+          'LICO_HOME',
+          'LICO_PORTABLE_DIR',
+          'LICOUP_HOME',
+          'LICOUP_PORTABLE_DIR',
+        ])
+          name: name,
+      };
+      for (final name in env.keys.toList()) {
+        final root = PortableDataRoot(environmentOverride: env);
+        expect((await root.dataHomeSelection()).path, p.absolute(name));
+        env[name] = ' ';
+      }
+    },
+  );
+
   test('launch root outranks aliases and is managed without a locator', () {
     final root = PortableDataRoot(
       launchArguments: const ['--data-home', 'chosen home'],

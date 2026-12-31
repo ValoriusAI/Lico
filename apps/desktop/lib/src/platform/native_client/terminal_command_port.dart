@@ -15,17 +15,16 @@ const String _legacyCustodyExecutableSuffix =
 /// The production port: filesystem ops against `/usr/local/bin`, escalating to
 /// the macOS administrator prompt only when the directory is not writable.
 final class DarwinTerminalCommandPort implements TerminalCommandPort {
-  const DarwinTerminalCommandPort();
+  const DarwinTerminalCommandPort({this.linkPath = terminalCommandLinkPath});
 
-  static const String _binDirectory = '/usr/local/bin';
+  final String linkPath;
+
+  String get _binDirectory => p.dirname(linkPath);
 
   @override
   Future<TerminalCommandInspection> inspect() async {
-    final link = Link(terminalCommandLinkPath);
-    final type = await FileSystemEntity.type(
-      terminalCommandLinkPath,
-      followLinks: false,
-    );
+    final link = Link(linkPath);
+    final type = await FileSystemEntity.type(linkPath, followLinks: false);
     if (type == FileSystemEntityType.notFound) {
       return const TerminalCommandInspection(
         status: TerminalCommandStatus.notInstalled,
@@ -34,7 +33,7 @@ final class DarwinTerminalCommandPort implements TerminalCommandPort {
     if (type != FileSystemEntityType.link) {
       return TerminalCommandInspection(
         status: TerminalCommandStatus.occupied,
-        occupiedPath: terminalCommandLinkPath,
+        occupiedPath: linkPath,
       );
     }
     final target = await link.target();
@@ -79,13 +78,13 @@ final class DarwinTerminalCommandPort implements TerminalCommandPort {
     // ln -sfn repoints an existing owned link in the same single operation.
     final shell =
         'mkdir -p ${_quote(_binDirectory)} && ln -sfn ${_quote(target)} '
-        '${_quote(terminalCommandLinkPath)}';
+        '${_quote(linkPath)}';
     return privileged ? _runElevated(shell) : _runShell(shell);
   }
 
   @override
   Future<void> uninstall({required bool privileged}) {
-    final shell = 'rm -f ${_quote(terminalCommandLinkPath)}';
+    final shell = 'rm -f ${_quote(linkPath)}';
     return privileged ? _runElevated(shell) : _runShell(shell);
   }
 

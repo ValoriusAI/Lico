@@ -15,9 +15,14 @@ function canonical(file) {
   return path.join(canonical(path.dirname(file)), path.basename(file));
 }
 
+function environmentHome(env) {
+  return env.LICO_HOME?.trim() || env.LICO_PORTABLE_DIR?.trim() ||
+    env.LICOUP_HOME?.trim() || env.LICOUP_PORTABLE_DIR?.trim() || "";
+}
+
 export function developmentHome(
   home = os.homedir(),
-  requested = process.env.LICO_HOME || process.env.LICOUP_HOME,
+  requested = environmentHome(process.env),
 ) {
   const explicit = requested?.trim();
   if (!explicit) return undefined;
@@ -41,13 +46,7 @@ export function macosLaunchOptions(args, environment = process.env, home = os.ho
   if (flag !== undefined && !flag.trim()) throw new Error("--data-home requires a directory");
   const directory = developmentHome(
     home,
-    flag ?? (
-      environment.LICO_HOME?.trim() ||
-      environment.LICO_PORTABLE_DIR?.trim() ||
-      environment.LICOUP_HOME?.trim() ||
-      environment.LICOUP_PORTABLE_DIR ||
-      ""
-    ),
+    flag ?? environmentHome(environment),
   );
   const env = { ...environment };
   delete env.LICO_HOME;

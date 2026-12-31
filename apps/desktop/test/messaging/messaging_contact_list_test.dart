@@ -91,9 +91,9 @@ void main() {
     },
   );
 
-  for (final version in [1, 2]) {
+  for (final version in [1, 2, 3, 4]) {
     test(
-      'legacy v$version resets passive cursors, v3 persists a zero anchor',
+      'v$version preserves incompatible documents and v3 persists a zero anchor',
       () async {
         final directory = await Directory.systemTemp.createTemp(
           'unread-migration-',
@@ -112,11 +112,14 @@ void main() {
           }),
         );
         const store = PlatformMessagingUnreadCursorStore();
-        expect((await store.load(root))!.cursors, isEmpty);
-        expect(jsonDecode(await file.readAsString()), {
-          'schemaVersion': 3,
-          'cursors': <String, int>{},
-        });
+        final original = await file.readAsString();
+        if (version != 3) {
+          await expectLater(store.load(root), throwsStateError);
+          await expectLater(store.save(root, {'new': 0}), throwsStateError);
+          expect(await file.readAsString(), original);
+          return;
+        }
+        expect((await store.load(root))!.cursors, {'passive': 160});
         await store.save(root, {'new': 0, 'sent': 4, 'bad': -1});
         expect((await store.load(root))!.cursors, {'new': 0, 'sent': 4});
       },

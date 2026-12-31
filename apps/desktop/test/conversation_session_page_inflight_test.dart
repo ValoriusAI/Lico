@@ -9,6 +9,21 @@ import 'package:licoup/src/contracts/agent_dispatch_lane.dart';
 
 final class _StreamingGateway implements AgentConversationGateway {
   int streamCalls = 0;
+  int listCalls = 0;
+  Object? failure;
+  @override
+  Future<List<AgentConversationSession>> loadSessions({
+    required String agentId,
+    String sessionId = '',
+    int? limit,
+    int offset = 0,
+    String messageBefore = '',
+    int? messageLimit,
+    AgentDispatchBind bind = const AgentDispatchBind(),
+  }) async {
+    listCalls++;
+    return const [];
+  }
 
   @override
   Stream<AgentConversationSession> streamSessions({
@@ -21,6 +36,7 @@ final class _StreamingGateway implements AgentConversationGateway {
     AgentDispatchBind bind = const AgentDispatchBind(),
   }) async* {
     streamCalls += 1;
+    if (failure case final error?) throw error;
     for (var index = 0; index < 4; index += 1) {
       await Future<void>.delayed(const Duration(milliseconds: 10));
       yield AgentConversationSession(
@@ -50,6 +66,28 @@ final class _SessionControllerClient extends ClientController {
 }
 
 void main() {
+  test('only unsupported streaming retries the list command', () async {
+    final gateway = _StreamingGateway();
+    final controller = _SessionControllerClient(gateway);
+    addTearDown(controller.dispose);
+    Future<Object> read() => controller.readConversationSessionPage(
+      'codex',
+      offset: 0,
+      pageSize: 50,
+    );
+    for (final failure in [
+      const FormatException('bad JSON'),
+      StateError('offline'),
+    ]) {
+      gateway.failure = failure;
+      await expectLater(read(), throwsA(same(failure)));
+    }
+    expect(gateway.listCalls, 0);
+    gateway.failure = UnsupportedError('conversations stream');
+    await read();
+    expect(gateway.listCalls, 1);
+  });
+
   test(
     'concurrent identical session page reads share one native stream',
     () async {

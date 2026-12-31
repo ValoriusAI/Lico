@@ -1,15 +1,13 @@
-import 'package:licoup/src/contracts/appearance/appearance_state_sync_port.dart';
 import 'package:licoup/src/contracts/generated/client_state.g.dart';
 import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 
 /// Typed client-state gateway over the private structured RPC transport.
-final class NativeStateActions implements AppearanceStateSyncPort {
+final class NativeStateActions {
   const NativeStateActions({required NativeStdioRpcTransport stdioRpcTransport})
     : _stdioRpcTransport = stdioRpcTransport;
 
   final NativeStdioRpcTransport _stdioRpcTransport;
 
-  @override
   Future<ClientStateGetResult> get(ClientStateGetRequest request) async {
     try {
       final result = await _stdioRpcTransport.executeStructured(
@@ -22,7 +20,6 @@ final class NativeStateActions implements AppearanceStateSyncPort {
     }
   }
 
-  @override
   Future<ClientStateSetResult> set(ClientStateSetRequest request) async {
     try {
       final result = await _stdioRpcTransport.executeStructured(

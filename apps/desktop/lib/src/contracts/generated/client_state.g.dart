@@ -13,6 +13,7 @@ enum ClientStateCollection {
   identities("identities"),
   conversationArchiveProfiles("conversation-archive-profiles"),
   agentUsageReports("agent-usage-reports"),
+  providerQuotaSnapshots("provider-quota-snapshots"),
   skillUsage("skill-usage"),
   collaborationPlugins("collaboration-plugins"),
   localServerAssemblies("local-server-assemblies"),
