@@ -30,8 +30,8 @@ export function resolveLocalSigningIdentity({
         .map(([, hash]) => hash.toUpperCase()).sort();
       if (hashes.length) return hashes[0];
     }
-    if (candidates.length || !/^\s*0 valid identities found\s*$/mu.test(output)) {
-      packageFailure("macos_signing_identity_selection_required");
+    if (!/\b\d+\s+valid identities found\b/mu.test(output) && candidates.length === 0) {
+      packageFailure("macos_signing_keychain_unavailable");
     }
   }
   warn("Ad-hoc signing will not preserve macOS TCC permissions across rebuilds.");

@@ -156,7 +156,7 @@ export function installMacosApplication(
     if (!ports.register(installedAppPath)) fail("macos_install_register_failed", "macos-install-register");
     stages.push("macos-install-clean-build-apps");
     for (const app of current.builds) {
-      if (ports.canonicalPath(app) !== ports.canonicalPath(installedAppPath)) ports.remove(app);
+      if (ports.canonicalPath(app) !== ports.canonicalPath(installedAppPath)) ports.removeEphemeral(app);
     }
     return {
       installedAppPath, removedApplications: current.installed.length,
@@ -179,7 +179,7 @@ export function uninstallMacosApplication({ installDir }, ports = createMacosApp
   unregister([...new Set([...current.registrations, ...current.installed])], ports, "macos-uninstall-unregister");
   stages.push("macos-uninstall-remove");
   for (const app of current.installed) removeInstallation(app, ports);
-  for (const app of current.builds) ports.remove(app);
+  for (const app of current.builds) ports.removeEphemeral(app);
   // Also retire a manifest left by an interrupted removal.
   for (const root of new Set([installDir, ...ports.installationRoots()])) {
     ports.remove(path.join(root, METADATA_DIRECTORY));

@@ -26,12 +26,18 @@ test("local identity selection is stable across keychain ordering and honors ove
   assert.equal(resolveLocalSigningIdentity({ environment, signIdentity: "override" }), "override");
 });
 
-test("only an empty keychain automatically falls back to ad-hoc signing", () => {
+test("keychains without an applicable app-signing certificate fall back to ad-hoc signing with a warning", () => {
   const warnings = [];
   const options = { environment: {}, warn: message => warnings.push(message) };
   assert.equal(resolveLocalSigningIdentity({ ...options, discover: () => "  0 valid identities found" }), "-");
   assert.match(warnings[0], /TCC/);
-  assert.throws(() => resolveLocalSigningIdentity(fixture([["E", "Installer"]])));
+  assert.equal(
+    resolveLocalSigningIdentity({
+      ...options,
+      discover: () => '  1) EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE "3rd Party Mac Developer Installer: fixture"\n     1 valid identities found',
+    }),
+    "-",
+  );
   assert.throws(() => resolveLocalSigningIdentity({ ...options, discover: () => "" }));
 });
 
