@@ -18,11 +18,15 @@ final class DynamicRoomStageProjection {
     this.activeTargets = const [],
     this.recentCastCount = 0,
     this.turnPhases = const {},
+    this.parallelByAgent = const {},
   });
 
   final List<TargetCandidate> activeTargets;
   final int recentCastCount;
   final Map<String, PersistentTurnPhase> turnPhases;
+  final Map<String, ({int count, int waiting})> parallelByAgent;
+  int get parallelCount =>
+      parallelByAgent.values.fold(0, (sum, item) => sum + item.count);
   bool get hasExternalSpecialists =>
       activeTargets.isNotEmpty || recentCastCount > 0;
 }
@@ -63,15 +67,23 @@ DynamicRoomStageProjection resolveDynamicRoomStage({
       phases[agent] = PersistentTurnPhase.running;
     }
   }
+  final parallel = <String, ({int count, int waiting})>{};
   for (final run in liveRuns) {
     if (!run.isActive) continue;
     final agent = run.agentId.isNotEmpty
         ? run.agentId
-        : (members[run.seatId]?.principal.agentId ?? '');
-    if (agent.isEmpty || phases[agent] == PersistentTurnPhase.waiting) continue;
-    phases[agent] = run.isWaitingApproval
-        ? PersistentTurnPhase.waiting
-        : PersistentTurnPhase.running;
+        : (members[run.seatId]?.principal.agentId ?? run.seatId);
+    final waiting = run.needsAttention || run.isAwaitingDependency;
+    final prior = parallel[agent];
+    parallel[agent] = (
+      count: (prior?.count ?? 0) + 1,
+      waiting: (prior?.waiting ?? 0) + (waiting ? 1 : 0),
+    );
+    if (phases[agent] != PersistentTurnPhase.waiting) {
+      phases[agent] = waiting
+          ? PersistentTurnPhase.waiting
+          : PersistentTurnPhase.running;
+    }
   }
   if ((canonical.sending || canonical.dispatchPending) &&
       conversation.assistantMembership != null) {
@@ -80,10 +92,17 @@ DynamicRoomStageProjection resolveDynamicRoomStage({
       phases[assistantAgent] = PersistentTurnPhase.running;
     }
   }
-  final active = <TargetCandidate>[];
+  // A backstage run may have no roster seat or installed runtime yet.
+  final active = <TargetCandidate>[
+    for (final agent in parallel.keys)
+      rosterTargets
+              .where((t) => t.target == agent || t.id == agent)
+              .firstOrNull ??
+          TargetCandidate.synthesizedHistory(agent),
+  ];
   var recent = 0;
   final history = canonical.dynamicRoomHistory;
-  final seen = <String>{};
+  final seen = parallel.keys.toSet();
   for (final target in rosterTargets) {
     final member = byAgent[target.target] ?? byAgent[target.id];
     if (member == null) {
@@ -105,6 +124,7 @@ DynamicRoomStageProjection resolveDynamicRoomStage({
   }
   return DynamicRoomStageProjection(
     activeTargets: active,
+    parallelByAgent: parallel,
     recentCastCount: recent,
     turnPhases: phases,
   );

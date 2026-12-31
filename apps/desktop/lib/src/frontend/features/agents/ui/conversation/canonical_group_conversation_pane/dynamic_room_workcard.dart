@@ -316,13 +316,13 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
             if (liveRun != null && liveRun.createdAtUnixMs > 0)
               if (activeRun != null)
                 RepaintBoundary(
-                  child: _WorkcardElapsedBadge(
+                  child: PrismElapsedBadge(
                     createdAtUnixMs: liveRun.createdAtUnixMs,
                   ),
                 )
               else if (!liveRun.isActive &&
                   liveRun.updatedAtUnixMs - liveRun.createdAtUnixMs >= 1000)
-                _workcardDuration(
+                prismRunDuration(
                   (liveRun.updatedAtUnixMs - liveRun.createdAtUnixMs) ~/ 1000,
                   colors,
                 ),
@@ -588,7 +588,7 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
           ),
         if (hasMarkdown && hasActivity) Divider(height: 1, color: dividerColor),
         if (hasActivity)
-          _PrismActivitySection(
+          PrismActivitySection(
             key: ValueKey('prism-activity:$conversationId:$runId'),
             conversationId: conversationId,
             runId: runId,
@@ -817,7 +817,7 @@ String _liveProgressSummary(PrismLiveRun run, LicoStrings strings) {
   return '';
 }
 
-Widget _workcardDuration(int seconds, LicoThemeColors colors) {
+Widget prismRunDuration(int seconds, LicoThemeColors colors) {
   final label = seconds < 60
       ? '${seconds}s'
       : '${seconds ~/ 60}m ${(seconds % 60).toString().padLeft(2, '0')}s';
@@ -832,16 +832,16 @@ Widget _workcardDuration(int seconds, LicoThemeColors colors) {
   );
 }
 
-class _WorkcardElapsedBadge extends StatefulWidget {
-  const _WorkcardElapsedBadge({required this.createdAtUnixMs});
+class PrismElapsedBadge extends StatefulWidget {
+  const PrismElapsedBadge({super.key, required this.createdAtUnixMs});
 
   final int createdAtUnixMs;
 
   @override
-  State<_WorkcardElapsedBadge> createState() => _WorkcardElapsedBadgeState();
+  State<PrismElapsedBadge> createState() => _PrismElapsedBadgeState();
 }
 
-class _WorkcardElapsedBadgeState extends State<_WorkcardElapsedBadge> {
+class _PrismElapsedBadgeState extends State<PrismElapsedBadge> {
   late final Timer _timer;
 
   @override
@@ -860,10 +860,7 @@ class _WorkcardElapsedBadgeState extends State<_WorkcardElapsedBadge> {
   Widget build(BuildContext context) {
     final elapsedMs =
         DateTime.now().millisecondsSinceEpoch - widget.createdAtUnixMs;
-    return _workcardDuration(
-      math.max(0, elapsedMs ~/ 1000),
-      context.licoColors,
-    );
+    return prismRunDuration(math.max(0, elapsedMs ~/ 1000), context.licoColors);
   }
 }
 
@@ -913,8 +910,8 @@ class _PrismActivityUnavailable extends StatelessWidget {
   }
 }
 
-class _PrismActivitySection extends StatefulWidget {
-  const _PrismActivitySection({
+class PrismActivitySection extends StatefulWidget {
+  const PrismActivitySection({
     super.key,
     required this.conversationId,
     required this.runId,
@@ -926,10 +923,10 @@ class _PrismActivitySection extends StatefulWidget {
   final bool canUseProvider;
 
   @override
-  State<_PrismActivitySection> createState() => _PrismActivitySectionState();
+  State<PrismActivitySection> createState() => _PrismActivitySectionState();
 }
 
-class _PrismActivitySectionState extends State<_PrismActivitySection> {
+class _PrismActivitySectionState extends State<PrismActivitySection> {
   bool _activityExpanded = false;
 
   void _toggleActivity() {

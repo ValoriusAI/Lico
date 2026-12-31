@@ -664,6 +664,9 @@ final class ClientAppComposition {
     ),
     conversationMarkdownPortProvider.overrideWith(_bindConversationMarkdown),
     prismTreeReaderProvider.overrideWithValue(_prismTreeReader),
+    prismWorkspaceUndoProvider.overrideWithValue(
+      _controller.clientConversationController.undoWorkspaceOperation,
+    ),
     prismRoomRunsPortProvider.overrideWithValue(_prismRoomRunsPort),
     prismDecisionPortProvider.overrideWithValue(_prismRoomRunsPort),
     prismDecisionCoolingOffStreamProvider.overrideWith((ref) async* {

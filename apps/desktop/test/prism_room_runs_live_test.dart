@@ -361,6 +361,28 @@ void main() {
     runId: _active.runId,
   ));
 
+  testWidgets('rejected cancellation allows retry and retains newer progress', (
+    tester,
+  ) async {
+    final port = _RoomPort();
+    final container = ProviderContainer(
+      overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+    );
+    addTearDown(container.dispose);
+    container.listen(activeProvider, (_, _) {});
+    await tester.idle();
+    final notifier = container.read(prismRoomRunsProvider('room').notifier);
+    final pending = notifier.cancelRun(_active.runId);
+    expect(container.read(activeProvider)?.canCancel, isFalse);
+    port.progress();
+    await tester.idle();
+    port.acknowledgement.complete(false);
+    expect(await pending, isFalse);
+    await tester.pump(_window);
+    expect(container.read(activeProvider)?.canCancel, isTrue);
+    expect(container.read(activeProvider)?.lastProgressSummary, 'step1');
+  });
+
   testWidgets(
     '32 ms coalescing preserves the burst and ignores late waits after disposal',
     (tester) async {
