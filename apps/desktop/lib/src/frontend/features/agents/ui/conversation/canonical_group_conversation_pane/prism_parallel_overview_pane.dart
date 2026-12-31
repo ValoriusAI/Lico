@@ -233,9 +233,55 @@ class _RunCardState extends ConsumerState<_RunCard> {
   bool _failed = false;
   String? _undone;
 
+  Future<bool> _confirmCancel(PrismLiveRun run) async {
+    final agentLabel = agentConversationTargetDisplayName(widget.target).trim();
+    final taskSummary = [
+      run.lastProgressSummary,
+      run.latestCommentary,
+      run.runId,
+    ].firstWhere((s) => s.trim().isNotEmpty, orElse: () => run.runId).trim();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final dialogStrings = LicoStrings.of(dialogContext);
+        final isZh = dialogStrings.isChinese;
+        final title = isZh ? '确认取消当前专员任务？' : 'Cancel running specialist task?';
+        final body = isZh
+            ? '将中断 ${agentLabel.isNotEmpty ? agentLabel : '当前专员'} 正在执行的任务「$taskSummary」，已产生的部分输出会保留。'
+            : 'This will interrupt ${agentLabel.isNotEmpty ? agentLabel : 'the specialist'} on "$taskSummary". Partial output will be preserved.';
+        return AlertDialog(
+          key: ValueKey('prism-cancel-dialog-${run.runId}'),
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(
+              key: ValueKey('prism-cancel-dismiss-${run.runId}'),
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(isZh ? '继续运行' : 'Keep Running'),
+            ),
+            FilledButton(
+              key: ValueKey('prism-cancel-confirm-${run.runId}'),
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(isZh ? '确认取消' : dialogStrings.dynamicRoomCancelRun),
+            ),
+          ],
+        );
+      },
+    );
+    return confirmed == true;
+  }
+
   Future<void> _act({required bool undo}) async {
     if (_busy) return;
     final run = widget.run;
+    if (!undo) {
+      final confirmed = await _confirmCancel(run);
+      if (!confirmed || !mounted || _busy) return;
+    }
     final room = widget.conversationId;
     setState(() {
       _busy = true;
