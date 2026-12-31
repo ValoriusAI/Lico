@@ -189,6 +189,27 @@ void main() {
     },
   );
 
+  test(
+    'a relaunch restores the selected child room outside the root list',
+    () async {
+      final first = newController(
+        agentService: _CurrentViewAgentService()..childRoom = true,
+      );
+      await first.initialize();
+      await first.clientConversationController.selectConversation(
+        _CurrentViewAgentService.groupId,
+      );
+      await first.close();
+      final second = relaunchController(
+        agentService: _CurrentViewAgentService()..childRoom = true,
+      );
+      await second.initialize();
+      final owner = second.clientConversationController;
+      expect(owner.groupConversations.single.id, 'room-parent');
+      expect(owner.selectedConversation?.id, _CurrentViewAgentService.groupId);
+    },
+  );
+
   test('restores the top-level section without forgetting Local', () async {
     final first = newController();
 
@@ -328,6 +349,7 @@ final class _CurrentViewAgentService extends FakeAgentService
     implements ClientConversationNativePort {
   static const groupId = 'conversation:local';
   bool consolidated = false;
+  bool childRoom = false;
 
   @override
   Future<Map<String, dynamic>> executeClientConversation(
@@ -337,7 +359,12 @@ final class _CurrentViewAgentService extends FakeAgentService
       'ok': true,
       'result': switch (command.action) {
         'conversation.list' => [
-          {..._groupSummary, if (consolidated) 'id': 'lico-group-default'},
+          {
+            ..._groupSummary,
+            if (consolidated) 'id': 'lico-group-default',
+            if (childRoom) 'parentConversationId': 'room-parent',
+          },
+          if (childRoom) {..._groupSummary, 'id': 'room-parent'},
         ],
         'conversation.get' => {
           ..._groupConversation,

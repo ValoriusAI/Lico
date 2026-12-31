@@ -30,7 +30,7 @@ Lico 的整体系统由 **水平平台分层（Horizontal Tiers）** 与 **垂�
 
 ### 1. 水平平台四层体系
 1. **第 1 层：Flutter 用户外观层（Flutter Presentation / Shell Layer）** — 纯用户外观与交互呈现，不承担核心业务处理逻辑（现有残留逻辑后续逐步下移剥离）。
-2. **第 2 层：Bridging Contract 桥接协议层（Bridging Contract / RPC Protocol Layer）**：负责 Flutter 与 Rust 间结构化 RPC 交互（桌面端通过 `lico [--data-home <dir>] --owner-pid <pid> conversation serve --stdio` 使用 JSON-RPC 2.0）。功能组件不直接构造 CLI 参数数组。
+2. **第 2 层：Bridging Contract 桥接协议层（Bridging Contract / RPC Protocol Layer）**：负责 Flutter 与 Rust 间结构化 RPC 交互（桌面端通过 `lico [--data-home <dir>] [--owner-pid <pid>] conversation serve --stdio` 使用 JSON-RPC 2.0）。功能组件不直接构造 CLI 参数数组。
 3. **第 3 层：Rust 功能核心与基础设施层（Rust Functional Core & Infrastructure Layer）** — 内部清晰划分为：
    - **Rust 业务领域（Domain Core）**：包含 `Canonical Conversation`（调度门与轮次宿主）、`Acativa`（策略 Graph 与路由决策）以及 `Agent Adapters`（注册表所列智能体协议与运行时调度）。
    - **Rust 基础设施与对外交互层（Infrastructure & External Boundary）**：作为应用内外部世界的清晰交界线，包含 **数据库存储（SQLite WAL）**、**动态配置文件**、**密钥管理门面（叠加在原生层之上）**、**网络通信与传输** 以及 **PTY/TTY 伪终端与子进程管理** 五大底层对外模块。

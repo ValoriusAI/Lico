@@ -1,4 +1,5 @@
 import 'package:licoup/src/contracts/conversation_execution.dart';
+import 'package:licoup/src/contracts/conversation_reconnect.dart';
 import 'package:licoup/src/contracts/agent_conversation_attachment.dart';
 import 'package:licoup/src/contracts/agent_dispatch_lane.dart';
 import 'package:licoup/src/contracts/conversation_native_port.dart';
@@ -142,12 +143,29 @@ final class StdioConversationNativePort
     Map<String, dynamic> params,
   ) async {
     _requireDesktop();
-    try {
-      return await _transport.executeStructured(method.wireName, params);
-    } on LicoClientRpcException catch (error) {
-      throw NativeConversationException(error.code);
-    } on Object {
-      throw const NativeConversationException('transport_failed');
+    // Only idempotent reads used to recover a selected transcript. Room
+    // waits have their own supervisor that must reset generation cursors.
+    final recoverable =
+        method == ConversationProtocolMethod.agentConversationActive ||
+        (method == ConversationProtocolMethod.clientConversationExecute &&
+            const {
+              'conversation.list',
+              'conversation.get',
+              'conversation.events.page',
+            }.contains(params['action']));
+    for (var failures = 0; ; failures++) {
+      try {
+        return await _transport.executeStructured(method.wireName, params);
+      } on LicoClientRpcException catch (error) {
+        if (!recoverable ||
+            failures >= 5 ||
+            !const {'transport_failed', 'setup_failed'}.contains(error.code)) {
+          throw NativeConversationException(error.code);
+        }
+        await Future<void>.delayed(conversationReconnectDelay(failures));
+      } on Object {
+        throw const NativeConversationException('transport_failed');
+      }
     }
   }
 

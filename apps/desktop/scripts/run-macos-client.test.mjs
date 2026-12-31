@@ -7,6 +7,13 @@ import test from "node:test";
 
 import { macosLaunchOptions, resolveLocalCliBinary } from "./run-macos-client.mjs";
 
+test("local signing overrides are not forwarded to the launched app", () => {
+  const options = macosLaunchOptions(["--sign-identity", "fixture"], {
+    LICO_MACOS_SIGNING_IDENTITY: "configured",
+  });
+  assert.deepEqual(options, { env: {}, openArgs: [], signIdentity: "fixture" });
+});
+
 test("ordinary launches preserve the selected data root without creating one", t => {
   const { dir } = layout(t);
   const options = macosLaunchOptions([], { HOME: dir }, dir);

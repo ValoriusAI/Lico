@@ -285,6 +285,9 @@ final class ClientConversationController extends ApplicationStateOwner {
     }
   }
 
+  bool hasActiveConversation(String id) =>
+      _summaries.any((item) => item.id == id);
+
   List<ClientConversationSummary> get groupConversations =>
       _rootSummaries((conversation) => conversation.isGroup);
 
@@ -411,11 +414,21 @@ final class ClientConversationController extends ApplicationStateOwner {
     final stream = _observeStoreChanges?.call();
     if (stream == null) return;
     _storeWatchActive = true;
+    var ready = false;
     _storeWatchSubscription = stream.listen(
       (event) {
         if (_disposed) return;
-        if (event['ready'] == true) return;
-        unawaited(pollSelectedConversationActivity(refreshCatalog: true));
+        if (event['ready'] == true) {
+          if (!ready) {
+            ready = true;
+            return;
+          }
+          // A new peer has no notifications for the gap. Re-read even
+          // when the transcript revision is unchanged (live tasks only).
+          unawaited(_rehydrateSelectedConversation());
+        } else {
+          unawaited(pollSelectedConversationActivity(refreshCatalog: true));
+        }
         unawaited(pollPendingCompletionNotices());
       },
       onError: (Object _) {
@@ -439,6 +452,18 @@ final class ClientConversationController extends ApplicationStateOwner {
     // Still read any already-pending completion notices once on startup,
     // without starting a periodic idle polling timer while push is active.
     unawaited(pollPendingCompletionNotices());
+  }
+
+  Future<void> _rehydrateSelectedConversation() async {
+    final id = _selectedConversationId;
+    if (_disposed) return;
+    try {
+      if (id.isNotEmpty) await _loadConversation(id);
+      if (!_disposed) await _refreshCatalogWithoutGuard(background: true);
+    } on ClientConversationServiceFailure {
+      // Preserve the displayed snapshot while the service recovers.
+    }
+    if (!_disposed && id == _selectedConversationId) _publishChange();
   }
 
   void _startPendingNoticePoll() {
@@ -2067,7 +2092,7 @@ final class ClientConversationController extends ApplicationStateOwner {
   }
 
   bool _isListedConversation(String id) {
-    if (_summaries.any((conversation) => conversation.id == id)) {
+    if (hasActiveConversation(id)) {
       return true;
     }
     return groupConversations.any(

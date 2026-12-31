@@ -140,7 +140,7 @@ test("macOS release blocks embedded build paths before signing without disclosin
   const flutterBuildProjectRoot = path.join(path.parse(app).root, "staging area", "source", "apps", "desktop");
   const calls = [];
   const signBundle = () => signMacosBundle({ executableDir }, [], { platform: "macos", mode: "release", flutterBuildProjectRoot },
-    { runProcess: (program) => calls.push(program) });
+    { environment: { LICO_MACOS_SIGNING_IDENTITY: "-" }, warn: () => {}, runProcess: (program) => calls.push(program) });
   const blocked = (error) => {
     assert.deepEqual(publicPackageFailure(error), {ok: false, error: "macos_bundle_contains_build_path", privatePathsIncluded: false});
     assert.equal(calls.length, 0);

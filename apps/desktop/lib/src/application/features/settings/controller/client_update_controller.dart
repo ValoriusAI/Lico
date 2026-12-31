@@ -36,7 +36,7 @@ final class ClientUpdateController extends ApplicationStateOwner {
        _dataDirectory = dataDirectory,
        _trackPreference = trackPreference;
 
-  /// Bounded native host shutdown; invoked only after confirmed live apply.
+  /// Flush the selected view after confirmed apply, leaving the host running.
   final Future<void> Function()? beforeExit;
   final ClientUpdateGateway _gateway;
   final AgentCommandRunner _agentService;
@@ -83,7 +83,7 @@ final class ClientUpdateController extends ApplicationStateOwner {
   String get applyLockReasonCode => _status.admission.lockReasonCode;
 
   /// Whether the host administration answer still permits the pending switch.
-  bool get admissionAllowsApply => _status.admission.allowsMaintenance;
+  bool get admissionAllowsApply => _status.admission.allowsUpdate;
 
   String get sourceAddress => clientUpdatePublicSourceAddress(
     repo: _repo,
@@ -97,15 +97,13 @@ final class ClientUpdateController extends ApplicationStateOwner {
       !_artifactDownloaded &&
       _status.phase == ClientUpdatePhase.updateAvailable;
 
-  /// Apply is unlocked only by a verified artifact *and* a native idle
-  /// decision. A local busy flag, a label change or a closed card never
-  /// unlocks it.
+  /// The host must admit either idle maintenance or a seamless update.
   bool get canApplyUpdate =>
       !_busy &&
       _artifactVerified &&
       (_status.phase == ClientUpdatePhase.verified ||
           _status.phase == ClientUpdatePhase.applyPlanned) &&
-      _status.admission.allowsMaintenance;
+      _status.admission.allowsUpdate;
 
   Future<String> _resolveTargetReleaseTrack() async => _targetReleaseTrack ??=
       (await _trackPreference?.load() ?? ReleaseTrack.stable).wireName;
@@ -481,7 +479,7 @@ final class ClientUpdateController extends ApplicationStateOwner {
       try {
         await beforeExit?.call();
       } catch (_) {
-        // The updater is already scheduled. A dead host must not prevent exit.
+        // The updater is already scheduled. A view write failure must not prevent exit.
       }
       exitClient();
     }
@@ -512,8 +510,8 @@ final class ClientUpdateController extends ApplicationStateOwner {
       final lock = execute ? _status.admission.lockReasonCode : '';
       if (lock.isNotEmpty) {
         _report(
-          '仍有未完成的任务，更新已锁定。请先停止它们。',
-          'Unfinished work still blocks this update. Stop it first.',
+          '当前版本需等任务完成后再更新。对话可以继续。',
+          'You can update when running tasks finish.',
           errorCode: lock,
         );
         return false;
@@ -579,12 +577,11 @@ final class ClientUpdateController extends ApplicationStateOwner {
     var phase = _status.phase;
     var errorCode = _status.errorCode;
     if (_artifactVerified) {
-      if (!admission.allowsMaintenance &&
+      if (!admission.allowsUpdate &&
           (phase == ClientUpdatePhase.verified ||
               phase == ClientUpdatePhase.applyPlanned)) {
         phase = ClientUpdatePhase.blocked;
-      } else if (admission.allowsMaintenance &&
-          phase == ClientUpdatePhase.blocked) {
+      } else if (admission.allowsUpdate && phase == ClientUpdatePhase.blocked) {
         phase = ClientUpdatePhase.verified;
       }
       if (phase == ClientUpdatePhase.blocked ||

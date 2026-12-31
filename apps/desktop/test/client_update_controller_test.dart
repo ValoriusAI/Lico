@@ -390,8 +390,8 @@ void main() {
       onStatus: updates.add,
       beforeExit: () async {
         await Future<void>.value();
-        calls.add('stop');
-        throw StateError('host already gone');
+        calls.add('flush');
+        throw StateError('view store unavailable');
       },
     );
     addTearDown(controller.dispose);
@@ -408,7 +408,7 @@ void main() {
       calls.add('exit');
       exited = true;
     });
-    expect(calls, ['stop', 'exit']);
+    expect(calls, ['flush', 'exit']);
     expect(exited, isTrue);
     expect(controller.status.phase, ClientUpdatePhase.applied);
   });
@@ -485,6 +485,42 @@ void main() {
       expect(exited, isFalse);
       expect(gateway.calls, isNot(contains('apply')));
       expect(updates.last.errorCode, 'client_update_admission_blocked');
+    },
+  );
+
+  test(
+    'a seamless restart is limited to native-approved conversation work',
+    () async {
+      final answer = {
+        'decision': 'blocked',
+        'allowsSeamlessUpdate': true,
+        'blockers': [
+          {'owner': 'canonical-conversation', 'kind': 'conversation-dispatch'},
+        ],
+      };
+      final gateway = _FakeClientUpdateGateway()
+        ..admission = ClientUpdateAdmission.fromJson(answer);
+      final controller = ClientUpdateController(
+        gateway: gateway,
+        agentService: _NoopAgentCommandRunner(),
+        onStatus: (_) {},
+      );
+      addTearDown(controller.dispose);
+      await controller.checkGithub();
+      await controller.downloadGithub();
+      expect(controller.canApplyUpdate, isTrue);
+      expect(controller.admission.allowsMaintenance, isFalse);
+      var exited = false;
+      gateway.admission = ClientUpdateAdmission.fromJson({
+        ...answer,
+        'truncated': true,
+      });
+      await controller.applyThenExit(() => exited = true);
+      expect(exited, isFalse);
+      expect(gateway.calls, isNot(contains('apply')));
+      gateway.admission = ClientUpdateAdmission.fromJson(answer);
+      await controller.applyThenExit(() => exited = true);
+      expect(exited, isTrue);
     },
   );
 

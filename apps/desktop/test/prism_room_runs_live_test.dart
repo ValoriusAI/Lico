@@ -34,6 +34,8 @@ final class _RoomPort implements PrismRoomRunsPort {
   late Completer<PrismRoomWaitResult> _pending;
   int _sequence = 0;
   int waits = 0;
+  int lists = 0;
+  int? progressCursor;
 
   @override
   bool get isLive => true;
@@ -42,7 +44,7 @@ final class _RoomPort implements PrismRoomRunsPort {
   Future<PrismRoomRunsSnapshot> listRuns(String conversationId) async =>
       PrismRoomRunsSnapshot(
         conversationId: conversationId,
-        latestEventSeq: 0,
+        latestEventSeq: lists++,
         latestProgressSeq: 0,
         activeCount: 1,
         runs: const [_settled, _active],
@@ -56,6 +58,7 @@ final class _RoomPort implements PrismRoomRunsPort {
     int timeoutMs = 2500,
   }) {
     waits++;
+    progressCursor = sinceProgressSeq;
     _pending = Completer<PrismRoomWaitResult>();
     return _pending.future;
   }
@@ -360,6 +363,28 @@ void main() {
     conversationId: 'room',
     runId: _active.runId,
   ));
+
+  testWidgets('host handoff preserves cards then resets generation progress', (
+    tester,
+  ) async {
+    final port = _RoomPort();
+    final container = ProviderContainer(
+      overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+    );
+    addTearDown(container.dispose);
+    container.listen(activeProvider, (_, _) {});
+    await tester.idle();
+    port.progress();
+    await tester.pump(_window);
+    expect(port.progressCursor, 1);
+    port._pending.completeError(StateError('transport closed'));
+    await tester.idle();
+    expect(container.read(activeProvider)?.lastProgressSummary, 'step1');
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(port.lists, 2);
+    expect(port.progressCursor, 0);
+    expect(container.read(prismRoomRunsProvider('room')).latestEventSeq, 1);
+  });
 
   testWidgets('rejected cancellation allows retry and retains newer progress', (
     tester,

@@ -58,21 +58,30 @@ done
       );
       addTearDown(() => directory.delete(recursive: true));
       final executable = File('${directory.path}/fixture');
-      await executable.writeAsString('#!/bin/sh\nIFS= read -r line\nexit 0\n');
+      await executable.writeAsString(r'''#!/bin/sh
+IFS= read -r line
+case "$line" in
+  *'"method":"agent.conversation.execution"'*'"membershipId":"membership-fixture"'*) ;;
+  *) printf 'invalid request\n'; exit 1 ;;
+esac
+if [ ! -e "$0.started" ]; then
+  touch "$0.started"
+  exit 0
+fi
+printf '{"jsonrpc":"2.0","id":1,"result":{"ok":true}}\n'
+''');
       expect((await Process.run('chmod', ['+x', executable.path])).exitCode, 0);
       final context = _Context(executable);
       final client = NativeStdioRpcClient(processContext: context);
       addTearDown(client.dispose);
-      await expectLater(
-        client.streamConversation(const {
-          '_rpcOperation': 'execution',
-          'turnHandle': 'dispatch-fixture',
-          'conversationId': 'conversation-fixture',
-          'membershipId': 'membership-fixture',
-        }).toList(),
-        throwsA(isA<LicoClientRpcException>()),
-      );
-      expect(context.starts, 1);
+      final events = await client.streamConversation(const {
+        '_rpcOperation': 'execution',
+        'turnHandle': 'dispatch-fixture',
+        'conversationId': 'conversation-fixture',
+        'membershipId': 'membership-fixture',
+      }).toList();
+      expect(events.single['ok'], isTrue);
+      expect(context.starts, 2);
     },
   );
 

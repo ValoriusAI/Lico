@@ -323,11 +323,13 @@ mixin ClientNavigationFacade
       return false;
     }
     final requestedId = restored.groupConversationId;
-    final groups = clientConversationController.groupConversations;
-    final conversationId = groups.any((group) => group.id == requestedId)
+    // The sidebar groups only contain roots. A direct chat or a room
+    // opened from its parent can also be the last selected transcript.
+    final conversationId =
+        clientConversationController.hasActiveConversation(requestedId)
         ? requestedId
         : ClientConversation.defaultLocalAgentGroupId;
-    if (!groups.any((conversation) => conversation.id == conversationId)) {
+    if (!clientConversationController.hasActiveConversation(conversationId)) {
       _currentConversationViewRestoreApplied = true;
       return false;
     }

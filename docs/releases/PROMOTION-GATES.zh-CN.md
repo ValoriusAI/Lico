@@ -42,12 +42,17 @@ CLI 标签，不使用 `latest`，也无需在源码中维护 CLI 摘要文件�
 npm run client:install:macos -- --launch
 ```
 
-安装器构建 macOS 应用包、对每一层执行 ad-hoc 签名、替换
+安装器依次签名框架、custody 助手和主应用，替换
 `/Applications/Lico.app`，并用一次性数据目录对装好的 custody 助手做冒烟
 检查。默认情况下，安装器以 release 模式构建相邻检出中的 `lico`。没有相邻检出时，
 请将 `LICO_CLI_BIN` 指向安装器暂存目录之外已构建的 `lico`。只运行
 `client:stage:cli` 不会为安装器选定输入。
-安装保留个人历史、设置、密钥及其他用户数据。
+安装默认保留会话服务、个人历史、设置、密钥及其他用户数据。
+
+本地安装、运行和打包优先使用有效的 Developer ID Application 证书，其次是
+Apple Development，最后是 Lico Local Signing 或 LicoUp Release。可用
+`--sign-identity` 或 `LICO_MACOS_SIGNING_IDENTITY` 指定身份。没有有效签名身份时，
+脚本会警告并使用临时签名。若只有其他类型的证书，需要显式指定身份。
 
 ## macOS 直发制品
 

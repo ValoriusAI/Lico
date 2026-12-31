@@ -349,6 +349,21 @@ void main() {
     fixture.presentation.publishProjection(
       settingsProjectionFixture(
         clientUpdateStatus: verified.copyWith(
+          admission: ClientUpdateAdmission(
+            decision: ClientUpdateAdmissionDecision.blocked,
+            allowsSeamlessUpdate: true,
+            blockers: blocked.blockers,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_onPressed(tester, apply), isNotNull);
+    expect(blockers, findsNothing);
+
+    fixture.presentation.publishProjection(
+      settingsProjectionFixture(
+        clientUpdateStatus: verified.copyWith(
           admission: const ClientUpdateAdmission(
             decision: ClientUpdateAdmissionDecision.idle,
           ),
@@ -417,8 +432,8 @@ void main() {
         expect(
           find.text(
             chinese
-                ? '仍有未完成的任务，更新已锁定。请先停止它们。'
-                : 'Unfinished work still blocks this update. Stop it first.',
+                ? '当前版本需等任务完成后再更新。对话可以继续。'
+                : 'You can update when running tasks finish.',
           ),
           findsOneWidget,
         );

@@ -31,7 +31,7 @@ Lico is structured across **Horizontal Platform Tiers** and **Vertical Domain Sl
 
 ### 1. Four Horizontal Platform Tiers
 1. **Tier 1: Flutter Presentation / Shell Layer** — Pure user appearance, navigation, and interaction views without core business processing logic (any legacy processing logic will be progressively decoupled downward).
-2. **Tier 2: Bridging Contract / RPC Protocol Layer**: Bidirectional communication contract between Flutter and Rust (JSON-RPC 2.0 over `lico [--data-home <dir>] --owner-pid <pid> conversation serve --stdio` on desktop). Feature widgets do not construct CLI argument arrays.
+2. **Tier 2: Bridging Contract / RPC Protocol Layer**: Bidirectional communication contract between Flutter and Rust (JSON-RPC 2.0 over `lico [--data-home <dir>] [--owner-pid <pid>] conversation serve --stdio` on desktop). Feature widgets do not construct CLI argument arrays.
 3. **Tier 3: Rust Functional Core & Infrastructure Layer** — Explicitly bifurcated into:
    - **Rust Domain Core**: Hosts `Canonical Conversation` (dispatch door & turn host), `Acativa` (strategy graphs and route selection), and `Agent Adapters & Runtime` (registry-listed agent vendor protocols and dispatch).
    - **Rust Infrastructure & External Boundary Gateway**: Serves as the clear boundary between internal domain logic and the external physical world, encompassing **Database Storage (SQLite WAL)**, **Dynamic Configuration**, **Secret & Key Custody Facade (Layered atop Native OS)**, **Network & Transport**, and **PTY / TTY & Subprocess Management**.

@@ -11,6 +11,120 @@ import 'stdio_transport_flow_control/transport_fixture.dart';
 
 void main() {
   test(
+    'repeated peer loss attaches once per generation without replaying send',
+    () async {
+      final methods = <String>[];
+      final context = SyntheticProcessContext((request) {
+        methods.add(request.method);
+        final index = methods.length;
+        if (index > 1) {
+          expect(request.params, {
+            'turnHandle': 'turn',
+            'conversationId': 'room',
+            'afterCursor': 1,
+          });
+        }
+        if (index == 1) {
+          request.notify(1, {
+            'turnHandle': 'turn',
+            'conversationId': 'room',
+            'cursor': 1,
+          });
+        }
+        if (index < 3) {
+          request.process.kill();
+        } else {
+          request.notify(1, {'cursor': 1});
+          request.notify(2, {'cursor': 2});
+          request.reply({'ok': true});
+        }
+      });
+      final client = NativeStdioRpcClient(processContext: context);
+      addTearDown(client.dispose);
+      final events = await client.streamConversation({'text': 'once'}).toList();
+      expect(events.map((e) => e['cursor']), [1, 2, null]);
+      expect(methods, [
+        'agent.conversation.send',
+        'agent.conversation.attach',
+        'agent.conversation.attach',
+      ]);
+    },
+  );
+
+  test(
+    'store observation survives peer rotation and cancels on the new peer',
+    () async {
+      var watches = 0;
+      late SyntheticNativeRequest current;
+      final context = SyntheticProcessContext((request) {
+        if (request.method == 'rpc.cancel') {
+          expect(request.params['id'], current.id);
+          request.reply({'cancelled': true});
+          current.reply({'cancelled': true});
+          return;
+        }
+        expect(request.method, 'conversation.observe');
+        current = request;
+        request.notify(1, {'ready': true}, topic: 'conversation.store_changed');
+        if (++watches == 1) request.process.kill();
+      });
+      final client = NativeStdioRpcClient(processContext: context);
+      addTearDown(client.dispose);
+      final events = await client.observeConversationStore().take(2).toList();
+      expect(events, [
+        {'ready': true},
+        {'ready': true},
+      ]);
+      expect(context.startCount, 2);
+      expect(context.processes.last.received.last['method'], 'rpc.cancel');
+    },
+  );
+
+  test(
+    'execution reconnect resumes complete records and finishes partial ones',
+    () async {
+      var attempts = 0;
+      final context = SyntheticProcessContext((request) {
+        expect(request.method, 'agent.conversation.execution');
+        expect(request.params['membershipId'], 'seat');
+        expect(request.params['afterCursor'], attempts == 0 ? 0 : 1);
+        void fragment(int sequence, int cursor, int part, int count) =>
+            request.notify(sequence, {
+              'event': 'agent.execution.record',
+              'record': {'cursor': cursor},
+              'partIndex': part,
+              'partCount': count,
+            });
+        if (attempts++ == 0) {
+          fragment(1, 1, 0, 1);
+          fragment(2, 2, 0, 2);
+          request.process.kill();
+        } else {
+          fragment(1, 2, 0, 2);
+          fragment(2, 2, 1, 2);
+          request.reply({'ok': true});
+        }
+      });
+      final client = NativeStdioRpcClient(processContext: context);
+      addTearDown(client.dispose);
+      final events =
+          await StdioConversationNativePort(
+                transport: client,
+                desktopRuntime: true,
+              )
+              .execution(
+                const ConversationExecutionReference(
+                  turnHandle: 'turn',
+                  conversationId: 'room',
+                  membershipId: 'seat',
+                ),
+              )
+              .toList();
+      expect(events.map((e) => e['partIndex']), [0, 0, 1, null]);
+    },
+  );
+
+  test(
     'stdio RPC rejects invalid arguments before resolving a process',
     () async {
       final context = _FakeProcessContext();

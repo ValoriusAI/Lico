@@ -9,6 +9,32 @@ import 'package:licoup/src/contracts/client_conversation_models.dart';
 
 void main() {
   test(
+    'a new store baseline reloads the selected room at the same revision',
+    () async {
+      final watch = StreamController<Map<String, dynamic>>();
+      final runner = _ConversationRunner();
+      final controller = ClientConversationController(
+        native: runner,
+        observeStoreChanges: () => watch.stream,
+      );
+      addTearDown(watch.close);
+      addTearDown(controller.close);
+      await controller.initialize();
+      watch.add({'ready': true});
+      await controller.selectConversation('conversation:group');
+      runner.requests.clear();
+      final refreshed = controller.changes.first;
+      watch.add({'ready': true});
+      await refreshed;
+      expect(controller.selectedConversation?.id, 'conversation:group');
+      expect(
+        runner.requests.map((r) => r['action']),
+        contains('conversation.events.page'),
+      );
+    },
+  );
+
+  test(
     'catalog reads active and archived lineage in one native snapshot',
     () async {
       final runner = _ConversationRunner()..historyCleared = true;

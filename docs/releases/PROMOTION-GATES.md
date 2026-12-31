@@ -48,13 +48,19 @@ checkout alongside this repository:
 npm run client:install:macos -- --launch
 ```
 
-The installer builds the macOS bundle, ad-hoc signs every bundle layer,
+The installer signs frameworks, the custody helper and the app in that order,
 replaces `/Applications/Lico.app`, and smoke-checks the installed custody
 helper against a throwaway data home. Without a sibling checkout, set
 `LICO_CLI_BIN` to a built `lico` binary outside the installer's staging
 directory. `client:stage:cli` alone does not select the installer's input.
-Installation preserves
+Installation leaves the conversation host running by default and preserves
 personal histories, settings, keys, and other user data.
+
+Local installs, runs and packages prefer a valid Developer ID Application
+identity, then Apple Development, then Lico Local Signing or LicoUp Release.
+Use `--sign-identity` or `LICO_MACOS_SIGNING_IDENTITY` to pin a choice.
+An empty keychain triggers an ad-hoc signing warning. If only unrelated
+identities exist, select an identity explicitly.
 
 ## macOS direct-distribution artifacts
 

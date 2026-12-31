@@ -17,7 +17,7 @@ final class ClientCurrentViewTracker extends ApplicationStateOwner {
   ClientCurrentView? _pendingDuringLoad;
   bool _loaded = false;
   int _bindingEpoch = 0;
-  Future<void> _writeTail = Future<void>.value();
+  Future<void>? _writeTail;
   ClientCurrentViewStore? _store;
   Object? _portableData;
 
@@ -70,11 +70,19 @@ final class ClientCurrentViewTracker extends ApplicationStateOwner {
     Object portableData,
     ClientCurrentView view,
   ) {
-    _writeTail = _writeTail
-        .catchError((Object _) {})
-        .then((_) => store.save(portableData, view))
-        .catchError((Object _) {});
+    final previous = _writeTail;
+    Future<void> save() async {
+      if (previous != null) await previous;
+      await store.save(portableData, view);
+    }
+
+    final write = _writeTail = save().catchError((Object _) {});
+    unawaited(
+      write.then((_) {
+        if (identical(_writeTail, write)) _writeTail = null;
+      }),
+    );
   }
 
-  Future<void> flush() => _writeTail.catchError((Object _) {});
+  Future<void> flush() => _writeTail ?? Future<void>.value();
 }

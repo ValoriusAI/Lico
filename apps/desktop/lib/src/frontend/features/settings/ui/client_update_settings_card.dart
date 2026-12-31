@@ -29,7 +29,7 @@ ClientUpdateAdmission clientUpdateAdmissionUnavailable() =>
 /// the Advanced disclosure.
 ///
 /// Apply is gated by the native host decision read through
-/// [ClientUpdateAdmission.allowsMaintenance]. Nothing on this card, including
+/// [ClientUpdateAdmission.allowsUpdate]. Nothing on this card, including
 /// closing it or changing its labels, clears that gate.
 class ClientUpdateSettingsCard extends StatefulWidget {
   const ClientUpdateSettingsCard({
@@ -104,16 +104,14 @@ class _ClientUpdateSettingsCardState extends State<ClientUpdateSettingsCard> {
         !busy &&
         status.updateAvailable &&
         phase == ClientUpdatePhase.updateAvailable;
-    // Derived from the native admission answer, never from the phase alone:
-    // a verified artifact whose host still owns unfinished work cannot be
-    // applied by this client.
+    // A seamless update still requires a verified artifact and native consent.
     final canApply =
         !busy &&
-        admission.allowsMaintenance &&
+        admission.allowsUpdate &&
         (phase == ClientUpdatePhase.verified ||
             phase == ClientUpdatePhase.applyPlanned);
     final applyLocked =
-        !admission.allowsMaintenance &&
+        !admission.allowsUpdate &&
         (phase == ClientUpdatePhase.verified ||
             phase == ClientUpdatePhase.applyPlanned ||
             phase == ClientUpdatePhase.blocked);
@@ -292,8 +290,8 @@ class _UpgradeBlockers extends StatelessWidget {
     final reason = switch (admission.decision) {
       ClientUpdateAdmissionDecision.blocked =>
         chinese
-            ? '仍有未完成的任务，更新已锁定。请先停止它们。'
-            : 'Unfinished work still blocks this update. Stop it first.',
+            ? '当前版本需等任务完成后再更新。对话可以继续。'
+            : 'You can update when running tasks finish.',
       ClientUpdateAdmissionDecision.closed =>
         chinese
             ? '另一个维护操作正在进行，更新已锁定。'

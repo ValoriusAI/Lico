@@ -264,6 +264,7 @@ class ClientController extends AgentConversationController
           : null,
     );
     _components = ClientComponentAssembly(
+      flushCurrentView: this.currentViewTracker.flush,
       portableData: this.portableData,
       agentService: this.agentService,
       conversationService: this.conversationService,
@@ -592,6 +593,7 @@ class ClientController extends AgentConversationController
     super.dispose();
     await Future.wait<void>([
       appearanceFiles,
+      currentViewTracker.flush(),
       conversationClosed.whenComplete(_disposeRuntimeServices),
       _memoryDiagnosticLog.flush(),
     ]);

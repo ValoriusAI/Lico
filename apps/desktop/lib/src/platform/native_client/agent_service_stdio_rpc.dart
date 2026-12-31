@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:licoup/src/contracts/conversation_reconnect.dart';
+
 import 'data_home_executor.dart';
 import 'native_cli_ports.dart';
 import 'native_conversation_command_policy.dart';
@@ -55,7 +57,10 @@ final class NativeStdioRpcClient
       if (binary == null) throw const LicoClientRpcException('setup_failed');
       final process = await _context.startProcess(
         binary.path,
-        await _context.launchArguments(stdioArguments),
+        await _context.launchArguments(
+          stdioArguments,
+          sharedConversationHost: true,
+        ),
         await _context.buildEnvironment(),
       );
       process.stderr.drain<void>().ignore();
@@ -207,7 +212,10 @@ final class NativeStdioRpcClient
     RpcCall? pending;
     var cancelled = false;
     var finished = false;
-    var resumed = false;
+    var reconnecting = false;
+    var failures = 0;
+    int? partialCursor;
+    var deliveredParts = 0;
     Object? handle = params['turnHandle'];
     Object? conversation = params['conversationId'];
     var cursor = params['afterCursor'] is int
@@ -244,21 +252,50 @@ final class NativeStdioRpcClient
       }
     }
 
+    // Only resume observers. A send without a confirmed turn identity
+    // cannot be retried safely, even when the peer closed before its reply.
+    bool canResume() {
+      if (orditela) return false;
+      if (cancellable) return true;
+      return switch ((handle, conversation)) {
+        (String(isNotEmpty: true), String(isNotEmpty: true)) => true,
+        _ => false,
+      };
+    }
+
     Future<void> listen() async {
       _activeCalls++;
       try {
         while (!cancelled) {
-          final peer = connection = await _session();
-          if (cancelled) return;
+          if (reconnecting) {
+            await Future<void>.delayed(conversationReconnectDelay(failures++));
+            if (cancelled || _disposing != null) return;
+          }
+          final NativeJsonRpcConnection peer;
+          try {
+            peer = connection = await _session();
+          } on LicoClientRpcException catch (error) {
+            if (canResume() &&
+                error.code == 'setup_failed' &&
+                (reconnecting || _connection != null)) {
+              reconnecting = true;
+              continue;
+            }
+            rethrow;
+          }
+          if (cancelled || _disposing != null) return;
+          final attach = reconnecting && !cancellable && !execution;
           var sequence = 0;
           final call = pending = peer.call(
-            resumed ? 'agent.conversation.attach' : method,
-            resumed
+            attach ? 'agent.conversation.attach' : method,
+            attach
                 ? {
                     'turnHandle': handle,
                     'conversationId': conversation,
                     'afterCursor': cursor,
                   }
+                : execution && reconnecting
+                ? {...params, 'afterCursor': cursor}
                 : params,
             notify: (notification) {
               if (cancelled || finished) return;
@@ -290,16 +327,43 @@ final class NativeStdioRpcClient
                 }
                 handle ??= event['turnHandle'];
                 conversation ??= event['conversationId'];
-                if ((execution, event['cursor']) case (false, final int next)) {
-                  if (next <= cursor) return;
-                  cursor = next;
+                if (execution && event['event'] == 'agent.execution.record') {
+                  // Multipart records restart at part zero on a new peer.
+                  // Advance the durable cursor only after the final fragment.
+                  if (event case {
+                    'record': {'cursor': final int next},
+                    'partIndex': final int index,
+                    'partCount': final int count,
+                  }) {
+                    if (next <= cursor ||
+                        (partialCursor == next && index < deliveredParts)) {
+                      return;
+                    }
+                    partialCursor = next;
+                    deliveredParts = index + 1;
+                    if (deliveredParts == count) cursor = next;
+                  }
+                } else if (event['cursor'] case final int next) {
+                  if (!execution && next <= cursor) return;
+                  if (next > cursor) cursor = next;
                 }
               }
+              failures = 0;
               output.add(event);
             },
           );
           try {
             final result = await call.result;
+            if (cancellable &&
+                !cancelled &&
+                _disposing == null &&
+                result['cancelled'] == true) {
+              // A draining host can acknowledge its own observer shutdown
+              // before the transport reaches EOF.
+              pending = null;
+              reconnecting = true;
+              continue;
+            }
             finished = true;
             if (!cancelled) {
               output.add(
@@ -309,18 +373,12 @@ final class NativeStdioRpcClient
               );
             }
           } on LicoClientRpcException catch (error) {
-            if (!catalog &&
-                !storeWatch &&
-                !orditela &&
-                !execution &&
-                !resumed &&
-                !cancelled &&
-                _disposing == null &&
+            if (cancelled || _disposing != null) return;
+            if (canResume() &&
                 error.code == 'transport_failed' &&
-                peer.closed &&
-                handle != null &&
-                conversation != null) {
-              resumed = true;
+                peer.closed) {
+              pending = null;
+              reconnecting = true;
               continue;
             }
             if (!catalog &&
@@ -365,11 +423,13 @@ final class NativeStdioRpcClient
     _connection = null;
     if (session == null || session.closed) return;
     try {
-      final ack = session.call('shutdown', {}).result;
+      // EOF detaches observer workers. Explicit shutdown while a watch
+      // is open can instead wait for that very worker to finish forever.
       if (session.observerCount == 0) {
-        await ack.timeout(const Duration(seconds: 2));
-      } else {
-        ack.ignore();
+        await session
+            .call('shutdown', {})
+            .result
+            .timeout(const Duration(seconds: 2));
       }
     } on Object {
       // Close only this bridge; do not send host:true or stop Agent work.

@@ -313,7 +313,10 @@ class NativeCliRuntimeContext
     try {
       final result = await Process.run(
         binary.path,
-        await launchArguments(const ['rpc', 'conversation-endpoint']),
+        await launchArguments(const [
+          'rpc',
+          'conversation-endpoint',
+        ], sharedConversationHost: true),
         environment: await buildEnvironment(),
         includeParentEnvironment: false,
         runInShell: false,

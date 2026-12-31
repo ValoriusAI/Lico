@@ -50,6 +50,38 @@ void main() {
     });
   });
 
+  test(
+    'a replacement stdio proxy resumes the live store subscription',
+    () async {
+      final events = StreamIterator(rpc.observeConversationStore());
+      addTearDown(events.cancel);
+      expect(await events.moveNext(), isTrue);
+      expect(events.current['ready'], isTrue);
+      final proxy = sandbox.proxy!;
+      expect(proxy.kill(), isTrue);
+      await proxy.exitCode;
+      expect(await events.moveNext(), isTrue);
+      expect(events.current['ready'], isTrue);
+      expect(sandbox.proxy, isNot(same(proxy)));
+      expect((await rpc.executeStructured('rpc.ping', {}))['ok'], isTrue);
+    },
+    skip: !Platform.isMacOS,
+  );
+
+  test(
+    'desktop exit detaches an open store watch and releases its proxy',
+    () async {
+      final events = StreamIterator(rpc.observeConversationStore());
+      addTearDown(events.cancel);
+      expect(await events.moveNext(), isTrue);
+      final proxy = sandbox.proxy!;
+      await rpc.dispose();
+      expect(await events.moveNext(), isFalse);
+      expect(await proxy.exitCode, 0);
+    },
+    skip: !Platform.isMacOS,
+  );
+
   if (Platform.environment['LICOUP_VERIFY_RECEIPT'] case final String receipt) {
     final expectedModel =
         Platform.environment['LICOUP_VERIFY_MODEL'] ?? 'gemma4:e4b';
@@ -477,6 +509,7 @@ final class _Sandbox implements NativeCliProcessContext, NativeCliLaunchRoot {
           )
         : p.join(root.path, 'lico', 'data-home'),
   );
+  Process? proxy;
   final starts = <List<String>>[];
   final _children = <Future<void>>[];
 
@@ -557,6 +590,7 @@ final class _Sandbox implements NativeCliProcessContext, NativeCliLaunchRoot {
       workingDirectory: root.path,
       includeParentEnvironment: false,
     );
+    if (!exclusive) proxy = child;
     _children.add(child.exitCode.then<void>((_) {}));
     return child;
   }

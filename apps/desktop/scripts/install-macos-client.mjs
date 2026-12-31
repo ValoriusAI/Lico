@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Installs the desktop client into /Applications from the current workspace:
 // builds the sibling Lico-CLI release binary fresh, stages it as the native
-// sidecar, builds the macOS Flutter bundle, ad-hoc signs every bundle layer,
+// sidecar, builds the macOS Flutter bundle, signs every bundle layer,
 // replaces /Applications/Lico.app through the shared lifecycle owner, and
 // smoke-checks the installed custody helper against a throwaway data home.
 //
@@ -12,8 +12,8 @@
 // CLI checkout is rebuilt in release mode so the installed app never
 // bundles a stale sidecar.
 import {
-  chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync,
-  rmSync, statSync, symlinkSync,
+  chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync,
+  rmSync, statSync,
 } from "node:fs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
@@ -22,13 +22,13 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { installMacosApplication } from "../../../tools/scripts/lib/macos-app-lifecycle.mjs";
+import { signMacosRunnable } from "./package-client/macos/signing.mjs";
 import { stampLocalMacosBundle } from "./package-client/macos/metadata.mjs";
 import { cliPrefix, createDesktopTestHomes } from "./desktop-test-environment.mjs";
 import { macosLaunchOptions, resolveCliCargoPackage } from "./run-macos-client.mjs";
 
 const desktopRoot = fileURLToPath(new URL("../", import.meta.url));
 const repoRoot = path.resolve(desktopRoot, "../..");
-const entitlements = path.join(desktopRoot, "macos", "Runner", "Release.entitlements");
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: "inherit", ...options });
@@ -38,7 +38,7 @@ function run(command, args, options = {}) {
 }
 
 function parseArguments(argv) {
-  const options = { launch: false, skipCliBuild: false, signIdentity: "-" };
+  const options = { launch: false, skipCliBuild: false };
   for (let index = 0; index < argv.length; index += 1) {
     if (argv[index] === "--launch") options.launch = true;
     else if (argv[index] === "--data-home" && argv[index + 1] && options.dataHome === undefined) {
@@ -107,57 +107,6 @@ function stageCliSidecar(cliBin) {
   copyFileSync(cliBin, staged);
   chmodSync(staged, 0o755);
   return stagingDir;
-}
-
-function repairFrameworkSymlinks(appDir) {
-  const frameworksDir = path.join(appDir, "Contents", "Frameworks");
-  if (!existsSync(frameworksDir)) return [];
-  const repaired = [];
-  for (const entry of readdirSync(frameworksDir)) {
-    if (!entry.endsWith(".framework")) continue;
-    const frameworkPath = path.join(frameworksDir, entry);
-    const frameworkName = path.basename(entry, ".framework");
-    const versionsDir = path.join(frameworkPath, "Versions");
-    const versionRoot = path.join(versionsDir, "A");
-    if (!existsSync(versionRoot)) continue;
-    rmSync(path.join(versionsDir, "Current"), { force: true });
-    symlinkSync("A", path.join(versionsDir, "Current"));
-    const binary = path.join(versionRoot, frameworkName);
-    if (existsSync(binary)) {
-      rmSync(path.join(frameworkPath, frameworkName), { force: true });
-      symlinkSync(
-        path.join("Versions", "Current", frameworkName),
-        path.join(frameworkPath, frameworkName),
-      );
-    }
-    const resources = path.join(versionRoot, "Resources");
-    if (existsSync(resources)) {
-      rmSync(path.join(frameworkPath, "Resources"), { force: true });
-      symlinkSync(
-        path.join("Versions", "Current", "Resources"),
-        path.join(frameworkPath, "Resources"),
-      );
-    }
-    repaired.push(frameworkPath);
-  }
-  return repaired;
-}
-
-function sign(artifact, identity, withEntitlements) {
-  const args = ["--force", "--sign", identity];
-  if (withEntitlements) args.push("--entitlements", entitlements);
-  args.push(artifact);
-  run("codesign", args);
-}
-
-function signApp(appPath, identity) {
-  for (const frameworkPath of repairFrameworkSymlinks(appPath)) {
-    sign(frameworkPath, identity, false);
-  }
-  const custodyApp = path.join(appPath, "Contents", "Helpers", "LicoCustody.app");
-  if (existsSync(custodyApp)) sign(custodyApp, identity, true);
-  sign(appPath, identity, true);
-  run("codesign", ["--verify", "--deep", "--strict", appPath]);
 }
 
 function rpcLineReader(child) {
@@ -245,7 +194,9 @@ async function main() {
   if (!existsSync(sourceApp)) throw new Error("flutter build did not produce Lico.app");
 
   stampLocalMacosBundle(sourceApp);
-  signApp(sourceApp, options.signIdentity);
+  signMacosRunnable({ appPath: sourceApp }, {
+    platform: "macos", mode: "release", signIdentity: options.signIdentity,
+  });
 
   const result = installMacosApplication({
     sourceApp,
