@@ -30,12 +30,20 @@ final class PrismLiveRun {
     this.pendingApprovals = const [],
     this.approvalDecisions = const [],
     this.cancelRequested = false,
+    this.groupId = '',
+    this.decisionTaskId = '',
+    this.opId = '',
+    this.activeSubprocess = const {},
   });
 
   factory PrismLiveRun.fromJson(Map<String, dynamic> raw) {
     final contract = raw['contract'];
     final contractMap = contract is Map
         ? Map<String, dynamic>.from(contract)
+        : const <String, dynamic>{};
+    final activeSub = raw['activeSubprocess'];
+    final activeSubMap = activeSub is Map
+        ? Map<String, dynamic>.unmodifiable(activeSub)
         : const <String, dynamic>{};
     final runId = _str(raw['runId']);
     return PrismLiveRun(
@@ -75,6 +83,10 @@ final class PrismLiveRun {
             ?PrismApprovalDecision.fromJson(decision),
       ]),
       cancelRequested: raw['cancelRequested'] == true,
+      groupId: _str(raw['groupId']),
+      decisionTaskId: _str(raw['decisionTaskId']),
+      opId: _str(raw['opId']),
+      activeSubprocess: activeSubMap,
     );
   }
 
@@ -101,6 +113,10 @@ final class PrismLiveRun {
   /// How this run's requests were settled, oldest first.
   final List<PrismApprovalDecision> approvalDecisions;
   final bool cancelRequested;
+  final String groupId;
+  final String decisionTaskId;
+  final String opId;
+  final Map<String, dynamic> activeSubprocess;
 
   bool get isTerminal => switch (state.trim().toLowerCase()) {
     'completed' ||
@@ -116,6 +132,12 @@ final class PrismLiveRun {
   bool get isWaitingApproval =>
       state.trim().toLowerCase() == 'waiting-approval' ||
       pendingApprovals.isNotEmpty;
+
+  bool get isDeferred => state.trim().toLowerCase() == 'deferred';
+
+  bool get isReviewing => state.trim().toLowerCase() == 'reviewing';
+
+  bool get isSuspended => state.trim().toLowerCase() == 'suspended';
 
   bool get isVerifying => state.trim().toLowerCase() == 'verifying';
 
@@ -178,6 +200,10 @@ final class PrismLiveRun {
         _ => approvalDecisions,
       },
       cancelRequested: nextCancel,
+      groupId: groupId,
+      decisionTaskId: decisionTaskId,
+      opId: opId,
+      activeSubprocess: activeSubprocess,
     );
   }
 
@@ -230,6 +256,10 @@ final class PrismLiveRun {
     pendingApprovals: pendingApprovals ?? this.pendingApprovals,
     approvalDecisions: approvalDecisions ?? this.approvalDecisions,
     cancelRequested: cancelRequested ?? this.cancelRequested,
+    groupId: groupId,
+    decisionTaskId: decisionTaskId,
+    opId: opId,
+    activeSubprocess: activeSubprocess,
   );
 
   @override
@@ -255,7 +285,11 @@ final class PrismLiveRun {
           other.stalled == stalled &&
           listEquals(other.pendingApprovals, pendingApprovals) &&
           listEquals(other.approvalDecisions, approvalDecisions) &&
-          other.cancelRequested == cancelRequested;
+          other.cancelRequested == cancelRequested &&
+          other.groupId == groupId &&
+          other.decisionTaskId == decisionTaskId &&
+          other.opId == opId &&
+          mapEquals(other.activeSubprocess, activeSubprocess);
 
   @override
   int get hashCode => Object.hashAll([
@@ -279,6 +313,12 @@ final class PrismLiveRun {
     Object.hashAll(pendingApprovals),
     Object.hashAll(approvalDecisions),
     cancelRequested,
+    groupId,
+    decisionTaskId,
+    opId,
+    Object.hashAllUnordered(
+      activeSubprocess.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
   ]);
 }
 

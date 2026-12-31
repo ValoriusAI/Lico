@@ -870,6 +870,33 @@ final class ClientConversationController extends ApplicationStateOwner {
         : const <String, dynamic>{};
   }
 
+  /// Surgically undoes one completed turn's workspace edits via LayerFS v2
+  /// inverse 3-way merge (`conversation.workspace.undo`), preserving unrelated
+  /// edits made in later turns.
+  Future<Map<String, dynamic>> undoWorkspaceOperation(
+    String conversationId, {
+    required String opId,
+    String? workingDirectory,
+  }) async {
+    final trimmedRoom = conversationId.trim();
+    final trimmedOp = opId.trim();
+    final trimmedDir = workingDirectory?.trim();
+    if (_disposed || trimmedRoom.isEmpty || trimmedOp.isEmpty) {
+      throw const ClientConversationServiceFailure('invalid_request');
+    }
+    final result = await _service.execute({
+      'action': 'conversation.workspace.undo',
+      'conversationId': trimmedRoom,
+      'opId': trimmedOp,
+      if (trimmedDir != null && trimmedDir.isNotEmpty)
+        'workingDirectory': trimmedDir,
+    });
+    await refresh();
+    return result is Map
+        ? Map<String, dynamic>.from(result)
+        : const <String, dynamic>{};
+  }
+
   /// Lazily fetches a heavy work-artifact stored in Telostate BLAKE3 CAS
   /// `blobs/` (`blob:<digest>`).
   Future<Map<String, dynamic>> fetchArtifactBlob(
