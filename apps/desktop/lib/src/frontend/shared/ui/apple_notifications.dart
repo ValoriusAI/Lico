@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_glass.dart';
@@ -22,41 +23,45 @@ SnackBar appleGlassSnackBar({
     padding: EdgeInsets.zero,
     margin: DsAppleNotifications.appleGlassSnackBarMargin,
     action: null,
-    content: AppleGlassSurface(
-      key: const Key('apple-glass-snackbar'),
-      borderRadius: BorderRadius.circular(AppleControlMetrics.menuCornerRadius),
-      fillAlpha: colors.isDark ? 36 : 48,
-      borderAlpha: colors.isDark ? 64 : 90,
-      child: Padding(
-        padding: DsAppleNotifications.messagePadding,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(
-                  color: colors.text.withAlpha(
-                    DsAppleNotifications.snackBarAlphaByte,
+    content: LayoutGlass.capture(context).wrap(
+      AppleGlassSurface(
+        key: const Key('apple-glass-snackbar'),
+        borderRadius: BorderRadius.circular(
+          AppleControlMetrics.menuCornerRadius,
+        ),
+        fillAlpha: colors.isDark ? 36 : 48,
+        borderAlpha: colors.isDark ? 64 : 90,
+        child: Padding(
+          padding: DsAppleNotifications.messagePadding,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  message,
+                  style: TextStyle(
+                    color: colors.text.withAlpha(
+                      DsAppleNotifications.snackBarAlphaByte,
+                    ),
+                    fontSize: DsAppleNotifications.snackBarFontSize,
+                    fontWeight: DsAppleNotifications.snackBarFontWeight,
+                    letterSpacing: DsAppleNotifications.snackBarLetterSpacing,
                   ),
-                  fontSize: DsAppleNotifications.snackBarFontSize,
-                  fontWeight: DsAppleNotifications.snackBarFontWeight,
-                  letterSpacing: DsAppleNotifications.snackBarLetterSpacing,
                 ),
               ),
-            ),
-            if (action != null) ...[
-              const SizedBox(width: DsAppleNotifications.actionGap),
-              TextButton(
-                onPressed: action.onPressed,
-                style: TextButton.styleFrom(
-                  foregroundColor: colors.selectionInk,
-                  visualDensity: VisualDensity.compact,
-                  padding: DsAppleNotifications.actionPadding,
+              if (action != null) ...[
+                const SizedBox(width: DsAppleNotifications.actionGap),
+                TextButton(
+                  onPressed: action.onPressed,
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.selectionInk,
+                    visualDensity: VisualDensity.compact,
+                    padding: DsAppleNotifications.actionPadding,
+                  ),
+                  child: Text(action.label),
                 ),
-                child: Text(action.label),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     ),

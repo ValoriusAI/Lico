@@ -613,6 +613,7 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
         borderRadius: menuRadius,
         cardBuilder: (context, close) {
           return MessagingGlassOptionCard(
+            useConversationSlots: false,
             borderRadius: menuRadius,
             child: Column(
               mainAxisSize: MainAxisSize.min,

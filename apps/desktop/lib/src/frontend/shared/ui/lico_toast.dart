@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_conversation_tab_activity.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -167,6 +168,7 @@ void showLicoToast(
     return;
   }
   host.show(
+    origin: LayoutGlass.capture(context),
     message: message,
     kind: kind,
     icon: icon,
@@ -206,6 +208,7 @@ class LicoToastHostState extends State<LicoToastHost> {
   /// Shows [message] in the stack. A visible toast with the same message and
   /// kind is replaced by the fresh one instead of stacking a duplicate.
   void show({
+    LayoutGlass? origin,
     required String message,
     LicoToastKind kind = LicoToastKind.info,
     IconData? icon,
@@ -220,6 +223,7 @@ class LicoToastHostState extends State<LicoToastHost> {
     _items.add(
       _LicoToastItem(
         id: _nextToastId++,
+        origin: origin ?? LayoutGlass.capture(context),
         message: trimmed,
         kind: kind,
         icon: icon,
@@ -323,6 +327,7 @@ final class _LicoToastHostScope extends InheritedWidget {
 final class _LicoToastItem {
   const _LicoToastItem({
     required this.id,
+    required this.origin,
     required this.message,
     required this.kind,
     required this.icon,
@@ -333,6 +338,7 @@ final class _LicoToastItem {
   });
 
   final int id;
+  final LayoutGlass origin;
   final String message;
   final LicoToastKind kind;
   final IconData? icon;
@@ -419,7 +425,7 @@ class _LicoToastItemViewState extends State<_LicoToastItemView>
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
+    final view = FadeTransition(
       opacity: _entrance,
       child: SlideTransition(
         position: Tween<Offset>(
@@ -443,6 +449,7 @@ class _LicoToastItemViewState extends State<_LicoToastItemView>
         ),
       ),
     );
+    return widget.item.origin.wrap(view);
   }
 }
 

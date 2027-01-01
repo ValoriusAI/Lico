@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
@@ -18,6 +19,7 @@ class MessagingGlassOptionCard extends StatelessWidget {
     this.constraints,
     this.borderRadius,
     this.readabilityVeil = true,
+    this.useConversationSlots = true,
     this.padding = DsMessagingGlassOptionCard.padding,
   });
 
@@ -26,6 +28,7 @@ class MessagingGlassOptionCard extends StatelessWidget {
   final BoxConstraints? constraints;
   final BorderRadius? borderRadius;
   final bool readabilityVeil;
+  final bool useConversationSlots;
   final EdgeInsetsGeometry padding;
 
   static BorderRadius get defaultBorderRadius =>
@@ -37,6 +40,7 @@ class MessagingGlassOptionCard extends StatelessWidget {
     return MessagingConversationOverlayGlass(
       borderRadius: radius,
       readabilityVeil: readabilityVeil,
+      useConversationSlots: useConversationSlots,
       child: SizedBox(
         width: width,
         child: ConstrainedBox(
@@ -160,6 +164,7 @@ Future<T?> showMessagingGlassMenu<T>({
   final navigator = Navigator.of(context, rootNavigator: false);
   return navigator.push<T>(
     _MessagingGlassMenuRoute<T>(
+      origin: LayoutGlass.capture(context),
       globalPosition: globalPosition,
       actions: actions,
       minWidth: minWidth,
@@ -172,6 +177,7 @@ Future<T?> showMessagingGlassMenu<T>({
 
 final class _MessagingGlassMenuRoute<T> extends PopupRoute<T> {
   _MessagingGlassMenuRoute({
+    required this.origin,
     required this.globalPosition,
     required this.actions,
     required this.minWidth,
@@ -180,6 +186,7 @@ final class _MessagingGlassMenuRoute<T> extends PopupRoute<T> {
     this.menuKey,
   });
 
+  final LayoutGlass origin;
   final Offset globalPosition;
   final List<MessagingGlassMenuAction<T>> actions;
   final double minWidth;
@@ -222,7 +229,7 @@ final class _MessagingGlassMenuRoute<T> extends PopupRoute<T> {
       );
     }
 
-    return CustomSingleChildLayout(
+    final page = CustomSingleChildLayout(
       delegate: _MessagingGlassMenuLayout(
         position: Offset(left, top),
         minWidth: minWidth,
@@ -262,6 +269,7 @@ final class _MessagingGlassMenuRoute<T> extends PopupRoute<T> {
         ),
       ),
     );
+    return origin.wrap(page);
   }
 }
 

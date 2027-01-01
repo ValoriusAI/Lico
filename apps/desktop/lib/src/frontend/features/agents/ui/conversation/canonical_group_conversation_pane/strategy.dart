@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/generated/conversation.g.dart';
@@ -891,6 +892,7 @@ final class CanonicalGroupAssistantActions extends StatefulWidget {
 final class _CanonicalGroupAssistantActionsState
     extends State<CanonicalGroupAssistantActions> {
   final LayerLink _layerLink = LayerLink();
+  late LayoutGlass _origin;
   final OverlayPortalController _portalController = OverlayPortalController();
   final Object _tapRegionGroup = Object();
   bool _open = false;
@@ -908,7 +910,10 @@ final class _CanonicalGroupAssistantActionsState
 
   void _syncPortal() {
     if (_open) {
-      if (!_portalController.isShowing) _portalController.show();
+      if (!_portalController.isShowing) {
+        _origin = LayoutGlass.capture(context);
+        _portalController.show();
+      }
     } else if (_portalController.isShowing) {
       _portalController.hide();
     }
@@ -925,7 +930,7 @@ final class _CanonicalGroupAssistantActionsState
     return OverlayPortal(
       controller: _portalController,
       overlayChildBuilder: (context) {
-        return Align(
+        final overlay = Align(
           alignment: Alignment.topLeft,
           child: CompositedTransformFollower(
             link: _layerLink,
@@ -974,6 +979,7 @@ final class _CanonicalGroupAssistantActionsState
             ),
           ),
         );
+        return _origin.wrap(overlay);
       },
       child: TapRegion(
         groupId: _tapRegionGroup,
@@ -1068,6 +1074,7 @@ final class _AssistantActionCircleState extends State<_AssistantActionCircle> {
       onEnter: (_) => setState(() => _hovering = true),
       onExit: (_) => setState(() => _hovering = false),
       child: MessagingConversationOverlayGlass(
+        useConversationSlots: true,
         borderRadius: radius,
         child: Material(
           color: _hovering ? colors.hoverOverlay : Colors.transparent,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 
 /// Shared renderer measurements for the Messaging presentation.
@@ -281,7 +282,8 @@ abstract final class MessagingDesktopMetrics {
   /// Shared overlay-glass elevation shadow.
   static List<BoxShadow> conversationOverlayGlassShadows({
     required bool isDark,
-  }) => conversationListCardShadows(isDark: isDark);
+    GlassSlots slots = GlassSlots.defaults,
+  }) => conversationListCardShadows(isDark: isDark, slots: slots);
 
   /// Accent edge-light shared by conversation bubbles: a thin, bright rim
   /// line and nothing else — no light field, no fog. Interiors stay dark
@@ -371,21 +373,38 @@ abstract final class MessagingDesktopMetrics {
       );
 
   /// Elevation shadow for the floating conversation-list card.
-  static List<BoxShadow> conversationListCardShadows({required bool isDark}) =>
-      [
-        BoxShadow(
-          color: Color.fromARGB(
-            isDark
-                ? conversationListCardShadowAlphaDark
-                : conversationListCardShadowAlphaLight,
-            0,
-            0,
-            0,
-          ),
-          blurRadius: conversationListCardShadowBlur,
-          offset: const Offset(0, conversationListCardShadowOffsetY),
+  static List<BoxShadow> conversationListCardShadows({
+    required bool isDark,
+    GlassSlots slots = GlassSlots.defaults,
+  }) => [
+    BoxShadow(
+      color: Color.fromARGB(
+        isDark
+            ? slots.value(
+                'conversationListCardShadowAlphaDark',
+                conversationListCardShadowAlphaDark,
+              )
+            : slots.value(
+                'conversationListCardShadowAlphaLight',
+                conversationListCardShadowAlphaLight,
+              ),
+        0,
+        0,
+        0,
+      ),
+      blurRadius: slots.value(
+        'conversationListCardShadowBlur',
+        conversationListCardShadowBlur,
+      ),
+      offset: Offset(
+        0,
+        slots.value(
+          'conversationListCardShadowOffsetY',
+          conversationListCardShadowOffsetY,
         ),
-      ];
+      ),
+    ),
+  ];
 
   /// Directional rim for control-layer glass. Painted as a broad light ramp in
   /// [chromeForegroundColor], never brand/primary. Lit and far-edge alphas
@@ -410,12 +429,24 @@ abstract final class MessagingDesktopMetrics {
       DsMessagingDesktopMetrics.glassEdgeRimLoAlphaLight;
 
   /// Bright catch of light on the lit side of the silhouette.
-  static Color glassEdgeRimHi({required bool isDark}) => chromeForegroundColor
-      .withAlpha(isDark ? glassEdgeRimHiAlphaDark : glassEdgeRimHiAlphaLight);
+  static Color glassEdgeRimHi({
+    required bool isDark,
+    GlassSlots slots = GlassSlots.defaults,
+  }) => chromeForegroundColor.withAlpha(
+    isDark
+        ? slots.value('glassEdgeRimHiAlphaDark', glassEdgeRimHiAlphaDark)
+        : slots.value('glassEdgeRimHiAlphaLight', glassEdgeRimHiAlphaLight),
+  );
 
   /// Soft edge definition on the side facing away from the light.
-  static Color glassEdgeRimLo({required bool isDark}) => chromeForegroundColor
-      .withAlpha(isDark ? glassEdgeRimLoAlphaDark : glassEdgeRimLoAlphaLight);
+  static Color glassEdgeRimLo({
+    required bool isDark,
+    GlassSlots slots = GlassSlots.defaults,
+  }) => chromeForegroundColor.withAlpha(
+    isDark
+        ? slots.value('glassEdgeRimLoAlphaDark', glassEdgeRimLoAlphaDark)
+        : slots.value('glassEdgeRimLoAlphaLight', glassEdgeRimLoAlphaLight),
+  );
 
   /// Window inset of the unified content region on every edge. Narrow (4) by
   /// Page inset inside the unified main content region. Every single-pane

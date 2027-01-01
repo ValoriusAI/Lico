@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/appearance/design_styles.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -12,10 +13,7 @@ import 'package:licoup/src/frontend/shared/ui/theme.dart';
 /// specular hairline rim and soft elevation the Desktop pane cards carry,
 /// tuned one step more opaque because a dialog floats above every pane.
 ///
-/// The live `BackdropFilter` is skipped whenever the window ground animates
-/// its ambient layer — the nearly-opaque smoky fill already carries the
-/// frosted read, so dropping the per-frame framebuffer readback keeps the
-/// starfield and hover glow at full frame rate.
+/// Unlike the ambient controls, the dark modal keeps its own backdrop.
 class LicoGlassDialog extends StatelessWidget {
   const LicoGlassDialog({
     super.key,
@@ -33,27 +31,47 @@ class LicoGlassDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.licoColors;
-    final radius = BorderRadius.circular(LicoRadius.floating);
+    final slots = GlassSlots.of(context, 'dialog');
+    final radius = BorderRadius.circular(
+      slots.value('radius', LicoRadius.floating),
+    );
     Widget card = DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.isDark ? darkFill : colors.surfaceRaised,
+        color: colors.isDark
+            ? slots.value('darkFill', darkFill)
+            : colors.surfaceRaised,
         borderRadius: radius,
         border: Border.all(
           color: colors.isDark
               ? Colors.white.withValues(
-                  alpha: DsLicoGlassDialog.darkCardBorderAlpha,
+                  alpha: slots.value(
+                    'darkCardBorderAlpha',
+                    DsLicoGlassDialog.darkCardBorderAlpha,
+                  ),
                 )
               : colors.line,
-          width: DsLicoGlassDialog.cardBorderWidth,
+          width: slots.value(
+            'cardBorderWidth',
+            DsLicoGlassDialog.cardBorderWidth,
+          ),
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(
               alpha: colors.isDark
-                  ? DsLicoGlassDialog.cardBoxShadowDarkAlpha
-                  : DsLicoGlassDialog.cardBoxShadowLightAlpha,
+                  ? slots.value(
+                      'cardBoxShadowDarkAlpha',
+                      DsLicoGlassDialog.cardBoxShadowDarkAlpha,
+                    )
+                  : slots.value(
+                      'cardBoxShadowLightAlpha',
+                      DsLicoGlassDialog.cardBoxShadowLightAlpha,
+                    ),
             ),
-            blurRadius: DsLicoGlassDialog.cardBoxShadowBlurRadius,
+            blurRadius: slots.value(
+              'cardBoxShadowBlurRadius',
+              DsLicoGlassDialog.cardBoxShadowBlurRadius,
+            ),
             offset: const Offset(0, 12),
           ),
         ],
@@ -75,8 +93,8 @@ class LicoGlassDialog extends StatelessWidget {
       child: BackdropFilter(
         enabled: colors.isDark,
         filter: ImageFilter.blur(
-          sigmaX: context.designStyles.modalBlur,
-          sigmaY: context.designStyles.modalBlur,
+          sigmaX: slots.value('blur', context.designStyles.modalBlur),
+          sigmaY: slots.value('blur', context.designStyles.modalBlur),
         ),
         child: card,
       ),

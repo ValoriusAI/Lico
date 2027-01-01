@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
@@ -83,6 +84,7 @@ class MessagingHoverPopover extends StatefulWidget {
 
 class MessagingHoverPopoverState extends State<MessagingHoverPopover> {
   final LayerLink _layerLink = LayerLink();
+  late LayoutGlass _origin;
   final OverlayPortalController _portalController = OverlayPortalController();
   final Object _tapRegionGroup = Object();
   bool _pinnedOpen = false;
@@ -130,6 +132,7 @@ class MessagingHoverPopoverState extends State<MessagingHoverPopover> {
   void _syncPortal() {
     if (isOpen) {
       if (!_portalController.isShowing) {
+        _origin = LayoutGlass.capture(context);
         _portalController.show();
       }
     } else {
@@ -217,6 +220,7 @@ class MessagingHoverPopoverState extends State<MessagingHoverPopover> {
     return MessagingConversationOverlayGlass(
       borderRadius: radius,
       readabilityVeil: widget.readabilityVeil,
+      useConversationSlots: true,
       frostedPopover: widget.frostedPopover,
       child: body,
     );
@@ -237,10 +241,14 @@ class MessagingHoverPopoverState extends State<MessagingHoverPopover> {
           child: MouseRegion(
             onEnter: _onCardEnter,
             onExit: _onCardExit,
-            child: Material(
-              color: Colors.transparent,
-              elevation: 0,
-              child: _buildOverlayCard(context, radius),
+            child: _origin.wrap(
+              Material(
+                color: Colors.transparent,
+                elevation: 0,
+                child: Builder(
+                  builder: (context) => _buildOverlayCard(context, radius),
+                ),
+              ),
             ),
           ),
         );

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_chart_controls.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_chart_geometry.dart';
@@ -87,7 +88,10 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
     if (_hoveredSnapshotIndex == null || _hoverGlobalPosition == null) return;
     if (_tooltipOverlay == null) {
       final overlay = Overlay.of(context);
-      _tooltipOverlay = OverlayEntry(builder: _buildTooltipOverlay);
+      final origin = LayoutGlass.capture(context);
+      _tooltipOverlay = OverlayEntry(
+        builder: (_) => origin.wrap(Builder(builder: _buildTooltipOverlay)),
+      );
       overlay.insert(_tooltipOverlay!);
     } else {
       _tooltipOverlay!.markNeedsBuild();

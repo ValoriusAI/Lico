@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_message_display.dart';
@@ -50,6 +51,7 @@ Future<void> showMessagingConversationHistoryMenu({
   final typography = LicoListTypographyScope.of(context);
   return navigator.push<void>(
     _MessagingConversationHistoryRoute(
+      origin: LayoutGlass.capture(context),
       globalPosition: globalPosition,
       sessions: sessions,
       selectedSessionId: selectedSessionId,
@@ -150,6 +152,7 @@ List<MessagingConversationHistoryEntry> messagingConversationHistoryEntries({
 
 final class _MessagingConversationHistoryRoute extends PopupRoute<void> {
   _MessagingConversationHistoryRoute({
+    required this.origin,
     required this.globalPosition,
     required this.sessions,
     required this.selectedSessionId,
@@ -164,6 +167,7 @@ final class _MessagingConversationHistoryRoute extends PopupRoute<void> {
     this.menuKey,
   });
 
+  final LayoutGlass origin;
   final Offset globalPosition;
   final List<AgentConversationSession> sessions;
   final String selectedSessionId;
@@ -200,7 +204,7 @@ final class _MessagingConversationHistoryRoute extends PopupRoute<void> {
     final media = MediaQuery.of(context);
     final padding = media.padding;
     final maxWidth = media.size.width - padding.horizontal - 16;
-    return CustomSingleChildLayout(
+    final page = CustomSingleChildLayout(
       delegate: _HistoryMenuLayout(
         position: globalPosition,
         screenSize: media.size,
@@ -211,6 +215,7 @@ final class _MessagingConversationHistoryRoute extends PopupRoute<void> {
         child: Material(
           type: MaterialType.transparency,
           child: MessagingGlassOptionCard(
+            useConversationSlots: false,
             key: menuKey ?? const Key('messaging-conversation-history-menu'),
             width: messagingConversationHistoryMenuWidth.clamp(160.0, maxWidth),
             constraints: BoxConstraints(
@@ -245,6 +250,7 @@ final class _MessagingConversationHistoryRoute extends PopupRoute<void> {
         ),
       ),
     );
+    return origin.wrap(page);
   }
 }
 

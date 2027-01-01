@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
@@ -136,23 +137,26 @@ class _ApplePopupSelectState<T> extends State<ApplePopupSelect<T>> {
     final media = MediaQuery.of(context);
     final colors = context.licoColors;
 
+    final origin = LayoutGlass.capture(context);
     _overlayEntry = OverlayEntry(
       builder: (context) {
-        return _ApplePopupMenuOverlay<T>(
-          link: _layerLink,
-          buttonSize: buttonSize,
-          buttonOffset: buttonOffset,
-          viewport: media.size,
-          padding: media.padding,
-          maxHeight: widget.menuMaxHeight,
-          colors: colors,
-          options: widget.options,
-          selected: widget.value,
-          onSelect: (value) {
-            _dismissMenu();
-            widget.onChanged?.call(value);
-          },
-          onDismiss: _dismissMenu,
+        return origin.wrap(
+          _ApplePopupMenuOverlay<T>(
+            link: _layerLink,
+            buttonSize: buttonSize,
+            buttonOffset: buttonOffset,
+            viewport: media.size,
+            padding: media.padding,
+            maxHeight: widget.menuMaxHeight,
+            colors: colors,
+            options: widget.options,
+            selected: widget.value,
+            onSelect: (value) {
+              _dismissMenu();
+              widget.onChanged?.call(value);
+            },
+            onDismiss: _dismissMenu,
+          ),
         );
       },
     );
@@ -194,6 +198,7 @@ class _ApplePopupSelectState<T> extends State<ApplePopupSelect<T>> {
     final colors = context.licoColors;
     final enabled = widget.enabled && widget.onChanged != null;
     final focused = _focusNode.hasFocus || _menuOpen;
+    final slots = GlassSlots.of(context, 'appleSelect');
     final vertical = widget.dense ? 6.0 : (widget.emphasized ? 9.0 : 7.0);
     final fontSize = widget.emphasized ? 15.0 : 13.0;
     final fontWeight = widget.emphasized ? FontWeight.w600 : FontWeight.w400;
@@ -221,7 +226,11 @@ class _ApplePopupSelectState<T> extends State<ApplePopupSelect<T>> {
                       DsApplePopupSelect.warningBorderAlphaByte,
                     )
                   : null,
-              fillAlpha: focused ? 34 : 22,
+              slots: slots,
+              blurSigma: slots.value('blur', DsAppleGlassSurface.blurSigma),
+              fillAlpha: focused
+                  ? slots.value('focusedFillAlphaByte', 34)
+                  : slots.value('darkFillAlphaByte', 22),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   DsApplePopupSelect.leftInset,
@@ -419,6 +428,11 @@ class _ApplePopupMenuOverlayState<T> extends State<_ApplePopupMenuOverlay<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final slots = GlassSlots.of(context, 'applePopup');
+    final menuRadius = slots.value(
+      'radius',
+      AppleControlMetrics.menuCornerRadius,
+    );
     final menuWidth = (widget.buttonSize.width + 24).clamp(168.0, 360.0);
     final estimatedHeight = (widget.options.length * 28.0 + 10).clamp(
       36.0,
@@ -443,8 +457,11 @@ class _ApplePopupMenuOverlayState<T> extends State<_ApplePopupMenuOverlay<T>> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: widget.onDismiss,
-            child: const ColoredBox(
-              color: DsApplePopupMenuOverlay.dismissalLayerColor,
+            child: ColoredBox(
+              color: slots.value(
+                'dismissalLayerColor',
+                DsApplePopupMenuOverlay.dismissalLayerColor,
+              ),
             ),
           ),
         ),
@@ -463,53 +480,67 @@ class _ApplePopupMenuOverlayState<T> extends State<_ApplePopupMenuOverlay<T>> {
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(
-                    AppleControlMetrics.menuCornerRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(menuRadius),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withAlpha(
                         widget.colors.isDark
-                            ? DsApplePopupMenuOverlay.darkAmbientAlphaByte
-                            : DsApplePopupMenuOverlay.lightAmbientAlphaByte,
+                            ? slots.value(
+                                'darkAmbientAlphaByte',
+                                DsApplePopupMenuOverlay.darkAmbientAlphaByte,
+                              )
+                            : slots.value(
+                                'lightAmbientAlphaByte',
+                                DsApplePopupMenuOverlay.lightAmbientAlphaByte,
+                              ),
                       ),
-                      blurRadius: DsApplePopupMenuOverlay.ambientBlurRadius,
+                      blurRadius: slots.value(
+                        'ambientBlurRadius',
+                        DsApplePopupMenuOverlay.ambientBlurRadius,
+                      ),
                       spreadRadius: 0,
                       offset: const Offset(0, 10),
                     ),
                     BoxShadow(
                       color: Colors.black.withAlpha(
                         widget.colors.isDark
-                            ? DsApplePopupMenuOverlay.darkContactAlphaByte
-                            : DsApplePopupMenuOverlay.lightContactAlphaByte,
+                            ? slots.value(
+                                'darkContactAlphaByte',
+                                DsApplePopupMenuOverlay.darkContactAlphaByte,
+                              )
+                            : slots.value(
+                                'lightContactAlphaByte',
+                                DsApplePopupMenuOverlay.lightContactAlphaByte,
+                              ),
                       ),
-                      blurRadius: DsApplePopupMenuOverlay.contactBlurRadius,
+                      blurRadius: slots.value(
+                        'contactBlurRadius',
+                        DsApplePopupMenuOverlay.contactBlurRadius,
+                      ),
                       offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(
-                    AppleControlMetrics.menuCornerRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(menuRadius),
                   child: Builder(
                     builder: (context) {
-                      // No live blur over the animated ambient ground: the
-                      // nearly-opaque fill already carries the frosted read,
-                      // so dropping the framebuffer readback costs nothing
-                      // visually and keeps hover at full frame rate.
                       final menuBody = DecoratedBox(
                         decoration: continuousHairlineDecoration(
                           color: widget.colors.isDark
-                              ? DsApplePopupMenuOverlay.menuBodyDarkColor
+                              ? slots.value(
+                                  'menuBodyDarkColor',
+                                  DsApplePopupMenuOverlay.menuBodyDarkColor,
+                                )
                               : widget.colors.surfaceRaised,
-                          borderRadius: BorderRadius.circular(
-                            AppleControlMetrics.menuCornerRadius,
-                          ),
+                          borderRadius: BorderRadius.circular(menuRadius),
                           stroke: widget.colors.isDark
                               ? Colors.white.withAlpha(
-                                  DsApplePopupMenuOverlay
-                                      .darkMenuBodyStrokeAlphaByte,
+                                  slots.value(
+                                    'darkMenuBodyStrokeAlphaByte',
+                                    DsApplePopupMenuOverlay
+                                        .darkMenuBodyStrokeAlphaByte,
+                                  ),
                                 )
                               : widget.colors.line,
                           strokeWidth: AppleControlMetrics.hairline,
@@ -549,8 +580,14 @@ class _ApplePopupMenuOverlayState<T> extends State<_ApplePopupMenuOverlay<T>> {
                       return BackdropFilter(
                         enabled: widget.colors.isDark,
                         filter: ImageFilter.blur(
-                          sigmaX: DsApplePopupMenuOverlay.backdropBlurSigmaX,
-                          sigmaY: DsApplePopupMenuOverlay.backdropBlurSigmaY,
+                          sigmaX: slots.value(
+                            'backdropBlurSigmaX',
+                            DsApplePopupMenuOverlay.backdropBlurSigmaX,
+                          ),
+                          sigmaY: slots.value(
+                            'backdropBlurSigmaY',
+                            DsApplePopupMenuOverlay.backdropBlurSigmaY,
+                          ),
                         ),
                         child: menuBody,
                       );

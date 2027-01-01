@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -17,6 +18,7 @@ class AppleGlassSurface extends StatelessWidget {
       Radius.circular(AppleControlMetrics.controlCornerRadius),
     ),
     this.blurSigma = DsAppleGlassSurface.blurSigma,
+    this.slots = GlassSlots.defaults,
     this.fillAlpha,
     this.borderAlpha,
     this.focused = false,
@@ -43,6 +45,7 @@ class AppleGlassSurface extends StatelessWidget {
        focusedBorderWidth = AppleControlMetrics.searchFocusRingWidth,
        idleBorderColor = null,
        borderAlpha = null,
+       slots = GlassSlots.defaults,
        drawRim = true,
        _brandFocusDefault = true;
 
@@ -50,6 +53,7 @@ class AppleGlassSurface extends StatelessWidget {
   final BorderRadius borderRadius;
   final double blurSigma;
   final int? fillAlpha;
+  final GlassSlots slots;
   final int? borderAlpha;
   final bool focused;
   final Color? focusColor;
@@ -77,6 +81,7 @@ class AppleGlassSurface extends StatelessWidget {
     final glass = LicoGlass(
       borderRadius: borderRadius,
       fill: fill,
+      slots: slots,
       size: LicoGlassSize.small,
       readBackdrop: readBackdrop,
       blurSigma: readBackdrop ? blurSigma : null,

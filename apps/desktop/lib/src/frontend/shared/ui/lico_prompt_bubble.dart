@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_styles.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -61,7 +62,6 @@ class LicoPromptBubble extends StatelessWidget {
     final actionStyle = colors.isDark
         ? DsPromptDarkAction.style
         : DsPromptAction.style;
-    final radius = BorderRadius.circular(_cardRadius);
     final body = leading == null && !busy
         ? child
         : Row(
@@ -130,6 +130,10 @@ class LicoPromptBubble extends StatelessWidget {
     final highContrast = MediaQuery.highContrastOf(context);
     final styles = context.designStyles;
     final glass = highContrast ? styles.promptContrast : styles.promptGlass;
+    final slots = LayoutGlass.of(context).role(styles, 'prompt');
+    final radius = BorderRadius.circular(
+      colors.isDark ? slots.value('radius', _cardRadius) : _cardRadius,
+    );
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: maxWidth),
       child: colors.isDark
@@ -138,25 +142,32 @@ class LicoPromptBubble extends StatelessWidget {
               child: LicoGlass(
                 borderRadius: radius,
                 size: LicoGlassSize.large,
-                fill: glass.fill,
-                ambientFill: glass.ambientFill,
+                fill: slots.value('fill', glass.fill),
+                ambientFill: slots.value('ambientFill', glass.ambientFill),
+                slots: slots,
                 readBackdrop: true,
                 trackLight: true,
-                blurSigma: glass.blur,
+                blurSigma: slots.value('blur', glass.blur),
                 debugMaterial: glass.binding,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: !glass.sheenEnabled
+                    gradient:
+                        highContrast ||
+                            !slots.value('sheenEnabled', glass.sheenEnabled)
                         ? null
                         : LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [
-                              glass.sheenStart,
-                              glass.sheenMiddle,
-                              glass.sheenEnd,
+                              slots.value('sheenStart', glass.sheenStart),
+                              slots.value('sheenMiddle', glass.sheenMiddle),
+                              slots.value('sheenEnd', glass.sheenEnd),
                             ],
-                            stops: [0, glass.sheenStop, 1],
+                            stops: [
+                              0,
+                              slots.value('sheenStop', glass.sheenStop),
+                              1,
+                            ],
                           ),
                   ),
                   child: Padding(padding: layout.padding, child: content),

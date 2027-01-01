@@ -15,6 +15,7 @@ final class DesignStyles extends ThemeExtension<DesignStyles>
   DesignStyles._(
     this._preset,
     this._resolved,
+    this._materialOverrides,
     this._fallbackReason,
     this._hover,
     this._pressed,
@@ -29,23 +30,26 @@ final class DesignStyles extends ThemeExtension<DesignStyles>
     Color? pressed,
   }) {
     final values = <String, Object>{};
-    // Resolve an exported material once, then share the typed value with
-    // every component and inherited variant bound to that token.
     final materials = <String, Object>{};
+    Object typed(DesignUnit unit, Object value) => unit == DesignUnit.color
+        ? Color(int.parse((value as String).substring(1), radix: 16))
+        : (value as num).toDouble();
+    // Missing and invalid values never enter this cache. A valid explicit
+    // value equal to the default must still win over a local adjustment.
+    for (final entry in designOverrideUnits.entries) {
+      final raw = preset.tokens[entry.key];
+      if (raw == null) continue;
+      final value = entry.value.parseOverride(raw);
+      if (value != null) materials[entry.key] = typed(entry.value, value);
+    }
     for (final entry in themeDesignParameters.entries) {
       final p = entry.value;
-      final token = p.token!;
-      values[entry.key] = materials.putIfAbsent(token, () {
-        final raw = preset.tokens[token];
-        final v = raw == null ? p.value : p.unit.parseOverride(raw) ?? p.value;
-        return p.unit == DesignUnit.color
-            ? Color(int.parse((v as String).substring(1), radix: 16))
-            : (v as num).toDouble();
-      });
+      values[entry.key] = materials[p.token] ?? typed(p.unit, p.value);
     }
     return DesignStyles._(
       preset,
       Map.unmodifiable(values),
+      Map.unmodifiable(materials),
       planFallbackReason,
       hover,
       pressed,
@@ -53,6 +57,10 @@ final class DesignStyles extends ThemeExtension<DesignStyles>
   }
 
   final ResolvedAppearancePreset _preset;
+  final Map<String, Object> _materialOverrides;
+
+  Object? materialOverride(String token) => _materialOverrides[token];
+
   @override
   final Map<String, Object> _resolved;
 

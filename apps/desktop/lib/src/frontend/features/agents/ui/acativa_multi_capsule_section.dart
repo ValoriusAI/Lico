@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
@@ -104,6 +105,7 @@ final class _AcativaMultiCapsuleSectionState
   );
   final GlobalKey _stadiumKey = GlobalKey();
   final LayerLink _stadiumLink = LayerLink();
+  late LayoutGlass _cascadeOrigin;
   final OverlayPortalController _cascadePortalController =
       OverlayPortalController();
   bool _expanded = false;
@@ -203,6 +205,7 @@ final class _AcativaMultiCapsuleSectionState
       _draft = const DailyConversationAgentAssignment();
       _queryController.clear();
     });
+    _cascadeOrigin = LayoutGlass.capture(context);
     _cascadePortalController.show();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -338,7 +341,7 @@ final class _AcativaMultiCapsuleSectionState
         final placement = _cascadePlacement();
         // Overlay gives tight full-screen constraints; Align shrink-wraps so
         // follower anchors resolve against the card size, not the viewport.
-        return Align(
+        final overlay = Align(
           alignment: Alignment.topLeft,
           child: CompositedTransformFollower(
             link: _stadiumLink,
@@ -372,6 +375,7 @@ final class _AcativaMultiCapsuleSectionState
             ),
           ),
         );
+        return _cascadeOrigin.wrap(overlay);
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

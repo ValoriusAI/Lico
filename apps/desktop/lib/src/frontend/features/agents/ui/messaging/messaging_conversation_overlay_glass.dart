@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_styles.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_elevation.dart';
@@ -23,6 +24,7 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
     this.veilFill,
     this.drawRim = true,
     this.frostedPopover = false,
+    this.useConversationSlots = false,
   });
 
   final Widget child;
@@ -44,6 +46,7 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
   /// Small interactive popovers keep their translucent smoky fill and live
   /// backdrop blur even over an animated ambient ground.
   final bool frostedPopover;
+  final bool useConversationSlots;
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +54,22 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
     final styles = context.designStyles;
     final isDark = colors.isDark;
     final veiled = readabilityVeil && isDark;
+    // This renderer also hosts the independently owned composer, roster,
+    // header and popovers. Only generic conversation surfaces opt in.
+    final slots = useConversationSlots && !frostedPopover
+        ? LayoutGlass.of(context).role(
+            styles,
+            readabilityVeil ? 'conversationVeiled' : 'conversationStandard',
+          )
+        : GlassSlots.defaults;
     final content = veiled
         ? Stack(
             fit: StackFit.passthrough,
             children: [
               Positioned.fill(
-                child: ColoredBox(color: styles.overlayStandardFill),
+                child: ColoredBox(
+                  color: slots.value('fill', styles.overlayStandardFill),
+                ),
               ),
               Positioned.fill(
                 child: DecoratedBox(
@@ -66,8 +79,11 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
                   decoration: BoxDecoration(
                     color:
                         veilFill ??
-                        MessagingDesktopMetrics
-                            .conversationOverlayReadabilityVeilFill,
+                        slots.value(
+                          'veil',
+                          MessagingDesktopMetrics
+                              .conversationOverlayReadabilityVeilFill,
+                        ),
                     borderRadius: borderRadius,
                   ),
                 ),
@@ -82,15 +98,17 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
         ? Colors.transparent
         : frostedPopover
         ? styles.overlayFrostedFill
-        : styles.overlayStandardFill;
+        : slots.value('fill', styles.overlayStandardFill);
     final shadows = !isDark && readabilityVeil
         ? LicoElevation.raised.shadows(colors)
         : MessagingDesktopMetrics.conversationOverlayGlassShadows(
             isDark: isDark,
+            slots: slots,
           );
     return LicoGlass(
       borderRadius: borderRadius,
       allowBackdropOverAmbient: frostedPopover,
+      slots: slots,
       fill: fill,
       shadows: focused
           ? [
@@ -108,7 +126,7 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
           : 'overlay.standardBlur',
       blurSigma: frostedPopover
           ? styles.overlayFrostedBlur
-          : styles.overlayStandardBlur,
+          : slots.value('blur', styles.overlayStandardBlur),
       drawRim: drawRim,
       trackLight: true,
       gelPress: false,

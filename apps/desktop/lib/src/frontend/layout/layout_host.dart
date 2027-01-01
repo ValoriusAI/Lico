@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/contracts/presentation/layout_environment.dart';
 import 'package:licoup/src/contracts/presentation/layout_selection.dart';
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/layout/layout_state_port.dart';
 import 'package:licoup/src/contracts/presentation/layout_variant.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
@@ -164,7 +165,7 @@ final class _LayoutHostState extends State<LayoutHost> {
       registered.bundle.tokens,
     ];
     _scheduleFocusRestore();
-    return KeyedSubtree(
+    final surface = KeyedSubtree(
       key: ValueKey<String>('layout-host-${key.toString()}'),
       child: Theme(
         data: baseTheme.copyWith(extensions: extensions),
@@ -223,5 +224,7 @@ final class _LayoutHostState extends State<LayoutHost> {
         ),
       ),
     );
+    final layout = GlassLayout.forVariant(key, selection.effectiveStyleId);
+    return LayoutGlass(layout).wrap(surface);
   }
 }

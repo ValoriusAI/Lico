@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:licoup/src/frontend/appearance/layout_glass.dart';
 import 'package:licoup/src/frontend/appearance/design_inspector.dart';
 import 'package:licoup/src/frontend/appearance/design_styles.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
@@ -39,6 +40,7 @@ class LicoGlass extends StatefulWidget {
     this.size = LicoGlassSize.small,
     this.readBackdrop = false,
     this.blurSigma,
+    this.slots = GlassSlots.defaults,
     this.debugBlurRole,
     this.debugMaterial,
     this.drawRim = true,
@@ -63,6 +65,7 @@ class LicoGlass extends StatefulWidget {
   final LicoGlassSize size;
   final bool readBackdrop;
   final double? blurSigma;
+  final GlassSlots slots;
   final String? debugBlurRole;
 
   /// Diagnostic identity of a material with fill, ambientFill and blur.
@@ -248,8 +251,14 @@ class _LicoGlassState extends State<LicoGlass>
     final blur =
         widget.blurSigma ??
         (widget.size == LicoGlassSize.large
-            ? context.designStyles.glassStandardBlur
-            : context.designStyles.glassSmallBlur);
+            ? GlassSlots.of(
+                context,
+                'largeFallback',
+              ).value('blur', context.designStyles.glassStandardBlur)
+            : GlassSlots.of(
+                context,
+                'smallFallback',
+              ).value('blur', context.designStyles.glassSmallBlur));
 
     final useBackdrop =
         widget.readBackdrop &&
@@ -343,6 +352,18 @@ class _LicoGlassState extends State<LicoGlass>
     // Keep the child at the same element position as interaction and
     // accessibility settings change. Replacing wrappers would close an
     // EditableText connection and discard descendant state on focus.
+    final rimWidth = widget.slots.value(
+      'glassEdgeRimWidth',
+      MessagingDesktopMetrics.glassEdgeRimWidth,
+    );
+    final rimHi = MessagingDesktopMetrics.glassEdgeRimHi(
+      isDark: isDark,
+      slots: widget.slots,
+    );
+    final rimLo = MessagingDesktopMetrics.glassEdgeRimLo(
+      isDark: isDark,
+      slots: widget.slots,
+    );
     slab = AnimatedBuilder(
       animation: _light,
       builder: (context, child) => CustomPaint(
@@ -350,12 +371,12 @@ class _LicoGlassState extends State<LicoGlass>
             isDark && widget.drawRim && !widget.focused && !highContrast
             ? GlassSpecularRimPainter(
                 borderRadius: widget.borderRadius,
-                rimWidth: MessagingDesktopMetrics.glassEdgeRimWidth,
+                rimWidth: rimWidth,
                 lightAngle: widget.trackLight && !reduceMotion
                     ? _angle
                     : LicoGlass.restLightAngle,
-                rimHi: MessagingDesktopMetrics.glassEdgeRimHi(isDark: isDark),
-                rimLo: MessagingDesktopMetrics.glassEdgeRimLo(isDark: isDark),
+                rimHi: rimHi,
+                rimLo: rimLo,
               )
             : null,
         child: child,
