@@ -132,11 +132,13 @@ class _LicoGlassState extends State<LicoGlass>
       duration: LicoMotion.micro,
       value: widget.pressed ? 1 : 0,
     );
-    unawaited(
-      GlassLens.ensureLoaded().then((_) {
-        if (mounted) setState(() {});
-      }),
-    );
+    if (GlassLens.isSupported) {
+      unawaited(
+        GlassLens.ensureLoaded().then((_) {
+          if (mounted) setState(() {});
+        }),
+      );
+    }
   }
 
   @override
@@ -210,6 +212,7 @@ class _LicoGlassState extends State<LicoGlass>
   }
 
   void _captureSlabSize(BuildContext context) {
+    if (!GlassLens.isSupported) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final box = context.findRenderObject();

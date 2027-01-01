@@ -14,6 +14,59 @@ import 'package:licoup/src/frontend/shared/ui/lico_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 void main() {
+  testWidgets(
+    'unsupported lenses add no builds on mount or resize',
+    (tester) async {
+      final previous = debugOnRebuildDirtyWidget;
+      var builds = 0;
+      debugOnRebuildDirtyWidget = (element, builtOnce) {
+        previous?.call(element, builtOnce);
+        if (element.widget is LicoGlass) builds++;
+      };
+      addTearDown(() => debugOnRebuildDirtyWidget = previous);
+      final width = ValueNotifier<double>(180);
+      addTearDown(width.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildLicoTheme(platformBrightness: Brightness.dark),
+          home: Center(
+            child: ValueListenableBuilder<double>(
+              valueListenable: width,
+              builder: (_, value, _) => SizedBox(
+                width: value,
+                height: 80,
+                child: LicoGlass(
+                  borderRadius: BorderRadius.circular(12),
+                  fill: const Color(0x330000FF),
+                  readBackdrop: true,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final mounted = builds;
+      final backdrop = tester.renderObject<RenderBackdropFilter>(
+        find.byType(BackdropFilter),
+      );
+      final oldFilter = backdrop.filterConfig;
+      width.value = 240;
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(LicoGlass)).width, 240);
+      expect(backdrop.enabled, isTrue);
+      final next = tester
+          .widget<BackdropFilter>(find.byType(BackdropFilter))
+          .filter!;
+      expect(next, oldFilter.filter);
+      backdrop.filter = next;
+      expect(backdrop.debugNeedsPaint, isFalse);
+      expect([mounted, builds - mounted], [1, 1]);
+    },
+    skip: GlassLens.isSupported,
+  );
+
   testWidgets('surface hairlines preserve the content constraints', (
     tester,
   ) async {
