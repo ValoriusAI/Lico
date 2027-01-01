@@ -18,11 +18,11 @@ class MessagingBubbleGlow {
 /// light — OpenCode, Codex, Kimi, and Pi are white by contract.
 const Map<String, Color> _agentBubbleGlowColors = {
   // Claude terracotta orange.
-  'claude-code': DsMessagingBubbleEdgeGlow.agentBubbleGlowColors3,
+  'claude-code': DsMessagingBubbleEdgeGlow.claudeCodeColor,
   // Kilo yellow.
-  'kilo-code': DsMessagingBubbleEdgeGlow.agentBubbleGlowColors2,
+  'kilo-code': DsMessagingBubbleEdgeGlow.kiloCodeColor,
   // DeepSeek Harness blue.
-  'deepseek-harness': DsMessagingBubbleEdgeGlow.agentBubbleGlowColors,
+  'deepseek-harness': DsMessagingBubbleEdgeGlow.deepSeekHarnessColor,
 };
 
 /// Multicolor brands light the rim with a rainbow sweep instead of one hue.
@@ -74,13 +74,13 @@ String messagingAgentBubbleGlowKey(TargetCandidate? candidate) {
 }
 
 List<Color> _rainbowColors(int alpha) => const [
-  DsMessagingBubbleEdgeGlow.rainbowColorsColor7,
-  DsMessagingBubbleEdgeGlow.rainbowColorsColor6,
-  DsMessagingBubbleEdgeGlow.rainbowColorsColor5,
-  DsMessagingBubbleEdgeGlow.rainbowColorsColor4,
-  DsMessagingBubbleEdgeGlow.rainbowColorsColor3,
-  DsMessagingBubbleEdgeGlow.rainbowColorsColor2,
-  DsMessagingBubbleEdgeGlow.rainbowColorsColor,
+  DsMessagingBubbleEdgeGlow.rainbowStartColor,
+  DsMessagingBubbleEdgeGlow.rainbowOrangeColor,
+  DsMessagingBubbleEdgeGlow.rainbowYellowColor,
+  DsMessagingBubbleEdgeGlow.rainbowGreenColor,
+  DsMessagingBubbleEdgeGlow.rainbowBlueColor,
+  DsMessagingBubbleEdgeGlow.rainbowVioletColor,
+  DsMessagingBubbleEdgeGlow.rainbowEndColor,
 ].map((color) => color.withAlpha(alpha)).toList(growable: false);
 
 /// Rim-light for conversation bubbles: a thin, bright rim line and nothing

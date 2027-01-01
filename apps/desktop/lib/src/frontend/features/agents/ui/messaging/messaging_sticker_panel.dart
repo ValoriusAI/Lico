@@ -113,7 +113,7 @@ class MessagingStickerPanel extends StatefulWidget {
   final ValueChanged<String> onInsertEmoji;
   final List<StickerRecentEntry> recent;
 
-  static const double extent = DsMessagingStickerPanel.extent;
+  static const double extent = DsMessagingStickerPanel.panelWidth;
   static const double panelHeight = DsMessagingStickerPanel.panelHeight;
 
   @override
@@ -166,13 +166,14 @@ class _MessagingStickerPanelState extends State<MessagingStickerPanel> {
                   widget.recent.isEmpty
                       ? Padding(
                           key: const Key('sticker-recent-empty'),
-                          padding: DsMessagingStickerPanel.padding2,
+                          padding: DsMessagingStickerPanel.emptyRecentPadding,
                           child: Center(
                             child: Text(
                               strings.stickerRecentEmpty,
                               style: TextStyle(
                                 color: colors.textMuted,
-                                fontSize: DsMessagingStickerPanel.fontSize,
+                                fontSize:
+                                    DsMessagingStickerPanel.emptyRecentFontSize,
                               ),
                             ),
                           ),
@@ -206,7 +207,7 @@ class _MessagingStickerPanelState extends State<MessagingStickerPanel> {
                 ),
               ),
               child: Padding(
-                padding: DsMessagingStickerPanel.padding,
+                padding: DsMessagingStickerPanel.tabsPadding,
                 child: Row(
                   children: [
                     _StickerTabButton(
@@ -219,26 +220,26 @@ class _MessagingStickerPanelState extends State<MessagingStickerPanel> {
                       ),
                       onTap: () => setState(() => _tab = _StickerTab.lico),
                     ),
-                    const SizedBox(width: DsMessagingStickerPanel.width2),
+                    const SizedBox(width: DsMessagingStickerPanel.emojiTabGap),
                     _StickerTabButton(
                       active: _tab == _StickerTab.emoji,
                       label: 'Emoji',
                       leading: Icon(
                         Icons.emoji_emotions_outlined,
-                        size: DsMessagingStickerPanel.leadingSize2,
+                        size: DsMessagingStickerPanel.emojiIconSize,
                         color: _tab == _StickerTab.emoji
                             ? colors.primaryStrong
                             : colors.textMuted,
                       ),
                       onTap: () => setState(() => _tab = _StickerTab.emoji),
                     ),
-                    const SizedBox(width: DsMessagingStickerPanel.width),
+                    const SizedBox(width: DsMessagingStickerPanel.recentTabGap),
                     _StickerTabButton(
                       active: _tab == _StickerTab.recent,
                       label: strings.stickerRecent,
                       leading: Icon(
                         Icons.schedule_rounded,
-                        size: DsMessagingStickerPanel.leadingSize,
+                        size: DsMessagingStickerPanel.recentIconSize,
                         color: _tab == _StickerTab.recent
                             ? colors.primaryStrong
                             : colors.textMuted,
@@ -332,7 +333,7 @@ final class _StickerGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return GridView(
       primary: false,
-      padding: DsStickerGrid.padding,
+      padding: DsStickerGrid.gridPadding,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 5,
         mainAxisSpacing: 4,
@@ -494,7 +495,7 @@ final class _StickerTabButton extends StatelessWidget {
       child: AnimatedContainer(
         duration: context.motion(LicoMotion.micro),
         curve: LicoMotion.standard,
-        padding: DsStickerTabButton.padding,
+        padding: DsStickerTabButton.tabPadding,
         decoration: BoxDecoration(
           color: active ? colors.selectedSurface : Colors.transparent,
           borderRadius: BorderRadius.circular(DsStickerTabButton.borderRadius),
@@ -503,7 +504,7 @@ final class _StickerTabButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             leading,
-            const SizedBox(width: DsStickerTabButton.width),
+            const SizedBox(width: DsStickerTabButton.labelGap),
             Text(
               label,
               style: TextStyle(
@@ -513,7 +514,7 @@ final class _StickerTabButton extends StatelessWidget {
                 fontSize: DsStickerTabButton.fontSize,
                 fontWeight: active
                     ? DsStickerTabButton.activeFontWeight
-                    : DsStickerTabButton.withoutActiveFontWeight,
+                    : DsStickerTabButton.inactiveFontWeight,
               ),
             ),
           ],

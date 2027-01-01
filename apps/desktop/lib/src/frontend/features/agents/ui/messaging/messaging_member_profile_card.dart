@@ -18,7 +18,7 @@ import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 
 /// The demo's `.pop.profile-card` width.
 const double messagingMemberProfileCardWidth =
-    DsMessagingMemberProfileCard.messagingMemberProfileCardWidth;
+    DsMessagingMemberProfileCard.cardWidth;
 
 /// Avatar size inside the card: the light card's overlapping portrait, or the
 /// dark card's inline tile.
@@ -256,58 +256,50 @@ final class MessagingMemberProfileCard extends StatelessWidget {
           ),
         ),
         if (tag != null) ...[
-          const SizedBox(width: DsMessagingMemberProfileCard.nameRowWidth),
+          const SizedBox(width: DsMessagingMemberProfileCard.tagGap),
           _MemberProfileTag(label: tag!, assistant: assistantTag),
         ],
       ],
     );
     final bodyChildren = <Widget>[
       if (description != null && description!.isNotEmpty) ...[
-        const SizedBox(
-          height: DsMessagingMemberProfileCard.bodyChildrenHeight5,
-        ),
+        const SizedBox(height: DsMessagingMemberProfileCard.descriptionGap),
         Text(
           description!,
           style: textTheme.bodySmall?.copyWith(
-            fontSize: DsMessagingMemberProfileCard.bodyChildrenFontSize3,
+            fontSize: DsMessagingMemberProfileCard.descriptionFontSize,
             color: colors.textSecondary,
-            height: DsMessagingMemberProfileCard.bodyChildrenLineHeight,
+            height: DsMessagingMemberProfileCard.descriptionLineHeight,
           ),
         ),
       ],
       if (facts.isNotEmpty) ...[
-        const SizedBox(
-          height: DsMessagingMemberProfileCard.bodyChildrenHeight4,
-        ),
+        const SizedBox(height: DsMessagingMemberProfileCard.factsGap),
         LicoProfileFactGrid(facts: facts),
       ],
       if (caps.isNotEmpty) ...[
-        const SizedBox(
-          height: DsMessagingMemberProfileCard.bodyChildrenHeight3,
-        ),
+        const SizedBox(height: DsMessagingMemberProfileCard.capabilitiesGap),
         Wrap(
-          spacing: DsMessagingMemberProfileCard.bodyChildrenSpacing,
-          runSpacing: DsMessagingMemberProfileCard.bodyChildrenRunSpacing,
+          spacing: DsMessagingMemberProfileCard.capabilitiesSpacing,
+          runSpacing: DsMessagingMemberProfileCard.capabilitiesRunSpacing,
           children: [for (final cap in caps) LicoProfileCapChip(label: cap)],
         ),
       ],
       ?avatarPicker,
       if (infoRows.isNotEmpty) ...[
-        const SizedBox(
-          height: DsMessagingMemberProfileCard.bodyChildrenHeight2,
-        ),
+        const SizedBox(height: DsMessagingMemberProfileCard.infoRowsGap),
         for (final (icon, label) in infoRows)
           Padding(
-            padding: DsMessagingMemberProfileCard.bodyChildrenPadding,
+            padding: DsMessagingMemberProfileCard.infoRowPadding,
             child: Row(
               children: [
                 Icon(
                   icon,
-                  size: DsMessagingMemberProfileCard.bodyChildrenSize,
+                  size: DsMessagingMemberProfileCard.infoIconSize,
                   color: colors.textMuted,
                 ),
                 const SizedBox(
-                  width: DsMessagingMemberProfileCard.bodyChildrenWidth,
+                  width: DsMessagingMemberProfileCard.itemLabelGap,
                 ),
                 Flexible(
                   child: Text(
@@ -315,8 +307,7 @@ final class MessagingMemberProfileCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize:
-                          DsMessagingMemberProfileCard.bodyChildrenFontSize2,
+                      fontSize: DsMessagingMemberProfileCard.infoLabelFontSize,
                       color: colors.textSecondary,
                     ),
                   ),
@@ -326,13 +317,13 @@ final class MessagingMemberProfileCard extends StatelessWidget {
           ),
       ],
       if (note != null) ...[
-        const SizedBox(height: DsMessagingMemberProfileCard.bodyChildrenHeight),
+        const SizedBox(height: DsMessagingMemberProfileCard.noteGap),
         Text(
           note!,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: DsMessagingMemberProfileCard.bodyChildrenFontSize,
+            fontSize: DsMessagingMemberProfileCard.noteFontSize,
             color: isDark ? colors.textDisabled : colors.textMuted,
           ),
         ),
@@ -341,13 +332,13 @@ final class MessagingMemberProfileCard extends StatelessWidget {
     final identity = <Widget>[
       nameRow,
       if (sub != null) ...[
-        const SizedBox(height: DsMessagingMemberProfileCard.identityHeight),
+        const SizedBox(height: DsMessagingMemberProfileCard.subtitleGap),
         Text(
           sub!,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: textTheme.bodySmall?.copyWith(
-            fontSize: DsMessagingMemberProfileCard.identityFontSize,
+            fontSize: DsMessagingMemberProfileCard.subtitleFontSize,
             color: colors.textMuted,
           ),
         ),
@@ -355,8 +346,8 @@ final class MessagingMemberProfileCard extends StatelessWidget {
       if (statusLabel != null) ...[
         SizedBox(
           height: isDark
-              ? DsMessagingMemberProfileCard.identityDarkHeight
-              : DsMessagingMemberProfileCard.identityLightHeight,
+              ? DsMessagingMemberProfileCard.darkStatusGap
+              : DsMessagingMemberProfileCard.lightStatusGap,
         ),
         LicoProfileStatusPill(
           label: statusLabel!,
@@ -368,8 +359,8 @@ final class MessagingMemberProfileCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          width: DsMessagingMemberProfileCard.headerRowWidth2,
-          height: DsMessagingMemberProfileCard.headerRowHeight,
+          width: DsMessagingMemberProfileCard.avatarWidth,
+          height: DsMessagingMemberProfileCard.avatarHeight,
           decoration: continuousHairlineDecoration(
             borderRadius: BorderRadius.circular(LicoRadius.floating),
             stroke: colors.line,
@@ -379,7 +370,7 @@ final class MessagingMemberProfileCard extends StatelessWidget {
             child: avatar,
           ),
         ),
-        const SizedBox(width: DsMessagingMemberProfileCard.headerRowWidth),
+        const SizedBox(width: DsMessagingMemberProfileCard.identityGap),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,12 +387,12 @@ final class MessagingMemberProfileCard extends StatelessWidget {
         : [...identity, ...bodyChildren];
     return MessagingConversationOverlayGlass(
       borderRadius: BorderRadius.circular(
-        DsMessagingMemberProfileCard.borderRadius2,
+        DsMessagingMemberProfileCard.glassRadius,
       ),
       readabilityVeil: true,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(
-          DsMessagingMemberProfileCard.borderRadius,
+          DsMessagingMemberProfileCard.clipRadius,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -409,21 +400,22 @@ final class MessagingMemberProfileCard extends StatelessWidget {
           children: [
             if (isDark) ...[
               Padding(
-                padding: DsMessagingMemberProfileCard.padding3,
+                padding: DsMessagingMemberProfileCard.darkHeaderPadding,
                 child: headerRow,
               ),
               Divider(
-                height: DsMessagingMemberProfileCard.height,
-                thickness: DsMessagingMemberProfileCard.thickness,
+                height: DsMessagingMemberProfileCard.darkHeaderDividerHeight,
+                thickness:
+                    DsMessagingMemberProfileCard.darkHeaderDividerThickness,
                 color: colors.line.withValues(
-                  alpha: DsMessagingMemberProfileCard.colorAlpha,
+                  alpha: DsMessagingMemberProfileCard.darkHeaderDividerAlpha,
                 ),
               ),
             ] else
               _ProfileCover(avatar: avatar, onChangeAvatar: onChangeAvatar),
             Flexible(
               child: SingleChildScrollView(
-                padding: DsMessagingMemberProfileCard.padding2,
+                padding: DsMessagingMemberProfileCard.bodyPadding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -433,13 +425,13 @@ final class MessagingMemberProfileCard extends StatelessWidget {
             ),
             if (actions.isNotEmpty)
               Padding(
-                padding: DsMessagingMemberProfileCard.padding,
+                padding: DsMessagingMemberProfileCard.footerPadding,
                 child: Row(
                   children: [
                     for (final (index, action) in actions.indexed) ...[
                       if (index > 0)
                         const SizedBox(
-                          width: DsMessagingMemberProfileCard.width,
+                          width: DsMessagingMemberProfileCard.actionGap,
                         ),
                       Expanded(
                         child: LicoProfileAction(
@@ -494,7 +486,7 @@ final class _ProfileCover extends StatelessWidget {
               child: CustomPaint(
                 painter: _WaffleBandPainter(
                   color: colors.accent.withValues(
-                    alpha: DsProfileCover.painterColorAlpha,
+                    alpha: DsProfileCover.waffleBandAlpha,
                   ),
                 ),
               ),
@@ -536,7 +528,7 @@ final class _ProfileCover extends StatelessWidget {
                         dimension: _badgeExtent,
                         child: Icon(
                           Icons.edit_outlined,
-                          size: DsProfileCover.size,
+                          size: DsProfileCover.editIconSize,
                           color: colors.textSecondary,
                         ),
                       ),
@@ -735,7 +727,7 @@ final class MessagingMascotPicker extends StatelessWidget {
     final colors = context.licoColors;
     final chinese = LicoStrings.of(context).isChinese;
     return Padding(
-      padding: DsMessagingMascotPicker.padding2,
+      padding: DsMessagingMascotPicker.gridPadding,
       child: GridView.count(
         crossAxisCount: 4,
         shrinkWrap: true,
@@ -756,7 +748,7 @@ final class MessagingMascotPicker extends StatelessWidget {
                     stroke: id == selected ? colors.selectionInk : null,
                     strokeWidth: DsMessagingMascotPicker.strokeWidth,
                   ),
-                  padding: DsMessagingMascotPicker.padding,
+                  padding: DsMessagingMascotPicker.tilePadding,
                   child: MascotImage.avatar(
                     id,
                     semanticLabel: MascotCatalog.avatarName(

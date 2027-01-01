@@ -81,23 +81,23 @@ class _MessagingQuotaUsageCardState extends State<MessagingQuotaUsageCard> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: DsMessagingQuotaUsageCard.fontSize3,
-                  fontWeight: DsMessagingQuotaUsageCard.fontWeight,
+                  fontSize: DsMessagingQuotaUsageCard.providerFontSize,
+                  fontWeight: DsMessagingQuotaUsageCard.providerFontWeight,
                 ),
               ),
               if (identity.isNotEmpty) ...[
-                const SizedBox(height: DsMessagingQuotaUsageCard.height4),
+                const SizedBox(height: DsMessagingQuotaUsageCard.identityGap),
                 Text(
                   identity,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsMessagingQuotaUsageCard.fontSize2,
+                    fontSize: DsMessagingQuotaUsageCard.identityFontSize,
                   ),
                 ),
               ],
-              const SizedBox(height: DsMessagingQuotaUsageCard.height3),
+              const SizedBox(height: DsMessagingQuotaUsageCard.windowListGap),
               for (var index = 0; index < snapshot.windows.length; index++) ...[
                 _QuotaWindowRow(
                   window: snapshot.windows[index],
@@ -105,10 +105,10 @@ class _MessagingQuotaUsageCardState extends State<MessagingQuotaUsageCard> {
                   isStale: snapshot.isStale,
                 ),
                 if (index < snapshot.windows.length - 1)
-                  const SizedBox(height: DsMessagingQuotaUsageCard.height2),
+                  const SizedBox(height: DsMessagingQuotaUsageCard.windowGap),
               ],
               if (snapshot.isStale) ...[
-                const SizedBox(height: DsMessagingQuotaUsageCard.height),
+                const SizedBox(height: DsMessagingQuotaUsageCard.capturedGap),
                 Text(
                   strings.quotaSnapshotCapturedAgo(
                     formatQuotaDuration(
@@ -120,7 +120,7 @@ class _MessagingQuotaUsageCardState extends State<MessagingQuotaUsageCard> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsMessagingQuotaUsageCard.fontSize,
+                    fontSize: DsMessagingQuotaUsageCard.capturedFontSize,
                   ),
                 ),
               ],
@@ -183,7 +183,7 @@ class _QuotaWindowRow extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: colors.textSecondary,
-            fontSize: DsQuotaWindowRow.fontSize4,
+            fontSize: DsQuotaWindowRow.labelFontSize,
           ),
         ),
         const SizedBox(height: MessagingDesktopMetrics.quotaCardBarGapAbove),
@@ -195,12 +195,12 @@ class _QuotaWindowRow extends StatelessWidget {
               strings.quotaWindowUsedPercent(window.usedPercent.round()),
               style: TextStyle(
                 color: colors.text,
-                fontSize: DsQuotaWindowRow.fontSize3,
-                fontWeight: DsQuotaWindowRow.fontWeight,
+                fontSize: DsQuotaWindowRow.percentFontSize,
+                fontWeight: DsQuotaWindowRow.percentFontWeight,
               ),
             ),
             if (resetText.isNotEmpty) ...[
-              const SizedBox(width: DsQuotaWindowRow.width),
+              const SizedBox(width: DsQuotaWindowRow.resetGap),
               Flexible(
                 child: Text(
                   resetText,
@@ -209,7 +209,7 @@ class _QuotaWindowRow extends StatelessWidget {
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsQuotaWindowRow.fontSize2,
+                    fontSize: DsQuotaWindowRow.resetFontSize,
                   ),
                 ),
               ),
@@ -217,14 +217,14 @@ class _QuotaWindowRow extends StatelessWidget {
           ],
         ),
         if (amountText.isNotEmpty) ...[
-          const SizedBox(height: DsQuotaWindowRow.height),
+          const SizedBox(height: DsQuotaWindowRow.amountGap),
           Text(
             amountText,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsQuotaWindowRow.fontSize,
+              fontSize: DsQuotaWindowRow.amountFontSize,
             ),
           ),
         ],

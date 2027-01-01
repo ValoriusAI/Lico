@@ -58,7 +58,7 @@ class MessagingUserBubbleGlass extends StatelessWidget {
     );
     final restingBorder = isDark
         ? _violetRim(colors.accent)
-              .withAlpha(DsMessagingUserBubbleGlass.restingBorderAlphaByte)
+              .withAlpha(DsMessagingUserBubbleGlass.darkRestingBorderAlphaByte)
         : Colors.transparent;
     final content = AnimatedContainer(
       duration: context.motion(LicoMotion.micro),
@@ -72,13 +72,13 @@ class MessagingUserBubbleGlass extends StatelessWidget {
             ? [
                 BoxShadow(
                   color: _violetRim(colors.accent).withValues(
-                    alpha: DsMessagingUserBubbleGlass.contentShadowsColorAlpha,
+                    alpha: DsMessagingUserBubbleGlass.darkContentShadowAlpha,
                   ),
                   blurRadius:
-                      DsMessagingUserBubbleGlass.contentShadowsBlurRadius,
+                      DsMessagingUserBubbleGlass.darkContentShadowBlurRadius,
                   offset: const Offset(0, 3),
                   spreadRadius:
-                      DsMessagingUserBubbleGlass.contentShadowsSpreadRadius,
+                      DsMessagingUserBubbleGlass.darkContentShadowSpreadRadius,
                 ),
               ]
             : null,

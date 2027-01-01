@@ -88,8 +88,8 @@ class MessagingGlassMenuItem extends StatelessWidget {
                   leading!,
                   SizedBox(
                     width: dense
-                        ? DsMessagingGlassMenuItem.denseWidth
-                        : DsMessagingGlassMenuItem.withoutDenseWidth,
+                        ? DsMessagingGlassMenuItem.denseLeadingGap
+                        : DsMessagingGlassMenuItem.regularLeadingGap,
                   ),
                 ],
                 Expanded(
@@ -101,11 +101,11 @@ class MessagingGlassMenuItem extends StatelessWidget {
                       color: enabled
                           ? colors.text
                           : colors.textMuted.withAlpha(
-                              DsMessagingGlassMenuItem.colorAlphaByte,
+                              DsMessagingGlassMenuItem.disabledLabelAlphaByte,
                             ),
                       fontSize: dense
                           ? DsMessagingGlassMenuItem.denseFontSize
-                          : DsMessagingGlassMenuItem.withoutDenseFontSize,
+                          : DsMessagingGlassMenuItem.regularFontSize,
                       fontWeight: selected
                           ? DsMessagingGlassMenuItem.selectedFontWeight
                           : DsMessagingGlassMenuItem.unselectedFontWeight,
@@ -113,12 +113,12 @@ class MessagingGlassMenuItem extends StatelessWidget {
                   ),
                 ),
                 if (trailing != null) ...[
-                  const SizedBox(width: DsMessagingGlassMenuItem.width),
+                  const SizedBox(width: DsMessagingGlassMenuItem.trailingGap),
                   trailing!,
                 ] else if (selected)
                   Icon(
                     Icons.check_rounded,
-                    size: DsMessagingGlassMenuItem.size,
+                    size: DsMessagingGlassMenuItem.selectedCheckIconSize,
                     color: colors.selectionInk,
                   ),
               ],

@@ -48,7 +48,9 @@ class MessagingAgentBubble extends StatelessWidget {
     // white/gray wash, matching the floating-card recipe.
     final fill = isDark ? DsMessagingAgentBubble.fillDarkColor : colors.surface;
     final restingBorder = opaque && isDark
-        ? colors.accent.withAlpha(DsMessagingAgentBubble.restingBorderAlphaByte)
+        ? colors.accent.withAlpha(
+            DsMessagingAgentBubble.opaqueDarkBorderAlphaByte,
+          )
         : (isDark
               ? DsMessagingAgentBubble.restingBorderDarkColor
               : MessagingDesktopMetrics.bubbleRestingBorder(

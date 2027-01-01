@@ -1909,17 +1909,17 @@ class _MessagingNoGroupsEmpty extends StatelessWidget {
     return ListView(
       key: const Key('messaging-contact-list-no-groups'),
       physics: messagingListScrollPhysics,
-      padding: DsMessagingNoGroupsEmpty.padding,
+      padding: DsMessagingNoGroupsEmpty.listPadding,
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: Icon(
             Icons.groups_2_outlined,
-            size: DsMessagingNoGroupsEmpty.size,
+            size: DsMessagingNoGroupsEmpty.groupIconSize,
             color: colors.textMuted,
           ),
         ),
-        const SizedBox(height: DsMessagingNoGroupsEmpty.height),
+        const SizedBox(height: DsMessagingNoGroupsEmpty.labelGap),
         Text(
           strings.noGroupConversationsYet,
           style: TextStyle(
@@ -2256,9 +2256,9 @@ final class _MessagingUnreadBadge extends StatelessWidget {
       label: LicoStrings.of(context).unreadMessagesLabel(count),
       child: Container(
         constraints: const BoxConstraints(
-          minWidth: DsMessagingUnreadBadge.constraintsMinWidth,
+          minWidth: DsMessagingUnreadBadge.minWidth,
         ),
-        height: DsMessagingUnreadBadge.height,
+        height: DsMessagingUnreadBadge.badgeHeight,
         margin: DsMessagingUnreadBadge.margin,
         padding: DsMessagingUnreadBadge.padding,
         decoration: BoxDecoration(
@@ -2324,15 +2324,15 @@ final class _MessagingSlimScrollbarBehavior extends MaterialScrollBehavior {
       data: ScrollbarThemeData(
         thumbColor: WidgetStatePropertyAll(
           colors.textMuted.withAlpha(
-            DsMessagingSlimScrollbarBehavior.buildScrollbarThumbColorAlphaByte,
+            DsMessagingSlimScrollbarBehavior.thumbAlphaByte,
           ),
         ),
       ),
       child: Scrollbar(
         controller: details.controller,
-        thickness: DsMessagingSlimScrollbarBehavior.buildScrollbarThickness,
+        thickness: DsMessagingSlimScrollbarBehavior.thumbThickness,
         radius: const Radius.circular(
-          DsMessagingSlimScrollbarBehavior.buildScrollbarRadius,
+          DsMessagingSlimScrollbarBehavior.thumbRadius,
         ),
         interactive: true,
         child: child,

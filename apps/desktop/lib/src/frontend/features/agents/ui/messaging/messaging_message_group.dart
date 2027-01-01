@@ -126,7 +126,7 @@ class MessagingMessageGroup extends StatelessWidget {
           : CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: DsMessagingMessageGroup.height,
+          height: DsMessagingMessageGroup.headerHeight,
           child: Row(
             mainAxisAlignment: authorIsUser
                 ? MainAxisAlignment.end
@@ -142,17 +142,20 @@ class MessagingMessageGroup extends StatelessWidget {
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: DsMessagingMessageGroup.fontSize2,
-                          fontWeight: DsMessagingMessageGroup.fontWeight2,
+                          fontSize: DsMessagingMessageGroup.userNameFontSize,
+                          fontWeight:
+                              DsMessagingMessageGroup.userNameFontWeight,
                         ),
                       ),
                     ),
-                    const SizedBox(width: DsMessagingMessageGroup.width4),
+                    const SizedBox(
+                      width: DsMessagingMessageGroup.userAvatarGap,
+                    ),
                     _MessagingUserAvatar(accessibilityLabel: authorName),
                   ]
                 : [
                     _avatar(),
-                    const SizedBox(width: DsMessagingMessageGroup.width3),
+                    const SizedBox(width: DsMessagingMessageGroup.agentNameGap),
                     Flexible(
                       child: Text(
                         authorName,
@@ -160,16 +163,17 @@ class MessagingMessageGroup extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: DsMessagingMessageGroup.fontSize,
-                          fontWeight: DsMessagingMessageGroup.fontWeight,
+                          fontSize: DsMessagingMessageGroup.agentNameFontSize,
+                          fontWeight:
+                              DsMessagingMessageGroup.agentNameFontWeight,
                         ),
                       ),
                     ),
-                    const SizedBox(width: DsMessagingMessageGroup.width2),
+                    const SizedBox(width: DsMessagingMessageGroup.badgeGap),
                     _MessagingAgentBadge(participantRole: participantRole),
                     if (resolvedHeaderRuntime.modelLabel.isNotEmpty ||
                         resolvedHeaderRuntime.effortLabel.isNotEmpty) ...[
-                      const SizedBox(width: DsMessagingMessageGroup.width),
+                      const SizedBox(width: DsMessagingMessageGroup.runtimeGap),
                       Flexible(
                         child: _MessagingRuntimeModelCapsule(
                           key: Key(
@@ -358,8 +362,7 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
           label: LicoStrings.of(context).delete,
           leading: Icon(
             Icons.delete_outline_rounded,
-            size: DsMessagingGroupMessageRow
-                .showMessageMenuSelectedActionsLeadingSize,
+            size: DsMessagingGroupMessageRow.messageMenuIconSize,
             color: context.licoColors.error,
           ),
         ),
@@ -381,15 +384,14 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
         borderRadius: BorderRadius.circular(LicoRadius.chip),
         onTap: () => _copyMessageText(context),
         child: Padding(
-          padding: DsMessagingGroupMessageRow.buildCopyActionPadding,
+          padding: DsMessagingGroupMessageRow.copyActionPadding,
           child: Icon(
             Icons.copy_outlined,
-            size: DsMessagingGroupMessageRow.buildCopyActionSize,
+            size: DsMessagingGroupMessageRow.copyActionIconSize,
             color: colors.textMuted.withAlpha(
               colors.isDark
-                  ? DsMessagingGroupMessageRow.buildCopyActionColorDarkAlphaByte
-                  : DsMessagingGroupMessageRow
-                        .buildCopyActionColorLightAlphaByte,
+                  ? DsMessagingGroupMessageRow.copyActionDarkAlphaByte
+                  : DsMessagingGroupMessageRow.copyActionLightAlphaByte,
             ),
           ),
         ),
@@ -427,17 +429,12 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
     final metaStyle = TextStyle(
       color: colors.textMuted.withAlpha(
         colors.isDark
-            ? DsMessagingGroupMessageRow
-                  .buildBubbleWithHoverBandMetaStyleColorDarkAlphaByte
-            : DsMessagingGroupMessageRow
-                  .buildBubbleWithHoverBandMetaStyleColorLightAlphaByte,
+            ? DsMessagingGroupMessageRow.metaDarkAlphaByte
+            : DsMessagingGroupMessageRow.metaLightAlphaByte,
       ),
-      fontSize:
-          DsMessagingGroupMessageRow.buildBubbleWithHoverBandMetaStyleFontSize,
-      fontWeight: DsMessagingGroupMessageRow
-          .buildBubbleWithHoverBandMetaStyleFontWeight,
-      height: DsMessagingGroupMessageRow
-          .buildBubbleWithHoverBandMetaStyleLineHeight,
+      fontSize: DsMessagingGroupMessageRow.metaFontSize,
+      fontWeight: DsMessagingGroupMessageRow.metaFontWeight,
+      height: DsMessagingGroupMessageRow.metaLineHeight,
     );
     final bubbleBand = Stack(
       clipBehavior: Clip.none,
@@ -452,10 +449,8 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
             bottom: 0,
             child: AnimatedOpacity(
               opacity: _hovered
-                  ? DsMessagingGroupMessageRow
-                        .buildBubbleWithHoverBandBubbleBandOpacity4
-                  : DsMessagingGroupMessageRow
-                        .buildBubbleWithHoverBandBubbleBandOpacity3,
+                  ? DsMessagingGroupMessageRow.copyHoverOpacity
+                  : DsMessagingGroupMessageRow.copyHiddenOpacity,
               duration: context.motion(LicoMotion.micro),
               curve: LicoMotion.standard,
               child: _buildCopyAction(context),
@@ -468,10 +463,8 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
             bottom: 2,
             child: AnimatedOpacity(
               opacity: _hovered
-                  ? DsMessagingGroupMessageRow
-                        .buildBubbleWithHoverBandBubbleBandOpacity2
-                  : DsMessagingGroupMessageRow
-                        .buildBubbleWithHoverBandBubbleBandOpacity,
+                  ? DsMessagingGroupMessageRow.metaHoverOpacity
+                  : DsMessagingGroupMessageRow.metaHiddenOpacity,
               duration: context.motion(LicoMotion.micro),
               curve: LicoMotion.standard,
               child: Row(
@@ -496,8 +489,7 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
                     ),
                     if (timestampLabel != null)
                       const SizedBox(
-                        width: DsMessagingGroupMessageRow
-                            .buildBubbleWithHoverBandBubbleBandWidth,
+                        width: DsMessagingGroupMessageRow.timestampGap,
                       ),
                   ],
                   if (timestampLabel != null)
@@ -522,13 +514,11 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Flexible(child: bubbleBand),
-        const SizedBox(
-          width: DsMessagingGroupMessageRow.buildBubbleWithHoverBandWidth,
-        ),
+        const SizedBox(width: DsMessagingGroupMessageRow.actionsGap),
         AnimatedOpacity(
           opacity: _actionsVisible
-              ? DsMessagingGroupMessageRow.buildBubbleWithHoverBandOpacity2
-              : DsMessagingGroupMessageRow.buildBubbleWithHoverBandOpacity,
+              ? DsMessagingGroupMessageRow.actionsVisibleOpacity
+              : DsMessagingGroupMessageRow.actionsHiddenOpacity,
           duration: context.motion(LicoMotion.micro),
           curve: LicoMotion.standard,
           child: IgnorePointer(
@@ -567,8 +557,8 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
     final content = waiting
         ? const SizedBox(
             key: Key('conversation-agent-waiting-bubble'),
-            width: DsMessagingGroupMessageRow.contentWidth,
-            height: DsMessagingGroupMessageRow.contentHeight,
+            width: DsMessagingGroupMessageRow.waitingWidth,
+            height: DsMessagingGroupMessageRow.waitingHeight,
             child: Center(child: AgentWaitingIndicator()),
           )
         : terminal != null
@@ -585,8 +575,8 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
             key: const Key('conversation-reply-terminal'),
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsMessagingGroupMessageRow.contentFontSize,
-              height: DsMessagingGroupMessageRow.contentLineHeight,
+              fontSize: DsMessagingGroupMessageRow.terminalFontSize,
+              height: DsMessagingGroupMessageRow.terminalLineHeight,
             ),
           )
         : stickerExpressionId != null
@@ -608,12 +598,12 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
             // on-brand ink in dark, with the interaction violet in light.
             codeBackground: widget.authorIsUser
                 ? ownBlockInk.withAlpha(
-                    DsMessagingGroupMessageRow.contentCodeBackgroundAlphaByte,
+                    DsMessagingGroupMessageRow.userCodeBackgroundAlphaByte,
                   )
                 : agentConversationToneColor(colors, widget.adapter.codeTone),
             blockBackground: widget.authorIsUser
                 ? ownBlockInk.withAlpha(
-                    DsMessagingGroupMessageRow.contentBlockBackgroundAlphaByte,
+                    DsMessagingGroupMessageRow.userBlockBackgroundAlphaByte,
                   )
                 : agentConversationToneColor(colors, widget.adapter.quoteTone),
             borderColor: colors.line,
@@ -636,7 +626,7 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
               MessagingDesktopMetrics.bubbleAnchorCornerRadius,
             ),
           )
-        : BorderRadius.circular(DsMessagingGroupMessageRow.bubbleRadius);
+        : BorderRadius.circular(DsMessagingGroupMessageRow.agentBubbleRadius);
     final bubblePadding = DsMessagingGroupMessageRow.bubblePadding;
     // A sticker renders as the bare expression image like the demo
     // transcript: no bubble chrome behind it.
@@ -671,7 +661,7 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
             messageId: widget.message.id,
             onRetry: widget.onRetryMessage!,
           ),
-          const SizedBox(width: DsMessagingGroupMessageRow.userBubbleWidth),
+          const SizedBox(width: DsMessagingGroupMessageRow.retryGap),
         ],
         Flexible(
           child: ConstrainedBox(
@@ -696,7 +686,7 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
               ? (details) => _showMessageMenu(context, details)
               : null,
           child: Padding(
-            padding: DsMessagingGroupMessageRow.padding,
+            padding: DsMessagingGroupMessageRow.rowPadding,
             child: widget.authorIsUser
                 ? Align(alignment: Alignment.centerRight, child: userBubble)
                 : Align(
@@ -781,15 +771,15 @@ class _MessagingFailedMessageRetry extends StatelessWidget {
         child: IconButton(
           key: Key('messaging-message-retry-action-$messageId'),
           constraints: const BoxConstraints.tightFor(
-            width: DsMessagingFailedMessageRetry.constraintsTightForWidth,
-            height: DsMessagingFailedMessageRetry.constraintsTightForHeight,
+            width: DsMessagingFailedMessageRetry.retryButtonWidth,
+            height: DsMessagingFailedMessageRetry.retryButtonHeight,
           ),
           padding: EdgeInsets.zero,
           visualDensity: VisualDensity.compact,
           onPressed: () => onRetry(messageId),
           icon: Icon(
             Icons.refresh_rounded,
-            size: DsMessagingFailedMessageRetry.iconSize,
+            size: DsMessagingFailedMessageRetry.retryIconSize,
             color: colors.error,
           ),
         ),
@@ -840,7 +830,7 @@ class _MessagingAgentBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(DsMessagingAgentBadge.borderRadius),
         stroke: colors.isDark
             ? DsMessagingAgentBadge.strokeDarkColor
-            : colors.line.withAlpha(DsMessagingAgentBadge.strokeAlphaByte),
+            : colors.line.withAlpha(DsMessagingAgentBadge.lightStrokeAlphaByte),
       ),
       child: Text(
         role,
@@ -882,7 +872,7 @@ class _MessagingRuntimeModelCapsule extends StatelessWidget {
         stroke: colors.isDark
             ? DsMessagingRuntimeModelCapsule.strokeDarkColor
             : colors.line.withAlpha(
-                DsMessagingRuntimeModelCapsule.strokeAlphaByte,
+                DsMessagingRuntimeModelCapsule.lightStrokeAlphaByte,
               ),
       ),
       child: Text(

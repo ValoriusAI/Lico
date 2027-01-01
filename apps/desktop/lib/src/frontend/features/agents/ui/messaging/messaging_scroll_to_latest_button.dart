@@ -36,7 +36,7 @@ class MessagingScrollToLatestButton extends StatelessWidget {
                 height: extent,
                 child: Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: DsMessagingScrollToLatestButton.size,
+                  size: DsMessagingScrollToLatestButton.disclosureIconSize,
                   color: colors.textMuted,
                 ),
               ),
