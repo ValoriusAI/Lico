@@ -19,7 +19,7 @@
     "agent:verify": "node tools/scripts/agent-verification.mjs",
     "verify:scripts": "node --test tools/scripts/release-evidence.test.mjs",
     "design:generate": "cd apps/desktop && dart tool/design.dart generate",
-    "design:check": "cd apps/desktop && dart tool/design.dart check && dart format --output=none --set-exit-if-changed tool/design.dart tool/design",
+    "design:check": "cd apps/desktop && dart tool/design.dart check && dart format --output=none --set-exit-if-changed tool/design.dart tool/design && cd ../../tools/design_audit && dart pub get --enforce-lockfile && dart run bin/glass.dart",
     "design:trace": "cd apps/desktop && dart tool/design.dart trace",
     "design:audit": "cd tools/design_audit && dart pub get --enforce-lockfile && dart analyze && dart run bin/audit.dart --check",
     "verify": "npm run verify:scripts && npm run design:check && npm run design:audit && npm run guard:no-slop && npm run client:format:check && npm run client:analyze && npm run client:test",

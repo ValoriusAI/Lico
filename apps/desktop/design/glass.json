@@ -1,0 +1,301 @@
+{
+  "materials": {
+    "modal": {
+      "cardBorderWidth": "licoGlassDialog.cardBorderWidth",
+      "darkCardBorderAlpha": "licoGlassDialog.darkCardBorderAlpha",
+      "cardBoxShadowBlurRadius": "licoGlassDialog.cardBoxShadowBlurRadius",
+      "cardBoxShadowDarkAlpha": "licoGlassDialog.cardBoxShadowDarkAlpha",
+      "cardBoxShadowLightAlpha": "licoGlassDialog.cardBoxShadowLightAlpha",
+      "darkFill": "licoGlassDialog.darkFill",
+      "blur": "modal.blur",
+      "radius": "licoRadius.floating"
+    },
+    "menu": {
+      "contactBlurRadius": "applePopupMenuOverlay.contactBlurRadius",
+      "ambientBlurRadius": "applePopupMenuOverlay.ambientBlurRadius",
+      "darkContactAlphaByte": "applePopupMenuOverlay.darkContactAlphaByte",
+      "darkAmbientAlphaByte": "applePopupMenuOverlay.darkAmbientAlphaByte",
+      "lightContactAlphaByte": "applePopupMenuOverlay.lightContactAlphaByte",
+      "lightAmbientAlphaByte": "applePopupMenuOverlay.lightAmbientAlphaByte",
+      "dismissalLayerColor": "applePopupMenuOverlay.dismissalLayerColor",
+      "backdropBlurSigmaX": "applePopupMenuOverlay.backdropBlurSigmaX",
+      "backdropBlurSigmaY": "applePopupMenuOverlay.backdropBlurSigmaY",
+      "menuBodyDarkColor": "applePopupMenuOverlay.menuBodyDarkColor",
+      "darkMenuBodyStrokeAlphaByte": "applePopupMenuOverlay.darkMenuBodyStrokeAlphaByte",
+      "radius": "appleControlMetrics.menuCornerRadius"
+    },
+    "prompt": {
+      "fill": "promptGlass.fill",
+      "ambientFill": "promptGlass.ambientFill",
+      "blur": "promptGlass.blur",
+      "sheenEnabled": "promptGlass.sheenEnabled",
+      "sheenStart": "promptGlass.sheenStart",
+      "sheenMiddle": "promptGlass.sheenMiddle",
+      "sheenEnd": "promptGlass.sheenEnd",
+      "sheenStop": "promptGlass.sheenStop",
+      "radius": "prompt.radius",
+      "glassEdgeRimHiAlphaDark": "messagingDesktopMetrics.glassEdgeRimHiAlphaDark",
+      "glassEdgeRimHiAlphaLight": "messagingDesktopMetrics.glassEdgeRimHiAlphaLight",
+      "glassEdgeRimLoAlphaDark": "messagingDesktopMetrics.glassEdgeRimLoAlphaDark",
+      "glassEdgeRimLoAlphaLight": "messagingDesktopMetrics.glassEdgeRimLoAlphaLight",
+      "glassEdgeRimWidth": "messagingDesktopMetrics.glassEdgeRimWidth"
+    },
+    "small": {
+      "blur": "glass.smallBlur"
+    },
+    "large": {
+      "blur": "glass.standardBlur"
+    },
+    "standard": {
+      "blur": "overlay.standardBlur",
+      "fill": "overlay.standardFill",
+      "glassEdgeRimHiAlphaDark": "messagingDesktopMetrics.glassEdgeRimHiAlphaDark",
+      "glassEdgeRimHiAlphaLight": "messagingDesktopMetrics.glassEdgeRimHiAlphaLight",
+      "glassEdgeRimLoAlphaDark": "messagingDesktopMetrics.glassEdgeRimLoAlphaDark",
+      "glassEdgeRimLoAlphaLight": "messagingDesktopMetrics.glassEdgeRimLoAlphaLight",
+      "glassEdgeRimWidth": "messagingDesktopMetrics.glassEdgeRimWidth",
+      "conversationListCardShadowAlphaDark": "messagingDesktopMetrics.conversationListCardShadowAlphaDark",
+      "conversationListCardShadowAlphaLight": "messagingDesktopMetrics.conversationListCardShadowAlphaLight",
+      "conversationListCardShadowBlur": "messagingDesktopMetrics.conversationListCardShadowBlur",
+      "conversationListCardShadowOffsetY": "messagingDesktopMetrics.conversationListCardShadowOffsetY"
+    },
+    "veil": {
+      "blur": "overlay.standardBlur",
+      "fill": "overlay.standardFill",
+      "glassEdgeRimHiAlphaDark": "messagingDesktopMetrics.glassEdgeRimHiAlphaDark",
+      "glassEdgeRimHiAlphaLight": "messagingDesktopMetrics.glassEdgeRimHiAlphaLight",
+      "glassEdgeRimLoAlphaDark": "messagingDesktopMetrics.glassEdgeRimLoAlphaDark",
+      "glassEdgeRimLoAlphaLight": "messagingDesktopMetrics.glassEdgeRimLoAlphaLight",
+      "glassEdgeRimWidth": "messagingDesktopMetrics.glassEdgeRimWidth",
+      "conversationListCardShadowAlphaDark": "messagingDesktopMetrics.conversationListCardShadowAlphaDark",
+      "conversationListCardShadowAlphaLight": "messagingDesktopMetrics.conversationListCardShadowAlphaLight",
+      "conversationListCardShadowBlur": "messagingDesktopMetrics.conversationListCardShadowBlur",
+      "conversationListCardShadowOffsetY": "messagingDesktopMetrics.conversationListCardShadowOffsetY",
+      "veil": "messagingDesktopMetrics.conversationOverlayReadabilityVeilFill"
+    },
+    "bar": {
+      "blur": "overlay.standardBlur",
+      "darkBottomDividerColor": "messagingConversationHeaderBar.darkBottomDividerColor",
+      "lightAnimatedFillAlpha": "messagingConversationHeaderBar.lightAnimatedFillAlpha",
+      "fillDarkColor": "messagingConversationHeaderBar.fillDarkColor",
+      "lightStaticFillAlpha": "messagingConversationHeaderBar.lightStaticFillAlpha"
+    },
+    "frosted": {
+      "blur": "overlay.frostedBlur",
+      "fill": "overlay.frostedFill",
+      "glassEdgeRimHiAlphaDark": "messagingDesktopMetrics.glassEdgeRimHiAlphaDark",
+      "glassEdgeRimHiAlphaLight": "messagingDesktopMetrics.glassEdgeRimHiAlphaLight",
+      "glassEdgeRimLoAlphaDark": "messagingDesktopMetrics.glassEdgeRimLoAlphaDark",
+      "glassEdgeRimLoAlphaLight": "messagingDesktopMetrics.glassEdgeRimLoAlphaLight",
+      "glassEdgeRimWidth": "messagingDesktopMetrics.glassEdgeRimWidth",
+      "conversationListCardShadowAlphaDark": "messagingDesktopMetrics.conversationListCardShadowAlphaDark",
+      "conversationListCardShadowAlphaLight": "messagingDesktopMetrics.conversationListCardShadowAlphaLight",
+      "conversationListCardShadowBlur": "messagingDesktopMetrics.conversationListCardShadowBlur",
+      "conversationListCardShadowOffsetY": "messagingDesktopMetrics.conversationListCardShadowOffsetY"
+    },
+    "control": {
+      "blur": "appleGlassSurface.blurSigma",
+      "glassEdgeRimHiAlphaDark": "messagingDesktopMetrics.glassEdgeRimHiAlphaDark",
+      "glassEdgeRimHiAlphaLight": "messagingDesktopMetrics.glassEdgeRimHiAlphaLight",
+      "glassEdgeRimLoAlphaDark": "messagingDesktopMetrics.glassEdgeRimLoAlphaDark",
+      "glassEdgeRimLoAlphaLight": "messagingDesktopMetrics.glassEdgeRimLoAlphaLight",
+      "glassEdgeRimWidth": "messagingDesktopMetrics.glassEdgeRimWidth"
+    },
+    "pane": {
+      "cardBorderDarkAlphaByte": "licoPaneGlass.cardBorderDarkAlphaByte",
+      "cardBorderLightAlphaByte": "licoPaneGlass.cardBorderLightAlphaByte",
+      "cardFillLightColor": "licoPaneGlass.cardFillLightColor",
+      "cardShadowsLightBlurRadius": "licoPaneGlass.cardShadowsLightBlurRadius",
+      "cardShadowsLightColor": "licoPaneGlass.cardShadowsLightColor",
+      "paneGlassVeil": "licoPaneGlass.paneGlassVeil",
+      "paneRimHi": "licoPaneGlass.paneRimHi",
+      "paneRimLo": "licoPaneGlass.paneRimLo",
+      "stroke": "licoPaneCard.cardLightStrokeWidth"
+    },
+    "nav": {
+      "cardBorderDarkAlphaByte": "licoPaneGlass.cardBorderDarkAlphaByte",
+      "cardBorderLightAlphaByte": "licoPaneGlass.cardBorderLightAlphaByte",
+      "cardFillLightColor": "licoPaneGlass.cardFillLightColor",
+      "cardShadowsLightBlurRadius": "licoPaneGlass.cardShadowsLightBlurRadius",
+      "cardShadowsLightColor": "licoPaneGlass.cardShadowsLightColor",
+      "navGlassFill": "licoPaneGlass.navGlassFill",
+      "navGlassRimHi": "licoPaneGlass.navGlassRimHi",
+      "navGlassRimLo": "licoPaneGlass.navGlassRimLo"
+    },
+    "surface": {
+      "cardFocusAlpha": "desktopMobileComponentKit.cardFocusAlpha",
+      "cardHoverAlpha": "desktopMobileComponentKit.cardHoverAlpha",
+      "cardShadowAlpha": "desktopMobileComponentKit.cardShadowAlpha",
+      "cardBorderAlpha": "desktopMobileComponentKit.cardBorderAlpha"
+    },
+    "dock": {
+      "dockDividerDarkColor": "desktopDesktopGlass.dockDividerDarkColor",
+      "dockDividerLightColor": "desktopDesktopGlass.dockDividerLightColor",
+      "dockDotDarkColor": "desktopDesktopGlass.dockDotDarkColor",
+      "dockDotLightColor": "desktopDesktopGlass.dockDotLightColor",
+      "dockFillDarkColor": "desktopDesktopGlass.dockFillDarkColor",
+      "dockFillLightColor": "desktopDesktopGlass.dockFillLightColor",
+      "dockLabelFillDarkColor": "desktopDesktopGlass.dockLabelFillDarkColor",
+      "dockLabelFillLightColor": "desktopDesktopGlass.dockLabelFillLightColor",
+      "dockLabelRimDarkColor": "desktopDesktopGlass.dockLabelRimDarkColor",
+      "dockLabelRimLightColor": "desktopDesktopGlass.dockLabelRimLightColor",
+      "dockRimHi": "desktopDesktopGlass.dockRimHi",
+      "dockRimHiLight": "desktopDesktopGlass.dockRimHiLight",
+      "dockRimLo": "desktopDesktopGlass.dockRimLo",
+      "dockRimLoLight": "desktopDesktopGlass.dockRimLoLight",
+      "dockContactDarkBlurRadius": "desktopDesktopGlass.dockContactDarkBlurRadius",
+      "dockAmbientDarkBlurRadius": "desktopDesktopGlass.dockAmbientDarkBlurRadius",
+      "dockAmbientDarkColor": "desktopDesktopGlass.dockAmbientDarkColor",
+      "dockContactDarkColor": "desktopDesktopGlass.dockContactDarkColor",
+      "dockContactLightBlurRadius": "desktopDesktopGlass.dockContactLightBlurRadius",
+      "dockAmbientLightBlurRadius": "desktopDesktopGlass.dockAmbientLightBlurRadius",
+      "dockAmbientLightColor": "desktopDesktopGlass.dockAmbientLightColor",
+      "dockContactLightColor": "desktopDesktopGlass.dockContactLightColor",
+      "dockTileActiveFillDarkColor": "desktopDesktopGlass.dockTileActiveFillDarkColor",
+      "dockTileActiveFillLightColor": "desktopDesktopGlass.dockTileActiveFillLightColor",
+      "dockTileActiveRimDarkColor": "desktopDesktopGlass.dockTileActiveRimDarkColor",
+      "dockTileActiveRimLightColor": "desktopDesktopGlass.dockTileActiveRimLightColor",
+      "dockTileHoverFillDarkColor": "desktopDesktopGlass.dockTileHoverFillDarkColor",
+      "dockTileHoverFillLightColor": "desktopDesktopGlass.dockTileHoverFillLightColor",
+      "radius": "desktopDesktopMetrics.dockRadius"
+    },
+    "bubble": {},
+    "dryControl": {
+      "glassEdgeRimHiAlphaDark": "messagingDesktopMetrics.glassEdgeRimHiAlphaDark",
+      "glassEdgeRimHiAlphaLight": "messagingDesktopMetrics.glassEdgeRimHiAlphaLight",
+      "glassEdgeRimLoAlphaDark": "messagingDesktopMetrics.glassEdgeRimLoAlphaDark",
+      "glassEdgeRimLoAlphaLight": "messagingDesktopMetrics.glassEdgeRimLoAlphaLight",
+      "glassEdgeRimWidth": "messagingDesktopMetrics.glassEdgeRimWidth"
+    },
+    "usage": {
+      "glassEdgeRimHiAlphaDark": "messagingDesktopMetrics.glassEdgeRimHiAlphaDark",
+      "glassEdgeRimHiAlphaLight": "messagingDesktopMetrics.glassEdgeRimHiAlphaLight",
+      "glassEdgeRimLoAlphaDark": "messagingDesktopMetrics.glassEdgeRimLoAlphaDark",
+      "glassEdgeRimLoAlphaLight": "messagingDesktopMetrics.glassEdgeRimLoAlphaLight",
+      "glassEdgeRimWidth": "messagingDesktopMetrics.glassEdgeRimWidth",
+      "shadowBlurRadius": "agentUsageHoverCard.shadowBlurRadius",
+      "shadowDarkAlpha": "agentUsageHoverCard.shadowDarkAlpha",
+      "shadowLightAlpha": "agentUsageHoverCard.shadowLightAlpha",
+      "shadowSpreadRadius": "agentUsageHoverCard.shadowSpreadRadius",
+      "darkFillAlpha": "agentUsageHoverCard.darkFillAlpha",
+      "lightFillAlpha": "agentUsageHoverCard.lightFillAlpha",
+      "blur": "agentUsageHoverCard.blurSigma",
+      "darkFillAlphaByte": {
+        "type": "byte",
+        "value": 12
+      }
+    }
+  },
+  "roles": {
+    "dialog": {"material":"modal","layouts":"all"},
+    "applePopup": {"material":"menu","layouts":"all"},
+    "prompt": {"material":"prompt","layouts":"all"},
+    "smallFallback": {"material":"small","layouts":"all"},
+    "largeFallback": {"material":"large","layouts":"all"},
+    "conversationStandard": {"material":"standard","layouts":"all"},
+    "conversationVeiled": {"material":"veil","layouts":"all"},
+    "headerCapsule": {"material":"standard","layouts":["card"],"slots":{"radius":"messagingConversationHeader.identityCapsuleRadius"}},
+    "headerBar": {"material":"bar","layouts":["plain","desktop"]},
+    "runtimePopover": {"material":"frosted","layouts":"all","slots":{"radius":"appleControlMetrics.menuCornerRadius"}},
+    "permissionPopover": {"material":"frosted","layouts":"all","slots":{"radius":"appleControlMetrics.menuCornerRadius"}},
+    "floatingComposer": {"material":"frosted","layouts":["card","plain","desktop"],"slots":{"focusAlpha":"overlay.focusAlpha","focusGlow":"overlay.focusGlow","focusWidth":"messagingConversationOverlayGlass.focusWidth","radius":"messagingDesktopMetrics.conversationHeaderCapsuleCornerRadius"}},
+    "inlineComposer": {"material":"control","layouts":"all","slots":{"radius":"licoRadius.composerField"}},
+    "paneBody": {"material":"pane","layouts":["card","plain","desktop"]},
+    "navPane": {"material":"nav","layouts":["card","plain"]},
+    "mobileCard": {"material":"surface","layouts":["desktopMobile"]},
+    "dock": {"material":"dock","layouts":["desktop"]},
+    "userBubble": {"material":"bubble","layouts":["card","plain","dashboardMobile","desktop"],"slots":{"darkContentShadowBlurRadius":"messagingUserBubbleGlass.darkContentShadowBlurRadius","darkContentShadowAlpha":"messagingUserBubbleGlass.darkContentShadowAlpha","darkContentShadowSpreadRadius":"messagingUserBubbleGlass.darkContentShadowSpreadRadius","darkRestingBorderAlphaByte":"messagingUserBubbleGlass.darkRestingBorderAlphaByte"}},
+    "agentBubble": {"material":"bubble","layouts":"all","slots":{"fillDarkColor":"messagingAgentBubble.fillDarkColor","opaqueDarkBorderAlphaByte":"messagingAgentBubble.opaqueDarkBorderAlphaByte","restingBorderDarkColor":"messagingAgentBubble.restingBorderDarkColor"}},
+    "control": {"material":"control","layouts":"all"},
+    "appleSelect": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":22},"focusedFillAlphaByte":{"type":"byte","value":34}}},
+    "workspaceTrigger": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":13}}},
+    "modelTrigger": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":13}}},
+    "permissionTrigger": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":13}}},
+    "profileTrigger": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":13}}},
+    "notice": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":36}}},
+    "usageHover": {"material":"usage","layouts":["card","plain","desktop"]},
+    "workspaceSwitcher": {"material":"veil","layouts":["desktop"]},
+    "history": {"material":"veil","layouts":["card","plain","desktop"]},
+    "menu": {"material":"veil","layouts":["card","plain","desktop"]},
+    "memberProfile": {"material":"veil","layouts":"all","slots":{"radius":"messagingMemberProfileCard.glassRadius"}},
+    "quota": {"material":"veil","layouts":"all"},
+    "configuration": {"material":"veil","layouts":"all"},
+    "execution": {"material":"standard","layouts":"all"},
+    "roster": {"material":"standard","layouts":["card","desktop"]},
+    "scrollButton": {"material":"standard","layouts":"all"},
+    "search": {"material":"dryControl","layouts":"all"},
+    "iconButton": {"material":"dryControl","layouts":"all"},
+    "approvalAction": {"material":"dryControl","layouts":"all"},
+    "prism": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":22}}},
+    "assistantToggle": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":22}}},
+    "directoryControl": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":22},"lockedAlphaByte":{"type":"byte","value":12}}},
+    "selectorControl": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":22}}},
+    "selectedAgent": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":18}}},
+    "toast": {"material":"control","layouts":"all","slots":{"darkFillAlphaByte":{"type":"byte","value":36}}},
+    "sticker": {"material":"veil","layouts":"all","slots":{"stickerVeil":"licoPaneGlass.contentInnerCardFill"}}
+  },
+  "routes": {
+    "glass-modal-blur": [
+      "dialog.blur"
+    ],
+    "glass-popover-blur": [
+      "runtimePopover.blur",
+      "permissionPopover.blur",
+      "floatingComposer.blur"
+    ],
+    "glass-popover-fill": [
+      "runtimePopover.fill",
+      "permissionPopover.fill",
+      "floatingComposer.fill"
+    ],
+    "glass-prompt-ambient": [
+      "prompt.ambientFill"
+    ],
+    "glass-prompt-fill": [
+      "prompt.fill"
+    ],
+    "glass-small-blur": [
+      "smallFallback.blur"
+    ],
+    "glass-standard-blur": [
+      "prompt.blur",
+      "largeFallback.blur",
+      "conversationStandard.blur",
+      "conversationVeiled.blur",
+      "headerCapsule.blur",
+      "headerBar.blur",
+      "workspaceSwitcher.blur",
+      "history.blur",
+      "menu.blur",
+      "memberProfile.blur",
+      "quota.blur",
+      "configuration.blur",
+      "execution.blur",
+      "roster.blur",
+      "scrollButton.blur",
+      "sticker.blur"
+    ],
+    "glass-standard-fill": [
+      "conversationStandard.fill",
+      "conversationVeiled.fill",
+      "headerCapsule.fill",
+      "workspaceSwitcher.fill",
+      "history.fill",
+      "menu.fill",
+      "memberProfile.fill",
+      "quota.fill",
+      "configuration.fill",
+      "execution.fill",
+      "roster.fill",
+      "scrollButton.fill",
+      "sticker.fill"
+    ]
+  },
+  "layouts": {
+    "card": {},
+    "plain": {},
+    "dashboardMobile": {},
+    "desktop": {},
+    "desktopMobile": {}
+  }
+}

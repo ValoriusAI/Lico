@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:licoup/src/contracts/appearance/design_parameter.dart';
 
 import 'catalog.dart';
+import 'glass.dart';
 import 'validation.dart';
 
 const header =
@@ -355,7 +356,41 @@ Colors use #AARRGGBB. Blur is measured in logical pixels. A change to one export
   return out.toString();
 }
 
+String glassFile(GlassCatalog glass) {
+  final out = StringBuffer('''$header
+${glass.overrides.values.expand((values) => values.values).any((p) => p.unit == DesignUnit.color) ? "import 'dart:ui' show Color;" : ""}
+
+const layoutGlassTokens = <String, String>{
+''');
+  for (final e in glass.tokens.entries) {
+    out.writeln('${quote(e.key)}:${quote(e.value)},');
+  }
+  out.writeln('};');
+  out.writeln('const layoutGlassOverrides = <String, Map<String, Object>>{');
+  for (final layout in glass.overrides.entries) {
+    if (layout.value.isEmpty) continue;
+    out.writeln('${quote(layout.key)}:{');
+    for (final e in layout.value.entries) {
+      final value = e.value;
+      final encoded = type(value.unit) == 'double'
+          ? (value.value as num).toDouble().toString()
+          : literal(value);
+      out.writeln('${quote(e.key)}:$encoded,');
+    }
+    out.writeln('},');
+  }
+  out.writeln('};');
+  return format(out.toString());
+}
+
 Map<String, String> generate(Catalog c) => {
+  'lib/src/frontend/appearance/layout_glass.g.dart': glassFile(
+    GlassCatalog(
+      c,
+      readObject('design/glass.json'),
+      readObject('design/glass_sites.json'),
+    ),
+  ),
   'lib/src/contracts/appearance/appearance_presets.g.dart': presetFile(c),
   'lib/src/frontend/appearance/design_values.g.dart': metricsFile(c),
   'lib/src/frontend/appearance/design_styles.g.dart': runtimeFile(c),
