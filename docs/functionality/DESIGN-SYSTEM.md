@@ -643,9 +643,16 @@ brightens it by up to 60%; a six-slot trail of critically damped springs
 returns it within about 1.5 s. The summed push and brightening are capped at
 those maxima, and every spring, including the parallax, advances by the
 closed-form critically damped step, so a long frame can never overshoot it
-into a flash. The sky shifts slightly against the pointer by depth. The ticker caps repaints at 30 per second, stops while the surface is
-offstage or the window hidden, and reduced motion renders the galaxy static
-with no pointer response. Nothing live-blurs the animated ground: the header
+into a flash. The sky shifts slightly against the pointer by depth. The sky
+samples the pointer on ticks capped at 30 per second. Offstage, hidden or
+visible but inactive, it holds its time, trail and parallax. Regaining focus
+continues from that frame without catching up. An inactive launch still
+paints the sky once the shader loads. Focus never changes the glass treatment,
+pauses other ambient effects or affects imported wallpaper. Reduced motion
+renders a static sky at time zero with no pointer response. While the sky is
+still, a change to a glass region's bounds or corners refreshes the smoke
+without advancing time. An unchanged scene schedules no extra frames.
+Nothing live-blurs the animated ground: the header
 bar and control glass drop their backdrop filters while it animates. A device
 that cannot load the shader paints the ground color, and the panes then paint
 their own smoke.

@@ -272,9 +272,11 @@ final class LicoGalaxy extends StatefulWidget {
   State<LicoGalaxy> createState() => _LicoGalaxyState();
 }
 
-final class _LicoGalaxyState extends State<LicoGalaxy> {
+final class _LicoGalaxyState extends State<LicoGalaxy>
+    with WidgetsBindingObserver {
   final ValueNotifier<double> _clock = ValueNotifier<double>(0);
-  double _lastT = 0;
+  Duration _elapsed = Duration.zero;
+  Duration _lastTick = Duration.zero;
   // An ambient tick can arrive between markNeedsLayout and the next frame.
   // The expanding painter uses the last constraints committed by layout.
   Size? _viewport;
@@ -297,6 +299,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadProgram();
   }
 
@@ -331,10 +334,19 @@ final class _LicoGalaxyState extends State<LicoGalaxy> {
 
   bool get _animate => _wantsGalaxy && context.allowsAmbientMotion;
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _syncAmbientClock();
+  }
+
   void _syncAmbientClock() {
-    if (_animate) {
+    final state = WidgetsBinding.instance.lifecycleState;
+    if ((state == null || state == AppLifecycleState.resumed) && _animate) {
       if (!_ambientSubscribed) {
         _ambientSubscribed = true;
+        // Selection highlights can keep the shared clock running while
+        // the sky holds its last time, trail and parallax.
+        _lastTick = LicoAmbientClock.shared.value;
         LicoAmbientClock.shared
           ..acquire()
           ..addListener(_onAmbientTick);
@@ -371,11 +383,12 @@ final class _LicoGalaxyState extends State<LicoGalaxy> {
   }
 
   void _onAmbientTick() {
-    final elapsed = LicoAmbientClock.shared.value;
-    final t = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
-    final dt = (t - _lastT).clamp(0.0, double.infinity);
-    _lastT = t;
-    _stepMotion(dt, t);
+    final tick = LicoAmbientClock.shared.value;
+    final delta = tick - _lastTick;
+    _lastTick = tick;
+    _elapsed += delta;
+    final t = _elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    _stepMotion(delta.inMicroseconds / Duration.microsecondsPerSecond, t);
     _clock.value = t;
   }
 
@@ -413,6 +426,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _shader?.dispose();
     _releaseAmbientClock();
     _clock.dispose();

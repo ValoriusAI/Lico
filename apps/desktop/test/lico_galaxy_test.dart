@@ -243,6 +243,97 @@ void main() {
       return data!.buffer.asUint8List();
     }
 
+    Widget ground() => MaterialApp(
+      theme: buildLicoTheme(
+        presetId: AppearancePresetIds.starlitGold,
+        platformBrightness: Brightness.dark,
+      ),
+      home: const Center(
+        child: SizedBox(
+          width: 120,
+          height: 80,
+          child: LicoWindowGround(
+            color: Colors.black,
+            child: SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('inactive startup paints the loaded sky without a tick', (
+      tester,
+    ) async {
+      final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+      addTearDown(() => lifecycle(AppLifecycleState.resumed));
+      lifecycle(AppLifecycleState.inactive);
+      await tester.pumpWidget(ground());
+      await tester.runAsync(LicoGalaxyProgram.ensureLoaded);
+      await tester.pump();
+      final painter =
+          tester.widget<CustomPaint>(find.byKey(paintKey)).painter!
+              as LicoGalaxyPainter;
+      expect(painter.shader, isNotNull);
+      expect(painter.clock.value, 0);
+      expect(LicoAmbientClock.shared.subscriberCount, 0);
+      final sky = await capture(tester);
+      tester
+          .renderObject<RenderCustomPaint>(find.byKey(paintKey))
+          .markNeedsPaint();
+      await tester.pump();
+      expect(await capture(tester), orderedEquals(sky));
+    });
+
+    testWidgets(
+      'inactive sky holds motion and glass while another subscriber ticks',
+      (tester) async {
+        final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+        final shared = LicoAmbientClock.shared;
+        addTearDown(() => lifecycle(AppLifecycleState.resumed));
+        await tester.pumpWidget(ground());
+        await tester.runAsync(LicoGalaxyProgram.ensureLoaded);
+        await tester.pump();
+        final painter =
+            tester.widget<CustomPaint>(find.byKey(paintKey)).painter!
+                as LicoGalaxyPainter;
+        final pointer = painter.site!.interaction.pointer;
+        final interval = LicoGalaxyPainter.frameInterval;
+        pointer.value = const Offset(10, 20);
+        await tester.pump(interval * 3);
+        final before = painter.clock.value;
+        final phase = shared.value;
+        final position = painter.parallax();
+        final points = painter.trail.points;
+        final image = await capture(tester);
+        expect(before, greaterThan(0));
+        expect(painter.site!.animatesAmbient, isTrue);
+        expect(painter.site!.paintsGlassSmoke, isTrue);
+        shared.acquire();
+        try {
+          lifecycle(AppLifecycleState.inactive);
+          pointer.value = const Offset(90, 50);
+          await tester.pump(const Duration(seconds: 10));
+          expect(shared.value, greaterThan(phase));
+          expect(shared.subscriberCount, 1);
+        } finally {
+          shared.release();
+        }
+        expect(painter.clock.value, before);
+        expect(painter.parallax(), position);
+        expect(painter.trail.points, points);
+        expect(painter.site!.animatesAmbient, isTrue);
+        expect(painter.site!.paintsGlassSmoke, isTrue);
+        expect(await capture(tester), orderedEquals(image));
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pump(interval);
+        expect(
+          painter.clock.value,
+          closeTo(before + interval.inMicroseconds / 1e6, 1e-9),
+        );
+        expect(painter.trail.points.first.x, 90);
+        expect(painter.trail.points.first.amp, inExclusiveRange(0, 0.5));
+      },
+    );
+
     testWidgets('none renders no galaxy paint', (tester) async {
       await tester.pumpWidget(scene(presetId: AppearancePresetIds.taroWaffle));
       expect(find.byType(LicoGalaxy), findsOneWidget);
