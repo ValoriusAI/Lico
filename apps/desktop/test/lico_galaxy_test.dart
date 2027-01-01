@@ -335,6 +335,64 @@ void main() {
       },
     );
 
+    testWidgets('only sustained inter-tick content retains a sky image', (
+      tester,
+    ) async {
+      await tester.pumpWidget(ground());
+      await tester.runAsync(LicoGalaxyProgram.ensureLoaded);
+      final painter =
+          tester.widget<CustomPaint>(find.byKey(paintKey)).painter!
+              as LicoGalaxyPainter;
+      final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+      addTearDown(() => lifecycle(AppLifecycleState.resumed));
+      Future<void> tick({bool extra = false}) async {
+        if (extra) {
+          tester.binding.scheduleFrame();
+          await tester.pump();
+        }
+        await tester.pump(LicoGalaxyPainter.frameInterval);
+      }
+
+      void check(bool retained) {
+        final canvas = TestRecordingCanvas();
+        painter.paint(canvas, const Size(120, 80));
+        final images = canvas.invocations.where(
+          (call) => call.invocation.memberName == #drawImage,
+        );
+        expect(images.length, retained ? 1 : 0);
+        if (retained) {
+          final image =
+              images.single.invocation.positionalArguments.first as ui.Image;
+          expect(image.width, (120 * painter.dpr).ceil());
+          expect(image.debugDisposed, isTrue);
+        } else {
+          expect(canvas.invocations.single.invocation.memberName, #drawRect);
+        }
+      }
+
+      for (var i = 0; i < 3; i++) {
+        await tick();
+      }
+      check(false);
+      await tick(extra: true);
+      check(false);
+      await tick(extra: true);
+      check(true);
+      await tick();
+      check(true);
+      await tick();
+      check(false);
+      await tick(extra: true);
+      await tick(extra: true);
+      check(true);
+      lifecycle(AppLifecycleState.inactive);
+      await tester.pump();
+      check(false);
+      lifecycle(AppLifecycleState.resumed);
+      await tick();
+      check(false);
+    });
+
     testWidgets('none renders no galaxy paint', (tester) async {
       await tester.pumpWidget(scene(presetId: AppearancePresetIds.taroWaffle));
       expect(find.byType(LicoGalaxy), findsOneWidget);

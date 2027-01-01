@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_ambient_clock.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_retained_pixels.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_window_ground_scope.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
 
@@ -275,13 +276,13 @@ final class LicoGalaxy extends StatefulWidget {
 final class _LicoGalaxyState extends State<LicoGalaxy>
     with WidgetsBindingObserver {
   final ValueNotifier<double> _clock = ValueNotifier<double>(0);
+  final _demand = _GalaxyFrameDemand();
   Duration _elapsed = Duration.zero;
   Duration _lastTick = Duration.zero;
   // An ambient tick can arrive between markNeedsLayout and the next frame.
   // The expanding painter uses the last constraints committed by layout.
   Size? _viewport;
   bool _ambientSubscribed = false;
-  bool _geometryCheckPending = false;
 
   /// The pointer trail and parallax spring live here — the painter only
   /// reads them; the ticker steps them at the capped ambient cadence.
@@ -300,6 +301,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback(_afterFrame);
     _loadProgram();
   }
 
@@ -354,23 +356,22 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
       return;
     }
     _releaseAmbientClock();
-    _watchStillGeometry();
+    _demand.reset();
   }
 
   // A retained pane can move with an ancestor without laying out or
   // painting itself. Observe completed frames without requesting a frame.
-  void _watchStillGeometry() {
-    if (_geometryCheckPending) return;
-    _geometryCheckPending = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _geometryCheckPending = false;
-      if (!mounted || _ambientSubscribed) return;
+  void _afterFrame(Duration _) {
+    if (!mounted) return;
+    if (_ambientSubscribed) {
+      _demand.frameCompleted();
+    } else {
       final site = widget.site;
       if (_shader != null && site != null && _wantsGalaxy) {
         site.glassRegions.checkGeometry(site.renderBox);
       }
-      _watchStillGeometry();
-    });
+    }
+    WidgetsBinding.instance.addPostFrameCallback(_afterFrame);
   }
 
   void _releaseAmbientClock() {
@@ -383,6 +384,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
   }
 
   void _onAmbientTick() {
+    _demand.beginTick();
     final tick = LicoAmbientClock.shared.value;
     final delta = tick - _lastTick;
     _lastTick = tick;
@@ -430,6 +432,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
     _shader?.dispose();
     _releaseAmbientClock();
     _clock.dispose();
+    _demand.dispose();
     super.dispose();
   }
 
@@ -449,6 +452,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
                 key: const Key('lico-galaxy-paint'),
                 painter: LicoGalaxyPainter(
                   clock: _clock,
+                  retainPixels: _demand,
                   site: widget.site,
                   animate: _animate,
                   dpr: MediaQuery.devicePixelRatioOf(context),
@@ -467,6 +471,40 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
   }
 }
 
+final class _GalaxyFrameDemand extends ValueNotifier<bool> {
+  _GalaxyFrameDemand() : super(false);
+
+  bool _pendingTick = false;
+  bool _extraFrame = false;
+  bool _previousDemand = false;
+
+  void frameCompleted() {
+    // A timer tick cannot request a frame from inside this callback. A
+    // queued successor is independent work even if vsync coalesced this
+    // frame with a tick, as happens during a GPU-bound scroll.
+    if (!_pendingTick || WidgetsBinding.instance.hasScheduledFrame) {
+      _extraFrame = true;
+    }
+    _pendingTick = false;
+  }
+
+  void beginTick() {
+    final demand =
+        _extraFrame ||
+        (!_pendingTick && WidgetsBinding.instance.hasScheduledFrame);
+    // Require agreement across consecutive intervals in either direction.
+    if (demand == _previousDemand) value = demand;
+    _previousDemand = demand;
+    _extraFrame = false;
+    _pendingTick = true;
+  }
+
+  void reset() {
+    _pendingTick = _extraFrame = _previousDemand = false;
+    value = false;
+  }
+}
+
 /// Paints the fragment-shader sky; [clock] is the ambient frame input and
 /// [site] carries the ground's pointer, glass regions and render box. With
 /// [animate] off the painter renders the static `t = 0` frame and ignores
@@ -474,6 +512,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
 final class LicoGalaxyPainter extends CustomPainter {
   LicoGalaxyPainter({
     required this.clock,
+    this.retainPixels,
     this.site,
     this.animate = true,
     this.dpr = 1,
@@ -481,7 +520,9 @@ final class LicoGalaxyPainter extends CustomPainter {
     this.shader,
     required this.trail,
     required this.parallax,
-  }) : super(repaint: Listenable.merge([clock, site?.glassRegions]));
+  }) : super(
+         repaint: Listenable.merge([clock, site?.glassRegions, retainPixels]),
+       );
 
   /// Ceiling on ambient repaint notifications: one emit per ~33.3 ms keeps
   /// the drift at or under 30 repaints per second. Only ticks update
@@ -490,6 +531,7 @@ final class LicoGalaxyPainter extends CustomPainter {
   static const maxFramesPerSecond = 30;
 
   final ValueListenable<double> clock;
+  final ValueListenable<bool>? retainPixels;
   final LicoWindowGroundSite? site;
   final bool animate;
   final double dpr;
@@ -529,12 +571,20 @@ final class LicoGalaxyPainter extends CustomPainter {
     for (var i = 0; i < _uniforms.length; i++) {
       shader.setFloat(i, _uniforms[i]);
     }
-    canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
+    final paint = Paint()..shader = shader;
+    if (animate && (retainPixels?.value ?? false)) {
+      paintRetainedPixels(canvas, size, dpr, (layer, bounds) {
+        layer.drawRect(Offset.zero & bounds, paint);
+      });
+    } else {
+      canvas.drawRect(Offset.zero & size, paint);
+    }
   }
 
   @override
   bool shouldRepaint(LicoGalaxyPainter oldDelegate) {
     return !identical(oldDelegate.clock, clock) ||
+        !identical(oldDelegate.retainPixels, retainPixels) ||
         !identical(oldDelegate.shader, shader) ||
         oldDelegate.dpr != dpr ||
         !identical(oldDelegate.site, site) ||
