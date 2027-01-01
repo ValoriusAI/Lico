@@ -103,14 +103,14 @@ class ScoopLoadingPainter extends LoadingLoopPainter {
       ..addOval(
         Rect.fromCircle(
           center: const Offset(0, -0.21),
-          radius: DsScoopLoadingPainter.paintBallBodyRadius,
+          radius: DsScoopLoadingPainter.scoopBodyRadius,
         ),
       );
     for (final x in const [-0.2, 0.0, 0.2]) {
       body.addOval(
         Rect.fromCircle(
           center: Offset(x, -0.045),
-          radius: DsScoopLoadingPainter.paintBallRadius2,
+          radius: DsScoopLoadingPainter.scoopRadius,
         ),
       );
     }
@@ -119,7 +119,7 @@ class ScoopLoadingPainter extends LoadingLoopPainter {
     if (!palette.mono) {
       paint.shader = RadialGradient(
         center: const Alignment(-0.45, -0.6),
-        radius: DsScoopLoadingPainter.paintBallRadius,
+        radius: DsScoopLoadingPainter.highlightGradientRadius,
         colors: [
           Color.lerp(color, Colors.white, 0.36)!.withValues(alpha: opacity),
           fill,

@@ -69,7 +69,7 @@ class StarsLoadingPainter extends LoadingLoopPainter {
           ..shader = ui.Gradient.sweep(
             Offset.zero,
             [
-              color.withValues(alpha: DsStarsLoadingPainter.paintCometAlpha),
+              color.withValues(alpha: DsStarsLoadingPainter.cometTailAlpha),
               color.withValues(alpha: color.a * 0.8),
             ],
             const [0, 1],

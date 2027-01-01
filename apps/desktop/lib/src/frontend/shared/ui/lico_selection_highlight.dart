@@ -87,8 +87,9 @@ final class LicoSelectionLight extends StatelessWidget {
       return colors.hoverOverlay;
     }
     return switch (LicoSelectionTreatmentScope.of(context)) {
-      LicoSelectionTreatment.starlight => DsLicoSelectionLight.hoverFillColor2,
-      LicoSelectionTreatment.lamp => DsLicoSelectionLight.hoverFillColor,
+      LicoSelectionTreatment.starlight =>
+        DsLicoSelectionLight.starlightHoverColor,
+      LicoSelectionTreatment.lamp => DsLicoSelectionLight.lampHoverColor,
     };
   }
 
@@ -210,11 +211,9 @@ final class LicoSelectionHighlightPainter extends CustomPainter {
       end: end,
       colors: [
         accent.withValues(
-          alpha: DsLicoSelectionHighlightPainter.paintWashColorsAlpha2,
+          alpha: DsLicoSelectionHighlightPainter.washStartAlpha,
         ),
-        accent.withValues(
-          alpha: DsLicoSelectionHighlightPainter.paintWashColorsAlpha,
-        ),
+        accent.withValues(alpha: DsLicoSelectionHighlightPainter.washEndAlpha),
       ],
       stops: const [0.0, 0.62],
     ).createShader(rect);
@@ -223,12 +222,8 @@ final class LicoSelectionHighlightPainter extends CustomPainter {
       begin: begin,
       end: end,
       colors: [
-        accent.withValues(
-          alpha: DsLicoSelectionHighlightPainter.paintRimColorsAlpha2,
-        ),
-        accent.withValues(
-          alpha: DsLicoSelectionHighlightPainter.paintRimColorsAlpha,
-        ),
+        accent.withValues(alpha: DsLicoSelectionHighlightPainter.rimStartAlpha),
+        accent.withValues(alpha: DsLicoSelectionHighlightPainter.rimEndAlpha),
       ],
       stops: const [0.0, 0.7],
     ).createShader(rect);
@@ -251,7 +246,7 @@ final class LicoSelectionHighlightPainter extends CustomPainter {
             size.width / 2 + 10,
             size.height - 1,
             const Radius.circular(
-              DsLicoSelectionHighlightPainter.paintPillRadius2,
+              DsLicoSelectionHighlightPainter.horizontalPillRadius,
             ),
           )
         // 3×20 pill at the leading edge, vertically centred.
@@ -261,7 +256,7 @@ final class LicoSelectionHighlightPainter extends CustomPainter {
             3,
             (size.height + 20) / 2,
             const Radius.circular(
-              DsLicoSelectionHighlightPainter.paintPillRadius,
+              DsLicoSelectionHighlightPainter.verticalPillRadius,
             ),
           );
     canvas
@@ -425,20 +420,20 @@ final class LicoStarlightHighlightPainter extends CustomPainter {
               RadialGradient(
                 colors: [
                   accent.withValues(
-                    alpha: DsLicoStarlightHighlightPainter.paintColorsAlpha3,
+                    alpha: DsLicoStarlightHighlightPainter.centerAlpha,
                   ),
                   accent.withValues(
-                    alpha: DsLicoStarlightHighlightPainter.paintColorsAlpha2,
+                    alpha: DsLicoStarlightHighlightPainter.falloffAlpha,
                   ),
                   accent.withValues(
-                    alpha: DsLicoStarlightHighlightPainter.paintColorsAlpha,
+                    alpha: DsLicoStarlightHighlightPainter.edgeAlpha,
                   ),
                 ],
                 stops: const [0.0, 0.45, 1.0],
               ).createShader(
                 Rect.fromCircle(
                   center: Offset.zero,
-                  radius: DsLicoStarlightHighlightPainter.paintRadius,
+                  radius: DsLicoStarlightHighlightPainter.glowRadius,
                 ),
               ),
       )
@@ -451,14 +446,14 @@ final class LicoStarlightHighlightPainter extends CustomPainter {
       barTop,
       5,
       barTop + 18,
-      const Radius.circular(DsLicoStarlightHighlightPainter.paintBarRadius),
+      const Radius.circular(DsLicoStarlightHighlightPainter.barRadius),
     );
     final halo = RRect.fromLTRBR(
       0,
       barTop - 4,
       7,
       barTop + 22,
-      const Radius.circular(DsLicoStarlightHighlightPainter.paintHaloRadius),
+      const Radius.circular(DsLicoStarlightHighlightPainter.haloRadius),
     );
     canvas
       ..drawRRect(
@@ -475,7 +470,7 @@ final class LicoStarlightHighlightPainter extends CustomPainter {
             end: Alignment.bottomCenter,
             colors: [
               accent,
-              DsLicoStarlightHighlightPainter.paintColorsColor,
+              DsLicoStarlightHighlightPainter.barCenterColor,
               accent,
             ],
           ).createShader(bar.outerRect),
@@ -490,7 +485,7 @@ final class LicoStarlightHighlightPainter extends CustomPainter {
         continue;
       }
       final mote = i.isEven
-          ? DsLicoStarlightHighlightPainter.paintMoteEvenColor
+          ? DsLicoStarlightHighlightPainter.evenMoteColor
           : accentStrong;
       canvas.drawCircle(
         Offset(
@@ -553,20 +548,20 @@ final class LicoStarlightTabHighlightPainter extends CustomPainter {
               RadialGradient(
                 colors: [
                   accent.withValues(
-                    alpha: DsLicoStarlightTabHighlightPainter.paintColorsAlpha3,
+                    alpha: DsLicoStarlightTabHighlightPainter.centerAlpha,
                   ),
                   accent.withValues(
-                    alpha: DsLicoStarlightTabHighlightPainter.paintColorsAlpha2,
+                    alpha: DsLicoStarlightTabHighlightPainter.falloffAlpha,
                   ),
                   accent.withValues(
-                    alpha: DsLicoStarlightTabHighlightPainter.paintColorsAlpha,
+                    alpha: DsLicoStarlightTabHighlightPainter.edgeAlpha,
                   ),
                 ],
                 stops: const [0.0, 0.5, 1.0],
               ).createShader(
                 Rect.fromCircle(
                   center: Offset.zero,
-                  radius: DsLicoStarlightTabHighlightPainter.paintRadius,
+                  radius: DsLicoStarlightTabHighlightPainter.glowRadius,
                 ),
               ),
       )
@@ -578,14 +573,14 @@ final class LicoStarlightTabHighlightPainter extends CustomPainter {
       size.height - 4,
       size.width / 2 + 10,
       size.height - 1,
-      const Radius.circular(DsLicoStarlightTabHighlightPainter.paintBarRadius),
+      const Radius.circular(DsLicoStarlightTabHighlightPainter.barRadius),
     );
     final halo = RRect.fromLTRBR(
       bar.left - 4,
       bar.top - 2,
       bar.right + 4,
       bar.bottom + 2,
-      const Radius.circular(DsLicoStarlightTabHighlightPainter.paintHaloRadius),
+      const Radius.circular(DsLicoStarlightTabHighlightPainter.haloRadius),
     );
     canvas
       ..drawRRect(
@@ -600,7 +595,7 @@ final class LicoStarlightTabHighlightPainter extends CustomPainter {
           ..shader = LinearGradient(
             colors: [
               accent,
-              DsLicoStarlightTabHighlightPainter.paintColorsColor,
+              DsLicoStarlightTabHighlightPainter.barCenterColor,
               accent,
             ],
           ).createShader(bar.outerRect),

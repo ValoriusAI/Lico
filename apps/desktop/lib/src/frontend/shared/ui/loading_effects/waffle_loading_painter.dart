@@ -38,7 +38,7 @@ class WaffleLoadingPainter extends LoadingLoopPainter {
     final well = Paint()
       ..color = plate
           ? palette.crustDeep.withValues(
-              alpha: DsWaffleLoadingPainter.paintWellAlpha,
+              alpha: DsWaffleLoadingPainter.plateWellAlpha,
             )
           : palette.tones[0].withValues(alpha: palette.tones[0].a * 0.2);
     for (var row = 0; row < 3; row++) {

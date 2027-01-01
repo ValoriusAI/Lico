@@ -21,10 +21,10 @@ final class LicoWaffleGround extends StatelessWidget {
           size: Size.infinite,
           painter: _WaffleGroundPainter(
             groove: colors.accent.withValues(
-              alpha: DsLicoWaffleGround.painterGrooveAlpha,
+              alpha: DsLicoWaffleGround.grooveAlpha,
             ),
             ridge: colors.surfaceRaised.withValues(
-              alpha: DsLicoWaffleGround.painterRidgeAlpha,
+              alpha: DsLicoWaffleGround.ridgeAlpha,
             ),
           ),
         ),
@@ -46,10 +46,10 @@ final class _WaffleGroundPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final groovePaint = Paint()
       ..color = groove
-      ..strokeWidth = DsWaffleGroundPainter.strokeWidth;
+      ..strokeWidth = DsWaffleGroundPainter.grooveStrokeWidth;
     final ridgePaint = Paint()
       ..color = ridge
-      ..strokeWidth = DsWaffleGroundPainter.strokeWidth;
+      ..strokeWidth = DsWaffleGroundPainter.grooveStrokeWidth;
     canvas
       ..saveLayer(rect, Paint())
       ..clipRect(rect);

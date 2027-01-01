@@ -125,13 +125,13 @@ final class _MessagingFilterChipState extends State<_MessagingFilterChip> {
       glow = selected
           ? RadialGradient(
               center: const Alignment(0, 1.1),
-              radius: DsMessagingFilterChip.radius,
+              radius: DsMessagingFilterChip.selectedStarlightGradientRadius,
               colors: [
                 colors.selectionInk.withValues(
-                  alpha: DsMessagingFilterChip.colorsAlpha2,
+                  alpha: DsMessagingFilterChip.selectedStarlightStartAlpha,
                 ),
                 colors.selectionInk.withValues(
-                  alpha: DsMessagingFilterChip.colorsAlpha,
+                  alpha: DsMessagingFilterChip.selectedStarlightEndAlpha,
                 ),
               ],
             )
@@ -176,12 +176,13 @@ final class _MessagingFilterChipState extends State<_MessagingFilterChip> {
               color: glow == null ? fill : null,
               gradient: glow,
               borderRadius: BorderRadius.circular(
-                DsMessagingFilterChip.borderRadius,
+                DsMessagingFilterChip.chipRadius,
               ),
               stroke: selected
                   ? starlight
                         ? colors.selectionInk.withValues(
-                            alpha: DsMessagingFilterChip.strokeAlpha,
+                            alpha: DsMessagingFilterChip
+                                .selectedStarlightChipStrokeAlpha,
                           )
                         : colors.brandBorder
                   : colors.line,
@@ -189,7 +190,7 @@ final class _MessagingFilterChipState extends State<_MessagingFilterChip> {
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: widget.inset,
-                vertical: DsMessagingFilterChip.vertical,
+                vertical: DsMessagingFilterChip.labelVerticalInset,
               ),
               child: Text(
                 widget.label,

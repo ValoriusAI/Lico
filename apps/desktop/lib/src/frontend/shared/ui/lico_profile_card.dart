@@ -39,11 +39,11 @@ final class LicoProfileStatusPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: DsLicoProfileStatusPill.width2,
-            height: DsLicoProfileStatusPill.height,
+            width: DsLicoProfileStatusPill.dotWidth,
+            height: DsLicoProfileStatusPill.dotHeight,
             decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor),
           ),
-          const SizedBox(width: DsLicoProfileStatusPill.width),
+          const SizedBox(width: DsLicoProfileStatusPill.labelGap),
           Flexible(
             child: Text(
               label,
@@ -108,19 +108,19 @@ final class LicoProfileFactGrid extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: DsLicoProfileFactGrid.fontSize2,
+                    fontSize: DsLicoProfileFactGrid.labelFontSize,
                     color: colors.textMuted,
                   ),
                 ),
-                const SizedBox(height: DsLicoProfileFactGrid.height),
+                const SizedBox(height: DsLicoProfileFactGrid.valueGap),
                 Text(
                   fact.$2,
                   key: index == 0 ? firstValueKey : null,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: DsLicoProfileFactGrid.fontSize,
-                    fontWeight: DsLicoProfileFactGrid.fontWeight,
+                    fontSize: DsLicoProfileFactGrid.valueFontSize,
+                    fontWeight: DsLicoProfileFactGrid.valueFontWeight,
                     color: colors.text,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -200,8 +200,8 @@ final class LicoProfileAction extends StatelessWidget {
         key: actionKey,
         style: FilledButton.styleFrom(
           minimumSize: const Size(
-            DsLicoProfileAction.minimumSizeWidth,
-            DsLicoProfileAction.minimumSizeHeight,
+            DsLicoProfileAction.raisedButtonMinWidth,
+            DsLicoProfileAction.raisedButtonMinHeight,
           ),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           visualDensity: VisualDensity.standard,
@@ -216,20 +216,26 @@ final class LicoProfileAction extends StatelessWidget {
     if (!enabled) {
       foreground = colors.textDisabled;
       background = filled
-          ? colors.surfaceLow.withValues(alpha: DsLicoProfileAction.alpha4)
+          ? colors.surfaceLow.withValues(
+              alpha: DsLicoProfileAction.disabledFillAlpha,
+            )
           : Colors.transparent;
-      borderColor = colors.line.withValues(alpha: DsLicoProfileAction.alpha3);
+      borderColor = colors.line.withValues(
+        alpha: DsLicoProfileAction.disabledBorderAlpha,
+      );
     } else if (kind == LicoProfileActionKind.danger) {
       foreground = colors.error;
       background = Colors.transparent;
-      borderColor = colors.error.withAlpha(DsLicoProfileAction.alphaByte);
+      borderColor = colors.error.withAlpha(
+        DsLicoProfileAction.dangerFillAlphaByte,
+      );
     } else if (filled) {
       foreground = isDark ? colors.text : colors.textOnPrimary;
       background = isDark
-          ? Colors.white.withValues(alpha: DsLicoProfileAction.alpha2)
+          ? Colors.white.withValues(alpha: DsLicoProfileAction.darkFillAlpha)
           : colors.primary;
       borderColor = isDark
-          ? Colors.white.withValues(alpha: DsLicoProfileAction.alpha)
+          ? Colors.white.withValues(alpha: DsLicoProfileAction.darkBorderAlpha)
           : Colors.transparent;
     } else {
       foreground = colors.textSecondary;
@@ -237,7 +243,7 @@ final class LicoProfileAction extends StatelessWidget {
       borderColor = colors.line;
     }
     final borderRadius = BorderRadius.circular(
-      isDark ? DsLicoProfileAction.borderRadiusDarkRadius : LicoRadius.floating,
+      isDark ? DsLicoProfileAction.darkButtonRadius : LicoRadius.floating,
     );
     final compact = isDark && kind == LicoProfileActionKind.quiet;
     return Material(
@@ -257,8 +263,8 @@ final class LicoProfileAction extends StatelessWidget {
             constraints: compact
                 ? const BoxConstraints()
                 : const BoxConstraints(
-                    minHeight: DsLicoProfileAction.constraintsMinHeight,
-                    minWidth: DsLicoProfileAction.constraintsMinWidth,
+                    minHeight: DsLicoProfileAction.regularMinHeight,
+                    minWidth: DsLicoProfileAction.regularMinWidth,
                   ),
             child: Padding(
               padding: EdgeInsets.symmetric(
@@ -276,7 +282,7 @@ final class LicoProfileAction extends StatelessWidget {
                   if (icon != null) ...[
                     Icon(
                       icon,
-                      size: DsLicoProfileAction.size2,
+                      size: DsLicoProfileAction.leadingIconSize,
                       color: foreground,
                     ),
                     const SizedBox(width: LicoContentSpacing.inline),
@@ -288,25 +294,25 @@ final class LicoProfileAction extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: compact
                           ? TextStyle(
-                              fontSize: DsLicoProfileAction.fontSize,
-                              fontWeight: DsLicoProfileAction.fontWeight2,
+                              fontSize: DsLicoProfileAction.compactFontSize,
+                              fontWeight: DsLicoProfileAction.compactFontWeight,
                               color: foreground,
                             )
                           : textTheme.labelSmall?.copyWith(
                               fontSize: isDark
-                                  ? DsLicoProfileAction.darkFontSize
-                                  : DsLicoProfileAction.lightFontSize,
-                              height: DsLicoProfileAction.lineHeight,
-                              fontWeight: DsLicoProfileAction.fontWeight,
+                                  ? DsLicoProfileAction.regularDarkFontSize
+                                  : DsLicoProfileAction.regularLightFontSize,
+                              height: DsLicoProfileAction.regularLineHeight,
+                              fontWeight: DsLicoProfileAction.regularFontWeight,
                               color: foreground,
                             ),
                     ),
                   ),
                   if (trailingIcon != null) ...[
-                    const SizedBox(width: DsLicoProfileAction.width),
+                    const SizedBox(width: DsLicoProfileAction.trailingIconGap),
                     Icon(
                       trailingIcon,
-                      size: DsLicoProfileAction.size,
+                      size: DsLicoProfileAction.trailingIconSize,
                       color: colors.textMuted,
                     ),
                   ],

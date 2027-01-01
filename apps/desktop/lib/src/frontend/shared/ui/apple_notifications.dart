@@ -28,7 +28,7 @@ SnackBar appleGlassSnackBar({
       fillAlpha: colors.isDark ? 36 : 48,
       borderAlpha: colors.isDark ? 64 : 90,
       child: Padding(
-        padding: DsAppleNotifications.appleGlassSnackBarContentPadding2,
+        padding: DsAppleNotifications.messagePadding,
         child: Row(
           children: [
             Expanded(
@@ -36,29 +36,22 @@ SnackBar appleGlassSnackBar({
                 message,
                 style: TextStyle(
                   color: colors.text.withAlpha(
-                    DsAppleNotifications
-                        .appleGlassSnackBarContentColorAlphaByte,
+                    DsAppleNotifications.snackBarAlphaByte,
                   ),
-                  fontSize:
-                      DsAppleNotifications.appleGlassSnackBarContentFontSize,
-                  fontWeight:
-                      DsAppleNotifications.appleGlassSnackBarContentFontWeight,
-                  letterSpacing: DsAppleNotifications
-                      .appleGlassSnackBarContentLetterSpacing,
+                  fontSize: DsAppleNotifications.snackBarFontSize,
+                  fontWeight: DsAppleNotifications.snackBarFontWeight,
+                  letterSpacing: DsAppleNotifications.snackBarLetterSpacing,
                 ),
               ),
             ),
             if (action != null) ...[
-              const SizedBox(
-                width: DsAppleNotifications.appleGlassSnackBarContentWidth,
-              ),
+              const SizedBox(width: DsAppleNotifications.actionGap),
               TextButton(
                 onPressed: action.onPressed,
                 style: TextButton.styleFrom(
                   foregroundColor: colors.selectionInk,
                   visualDensity: VisualDensity.compact,
-                  padding:
-                      DsAppleNotifications.appleGlassSnackBarContentPadding,
+                  padding: DsAppleNotifications.actionPadding,
                 ),
                 child: Text(action.label),
               ),
@@ -102,8 +95,8 @@ class AppleGlassNoticeBanner extends StatelessWidget {
             : Color.alphaBlend(
                 accent.withValues(
                   alpha: colors.isDark
-                      ? DsAppleGlassNoticeBanner.colorDarkAlpha
-                      : DsAppleGlassNoticeBanner.colorLightAlpha,
+                      ? DsAppleGlassNoticeBanner.darkFillAlpha
+                      : DsAppleGlassNoticeBanner.lightFillAlpha,
                 ),
                 colors.surface,
               ),
@@ -112,7 +105,9 @@ class AppleGlassNoticeBanner extends StatelessWidget {
         ),
         stroke: tone == AppleGlassNoticeTone.neutral
             ? colors.line
-            : accent.withValues(alpha: DsAppleGlassNoticeBanner.strokeAlpha),
+            : accent.withValues(
+                alpha: DsAppleGlassNoticeBanner.nonNeutralStrokeAlpha,
+              ),
         strokeWidth: AppleControlMetrics.hairline,
       ),
       child: Padding(
@@ -134,7 +129,7 @@ class AppleGlassNoticeBanner extends StatelessWidget {
               ),
             ),
             if (action != null) ...[
-              const SizedBox(width: DsAppleGlassNoticeBanner.width),
+              const SizedBox(width: DsAppleGlassNoticeBanner.actionGap),
               action!,
             ],
           ],

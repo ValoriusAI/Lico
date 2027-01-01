@@ -472,7 +472,8 @@ final class _MessagingSidebarNavButtonState
                 axis: LicoSelectionAxis.bottom,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: DsMessagingSidebarNavButton.horizontal,
+                    horizontal:
+                        DsMessagingSidebarNavButton.buttonHorizontalInset,
                     vertical: LicoContentSpacing.compact,
                   ),
                   child: Column(
@@ -480,7 +481,7 @@ final class _MessagingSidebarNavButtonState
                     children: [
                       Icon(
                         widget.icon,
-                        size: DsMessagingSidebarNavButton.size,
+                        size: DsMessagingSidebarNavButton.iconSize,
                         color: iconColor,
                         shadows:
                             selected && LicoSelectionLight.isStarlight(context)
@@ -488,7 +489,7 @@ final class _MessagingSidebarNavButtonState
                                 Shadow(
                                   color: colors.accentGlow,
                                   blurRadius: DsMessagingSidebarNavButton
-                                      .shadowsBlurRadius,
+                                      .selectedShadowBlurRadius,
                                 ),
                               ]
                             : null,
@@ -876,7 +877,7 @@ final class _MessagingFeatureSidebarListState
                     horizontal: LicoContentSpacing.compact,
                   ),
                   child: Divider(
-                    height: DsMessagingFeatureSidebarList.height,
+                    height: DsMessagingFeatureSidebarList.dividerHeight,
                     thickness: MessagingDesktopMetrics.hairline,
                     color: context.layoutPalette.line,
                   ),

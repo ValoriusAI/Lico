@@ -55,7 +55,7 @@ class LicoEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: colors.textMuted, size: iconSize),
-            const SizedBox(height: DsLicoEmptyState.height3),
+            const SizedBox(height: DsLicoEmptyState.titleGap),
             Text(
               title,
               textAlign: TextAlign.center,
@@ -64,7 +64,7 @@ class LicoEmptyState extends StatelessWidget {
               ),
             ),
             if (message != null) ...[
-              const SizedBox(height: DsLicoEmptyState.height2),
+              const SizedBox(height: DsLicoEmptyState.messageGap),
               Text(
                 message!,
                 textAlign: TextAlign.center,
@@ -72,7 +72,7 @@ class LicoEmptyState extends StatelessWidget {
               ),
             ],
             if (action != null) ...[
-              const SizedBox(height: DsLicoEmptyState.height),
+              const SizedBox(height: DsLicoEmptyState.actionGap),
               action!,
             ],
           ],

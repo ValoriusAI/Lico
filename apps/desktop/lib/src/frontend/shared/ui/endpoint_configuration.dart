@@ -63,7 +63,7 @@ class EndpointStatusRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: DsEndpointStatusRow.width,
+            width: DsEndpointStatusRow.labelWidth,
             child: Text(label, style: TextStyle(color: colors.textMuted)),
           ),
           Expanded(

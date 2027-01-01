@@ -135,24 +135,24 @@ abstract class BaseSurface extends StatelessWidget {
       LicoSurfaceTone.success => Color.alphaBlend(
         colors.success.withValues(
           alpha: colors.isDark
-              ? DsBaseSurface.fillBaseDarkAlpha3
-              : DsBaseSurface.fillBaseLightAlpha3,
+              ? DsBaseSurface.darkSuccessAlpha
+              : DsBaseSurface.lightSuccessAlpha,
         ),
         elevation.surface(colors),
       ),
       LicoSurfaceTone.warning => Color.alphaBlend(
         colors.warning.withValues(
           alpha: colors.isDark
-              ? DsBaseSurface.fillBaseDarkAlpha2
-              : DsBaseSurface.fillBaseLightAlpha2,
+              ? DsBaseSurface.darkWarningAlpha
+              : DsBaseSurface.lightWarningAlpha,
         ),
         elevation.surface(colors),
       ),
       LicoSurfaceTone.danger => Color.alphaBlend(
         colors.error.withValues(
           alpha: colors.isDark
-              ? DsBaseSurface.fillBaseDarkAlpha
-              : DsBaseSurface.fillBaseLightAlpha,
+              ? DsBaseSurface.darkDangerAlpha
+              : DsBaseSurface.lightDangerAlpha,
         ),
         elevation.surface(colors),
       ),
@@ -173,13 +173,13 @@ abstract class BaseSurface extends StatelessWidget {
     return switch (tone) {
       LicoSurfaceTone.accent => colors.accentBorder,
       LicoSurfaceTone.success => colors.success.withValues(
-        alpha: DsBaseSurface.borderColorAlpha3,
+        alpha: DsBaseSurface.successBorderAlpha,
       ),
       LicoSurfaceTone.warning => colors.warning.withValues(
-        alpha: DsBaseSurface.borderColorAlpha2,
+        alpha: DsBaseSurface.warningBorderAlpha,
       ),
       LicoSurfaceTone.danger => colors.error.withValues(
-        alpha: DsBaseSurface.borderColorAlpha,
+        alpha: DsBaseSurface.dangerBorderAlpha,
       ),
       LicoSurfaceTone.neutral ||
       LicoSurfaceTone.sunken ||

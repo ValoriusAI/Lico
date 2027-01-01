@@ -113,11 +113,11 @@ class LicoToast extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(iconData, size: DsLicoToast.size, color: accent),
-                const SizedBox(width: DsLicoToast.width2),
+                Icon(iconData, size: DsLicoToast.iconSize, color: accent),
+                const SizedBox(width: DsLicoToast.messageGap),
                 ConstrainedBox(
                   constraints: const BoxConstraints(
-                    maxWidth: DsLicoToast.constraintsMaxWidth,
+                    maxWidth: DsLicoToast.messageMaxWidth,
                   ),
                   child: Text(
                     message,
@@ -132,7 +132,7 @@ class LicoToast extends StatelessWidget {
                   ),
                 ),
                 if (actionLabel != null && onAction != null) ...[
-                  const SizedBox(width: DsLicoToast.width),
+                  const SizedBox(width: DsLicoToast.actionGap),
                   TextButton(onPressed: onAction, child: Text(actionLabel!)),
                 ],
               ],
@@ -271,9 +271,9 @@ class LicoToastHostState extends State<LicoToastHost> {
         alignment: Alignment.bottomCenter,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            DsLicoToastHostState.buildStackPadding3,
+            DsLicoToastHostState.stackLeftInset,
             0,
-            DsLicoToastHostState.buildStackPadding2,
+            DsLicoToastHostState.stackRightInset,
             16 + media.padding.bottom,
           ),
           child: Column(
@@ -281,7 +281,7 @@ class LicoToastHostState extends State<LicoToastHost> {
             children: [
               for (final item in _items)
                 Padding(
-                  padding: DsLicoToastHostState.buildStackPadding,
+                  padding: DsLicoToastHostState.itemPadding,
                   child: _LicoToastItemView(
                     key: ValueKey<int>(item.id),
                     item: item,

@@ -92,7 +92,7 @@ final class _LicoColorPickerState extends State<LicoColorPicker> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: DsLicoColorPicker.height2,
+          height: DsLicoColorPicker.shadeHeight,
           child: _DragField(
             key: const Key('color-picker-shade'),
             label: widget.shadeLabel,
@@ -106,8 +106,8 @@ final class _LicoColorPickerState extends State<LicoColorPicker> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  DsLicoColorPicker.gradientsColorsColor2,
-                  DsLicoColorPicker.gradientsColorsColor,
+                  DsLicoColorPicker.shadeTopColor,
+                  DsLicoColorPicker.shadeBottomColor,
                 ],
               ),
             ],
@@ -119,7 +119,7 @@ final class _LicoColorPickerState extends State<LicoColorPicker> {
           children: [
             Expanded(
               child: SizedBox(
-                height: DsLicoColorPicker.height,
+                height: DsLicoColorPicker.hueHeight,
                 child: _DragField(
                   key: const Key('color-picker-hue'),
                   label: widget.hueLabel,
@@ -142,7 +142,7 @@ final class _LicoColorPickerState extends State<LicoColorPicker> {
             ),
             const SizedBox(width: LicoContentSpacing.item),
             SizedBox(
-              width: DsLicoColorPicker.width,
+              width: DsLicoColorPicker.hexInputWidth,
               child: TextField(
                 key: const Key('color-picker-hex'),
                 controller: _hex,
@@ -328,7 +328,7 @@ final class _DragFieldPainter extends CustomPainter {
         center.translate(0, 1),
         _thumbRadius + 0.5,
         Paint()
-          ..color = DsDragFieldPainter.paintColor
+          ..color = DsDragFieldPainter.thumbShadowColor
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
       )
       ..drawCircle(center, _thumbRadius, Paint()..color = Colors.white)

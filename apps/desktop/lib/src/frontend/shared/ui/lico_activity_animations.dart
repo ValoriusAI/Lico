@@ -159,7 +159,7 @@ class _LicoTopEdgePulsePainter extends CustomPainter {
         strip,
         Paint()
           ..color = color.withValues(
-            alpha: DsLicoTopEdgePulsePainter.paintAlpha2,
+            alpha: DsLicoTopEdgePulsePainter.reducedMotionAlpha,
           ),
       );
       canvas.restore();
@@ -169,7 +169,7 @@ class _LicoTopEdgePulsePainter extends CustomPainter {
     canvas.drawRect(
       strip,
       Paint()
-        ..color = color.withValues(alpha: DsLicoTopEdgePulsePainter.paintAlpha),
+        ..color = color.withValues(alpha: DsLicoTopEdgePulsePainter.trackAlpha),
     );
     // A soft comet band: the bright core leads, both ends fade to transparent
     // so the sweep reads as a pulse, never as progress.
@@ -179,16 +179,10 @@ class _LicoTopEdgePulsePainter extends CustomPainter {
     final band = Rect.fromLTWH(head - bandWidth, 0, bandWidth, strokeWidth);
     final shader = LinearGradient(
       colors: [
-        color.withValues(
-          alpha: DsLicoTopEdgePulsePainter.paintShaderColorsAlpha3,
-        ),
-        color.withValues(
-          alpha: DsLicoTopEdgePulsePainter.paintShaderColorsAlpha2,
-        ),
+        color.withValues(alpha: DsLicoTopEdgePulsePainter.tailAlpha),
+        color.withValues(alpha: DsLicoTopEdgePulsePainter.trailAlpha),
         color,
-        color.withValues(
-          alpha: DsLicoTopEdgePulsePainter.paintShaderColorsAlpha,
-        ),
+        color.withValues(alpha: DsLicoTopEdgePulsePainter.leadingEdgeAlpha),
       ],
       stops: const [0.0, 0.45, 0.8, 1.0],
     ).createShader(band);
@@ -273,7 +267,7 @@ class _LicoSpinningRefreshIconState extends State<LicoSpinningRefreshIcon>
     final color =
         widget.color ??
         Theme.of(context).colorScheme.onSurface
-            .withValues(alpha: DsLicoSpinningRefreshIcon.colorAlpha);
+            .withValues(alpha: DsLicoSpinningRefreshIcon.fallbackInkAlpha);
     // The rotation loops forever; its own repaint boundary keeps the
     // repeating repaint from invalidating the surrounding row's layer.
     return RepaintBoundary(
@@ -305,7 +299,7 @@ class LicoSpinnerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = licoSpinnerArcRect(size, strokeWidth);
     final track = Paint()
-      ..color = color.withValues(alpha: DsLicoSpinnerPainter.paintTrackAlpha)
+      ..color = color.withValues(alpha: DsLicoSpinnerPainter.trackAlpha)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;

@@ -72,8 +72,8 @@ class DirectoryPathField extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: colors.text,
-                fontWeight: DsDirectoryPathField.fontWeight,
-                height: DsDirectoryPathField.lineHeight,
+                fontWeight: DsDirectoryPathField.headingFontWeight,
+                height: DsDirectoryPathField.headingLineHeight,
               ),
             ),
             if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
@@ -165,21 +165,23 @@ class _PathInput extends StatelessWidget {
     final canOpen = enabled && onOpen != null;
     final borderColor = enabled
         ? colors.line
-        : colors.line.withValues(alpha: DsPathInput.borderColorAlpha);
+        : colors.line.withValues(alpha: DsPathInput.disabledBorderAlpha);
     final backgroundColor = enabled
         ? colors.surface
-        : colors.surfaceLow.withValues(alpha: DsPathInput.backgroundColorAlpha);
+        : colors.surfaceLow.withValues(
+            alpha: DsPathInput.disabledBackgroundAlpha,
+          );
     final textStyle = (valueTextStyle ?? Theme.of(context).textTheme.bodyMedium)
         ?.copyWith(
           color: enabled ? colors.text : colors.textMuted,
           fontWeight: valueTextStyle?.fontWeight ?? FontWeight.w500,
-          fontSize: DsPathInput.textStyleFontSize,
+          fontSize: DsPathInput.textFontSize,
         );
     final hintStyle = (valueTextStyle ?? Theme.of(context).textTheme.bodyMedium)
         ?.copyWith(
           color: colors.textMuted,
           fontWeight: valueTextStyle?.fontWeight ?? FontWeight.w400,
-          fontSize: DsPathInput.hintStyleFontSize,
+          fontSize: DsPathInput.hintFontSize,
         );
     final openButton = Tooltip(
       message: openTooltip,
@@ -198,9 +200,7 @@ class _PathInput extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             customBorder: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(
-                DsPathInput.openButtonCustomBorderBorderRadius,
-              ),
+              borderRadius: BorderRadius.circular(DsPathInput.openButtonRadius),
             ),
             onTap: canOpen ? onOpen : null,
             child: SizedBox(
@@ -208,7 +208,7 @@ class _PathInput extends StatelessWidget {
               height: DsPathInput.openButtonHeight,
               child: Icon(
                 Icons.open_in_new_outlined,
-                size: DsPathInput.openButtonSize,
+                size: DsPathInput.openButtonIconSize,
                 color: canOpen ? colors.selectionInk : colors.textMuted,
               ),
             ),
@@ -222,7 +222,7 @@ class _PathInput extends StatelessWidget {
       valueChild = Align(
         alignment: Alignment.centerLeft,
         child: SizedBox(
-          height: DsPathInput.height3,
+          height: DsPathInput.editorHeight,
           width: double.infinity,
           child: Theme(
             data: Theme.of(context).copyWith(
@@ -245,11 +245,11 @@ class _PathInput extends StatelessWidget {
               enabled: enabled,
               maxLines: 1,
               readOnly: readOnly,
-              style: textStyle?.copyWith(height: DsPathInput.lineHeight2),
+              style: textStyle?.copyWith(height: DsPathInput.editorLineHeight),
               decoration: InputDecoration.collapsed(
                 hintText: label,
                 hintStyle: hintStyle?.copyWith(
-                  height: DsPathInput.hintStyleLineHeight,
+                  height: DsPathInput.hintLineHeight,
                 ),
               ),
             ),
@@ -261,7 +261,7 @@ class _PathInput extends StatelessWidget {
       valueChild = Align(
         alignment: Alignment.centerLeft,
         child: SizedBox(
-          height: DsPathInput.height2,
+          height: DsPathInput.displayHeight,
           width: double.infinity,
           child: Tooltip(
             message: value,
@@ -269,7 +269,7 @@ class _PathInput extends StatelessWidget {
               value.isEmpty ? '-' : value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textStyle?.copyWith(height: DsPathInput.lineHeight),
+              style: textStyle?.copyWith(height: DsPathInput.displayLineHeight),
             ),
           ),
         ),
@@ -280,7 +280,7 @@ class _PathInput extends StatelessWidget {
       label: label,
       textField: controller != null && !readOnly,
       child: Container(
-        height: DsPathInput.height,
+        height: DsPathInput.fieldHeight,
         decoration: continuousHairlineDecoration(
           color: backgroundColor,
           borderRadius: BorderRadius.circular(LicoRadius.chip),

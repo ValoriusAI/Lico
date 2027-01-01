@@ -192,7 +192,7 @@ final class _LicoIconButtonState extends State<LicoIconButton> {
                         width: widget.size.iconSize,
                         height: widget.size.iconSize,
                         child: LicoLoadingIndicator(
-                          strokeWidth: DsLicoIconButton.strokeWidth,
+                          strokeWidth: DsLicoIconButton.spinnerStrokeWidth,
                           color: colors.textMuted,
                         ),
                       )
@@ -217,8 +217,8 @@ final class _LicoIconButtonState extends State<LicoIconButton> {
                         top: 0,
                         right: 0,
                         child: Container(
-                          width: DsLicoIconButton.width,
-                          height: DsLicoIconButton.height,
+                          width: DsLicoIconButton.indicatorWidth,
+                          height: DsLicoIconButton.indicatorHeight,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: colors.selectionInk,
@@ -296,10 +296,10 @@ final class _LicoIconButtonState extends State<LicoIconButton> {
                 BoxShadow(
                   color: colors.brandGlow,
                   blurRadius: active
-                      ? DsLicoIconButton.surfaceShadowsActiveBlurRadius
-                      : DsLicoIconButton.surfaceShadowsWithoutActiveBlurRadius,
+                      ? DsLicoIconButton.darkSurfaceShadowsActiveBlurRadius
+                      : DsLicoIconButton.darkInactiveBrandShadowBlurRadius,
                   spreadRadius: active
-                      ? DsLicoIconButton.surfaceShadowsActiveSpreadRadius
+                      ? DsLicoIconButton.darkSurfaceShadowsActiveSpreadRadius
                       : 0,
                 ),
               ]
@@ -307,7 +307,7 @@ final class _LicoIconButtonState extends State<LicoIconButton> {
             ? [
                 BoxShadow(
                   color: colors.accentGlow,
-                  blurRadius: DsLicoIconButton.surfaceShadowsBlurRadius,
+                  blurRadius: DsLicoIconButton.darkSelectedShadowBlurRadius,
                 ),
               ]
             : null,
@@ -339,7 +339,9 @@ final class _LicoIconButtonState extends State<LicoIconButton> {
       if (!enabled) {
         return colors.isDark
             ? colors.surfaceLow
-            : colors.primary.withValues(alpha: DsLicoIconButton.fillAlpha);
+            : colors.primary.withValues(
+                alpha: DsLicoIconButton.lightDisabledBrandFillAlpha,
+              );
       }
       return active ? colors.primaryStrong : colors.primary;
     }

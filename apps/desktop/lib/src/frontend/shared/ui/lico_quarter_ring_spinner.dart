@@ -34,7 +34,7 @@ class _LicoQuarterRingSpinnerState extends State<LicoQuarterRingSpinner>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: DsLicoQuarterRingSpinner.initStateDuration,
+      duration: DsLicoQuarterRingSpinner.spinDuration,
     );
     if (widget.value == null) {
       _controller.repeat();
@@ -63,7 +63,7 @@ class _LicoQuarterRingSpinnerState extends State<LicoQuarterRingSpinner>
     return CustomPaint(
       size: Size.square(widget.size),
       painter: _QuarterRingPainter(
-        color: color ?? DsLicoQuarterRingSpinner.painterColor,
+        color: color ?? DsLicoQuarterRingSpinner.fallbackRingColor,
         strokeWidth: widget.strokeWidth,
         progress: _controller,
         value: widget.value,

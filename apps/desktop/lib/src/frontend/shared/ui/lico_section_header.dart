@@ -81,11 +81,11 @@ class LicoGroupHeader extends StatelessWidget {
     required this.label,
     this.leading,
     this.count,
-    this.padding = DsLicoGroupHeader.padding2,
+    this.padding = DsLicoGroupHeader.outerPadding,
     this.onToggle,
     this.expanded,
     this.toggleKey,
-    this.contentPadding = DsLicoGroupHeader.padding,
+    this.contentPadding = DsLicoGroupHeader.innerPadding,
   });
 
   final String label;
@@ -123,13 +123,13 @@ class LicoGroupHeader extends StatelessWidget {
             expanded ?? false
                 ? Icons.expand_more_rounded
                 : Icons.chevron_right_rounded,
-            size: DsLicoGroupHeader.labelRowSize,
+            size: DsLicoGroupHeader.labelRowIconSize,
             color: colors.textMuted,
           ),
           const SizedBox(width: LicoContentSpacing.inline),
         ] else if (leading != null) ...[
           leading!,
-          const SizedBox(width: DsLicoGroupHeader.labelRowWidth),
+          const SizedBox(width: DsLicoGroupHeader.labelGap),
         ],
         Expanded(
           child: Text(

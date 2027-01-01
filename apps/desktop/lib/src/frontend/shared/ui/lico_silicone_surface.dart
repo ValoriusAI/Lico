@@ -202,7 +202,7 @@ final class _SiliconePainter extends CustomPainter {
       ..drawRRect(
         body.shift(const Offset(0, 1)),
         Paint()
-          ..color = shade.withValues(alpha: DsSiliconePainter.paintAlpha)
+          ..color = shade.withValues(alpha: DsSiliconePainter.shadowAlpha)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8),
       )
       ..save()

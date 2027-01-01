@@ -86,14 +86,14 @@ class MascotImage extends StatelessWidget {
     this.id, {
     super.key,
     required this.semanticLabel,
-    this.size = DsMascotImage.size,
+    this.size = DsMascotImage.avatarSize,
   }) : _art = _MascotArt.avatar;
 
   const MascotImage.expression(
     this.id, {
     super.key,
     required this.semanticLabel,
-    this.size = DsMascotImage.size2,
+    this.size = DsMascotImage.expressionSize,
   }) : _art = _MascotArt.expression;
 
   /// The background-free figure art: the character on no painted
@@ -102,7 +102,7 @@ class MascotImage extends StatelessWidget {
     this.id, {
     super.key,
     required this.semanticLabel,
-    this.size = DsMascotImage.size3,
+    this.size = DsMascotImage.figureSize,
   }) : _art = _MascotArt.figure;
 
   final String id;

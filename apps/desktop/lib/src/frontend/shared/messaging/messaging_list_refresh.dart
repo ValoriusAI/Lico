@@ -114,7 +114,8 @@ class _MessagingListRefreshState extends State<MessagingListRefresh> {
                               child: Padding(
                                 padding: DsMessagingListRefresh.padding,
                                 child: SizedBox.square(
-                                  dimension: DsMessagingListRefresh.dimension,
+                                  dimension:
+                                      DsMessagingListRefresh.spinnerExtent,
                                   child: LicoLoadingIndicator(
                                     key: const Key(
                                       'messaging-list-refresh-indicator',
@@ -124,8 +125,8 @@ class _MessagingListRefreshState extends State<MessagingListRefresh> {
                                       context,
                                     ).refreshIndicatorSemanticLabel,
                                     color: colors.primary,
-                                    strokeWidth:
-                                        DsMessagingListRefresh.strokeWidth,
+                                    strokeWidth: DsMessagingListRefresh
+                                        .spinnerStrokeWidth,
                                   ),
                                 ),
                               ),
@@ -164,7 +165,7 @@ class _MessagingListRefreshPlaceholder extends StatelessWidget {
           child: LicoLoadingIndicator(
             key: const Key('messaging-list-refresh-indicator'),
             size: _extent,
-            strokeWidth: DsMessagingListRefreshPlaceholder.strokeWidth,
+            strokeWidth: DsMessagingListRefreshPlaceholder.spinnerStrokeWidth,
             color: colors.primary,
             value: context.allowsAmbientMotion ? null : 1,
             semanticsLabel: MaterialLocalizations.of(context)

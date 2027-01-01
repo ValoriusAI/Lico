@@ -268,23 +268,23 @@ class LicoSidebarDragHandleState extends State<LicoSidebarDragHandle> {
           onPanEnd: _endDrag,
           onPanCancel: _cancelDrag,
           child: SizedBox(
-            width: DsLicoSidebarDragHandleState.width4,
-            height: DsLicoSidebarDragHandleState.height3,
+            width: DsLicoSidebarDragHandleState.hitTargetWidth,
+            height: DsLicoSidebarDragHandleState.hitTargetHeight,
             child: Center(
               child: AnimatedOpacity(
                 opacity: visible
                     ? DsLicoSidebarDragHandleState.visibleOpacity
-                    : DsLicoSidebarDragHandleState.withoutVisibleOpacity,
+                    : DsLicoSidebarDragHandleState.hiddenOpacity,
                 duration: LicoMotion.micro,
                 child: Container(
-                  width: DsLicoSidebarDragHandleState.width3,
-                  height: DsLicoSidebarDragHandleState.height2,
+                  width: DsLicoSidebarDragHandleState.gripWidth,
+                  height: DsLicoSidebarDragHandleState.gripHeight,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(
-                      DsLicoSidebarDragHandleState.borderRadius,
+                      DsLicoSidebarDragHandleState.gripRadius,
                     ),
                     color: colors.textMuted.withValues(
-                      alpha: DsLicoSidebarDragHandleState.colorAlpha2,
+                      alpha: DsLicoSidebarDragHandleState.gripAlpha,
                     ),
                   ),
                   child: Row(
@@ -293,15 +293,15 @@ class LicoSidebarDragHandleState extends State<LicoSidebarDragHandle> {
                       for (var i = 0; i < 3; i++) ...[
                         if (i > 0)
                           const SizedBox(
-                            width: DsLicoSidebarDragHandleState.width2,
+                            width: DsLicoSidebarDragHandleState.dotGap,
                           ),
                         Container(
-                          width: DsLicoSidebarDragHandleState.width,
-                          height: DsLicoSidebarDragHandleState.height,
+                          width: DsLicoSidebarDragHandleState.dotWidth,
+                          height: DsLicoSidebarDragHandleState.dotHeight,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: colors.textMuted.withValues(
-                              alpha: DsLicoSidebarDragHandleState.colorAlpha,
+                              alpha: DsLicoSidebarDragHandleState.dotAlpha,
                             ),
                           ),
                         ),
@@ -354,7 +354,7 @@ class _SidebarPlacementPopover extends StatelessWidget {
                 active: !sidebarOnRight,
                 onTap: () => onSelect(false),
               ),
-              const SizedBox(width: DsSidebarPlacementPopover.width),
+              const SizedBox(width: DsSidebarPlacementPopover.choiceGap),
               _PlacementSchematic(
                 key: const Key('sidebar-placement-schematic-right'),
                 sidebarOnLeft: false,
@@ -420,7 +420,7 @@ class _SequoiaArrowPopoverPainter extends CustomPainter {
     final path = _buildPath(size);
     canvas.drawShadow(
       path.shift(const Offset(0, 3)),
-      DsSequoiaArrowPopoverPainter.paintColor,
+      DsSequoiaArrowPopoverPainter.shadowColor,
       12,
       false,
     );
@@ -428,8 +428,8 @@ class _SequoiaArrowPopoverPainter extends CustomPainter {
       path,
       Paint()
         ..color = isDark
-            ? DsSequoiaArrowPopoverPainter.paintDarkColor
-            : DsSequoiaArrowPopoverPainter.paintLightColor
+            ? DsSequoiaArrowPopoverPainter.darkStrokeColor
+            : DsSequoiaArrowPopoverPainter.lightStrokeColor
         ..style = PaintingStyle.fill,
     );
     canvas.drawPath(
@@ -437,10 +437,10 @@ class _SequoiaArrowPopoverPainter extends CustomPainter {
       Paint()
         ..color = isDark
             ? Colors.white.withValues(
-                alpha: DsSequoiaArrowPopoverPainter.paintAlpha2,
+                alpha: DsSequoiaArrowPopoverPainter.darkAlpha,
               )
             : Colors.black.withValues(
-                alpha: DsSequoiaArrowPopoverPainter.paintAlpha,
+                alpha: DsSequoiaArrowPopoverPainter.lightAlpha,
               )
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.75,
@@ -481,25 +481,27 @@ class _PlacementSchematicState extends State<_PlacementSchematic> {
     final tileFill = widget.active
         ? (isDark
               ? Colors.white.withValues(
-                  alpha: DsPlacementSchematic.tileFillAlpha2,
+                  alpha: DsPlacementSchematic.darkActiveTileFillAlpha,
                 )
               : colors.selectedSurface)
         : _hovered
         ? (isDark
               ? Colors.white.withValues(
-                  alpha: DsPlacementSchematic.tileFillAlpha,
+                  alpha: DsPlacementSchematic.darkHoverTileFillAlpha,
                 )
               : colors.hoverOverlay)
         : Colors.transparent;
     final ink = widget.active || _hovered
         ? (isDark
-              ? DsPlacementSchematic.inkDarkColor2
+              ? DsPlacementSchematic.interactiveDarkInkColor
               : widget.active
               ? colors.selectionInk
               : colors.text)
-        : (isDark ? DsPlacementSchematic.inkDarkColor : colors.textMuted);
+        : (isDark
+              ? DsPlacementSchematic.restingDarkInkColor
+              : colors.textMuted);
     final dimPane = isDark
-        ? Colors.white.withValues(alpha: DsPlacementSchematic.dimPaneAlpha)
+        ? Colors.white.withValues(alpha: DsPlacementSchematic.darkDimPaneAlpha)
         : colors.line;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -510,19 +512,19 @@ class _PlacementSchematicState extends State<_PlacementSchematic> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: LicoMotion.micro,
-          width: DsPlacementSchematic.animatedContainerWidth,
-          height: DsPlacementSchematic.animatedContainerHeight,
+          width: DsPlacementSchematic.tileWidth,
+          height: DsPlacementSchematic.tileHeight,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: tileFill,
             borderRadius: BorderRadius.circular(
-              DsPlacementSchematic.borderRadius,
+              DsPlacementSchematic.tileRadius,
             ),
           ),
           child: CustomPaint(
             size: const Size(
-              DsPlacementSchematic.sizeWidth,
-              DsPlacementSchematic.sizeHeight,
+              DsPlacementSchematic.canvasWidth,
+              DsPlacementSchematic.canvasHeight,
             ),
             painter: _PlacementSchematicPainter(
               sidebarOnLeft: widget.sidebarOnLeft,
@@ -554,7 +556,7 @@ class _PlacementSchematicPainter extends CustomPainter {
     const gap = 1.6;
     final outer = RRect.fromRectAndRadius(
       (Offset.zero & size).deflate(stroke / 2),
-      const Radius.circular(DsPlacementSchematicPainter.paintOuterRadius),
+      const Radius.circular(DsPlacementSchematicPainter.outerRadius),
     );
     canvas.drawRRect(
       outer,
@@ -582,14 +584,14 @@ class _PlacementSchematicPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         mainRect,
-        const Radius.circular(DsPlacementSchematicPainter.paintRadius2),
+        const Radius.circular(DsPlacementSchematicPainter.mainPaneRadius),
       ),
       Paint()..color = dimPane,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         sideRect,
-        const Radius.circular(DsPlacementSchematicPainter.paintRadius),
+        const Radius.circular(DsPlacementSchematicPainter.sidePaneRadius),
       ),
       Paint()..color = ink,
     );
@@ -636,19 +638,21 @@ class _SidebarDragOverlay extends StatelessWidget {
             child: AnimatedOpacity(
               opacity: active
                   ? DsSidebarDragOverlay.activeOpacity
-                  : DsSidebarDragOverlay.withoutActiveOpacity,
-              duration: DsSidebarDragOverlay.duration,
+                  : DsSidebarDragOverlay.inactiveOpacity,
+              duration: DsSidebarDragOverlay.fadeDuration,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(
-                    DsSidebarDragOverlay.borderRadius2,
+                    DsSidebarDragOverlay.overlayRadius,
                   ),
-                  color: ink.withValues(alpha: DsSidebarDragOverlay.colorAlpha),
+                  color: ink.withValues(
+                    alpha: DsSidebarDragOverlay.overlayFillAlpha,
+                  ),
                   border: Border.all(
                     color: ink.withValues(
-                      alpha: DsSidebarDragOverlay.borderColorAlpha,
+                      alpha: DsSidebarDragOverlay.overlayBorderAlpha,
                     ),
-                    width: DsSidebarDragOverlay.borderAllWidth2,
+                    width: DsSidebarDragOverlay.overlayBorderWidth,
                   ),
                 ),
               ),
@@ -660,21 +664,21 @@ class _SidebarDragOverlay extends StatelessWidget {
             child: Transform.scale(
               scale: 0.97,
               child: Container(
-                width: DsSidebarDragOverlay.width3,
-                height: DsSidebarDragOverlay.height2,
+                width: DsSidebarDragOverlay.gripWidth,
+                height: DsSidebarDragOverlay.gripHeight,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(
-                    DsSidebarDragOverlay.borderRadius,
+                    DsSidebarDragOverlay.gripRadius,
                   ),
-                  color: DsSidebarDragOverlay.color2,
+                  color: DsSidebarDragOverlay.gripColor,
                   border: Border.all(
-                    color: DsSidebarDragOverlay.borderColor,
-                    width: DsSidebarDragOverlay.borderAllWidth,
+                    color: DsSidebarDragOverlay.gripBorderColor,
+                    width: DsSidebarDragOverlay.gripBorderWidth,
                   ),
                   boxShadow: const [
                     BoxShadow(
-                      color: DsSidebarDragOverlay.boxShadowColor,
-                      blurRadius: DsSidebarDragOverlay.boxShadowBlurRadius,
+                      color: DsSidebarDragOverlay.gripShadowColor,
+                      blurRadius: DsSidebarDragOverlay.gripShadowBlurRadius,
                       offset: Offset(0, 4),
                     ),
                   ],
@@ -684,13 +688,13 @@ class _SidebarDragOverlay extends StatelessWidget {
                   children: [
                     for (var i = 0; i < 3; i++) ...[
                       if (i > 0)
-                        const SizedBox(width: DsSidebarDragOverlay.width2),
+                        const SizedBox(width: DsSidebarDragOverlay.dotGap),
                       Container(
-                        width: DsSidebarDragOverlay.width,
-                        height: DsSidebarDragOverlay.height,
+                        width: DsSidebarDragOverlay.dotWidth,
+                        height: DsSidebarDragOverlay.dotHeight,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: DsSidebarDragOverlay.color,
+                          color: DsSidebarDragOverlay.dotColor,
                         ),
                       ),
                     ],

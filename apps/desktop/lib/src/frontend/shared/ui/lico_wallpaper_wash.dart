@@ -99,7 +99,7 @@ final class LicoWallpaperWash {
         ((1 - veil) * (grey + (value - grey) * _saturation) + veil * ground)
             .clamp(0, 1);
     return Color.from(
-      alpha: DsLicoWallpaperWash.applyAlpha,
+      alpha: DsLicoWallpaperWash.compositeAlpha,
       red: channel(color.r, ground.r),
       green: channel(color.g, ground.g),
       blue: channel(color.b, ground.b),

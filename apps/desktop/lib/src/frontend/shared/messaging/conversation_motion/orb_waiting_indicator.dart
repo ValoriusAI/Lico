@@ -185,8 +185,8 @@ class OrbWaitingPainter extends CustomPainter {
           radius * 1.5,
           [
             halo.withValues(alpha: 0.16 + 0.08 * breath),
-            halo.withValues(alpha: DsOrbWaitingPainter.paintAlpha7),
-            halo.withValues(alpha: DsOrbWaitingPainter.paintAlpha6),
+            halo.withValues(alpha: DsOrbWaitingPainter.haloCenterAlpha),
+            halo.withValues(alpha: DsOrbWaitingPainter.haloEdgeAlpha),
           ],
           [0, 0.55, 1],
         ),
@@ -203,8 +203,8 @@ class OrbWaitingPainter extends CustomPainter {
       radius,
       Paint()
         ..shader = ui.Gradient.radial(center, radius, [
-          palette[0].withValues(alpha: DsOrbWaitingPainter.paintAlpha5),
-          palette[2].withValues(alpha: DsOrbWaitingPainter.paintAlpha4),
+          palette[0].withValues(alpha: DsOrbWaitingPainter.orbCenterAlpha),
+          palette[2].withValues(alpha: DsOrbWaitingPainter.orbEdgeAlpha),
         ]),
     );
     // The three currents, added onto each other so overlaps ignite.
@@ -218,8 +218,8 @@ class OrbWaitingPainter extends CustomPainter {
           ..blendMode = BlendMode.plus
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, blobRadius * 0.28)
           ..shader = ui.Gradient.radial(blobCenter, blobRadius, [
-            palette[i].withValues(alpha: DsOrbWaitingPainter.paintAlpha3),
-            palette[i].withValues(alpha: DsOrbWaitingPainter.paintAlpha2),
+            palette[i].withValues(alpha: DsOrbWaitingPainter.blobCenterAlpha),
+            palette[i].withValues(alpha: DsOrbWaitingPainter.blobEdgeAlpha),
           ]),
       );
     }
@@ -234,7 +234,7 @@ class OrbWaitingPainter extends CustomPainter {
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, coreRadius * 0.35)
         ..shader = ui.Gradient.radial(coreCenter, coreRadius, [
           Colors.white.withValues(alpha: 0.55 + 0.2 * breath),
-          Colors.white.withValues(alpha: DsOrbWaitingPainter.paintAlpha),
+          Colors.white.withValues(alpha: DsOrbWaitingPainter.coreEdgeAlpha),
         ]),
     );
     canvas.restore();

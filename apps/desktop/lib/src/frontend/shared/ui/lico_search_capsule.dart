@@ -119,7 +119,7 @@ final class LicoSearchCapsule extends StatelessWidget {
             children: [
               Icon(
                 Icons.search_rounded,
-                size: DsLicoSearchCapsule.size,
+                size: DsLicoSearchCapsule.searchIconSize,
                 color: resolved.icon,
                 applyTextScaling: false,
               ),
@@ -177,7 +177,7 @@ final class LicoSearchField extends StatelessWidget {
         children: [
           Icon(
             Icons.search_rounded,
-            size: DsLicoSearchField.size,
+            size: DsLicoSearchField.searchIconSize,
             color: resolved.icon,
             applyTextScaling: false,
           ),
@@ -191,9 +191,9 @@ final class LicoSearchField extends StatelessWidget {
               cursorColor: resolved.text,
               style: TextStyle(
                 color: resolved.text,
-                fontSize: DsLicoSearchField.fontSize,
-                fontWeight: DsLicoSearchField.fontWeight,
-                height: DsLicoSearchField.lineHeight,
+                fontSize: DsLicoSearchField.inputFontSize,
+                fontWeight: DsLicoSearchField.inputFontWeight,
+                height: DsLicoSearchField.inputLineHeight,
               ),
               decoration: InputDecoration(
                 isDense: true,
@@ -209,9 +209,9 @@ final class LicoSearchField extends StatelessWidget {
                 hintText: hintText ?? strings.sidebarSearchHint,
                 hintStyle: TextStyle(
                   color: resolved.hint,
-                  fontSize: DsLicoSearchField.hintStyleFontSize,
-                  fontWeight: DsLicoSearchField.hintStyleFontWeight,
-                  height: DsLicoSearchField.hintStyleLineHeight,
+                  fontSize: DsLicoSearchField.hintFontSize,
+                  fontWeight: DsLicoSearchField.hintFontWeight,
+                  height: DsLicoSearchField.hintLineHeight,
                 ),
               ),
             ),
@@ -228,7 +228,7 @@ final class LicoSearchField extends StatelessWidget {
               tone: LicoIconButtonTone.ghost,
               icon: Icon(
                 Icons.close,
-                size: DsLicoSearchField.iconSize,
+                size: DsLicoSearchField.clearIconSize,
                 color: resolved.icon,
               ),
             ),

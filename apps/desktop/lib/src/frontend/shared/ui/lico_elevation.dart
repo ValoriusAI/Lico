@@ -43,32 +43,32 @@ extension LicoElevationTokens on LicoElevation {
         BoxShadow(
           color: Colors.black.withValues(
             alpha: dark
-                ? DsLicoElevation.shadowsColorDarkAlpha5
-                : DsLicoElevation.shadowsColorLightAlpha5,
+                ? DsLicoElevation.cardDarkAlpha
+                : DsLicoElevation.cardLightAlpha,
           ),
-          blurRadius: DsLicoElevation.shadowsBlurRadius5,
+          blurRadius: DsLicoElevation.cardBlurRadius,
           offset: const Offset(0, 4),
-          spreadRadius: DsLicoElevation.shadowsSpreadRadius3,
+          spreadRadius: DsLicoElevation.cardSpreadRadius,
         ),
       ],
       LicoElevation.raised => <BoxShadow>[
         BoxShadow(
           color: Colors.black.withValues(
             alpha: dark
-                ? DsLicoElevation.shadowsColorDarkAlpha4
-                : DsLicoElevation.shadowsColorLightAlpha4,
+                ? DsLicoElevation.raisedAmbientDarkAlpha
+                : DsLicoElevation.raisedAmbientLightAlpha,
           ),
-          blurRadius: DsLicoElevation.shadowsBlurRadius4,
+          blurRadius: DsLicoElevation.raisedAmbientBlurRadius,
           offset: const Offset(0, 8),
-          spreadRadius: DsLicoElevation.shadowsSpreadRadius2,
+          spreadRadius: DsLicoElevation.raisedAmbientSpreadRadius,
         ),
         BoxShadow(
           color: Colors.black.withValues(
             alpha: dark
-                ? DsLicoElevation.shadowsColorDarkAlpha3
-                : DsLicoElevation.shadowsColorLightAlpha3,
+                ? DsLicoElevation.raisedContactDarkAlpha
+                : DsLicoElevation.raisedContactLightAlpha,
           ),
-          blurRadius: DsLicoElevation.shadowsBlurRadius3,
+          blurRadius: DsLicoElevation.raisedContactBlurRadius,
           offset: const Offset(0, 2),
         ),
       ],
@@ -76,20 +76,20 @@ extension LicoElevationTokens on LicoElevation {
         BoxShadow(
           color: Colors.black.withValues(
             alpha: dark
-                ? DsLicoElevation.shadowsColorDarkAlpha2
-                : DsLicoElevation.shadowsColorLightAlpha2,
+                ? DsLicoElevation.overlayAmbientDarkAlpha
+                : DsLicoElevation.overlayAmbientLightAlpha,
           ),
-          blurRadius: DsLicoElevation.shadowsBlurRadius2,
+          blurRadius: DsLicoElevation.overlayAmbientBlurRadius,
           offset: const Offset(0, 20),
-          spreadRadius: DsLicoElevation.shadowsSpreadRadius,
+          spreadRadius: DsLicoElevation.overlayAmbientSpreadRadius,
         ),
         BoxShadow(
           color: Colors.black.withValues(
             alpha: dark
-                ? DsLicoElevation.shadowsColorDarkAlpha
-                : DsLicoElevation.shadowsColorLightAlpha,
+                ? DsLicoElevation.overlayContactDarkAlpha
+                : DsLicoElevation.overlayContactLightAlpha,
           ),
-          blurRadius: DsLicoElevation.shadowsBlurRadius,
+          blurRadius: DsLicoElevation.overlayContactBlurRadius,
           offset: const Offset(0, 4),
         ),
       ],
@@ -111,7 +111,7 @@ extension LicoElevationTokens on LicoElevation {
 Color licoScrimColor(LicoThemeColors colors) {
   return Colors.black.withValues(
     alpha: colors.isDark
-        ? DsLicoElevation.licoScrimColorDarkAlpha
-        : DsLicoElevation.licoScrimColorLightAlpha,
+        ? DsLicoElevation.darkScrimAlpha
+        : DsLicoElevation.lightScrimAlpha,
   );
 }

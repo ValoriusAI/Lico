@@ -20,7 +20,7 @@ abstract final class AppleControlButtons {
     // the flat brand fill.
     final base = colors.isDark
         ? colors.accent.withValues(
-            alpha: DsAppleControlButtons.glassFilledBaseAlpha,
+            alpha: DsAppleControlButtons.darkGlassFilledBaseAlpha,
           )
         : colors.primary;
     return ButtonStyle(
@@ -28,7 +28,7 @@ abstract final class AppleControlButtons {
       shadowColor: WidgetStatePropertyAll(
         colors.isDark
             ? colors.brandGlow.withValues(
-                alpha: DsAppleControlButtons.glassFilledShadowColorAlpha,
+                alpha: DsAppleControlButtons.darkGlassFilledShadowAlpha,
               )
             : Colors.transparent,
       ),
@@ -39,7 +39,8 @@ abstract final class AppleControlButtons {
         if (states.contains(WidgetState.disabled)) {
           return colors.isDark
               ? base.withValues(
-                  alpha: DsAppleControlButtons.glassFilledBackgroundColorAlpha,
+                  alpha:
+                      DsAppleControlButtons.darkDisabledFilledBackgroundAlpha,
                 )
               : colors.brandSurface;
         }
@@ -58,7 +59,8 @@ abstract final class AppleControlButtons {
           return colors.isDark
               ? colors.textMuted
               : colors.selectionInk.withValues(
-                  alpha: DsAppleControlButtons.glassFilledForegroundColorAlpha,
+                  alpha:
+                      DsAppleControlButtons.lightDisabledFilledForegroundAlpha,
                 );
         }
         return colors.isDark ? colors.accent : colors.textOnPrimary;
@@ -71,8 +73,8 @@ abstract final class AppleControlButtons {
         return BorderSide(
           color: colors.accent.withValues(
             alpha: enabled
-                ? DsAppleControlButtons.glassFilledSideColorEnabledAlpha
-                : DsAppleControlButtons.glassFilledSideColorDisabledAlpha,
+                ? DsAppleControlButtons.glassFilledBorderColorEnabledAlpha
+                : DsAppleControlButtons.glassFilledBorderColorDisabledAlpha,
           ),
           width: AppleControlMetrics.hairline,
         );
@@ -90,7 +92,7 @@ abstract final class AppleControlButtons {
         DsAppleControlButtons.glassFilledPadding,
       ),
       minimumSize: const WidgetStatePropertyAll(
-        Size(0, DsAppleControlButtons.glassFilledMinimumSizeHeight),
+        Size(0, DsAppleControlButtons.glassFilledMinHeight),
       ),
       shape: WidgetStatePropertyAll(
         ContinuousRoundedBorder(
@@ -120,7 +122,7 @@ abstract final class AppleControlButtons {
       backgroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
           return base.withValues(
-            alpha: DsAppleControlButtons.glassOutlinedBackgroundColorAlpha,
+            alpha: DsAppleControlButtons.disabledOutlinedBackgroundAlpha,
           );
         }
         if (states.contains(WidgetState.hovered) ||
@@ -166,7 +168,7 @@ abstract final class AppleControlButtons {
         DsAppleControlButtons.glassOutlinedPadding,
       ),
       minimumSize: const WidgetStatePropertyAll(
-        Size(0, DsAppleControlButtons.glassOutlinedMinimumSizeHeight),
+        Size(0, DsAppleControlButtons.glassOutlinedMinHeight),
       ),
       shape: WidgetStatePropertyAll(
         ContinuousRoundedBorder(
@@ -219,10 +221,7 @@ abstract final class AppleControlButtons {
         letterSpacing: DsAppleControlButtons.glassTextLetterSpacing,
       ),
       padding: DsAppleControlButtons.glassTextPadding,
-      minimumSize: const Size(
-        0,
-        DsAppleControlButtons.glassTextMinimumSizeHeight,
-      ),
+      minimumSize: const Size(0, DsAppleControlButtons.glassTextMinHeight),
       shape: ContinuousRoundedBorder(
         borderRadius: BorderRadius.circular(
           AppleControlMetrics.controlCornerRadius,
@@ -287,10 +286,10 @@ class AppleGlassActionButton extends StatelessWidget {
                 if (icon != null) ...[
                   Icon(
                     icon,
-                    size: DsAppleGlassActionButton.size,
+                    size: DsAppleGlassActionButton.iconSize,
                     color: foreground,
                   ),
-                  const SizedBox(width: DsAppleGlassActionButton.width),
+                  const SizedBox(width: DsAppleGlassActionButton.labelGap),
                 ],
                 Flexible(
                   child: Text(

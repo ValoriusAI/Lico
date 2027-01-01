@@ -6676,29 +6676,29 @@ abstract final class DsAppleButtons {
 }
 
 abstract final class DsAppleControlButtons {
-  static const double glassFilledBackgroundColorAlpha = 0.35;
-  static const double glassFilledBaseAlpha = 0.22;
+  static const double darkDisabledFilledBackgroundAlpha = 0.35;
+  static const double darkGlassFilledBaseAlpha = 0.22;
   static const double glassFilledFontSize = 13;
   static const FontWeight glassFilledFontWeight = FontWeight.w600;
-  static const double glassFilledForegroundColorAlpha = 0.55;
+  static const double lightDisabledFilledForegroundAlpha = 0.55;
   static const double glassFilledLetterSpacing = -0.08;
-  static const double glassFilledMinimumSizeHeight = 34;
+  static const double glassFilledMinHeight = 34;
   static const EdgeInsets glassFilledPadding = EdgeInsets.fromLTRB(
     14,
     10,
     14,
     10,
   );
-  static const double glassFilledShadowColorAlpha = 0.5;
-  static const double glassFilledSideColorDisabledAlpha = 0.2;
-  static const double glassFilledSideColorEnabledAlpha = 0.5;
-  static const double glassOutlinedBackgroundColorAlpha = 0.5;
+  static const double darkGlassFilledShadowAlpha = 0.5;
+  static const double glassFilledBorderColorDisabledAlpha = 0.2;
+  static const double glassFilledBorderColorEnabledAlpha = 0.5;
+  static const double disabledOutlinedBackgroundAlpha = 0.5;
   static const Color glassOutlinedBaseDarkColor = Color(0x66000000);
   static const FontWeight glassOutlinedDarkFontWeight = FontWeight.w500;
   static const double glassOutlinedFontSize = 13;
   static const double glassOutlinedLetterSpacing = -0.08;
   static const FontWeight glassOutlinedLightFontWeight = FontWeight.w600;
-  static const double glassOutlinedMinimumSizeHeight = 34;
+  static const double glassOutlinedMinHeight = 34;
   static const EdgeInsets glassOutlinedPadding = EdgeInsets.fromLTRB(
     12,
     9,
@@ -6710,31 +6710,31 @@ abstract final class DsAppleControlButtons {
   static const double glassTextFontSize = 13;
   static const FontWeight glassTextFontWeight = FontWeight.w500;
   static const double glassTextLetterSpacing = -0.08;
-  static const double glassTextMinimumSizeHeight = 32;
+  static const double glassTextMinHeight = 32;
   static const EdgeInsets glassTextPadding = EdgeInsets.fromLTRB(10, 8, 10, 8);
 }
 
 abstract final class DsAppleGlass {
-  static const double appleGlassControlDecorationFillAlpha = 0.5;
+  static const double disabledControlFillAlpha = 0.5;
 }
 
 abstract final class DsAppleGlassActionButton {
   static const double fontSize = 12;
   static const FontWeight fontWeight = FontWeight.w600;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 7, 12, 7);
-  static const double size = 15;
-  static const double width = 6;
+  static const double iconSize = 15;
+  static const double labelGap = 6;
 }
 
 abstract final class DsAppleGlassNoticeBanner {
-  static const double colorDarkAlpha = 0.12;
-  static const double colorLightAlpha = 0.1;
+  static const double darkFillAlpha = 0.12;
+  static const double lightFillAlpha = 0.1;
   static const double fontSize = 11.5;
   static const FontWeight fontWeight = FontWeight.w500;
   static const double letterSpacing = -0.04;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(10, 7, 10, 7);
-  static const double strokeAlpha = 0.42;
-  static const double width = 6;
+  static const double nonNeutralStrokeAlpha = 0.42;
+  static const double actionGap = 6;
 }
 
 abstract final class DsAppleGlassSurface {
@@ -6743,15 +6743,13 @@ abstract final class DsAppleGlassSurface {
 }
 
 abstract final class DsAppleNotifications {
-  static const int appleGlassSnackBarContentColorAlphaByte = 235;
-  static const double appleGlassSnackBarContentFontSize = 13;
-  static const FontWeight appleGlassSnackBarContentFontWeight = FontWeight.w500;
-  static const double appleGlassSnackBarContentLetterSpacing = -0.08;
-  static const EdgeInsets appleGlassSnackBarContentPadding =
-      EdgeInsets.fromLTRB(8, 0, 8, 0);
-  static const EdgeInsets appleGlassSnackBarContentPadding2 =
-      EdgeInsets.fromLTRB(14, 12, 14, 12);
-  static const double appleGlassSnackBarContentWidth = 8;
+  static const int snackBarAlphaByte = 235;
+  static const double snackBarFontSize = 13;
+  static const FontWeight snackBarFontWeight = FontWeight.w500;
+  static const double snackBarLetterSpacing = -0.08;
+  static const EdgeInsets actionPadding = EdgeInsets.fromLTRB(8, 0, 8, 0);
+  static const EdgeInsets messagePadding = EdgeInsets.fromLTRB(14, 12, 14, 12);
+  static const double actionGap = 8;
   static const EdgeInsets appleGlassSnackBarMargin = EdgeInsets.fromLTRB(
     16,
     0,
@@ -6767,81 +6765,81 @@ abstract final class DsApplePopupChevrons {
 
 abstract final class DsApplePopupMenuItem {
   static const double borderRadius = 6;
-  static const int checkColorAlphaByte = 220;
-  static const double colorAlpha = 0.38;
+  static const int darkCheckAlphaByte = 220;
+  static const double darkHighlightedFillAlpha = 0.38;
   static const double fontSize = 13;
   static const FontWeight fontWeight = FontWeight.w400;
   static const double letterSpacing = -0.08;
   static const double lineHeight = 1.2;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(4, 4, 10, 4);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(5, 1, 5, 1);
-  static const double size = 13;
-  static const int textColorDisabledAlphaByte = 90;
-  static const int textColorEnabledAlphaByte = 230;
-  static const double width = 2;
-  static const double width2 = 18;
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(4, 4, 10, 4);
+  static const EdgeInsets outerPadding = EdgeInsets.fromLTRB(5, 1, 5, 1);
+  static const double selectedCheckIconSize = 13;
+  static const int darkTextColorDisabledAlphaByte = 90;
+  static const int darkTextColorEnabledAlphaByte = 230;
+  static const double labelGap = 2;
+  static const double leadingSlotWidth = 18;
 }
 
 abstract final class DsApplePopupMenuOverlay {
-  static const double boxShadowBlurRadius = 6;
-  static const double boxShadowBlurRadius2 = 28;
-  static const int boxShadowColorDarkAlphaByte = 60;
-  static const int boxShadowColorDarkAlphaByte2 = 140;
-  static const int boxShadowColorLightAlphaByte = 28;
-  static const int boxShadowColorLightAlphaByte2 = 70;
-  static const Color color = Color(0x01000000);
-  static const double filterSigmaX = 18;
-  static const double filterSigmaY = 18;
+  static const double contactBlurRadius = 6;
+  static const double ambientBlurRadius = 28;
+  static const int darkContactAlphaByte = 60;
+  static const int darkAmbientAlphaByte = 140;
+  static const int lightContactAlphaByte = 28;
+  static const int lightAmbientAlphaByte = 70;
+  static const Color dismissalLayerColor = Color(0x01000000);
+  static const double backdropBlurSigmaX = 18;
+  static const double backdropBlurSigmaY = 18;
   static const Color menuBodyDarkColor = Color(0x940A0B12);
   static const EdgeInsets menuBodyPadding = EdgeInsets.fromLTRB(0, 5, 0, 5);
-  static const int menuBodyStrokeAlphaByte = 42;
+  static const int darkMenuBodyStrokeAlphaByte = 42;
 }
 
 abstract final class DsApplePopupSelect {
-  static const int controlColorAlphaByte = 100;
-  static const int controlColorAlphaByte2 = 200;
-  static const int controlColorAlphaByte3 = 140;
-  static const int controlColorAlphaByte4 = 235;
-  static const int controlIdleBorderColorAlphaByte = 180;
+  static const int disabledArrowAlphaByte = 100;
+  static const int enabledArrowAlphaByte = 200;
+  static const int disabledLabelAlphaByte = 140;
+  static const int enabledLabelAlphaByte = 235;
+  static const int warningBorderAlphaByte = 180;
   static const double controlLetterSpacing = -0.08;
   static const double controlLineHeight = 1.2;
-  static const double controlPadding = 8;
-  static const double controlPadding2 = 10;
-  static const double controlWidth = 6;
-  static const Color kAppleMenuSelectionViolet = Color(0xFF7B5CC9);
+  static const double rightInset = 8;
+  static const double leftInset = 10;
+  static const double chevronsGap = 6;
+  static const Color menuSelectionViolet = Color(0xFF7B5CC9);
   static const double menuMaxHeight = 320;
 }
 
 abstract final class DsApplePopupSelectField {
   static const double fontSize = 11.5;
   static const FontWeight fontWeight = FontWeight.w600;
-  static const double height = 6;
+  static const double selectorGap = 6;
   static const double letterSpacing = -0.04;
 }
 
 abstract final class DsBaseSurface {
-  static const double borderColorAlpha = 0.42;
-  static const double borderColorAlpha2 = 0.42;
-  static const double borderColorAlpha3 = 0.42;
-  static const double fillBaseDarkAlpha = 0.12;
-  static const double fillBaseDarkAlpha2 = 0.12;
-  static const double fillBaseDarkAlpha3 = 0.12;
-  static const double fillBaseLightAlpha = 0.1;
-  static const double fillBaseLightAlpha2 = 0.1;
-  static const double fillBaseLightAlpha3 = 0.1;
+  static const double dangerBorderAlpha = 0.42;
+  static const double warningBorderAlpha = 0.42;
+  static const double successBorderAlpha = 0.42;
+  static const double darkDangerAlpha = 0.12;
+  static const double darkWarningAlpha = 0.12;
+  static const double darkSuccessAlpha = 0.12;
+  static const double lightDangerAlpha = 0.1;
+  static const double lightWarningAlpha = 0.1;
+  static const double lightSuccessAlpha = 0.1;
 }
 
 abstract final class DsCodeBlock {
-  static const int colorAlphaByte = 180;
-  static const double fontSize = 12;
-  static const FontWeight fontWeight = FontWeight.w800;
+  static const int languageAlphaByte = 180;
+  static const double languageFontSize = 12;
+  static const FontWeight languageFontWeight = FontWeight.w800;
 }
 
 abstract final class DsComposerActivityBorderPainter {
-  static const double paintColorsAlpha = 0.24;
-  static const double paintColorsAlpha2 = 0.62;
-  static const double paintColorsAlpha3 = 0.24;
-  static const double paintColorsAlpha4 = 0.24;
+  static const double sweepEndAlpha = 0.24;
+  static const double sweepTrailingAlpha = 0.62;
+  static const double sweepLeadingAlpha = 0.24;
+  static const double sweepStartAlpha = 0.24;
 }
 
 abstract final class DsContinuousOutlineInputBorder {
@@ -6850,25 +6848,25 @@ abstract final class DsContinuousOutlineInputBorder {
 
 abstract final class DsDirectoryPathField {
   static const double compactBreakpoint = 620;
-  static const FontWeight fontWeight = FontWeight.w500;
-  static const double lineHeight = 1.35;
+  static const FontWeight headingFontWeight = FontWeight.w500;
+  static const double headingLineHeight = 1.35;
 }
 
 abstract final class DsDragFieldPainter {
-  static const Color paintColor = Color(0x55000000);
+  static const Color thumbShadowColor = Color(0x55000000);
 }
 
 abstract final class DsEndpointStatusRow {
   static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 5, 0, 5);
-  static const double width = 112;
+  static const double labelWidth = 112;
 }
 
 abstract final class DsLicoColorPicker {
-  static const Color gradientsColorsColor = Color(0xFF000000);
-  static const Color gradientsColorsColor2 = Color(0x00000000);
-  static const double height = 16;
-  static const double height2 = 132;
-  static const double width = 116;
+  static const Color shadeBottomColor = Color(0xFF000000);
+  static const Color shadeTopColor = Color(0x00000000);
+  static const double hueHeight = 16;
+  static const double shadeHeight = 132;
+  static const double hexInputWidth = 116;
 }
 
 abstract final class DsLicoColorSwatch {
@@ -6878,71 +6876,71 @@ abstract final class DsLicoColorSwatch {
 }
 
 abstract final class DsLicoElevation {
-  static const double licoScrimColorDarkAlpha = 0.62;
-  static const double licoScrimColorLightAlpha = 0.42;
-  static const double shadowsBlurRadius = 12;
-  static const double shadowsBlurRadius2 = 48;
-  static const double shadowsBlurRadius3 = 6;
-  static const double shadowsBlurRadius4 = 24;
-  static const double shadowsBlurRadius5 = 16;
-  static const double shadowsColorDarkAlpha = 0.28;
-  static const double shadowsColorDarkAlpha2 = 0.46;
-  static const double shadowsColorDarkAlpha3 = 0.22;
-  static const double shadowsColorDarkAlpha4 = 0.34;
-  static const double shadowsColorDarkAlpha5 = 0.24;
-  static const double shadowsColorLightAlpha = 0.07;
-  static const double shadowsColorLightAlpha2 = 0.16;
-  static const double shadowsColorLightAlpha3 = 0.05;
-  static const double shadowsColorLightAlpha4 = 0.1;
-  static const double shadowsColorLightAlpha5 = 0.06;
-  static const double shadowsSpreadRadius = -8;
-  static const double shadowsSpreadRadius2 = -4;
-  static const double shadowsSpreadRadius3 = -6;
+  static const double darkScrimAlpha = 0.62;
+  static const double lightScrimAlpha = 0.42;
+  static const double overlayContactBlurRadius = 12;
+  static const double overlayAmbientBlurRadius = 48;
+  static const double raisedContactBlurRadius = 6;
+  static const double raisedAmbientBlurRadius = 24;
+  static const double cardBlurRadius = 16;
+  static const double overlayContactDarkAlpha = 0.28;
+  static const double overlayAmbientDarkAlpha = 0.46;
+  static const double raisedContactDarkAlpha = 0.22;
+  static const double raisedAmbientDarkAlpha = 0.34;
+  static const double cardDarkAlpha = 0.24;
+  static const double overlayContactLightAlpha = 0.07;
+  static const double overlayAmbientLightAlpha = 0.16;
+  static const double raisedContactLightAlpha = 0.05;
+  static const double raisedAmbientLightAlpha = 0.1;
+  static const double cardLightAlpha = 0.06;
+  static const double overlayAmbientSpreadRadius = -8;
+  static const double raisedAmbientSpreadRadius = -4;
+  static const double cardSpreadRadius = -6;
 }
 
 abstract final class DsLicoEmptyState {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 14;
-  static const double height2 = 8;
-  static const double height3 = 12;
+  static const double actionGap = 14;
+  static const double messageGap = 8;
+  static const double titleGap = 12;
   static const double iconSize = 36;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(28, 28, 28, 28);
 }
 
 abstract final class DsLicoGalaxyPainter {
-  static const Color color = Color(0xFF060609);
+  static const Color fallbackColor = Color(0xFF060609);
 }
 
 abstract final class DsLicoGlassDialog {
-  static const double cardBorderAllWidth = 0.5;
-  static const double cardBorderColorAlpha = 0.14;
+  static const double cardBorderWidth = 0.5;
+  static const double darkCardBorderAlpha = 0.14;
   static const double cardBoxShadowBlurRadius = 36;
-  static const double cardBoxShadowColorDarkAlpha = 0.45;
-  static const double cardBoxShadowColorLightAlpha = 0.18;
+  static const double cardBoxShadowDarkAlpha = 0.45;
+  static const double cardBoxShadowLightAlpha = 0.18;
   static const Color darkFill = Color(0x6E0C0C14);
   static const EdgeInsets padding = EdgeInsets.fromLTRB(48, 36, 48, 36);
 }
 
 abstract final class DsLicoGroupHeader {
-  static const double labelRowSize = 15;
-  static const double labelRowWidth = 6;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(6, 4, 6, 4);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(12, 10, 12, 4);
+  static const double labelRowIconSize = 15;
+  static const double labelGap = 6;
+  static const EdgeInsets innerPadding = EdgeInsets.fromLTRB(6, 4, 6, 4);
+  static const EdgeInsets outerPadding = EdgeInsets.fromLTRB(12, 10, 12, 4);
 }
 
 abstract final class DsLicoIconButton {
-  static const double fillAlpha = 0.4;
-  static const double height = 6;
-  static const double strokeWidth = 2;
-  static const double surfaceShadowsActiveBlurRadius = 18;
-  static const double surfaceShadowsActiveSpreadRadius = 1;
-  static const double surfaceShadowsBlurRadius = 10;
-  static const double surfaceShadowsWithoutActiveBlurRadius = 12;
-  static const double width = 6;
+  static const double lightDisabledBrandFillAlpha = 0.4;
+  static const double indicatorHeight = 6;
+  static const double spinnerStrokeWidth = 2;
+  static const double darkSurfaceShadowsActiveBlurRadius = 18;
+  static const double darkSurfaceShadowsActiveSpreadRadius = 1;
+  static const double darkSelectedShadowBlurRadius = 10;
+  static const double darkInactiveBrandShadowBlurRadius = 12;
+  static const double indicatorWidth = 6;
 }
 
 abstract final class DsLicoLoadingEffect {
-  static const double buildWaitingStrokeWidth = 2;
+  static const double waitingStrokeWidth = 2;
 }
 
 abstract final class DsLicoPaneCard {
@@ -6973,54 +6971,54 @@ abstract final class DsLicoPaneTitleBar {
 }
 
 abstract final class DsLicoPreviewWindow {
-  static const Color groundGradientColorsColor = Color(0xFF07070A);
-  static const Color groundGradientColorsColor2 = Color(0xFF1B1438);
-  static const double groundGradientRadius = 1.4;
+  static const Color darkGroundEdgeColor = Color(0xFF07070A);
+  static const Color darkGroundCenterColor = Color(0xFF1B1438);
+  static const double darkGroundGradientRadius = 1.4;
   static const double groundStrokeWidth = 0.5;
-  static const int infoCardStrokeAlphaByte = 140;
+  static const int lightInfoCardStrokeAlphaByte = 140;
   static const double infoCardStrokeWidth = 0.5;
   static const int paneStrokeDarkAlphaByte = 110;
   static const int paneStrokeLightAlphaByte = 140;
   static const double paneStrokeWidth = 0.5;
-  static const double radius = 10;
-  static const double radius2 = 6;
+  static const double chromeRadius = 10;
+  static const double infoCardRadius = 6;
   static const double selectedMarkerBorderRadius = 1.5;
   static const double selectedMarkerBoxShadowBlurRadius = 4;
-  static const double selectedMarkerBoxShadowColorAlpha = 0.45;
+  static const double selectedMarkerBoxShadowAlpha = 0.45;
   static const double textBarDarkAlpha = 0.36;
   static const double textBarLightAlpha = 0.24;
   static const double titleBarDarkAlpha = 0.5;
   static const double titleBarLightAlpha = 0.34;
-  static const Color trafficLightsColor = Color(0xFF28C840);
-  static const Color trafficLightsColor2 = Color(0xFFFEBC2E);
-  static const Color trafficLightsColor3 = Color(0xFFFF5F57);
-  static const double trafficLightsColorAlpha = 0.85;
+  static const Color maximizeColor = Color(0xFF28C840);
+  static const Color minimizeColor = Color(0xFFFEBC2E);
+  static const Color closeColor = Color(0xFFFF5F57);
+  static const double trafficLightsAlpha = 0.85;
 }
 
 abstract final class DsLicoProfileAction {
-  static const double alpha = 0.14;
-  static const double alpha2 = 0.14;
-  static const double alpha3 = 0.5;
-  static const double alpha4 = 0.5;
-  static const int alphaByte = 120;
-  static const double borderRadiusDarkRadius = 999;
+  static const double darkBorderAlpha = 0.14;
+  static const double darkFillAlpha = 0.14;
+  static const double disabledBorderAlpha = 0.5;
+  static const double disabledFillAlpha = 0.5;
+  static const int dangerFillAlphaByte = 120;
+  static const double darkButtonRadius = 999;
   static const double compactHorizontal = 12;
   static const double compactVertical = 7;
-  static const double constraintsMinHeight = 36;
-  static const double constraintsMinWidth = 88;
-  static const double darkFontSize = 12;
-  static const double fontSize = 12;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const FontWeight fontWeight2 = FontWeight.w600;
-  static const double lightFontSize = 13;
-  static const double lineHeight = 1;
-  static const double minimumSizeHeight = 36;
-  static const double minimumSizeWidth = 88;
+  static const double regularMinHeight = 36;
+  static const double regularMinWidth = 88;
+  static const double regularDarkFontSize = 12;
+  static const double compactFontSize = 12;
+  static const FontWeight regularFontWeight = FontWeight.w600;
+  static const FontWeight compactFontWeight = FontWeight.w600;
+  static const double regularLightFontSize = 13;
+  static const double regularLineHeight = 1;
+  static const double raisedButtonMinHeight = 36;
+  static const double raisedButtonMinWidth = 88;
   static const double regularHorizontal = 16;
   static const double regularVertical = 8;
-  static const double size = 13;
-  static const double size2 = 13;
-  static const double width = 4;
+  static const double trailingIconSize = 13;
+  static const double leadingIconSize = 13;
+  static const double trailingIconGap = 4;
 }
 
 abstract final class DsLicoProfileCapChip {
@@ -7031,20 +7029,20 @@ abstract final class DsLicoProfileCapChip {
 
 abstract final class DsLicoProfileFactGrid {
   static const double borderRadius = 10;
-  static const double fontSize = 12;
-  static const double fontSize2 = 11;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const double height = 1;
+  static const double valueFontSize = 12;
+  static const double labelFontSize = 11;
+  static const FontWeight valueFontWeight = FontWeight.w600;
+  static const double valueGap = 1;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(10, 6, 10, 6);
 }
 
 abstract final class DsLicoProfileStatusPill {
   static const double borderRadius = 999;
   static const double fontSize = 12;
-  static const double height = 7;
+  static const double dotHeight = 7;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(10, 3, 10, 3);
-  static const double width = 6;
-  static const double width2 = 7;
+  static const double labelGap = 6;
+  static const double dotWidth = 7;
 }
 
 abstract final class DsLicoPromptStack {
@@ -7053,8 +7051,8 @@ abstract final class DsLicoPromptStack {
 }
 
 abstract final class DsLicoQuarterRingSpinner {
-  static const Duration initStateDuration = Duration(microseconds: 750000);
-  static const Color painterColor = Color(0xFF8E8E93);
+  static const Duration spinDuration = Duration(microseconds: 750000);
+  static const Color fallbackRingColor = Color(0xFF8E8E93);
   static const double size = 24;
   static const double strokeWidth = 2;
 }
@@ -7063,18 +7061,18 @@ abstract final class DsLicoSearchCapsule {
   static const double fontSize = 12.5;
   static const FontWeight fontWeight = FontWeight.w400;
   static const double lineHeight = 1.0;
-  static const double size = 15;
+  static const double searchIconSize = 15;
 }
 
 abstract final class DsLicoSearchField {
-  static const double fontSize = 12.5;
-  static const FontWeight fontWeight = FontWeight.w400;
-  static const double hintStyleFontSize = 12.5;
-  static const FontWeight hintStyleFontWeight = FontWeight.w400;
-  static const double hintStyleLineHeight = 1.0;
-  static const double iconSize = 14;
-  static const double lineHeight = 1.0;
-  static const double size = 15;
+  static const double inputFontSize = 12.5;
+  static const FontWeight inputFontWeight = FontWeight.w400;
+  static const double hintFontSize = 12.5;
+  static const FontWeight hintFontWeight = FontWeight.w400;
+  static const double hintLineHeight = 1.0;
+  static const double clearIconSize = 14;
+  static const double inputLineHeight = 1.0;
+  static const double searchIconSize = 15;
 }
 
 abstract final class DsLicoSectionHeader {
@@ -7083,17 +7081,17 @@ abstract final class DsLicoSectionHeader {
 }
 
 abstract final class DsLicoSelectionHighlightPainter {
-  static const double paintPillRadius = 1.5;
-  static const double paintPillRadius2 = 1.5;
-  static const double paintRimColorsAlpha = 0.05;
-  static const double paintRimColorsAlpha2 = 0.4;
-  static const double paintWashColorsAlpha = 0;
-  static const double paintWashColorsAlpha2 = 0.2;
+  static const double verticalPillRadius = 1.5;
+  static const double horizontalPillRadius = 1.5;
+  static const double rimEndAlpha = 0.05;
+  static const double rimStartAlpha = 0.4;
+  static const double washEndAlpha = 0;
+  static const double washStartAlpha = 0.2;
 }
 
 abstract final class DsLicoSelectionLight {
-  static const Color hoverFillColor = Color(0x0FFFFFFF);
-  static const Color hoverFillColor2 = Color(0x0AFFFFFF);
+  static const Color lampHoverColor = Color(0x0FFFFFFF);
+  static const Color starlightHoverColor = Color(0x0AFFFFFF);
 }
 
 abstract final class DsLicoShimmerMask {
@@ -7101,94 +7099,94 @@ abstract final class DsLicoShimmerMask {
 }
 
 abstract final class DsLicoSidebarDragHandleState {
-  static const double borderRadius = 8;
-  static const double colorAlpha = 0.85;
-  static const double colorAlpha2 = 0.14;
-  static const double height = 3.5;
-  static const double height2 = 16;
-  static const double height3 = 22;
+  static const double gripRadius = 8;
+  static const double dotAlpha = 0.85;
+  static const double gripAlpha = 0.14;
+  static const double dotHeight = DsLicoSidebarDragHandleState.dotWidth;
+  static const double gripHeight = 16;
+  static const double hitTargetHeight = 22;
   static const double visibleOpacity = 1;
-  static const double width = 3.5;
-  static const double width2 = 3;
-  static const double width3 = 40;
-  static const double width4 = 56;
-  static const double withoutVisibleOpacity = 0;
+  static const double dotWidth = 3.5;
+  static const double dotGap = 3;
+  static const double gripWidth = 40;
+  static const double hitTargetWidth = 56;
+  static const double hiddenOpacity = 0;
 }
 
 abstract final class DsLicoSkeletonParagraph {
-  static const double height = 8;
+  static const double lineGap = 8;
 }
 
 abstract final class DsLicoSkeletonRow {
-  static const double height = 7;
-  static const double licoSkeletonHeight = 10;
-  static const double licoSkeletonHeight2 = 11;
-  static const double width = 12;
+  static const double lineGap = 7;
+  static const double supportingBarThickness = 10;
+  static const double titleBarThickness = 11;
+  static const double contentGap = 12;
 }
 
 abstract final class DsLicoSpinnerPainter {
-  static const double paintTrackAlpha = 0.22;
+  static const double trackAlpha = 0.22;
 }
 
 abstract final class DsLicoSpinningRefreshIcon {
-  static const double colorAlpha = 0.72;
+  static const double fallbackInkAlpha = 0.72;
   static const double size = 14;
   static const double strokeWidth = 1.6;
 }
 
 abstract final class DsLicoStarlightHighlightPainter {
-  static const double paintBarRadius = 1.5;
-  static const double paintColorsAlpha = 0;
-  static const double paintColorsAlpha2 = 0.08;
-  static const double paintColorsAlpha3 = 0.2;
-  static const Color paintColorsColor = Color(0xFFF1ECFF);
-  static const double paintHaloRadius = 3.5;
-  static const Color paintMoteEvenColor = Color(0xFFFFFFFF);
-  static const double paintRadius = 1;
+  static const double barRadius = 1.5;
+  static const double edgeAlpha = 0;
+  static const double falloffAlpha = 0.08;
+  static const double centerAlpha = 0.2;
+  static const Color barCenterColor = Color(0xFFF1ECFF);
+  static const double haloRadius = 3.5;
+  static const Color evenMoteColor = Color(0xFFFFFFFF);
+  static const double glowRadius = 1;
 }
 
 abstract final class DsLicoStarlightTabHighlightPainter {
-  static const double paintBarRadius = 1.5;
-  static const double paintColorsAlpha = 0;
-  static const double paintColorsAlpha2 = 0.06;
-  static const double paintColorsAlpha3 = 0.18;
-  static const Color paintColorsColor = Color(0xFFF1ECFF);
-  static const double paintHaloRadius = 3.5;
-  static const double paintRadius = 1;
+  static const double barRadius = 1.5;
+  static const double edgeAlpha = 0;
+  static const double falloffAlpha = 0.06;
+  static const double centerAlpha = 0.18;
+  static const Color barCenterColor = Color(0xFFF1ECFF);
+  static const double haloRadius = 3.5;
+  static const double glowRadius = 1;
 }
 
 abstract final class DsLicoToast {
-  static const double constraintsMaxWidth = 320;
+  static const double messageMaxWidth = 320;
   static const double fontSize = 12.5;
   static const FontWeight fontWeight = FontWeight.w600;
   static const double letterSpacing = -0.04;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 10, 14, 10);
-  static const double size = 16;
-  static const double width = 10;
-  static const double width2 = 8;
+  static const double iconSize = 16;
+  static const double actionGap = 10;
+  static const double messageGap = 8;
 }
 
 abstract final class DsLicoToastHostState {
-  static const EdgeInsets buildStackPadding = EdgeInsets.fromLTRB(0, 8, 0, 0);
-  static const double buildStackPadding2 = 16;
-  static const double buildStackPadding3 = 16;
+  static const EdgeInsets itemPadding = EdgeInsets.fromLTRB(0, 8, 0, 0);
+  static const double stackRightInset = 16;
+  static const double stackLeftInset = 16;
 }
 
 abstract final class DsLicoTopEdgePulsePainter {
-  static const double paintAlpha = 0.16;
-  static const double paintAlpha2 = 0.72;
-  static const double paintShaderColorsAlpha = 0;
-  static const double paintShaderColorsAlpha2 = 0.5;
-  static const double paintShaderColorsAlpha3 = 0;
+  static const double trackAlpha = 0.16;
+  static const double reducedMotionAlpha = 0.72;
+  static const double leadingEdgeAlpha = 0;
+  static const double trailAlpha = 0.5;
+  static const double tailAlpha = 0;
 }
 
 abstract final class DsLicoWaffleGround {
-  static const double painterGrooveAlpha = 0.18;
-  static const double painterRidgeAlpha = 0.9;
+  static const double grooveAlpha = 0.18;
+  static const double ridgeAlpha = 0.9;
 }
 
 abstract final class DsLicoWallpaperWash {
-  static const double applyAlpha = 1;
+  static const double compositeAlpha = 1;
 }
 
 abstract final class DsLoadingPalette {
@@ -7200,39 +7198,38 @@ abstract final class DsMarkdownList {
 }
 
 abstract final class DsMarkdownTable {
-  static const double borderRadius = 6;
-  static const double borderRadius2 = 6;
-  static const FontWeight fontWeight = FontWeight.w800;
-  static const double vertical = 8;
+  static const double clipRadius = DsMarkdownTable.surfaceRadius;
+  static const double surfaceRadius = 6;
+  static const FontWeight headerRowFontWeight = FontWeight.w800;
+  static const double cellVerticalInset = 8;
 }
 
 abstract final class DsMascotExpressionMotion {
-  static const Duration idle = Duration(microseconds: 2400000);
+  static const Duration idleCycleDuration = Duration(microseconds: 2400000);
 }
 
 abstract final class DsMascotImage {
   static const double fallbackFontSize = 11;
-  static const double size = 96;
-  static const double size2 = 96;
-  static const double size3 = 96;
+  static const double avatarSize = 96;
+  static const double expressionSize = 96;
+  static const double figureSize = 96;
 }
 
 abstract final class DsMessageMarkdownInline {
-  static const FontWeight messageMarkdownInlineRunStyleFontWeight =
-      FontWeight.w800;
+  static const FontWeight strongRunFontWeight = FontWeight.w800;
 }
 
 abstract final class DsMessagingFeatureSidebarList {
-  static const double height = 1;
+  static const double dividerHeight = 1;
 }
 
 abstract final class DsMessagingFilterChip {
-  static const double borderRadius = 999;
-  static const double colorsAlpha = 0;
-  static const double colorsAlpha2 = 0.22;
-  static const double radius = 1.4;
-  static const double strokeAlpha = 0.3;
-  static const double vertical = 4;
+  static const double chipRadius = 999;
+  static const double selectedStarlightEndAlpha = 0;
+  static const double selectedStarlightStartAlpha = 0.22;
+  static const double selectedStarlightGradientRadius = 1.4;
+  static const double selectedStarlightChipStrokeAlpha = 0.3;
+  static const double labelVerticalInset = 4;
 }
 
 abstract final class DsMessagingFilterChips {
@@ -7241,23 +7238,23 @@ abstract final class DsMessagingFilterChips {
 }
 
 abstract final class DsMessagingGhostIconButton {
-  static const int hoverColorAlphaByte = 10;
+  static const int darkHoverAlphaByte = 10;
   static const double iconExtent = 17;
 }
 
 abstract final class DsMessagingListRefresh {
-  static const double dimension = 18;
+  static const double spinnerExtent = 18;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(7, 7, 7, 7);
-  static const double strokeWidth = 2;
+  static const double spinnerStrokeWidth = 2;
 }
 
 abstract final class DsMessagingListRefreshPlaceholder {
-  static const double strokeWidth = 2;
+  static const double spinnerStrokeWidth = 2;
 }
 
 abstract final class DsMessagingSidebarFoundation {
-  static const double padding = 10;
-  static const double padding2 = 2;
+  static const double filtersBottomInset = 10;
+  static const double filtersWithSearchTopInset = 2;
   static const double titleRowFontSize = 18;
   static const FontWeight titleRowFontWeight = FontWeight.w600;
   static const double titleRowHeight = 32;
@@ -7267,156 +7264,151 @@ abstract final class DsMessagingSidebarFoundation {
 }
 
 abstract final class DsMessagingSidebarNavButton {
-  static const double horizontal = 2;
+  static const double buttonHorizontalInset = 2;
   static const EdgeInsets margin = EdgeInsets.fromLTRB(2, 0, 2, 0);
-  static const double shadowsBlurRadius = 10;
-  static const double size = 20;
+  static const double selectedShadowBlurRadius = 10;
+  static const double iconSize = 20;
 }
 
 abstract final class DsMochiLoadingPainter {
-  static const double paintAlpha = 0.6;
-  static const double paintRadius = 0.95;
+  static const double highlightAlpha = 0.6;
+  static const double gradientRadius = 0.95;
 }
 
 abstract final class DsOrbWaitingPainter {
-  static const double paintAlpha = 0;
-  static const double paintAlpha2 = 0;
-  static const double paintAlpha3 = 0.7;
-  static const double paintAlpha4 = 0.16;
-  static const double paintAlpha5 = 0.34;
-  static const double paintAlpha6 = 0;
-  static const double paintAlpha7 = 0.05;
+  static const double coreEdgeAlpha = 0;
+  static const double blobEdgeAlpha = 0;
+  static const double blobCenterAlpha = 0.7;
+  static const double orbEdgeAlpha = 0.16;
+  static const double orbCenterAlpha = 0.34;
+  static const double haloEdgeAlpha = 0;
+  static const double haloCenterAlpha = 0.05;
 }
 
 abstract final class DsPanelFrame {
-  static const double shadowsBlurRadius = 8;
-  static const int shadowsColorAlphaByte = 6;
-  static const int strokeAlphaByte = 80;
-  static const int strokeAlphaByte2 = 30;
+  static const double elevatedShadowBlurRadius = 8;
+  static const int elevatedShadowAlphaByte = 6;
+  static const int restingStrokeAlphaByte = 80;
+  static const int elevatedStrokeAlphaByte = 30;
 }
 
 abstract final class DsPathInput {
-  static const double backgroundColorAlpha = 0.72;
-  static const double borderColorAlpha = 0.55;
-  static const double height = 36;
-  static const double height2 = 12;
-  static const double height3 = 12;
-  static const double hintStyleFontSize = 12;
-  static const double hintStyleLineHeight = 1.0;
-  static const double lineHeight = 1.0;
-  static const double lineHeight2 = 1.0;
-  static const double openButtonCustomBorderBorderRadius = 6;
+  static const double disabledBackgroundAlpha = 0.72;
+  static const double disabledBorderAlpha = 0.55;
+  static const double fieldHeight = 36;
+  static const double displayHeight = 12;
+  static const double editorHeight = 12;
+  static const double hintFontSize = 12;
+  static const double hintLineHeight = 1.0;
+  static const double displayLineHeight = 1.0;
+  static const double editorLineHeight = 1.0;
+  static const double openButtonRadius = 6;
   static const double openButtonHeight = 28;
   static const double openButtonShapeBorderRadius = 6;
-  static const double openButtonSize = 14;
+  static const double openButtonIconSize = 14;
   static const double openButtonWidth = 28;
-  static const double textStyleFontSize = 12;
+  static const double textFontSize = 12;
 }
 
 abstract final class DsPearlsLoadingPainter {
-  static const double paintBallAlpha = 0.7;
-  static const double paintBallRadius = 0.95;
+  static const double highlightAlpha = 0.7;
+  static const double ballGradientRadius = 0.95;
 }
 
 abstract final class DsPlacementSchematic {
-  static const double animatedContainerHeight = 34;
-  static const double animatedContainerWidth = 46;
-  static const double borderRadius = 8;
-  static const double dimPaneAlpha = 0.1;
-  static const Color inkDarkColor = Color(0xB8EBEBF5);
-  static const Color inkDarkColor2 = Color(0xFFF2F2F7);
-  static const double sizeHeight = 20;
-  static const double sizeWidth = 30;
-  static const double tileFillAlpha = 0.09;
-  static const double tileFillAlpha2 = 0.16;
+  static const double tileHeight = 34;
+  static const double tileWidth = 46;
+  static const double tileRadius = 8;
+  static const double darkDimPaneAlpha = 0.1;
+  static const Color restingDarkInkColor = Color(0xB8EBEBF5);
+  static const Color interactiveDarkInkColor = Color(0xFFF2F2F7);
+  static const double canvasHeight = 20;
+  static const double canvasWidth = 30;
+  static const double darkHoverTileFillAlpha = 0.09;
+  static const double darkActiveTileFillAlpha = 0.16;
 }
 
 abstract final class DsPlacementSchematicPainter {
-  static const double paintOuterRadius = 4.5;
-  static const double paintRadius = 1.8;
-  static const double paintRadius2 = 1.8;
+  static const double outerRadius = 4.5;
+  static const double sidePaneRadius = 1.8;
+  static const double mainPaneRadius = 1.8;
 }
 
 abstract final class DsRibbonLoadingPainter {
-  static const double paintAlpha = 0;
+  static const double tailAlpha = 0;
 }
 
 abstract final class DsScoopLoadingPainter {
-  static const double paintBallBodyRadius = 0.28;
-  static const double paintBallRadius = 1.05;
-  static const double paintBallRadius2 = 0.1;
+  static const double scoopBodyRadius = 0.28;
+  static const double highlightGradientRadius = 1.05;
+  static const double scoopRadius = 0.1;
 }
 
 abstract final class DsSequoiaArrowPopoverPainter {
-  static const double paintAlpha = 0.14;
-  static const double paintAlpha2 = 0.16;
-  static const Color paintColor = Color(0x66000000);
-  static const Color paintDarkColor = Color(0xF0222226);
-  static const Color paintLightColor = Color(0xF6FAF6F0);
+  static const double lightAlpha = 0.14;
+  static const double darkAlpha = 0.16;
+  static const Color shadowColor = Color(0x66000000);
+  static const Color darkStrokeColor = Color(0xF0222226);
+  static const Color lightStrokeColor = Color(0xF6FAF6F0);
 }
 
 abstract final class DsSidebarDragOverlay {
   static const double activeOpacity = 1;
-  static const double borderAllWidth = 0.5;
-  static const double borderAllWidth2 = 1.5;
-  static const Color borderColor = Color(0x668B6CE0);
-  static const double borderColorAlpha = 0.6;
-  static const double borderRadius = 9;
-  static const double borderRadius2 = 20;
-  static const double boxShadowBlurRadius = 10;
-  static const Color boxShadowColor = Color(0x33000000);
-  static const Color color = Color(0xCCB9AEE0);
-  static const Color color2 = Color(0x442A2438);
-  static const double colorAlpha = 0.13;
-  static const Duration duration = Duration(microseconds: 120000);
-  static const double height = 3.5;
-  static const double height2 = 18;
-  static const double width = 3.5;
-  static const double width2 = 3;
-  static const double width3 = 44;
-  static const double withoutActiveOpacity = 0.35;
+  static const double gripBorderWidth = 0.5;
+  static const double overlayBorderWidth = 1.5;
+  static const Color gripBorderColor = Color(0x668B6CE0);
+  static const double overlayBorderAlpha = 0.6;
+  static const double gripRadius = 9;
+  static const double overlayRadius = 20;
+  static const double gripShadowBlurRadius = 10;
+  static const Color gripShadowColor = Color(0x33000000);
+  static const Color dotColor = Color(0xCCB9AEE0);
+  static const Color gripColor = Color(0x442A2438);
+  static const double overlayFillAlpha = 0.13;
+  static const Duration fadeDuration = Duration(microseconds: 120000);
+  static const double dotHeight = DsSidebarDragOverlay.dotWidth;
+  static const double gripHeight = 18;
+  static const double dotWidth = 3.5;
+  static const double dotGap = 3;
+  static const double gripWidth = 44;
+  static const double inactiveOpacity = 0.35;
 }
 
 abstract final class DsSidebarPlacementPopover {
   static const EdgeInsets padding = EdgeInsets.fromLTRB(9, 13, 9, 7);
-  static const double width = 6;
+  static const double choiceGap = 6;
 }
 
 abstract final class DsSiliconePainter {
-  static const double paintAlpha = 0.14;
+  static const double shadowAlpha = 0.14;
 }
 
 abstract final class DsStarsLoadingPainter {
-  static const double paintCometAlpha = 0;
+  static const double cometTailAlpha = 0;
 }
 
 abstract final class DsTheme {
-  static const double buildLicoThemeChipThemeSideWidth = 1;
-  static const double buildLicoThemeDividerThemeThickness = 1;
-  static const FontWeight buildLicoThemeDropdownMenuThemeFontWeight =
-      FontWeight.w500;
-  static const Color buildLicoThemeInputDecorationThemeBorderDarkColor = Color(
-    0x1AFFFFFF,
+  static const double chipBorderWidth = 1;
+  static const double dividerThickness = 1;
+  static const FontWeight dropdownMenuFontWeight = FontWeight.w500;
+  static const Color inputBorderDarkColor = Color(0x1AFFFFFF);
+  static const EdgeInsets inputContentPadding = EdgeInsets.fromLTRB(
+    14,
+    11,
+    14,
+    11,
   );
-  static const EdgeInsets buildLicoThemeInputDecorationThemeContentPadding =
-      EdgeInsets.fromLTRB(14, 11, 14, 11);
-  static const double buildLicoThemeInputDecorationThemeDisabledBorderAlpha =
-      0.5;
-  static const Color buildLicoThemeInputDecorationThemeEnabledBorderDarkColor =
-      Color(0x1AFFFFFF);
-  static const FontWeight
-  buildLicoThemeInputDecorationThemeLabelStyleFontWeight = FontWeight.w500;
-  static const FontWeight buildLicoThemeListTileThemeTitleTextStyleFontWeight =
-      FontWeight.w500;
-  static const double buildLicoThemeScrollbarThemeRadius = 3;
-  static const double buildLicoThemeScrollbarThemeThumbColorAlpha = 0.38;
-  static const double buildLicoThemeScrollbarThemeThumbColorAlpha2 = 0.62;
-  static const double buildLicoThemeShapeSideWidth = 1;
-  static const FontWeight
-  buildLicoThemeSnackBarThemeContentTextStyleFontWeight = FontWeight.w500;
-  static const double buildLicoThemeSwitchThemeTrackOutlineColorAlpha = 0.45;
-  static const double buildLicoThemeTextSelectionThemeSelectionColorAlpha =
-      0.28;
+  static const double inputDisabledBorderAlpha = 0.5;
+  static const Color inputEnabledBorderDarkColor = Color(0x1AFFFFFF);
+  static const FontWeight inputLabelFontWeight = FontWeight.w500;
+  static const FontWeight listTileTitleTextFontWeight = FontWeight.w500;
+  static const double scrollbarRadius = 3;
+  static const double idleThumbAlpha = 0.38;
+  static const double hoverThumbAlpha = 0.62;
+  static const double cardBorderWidth = 1;
+  static const FontWeight snackBarContentFontWeight = FontWeight.w500;
+  static const double selectedSwitchTrackOutlineAlpha = 0.45;
+  static const double selectionAlpha = 0.28;
   static const double dividerSpace = 1;
   static const double iconSize = 20;
   static const double inputFocusWidth = 2;
@@ -7425,10 +7417,10 @@ abstract final class DsTheme {
 }
 
 abstract final class DsThemeColors {
-  static const double colorsFromResolvedPresetHoverOverlayDarkAlpha = 0.06;
-  static const double colorsFromResolvedPresetHoverOverlayLightAlpha = 0.05;
-  static const double colorsFromResolvedPresetPressedOverlayDarkAlpha = 0.1;
-  static const double colorsFromResolvedPresetPressedOverlayLightAlpha = 0.09;
+  static const double hoverOverlayDarkAlpha = 0.06;
+  static const double hoverOverlayLightAlpha = 0.05;
+  static const double pressedOverlayDarkAlpha = 0.1;
+  static const double pressedOverlayLightAlpha = 0.09;
 }
 
 abstract final class DsWaffleGroundPainter {
@@ -7438,18 +7430,18 @@ abstract final class DsWaffleGroundPainter {
   static const Color sheenMiddle = Color(0x99000000);
   static const Color sheenStart = Color(0x73000000);
   static const double sheenStop = 0.45;
-  static const double strokeWidth = 1.6;
+  static const double grooveStrokeWidth = 1.6;
 }
 
 abstract final class DsWaffleLoadingPainter {
-  static const double paintWellAlpha = 0.5;
+  static const double plateWellAlpha = 0.5;
 }
 
 abstract final class DsWarningBlock {
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 10, 12, 10);
-  static const double size = 18;
-  static const FontWeight textStyleFontWeight = FontWeight.w800;
-  static const double width = 8;
+  static const double warningIconSize = 18;
+  static const FontWeight textFontWeight = FontWeight.w800;
+  static const double textGap = 8;
 }
 
 abstract final class DsPaletteFallback {

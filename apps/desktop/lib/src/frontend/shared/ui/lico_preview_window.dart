@@ -20,7 +20,7 @@ final class LicoPreviewWindow extends StatelessWidget {
   final Widget child;
 
   /// The window chrome radius at preview scale.
-  static const double radius = DsLicoPreviewWindow.radius;
+  static const double radius = DsLicoPreviewWindow.chromeRadius;
 
   /// A skeleton-line/bar in the shared preview token.
   static Widget bar(double width, Color color, {double height = 4}) =>
@@ -63,13 +63,15 @@ final class LicoPreviewWindow extends StatelessWidget {
   /// The miniature information card — black glass in dark, cream in light.
   static Decoration infoCard(
     LayoutPalette colors, {
-    double radius = DsLicoPreviewWindow.radius2,
+    double radius = DsLicoPreviewWindow.infoCardRadius,
   }) => continuousHairlineDecoration(
     color: colors.isDark ? LicoPaneGlass.contentInnerCardFill : colors.surface,
     borderRadius: BorderRadius.circular(radius),
     stroke: colors.isDark
         ? LicoPaneGlass.contentInnerCardRim
-        : colors.line.withAlpha(DsLicoPreviewWindow.infoCardStrokeAlphaByte),
+        : colors.line.withAlpha(
+            DsLicoPreviewWindow.lightInfoCardStrokeAlphaByte,
+          ),
     strokeWidth: DsLicoPreviewWindow.infoCardStrokeWidth,
   );
 
@@ -82,7 +84,7 @@ final class LicoPreviewWindow extends StatelessWidget {
     boxShadow: [
       BoxShadow(
         color: accent.withValues(
-          alpha: DsLicoPreviewWindow.selectedMarkerBoxShadowColorAlpha,
+          alpha: DsLicoPreviewWindow.selectedMarkerBoxShadowAlpha,
         ),
         blurRadius: DsLicoPreviewWindow.selectedMarkerBoxShadowBlurRadius,
       ),
@@ -99,10 +101,10 @@ final class LicoPreviewWindow extends StatelessWidget {
         gradient: colors.isDark
             ? const RadialGradient(
                 center: Alignment(0.1, -0.3),
-                radius: DsLicoPreviewWindow.groundGradientRadius,
+                radius: DsLicoPreviewWindow.darkGroundGradientRadius,
                 colors: [
-                  DsLicoPreviewWindow.groundGradientColorsColor2,
-                  DsLicoPreviewWindow.groundGradientColorsColor,
+                  DsLicoPreviewWindow.darkGroundCenterColor,
+                  DsLicoPreviewWindow.darkGroundEdgeColor,
                 ],
               )
             : null,
@@ -116,9 +118,9 @@ final class LicoPreviewWindow extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       for (final color in const [
-        DsLicoPreviewWindow.trafficLightsColor3,
-        DsLicoPreviewWindow.trafficLightsColor2,
-        DsLicoPreviewWindow.trafficLightsColor,
+        DsLicoPreviewWindow.closeColor,
+        DsLicoPreviewWindow.minimizeColor,
+        DsLicoPreviewWindow.maximizeColor,
       ])
         Padding(
           padding: EdgeInsets.only(right: dot * 0.7),
@@ -127,7 +129,7 @@ final class LicoPreviewWindow extends StatelessWidget {
             height: dot,
             decoration: BoxDecoration(
               color: color.withValues(
-                alpha: DsLicoPreviewWindow.trafficLightsColorAlpha,
+                alpha: DsLicoPreviewWindow.trafficLightsAlpha,
               ),
               shape: BoxShape.circle,
             ),

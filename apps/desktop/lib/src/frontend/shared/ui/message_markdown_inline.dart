@@ -68,8 +68,7 @@ TextStyle messageMarkdownInlineRunStyle(
   var mapped = style;
   if (run.isStrong) {
     mapped = mapped.copyWith(
-      fontWeight:
-          DsMessageMarkdownInline.messageMarkdownInlineRunStyleFontWeight,
+      fontWeight: DsMessageMarkdownInline.strongRunFontWeight,
     );
   }
   if (run.isEmphasis) {

@@ -62,7 +62,7 @@ class MochiLoadingPainter extends LoadingLoopPainter {
     if (!palette.mono) {
       paint.shader = RadialGradient(
         center: const Alignment(-0.35, -0.45),
-        radius: DsMochiLoadingPainter.paintRadius,
+        radius: DsMochiLoadingPainter.gradientRadius,
         colors: [
           Color.lerp(palette.tones[0], Colors.white, 0.42)!,
           palette.tones[0],
@@ -81,7 +81,7 @@ class MochiLoadingPainter extends LoadingLoopPainter {
         ),
         Paint()
           ..color = Colors.white.withValues(
-            alpha: DsMochiLoadingPainter.paintAlpha,
+            alpha: DsMochiLoadingPainter.highlightAlpha,
           ),
       );
     }

@@ -139,17 +139,17 @@ class ComposerActivityBorderPainter extends CustomPainter {
           transform: GradientRotation(phase * math.pi * 2),
           colors: [
             color.withValues(
-              alpha: DsComposerActivityBorderPainter.paintColorsAlpha4,
+              alpha: DsComposerActivityBorderPainter.sweepStartAlpha,
             ),
             color.withValues(
-              alpha: DsComposerActivityBorderPainter.paintColorsAlpha3,
+              alpha: DsComposerActivityBorderPainter.sweepLeadingAlpha,
             ),
             color.withValues(
-              alpha: DsComposerActivityBorderPainter.paintColorsAlpha2,
+              alpha: DsComposerActivityBorderPainter.sweepTrailingAlpha,
             ),
             color,
             color.withValues(
-              alpha: DsComposerActivityBorderPainter.paintColorsAlpha,
+              alpha: DsComposerActivityBorderPainter.sweepEndAlpha,
             ),
           ],
           stops: const [0, 0.64, 0.80, 0.91, 1],

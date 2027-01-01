@@ -13,8 +13,7 @@ import 'package:licoup/src/frontend/shared/ui/theme.dart';
 /// Menu item hover / selection highlight: a soft violet tint cohesive with
 /// the purple theme rather than the harsh macOS system blue. Translucent, so
 /// the row text keeps its idle color for contrast over the glass fill.
-const Color kAppleMenuSelectionViolet =
-    DsApplePopupSelect.kAppleMenuSelectionViolet;
+const Color kAppleMenuSelectionViolet = DsApplePopupSelect.menuSelectionViolet;
 
 /// One selectable row in an [ApplePopupSelect] menu.
 @immutable
@@ -219,15 +218,15 @@ class _ApplePopupSelectState<T> extends State<ApplePopupSelect<T>> {
               focusedBorderWidth: AppleControlMetrics.searchFocusRingWidth,
               idleBorderColor: widget.warningBorder
                   ? colors.warning.withAlpha(
-                      DsApplePopupSelect.controlIdleBorderColorAlphaByte,
+                      DsApplePopupSelect.warningBorderAlphaByte,
                     )
                   : null,
               fillAlpha: focused ? 34 : 22,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  DsApplePopupSelect.controlPadding2,
+                  DsApplePopupSelect.leftInset,
                   vertical,
-                  DsApplePopupSelect.controlPadding,
+                  DsApplePopupSelect.rightInset,
                   vertical,
                 ),
                 child: Row(
@@ -244,10 +243,10 @@ class _ApplePopupSelectState<T> extends State<ApplePopupSelect<T>> {
                           TextStyle(
                             color: enabled
                                 ? colors.text.withAlpha(
-                                    DsApplePopupSelect.controlColorAlphaByte4,
+                                    DsApplePopupSelect.enabledLabelAlphaByte,
                                   )
                                 : colors.textMuted.withAlpha(
-                                    DsApplePopupSelect.controlColorAlphaByte3,
+                                    DsApplePopupSelect.disabledLabelAlphaByte,
                                   ),
                             fontSize: fontSize,
                             fontWeight: fontWeight,
@@ -258,14 +257,14 @@ class _ApplePopupSelectState<T> extends State<ApplePopupSelect<T>> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: DsApplePopupSelect.controlWidth),
+                    const SizedBox(width: DsApplePopupSelect.chevronsGap),
                     _ApplePopupChevrons(
                       color: enabled
                           ? colors.textMuted.withAlpha(
-                              DsApplePopupSelect.controlColorAlphaByte2,
+                              DsApplePopupSelect.enabledArrowAlphaByte,
                             )
                           : colors.textMuted.withAlpha(
-                              DsApplePopupSelect.controlColorAlphaByte,
+                              DsApplePopupSelect.disabledArrowAlphaByte,
                             ),
                     ),
                   ],
@@ -315,7 +314,7 @@ class ApplePopupSelectField<T> extends StatelessWidget {
             letterSpacing: DsApplePopupSelectField.letterSpacing,
           ),
         ),
-        const SizedBox(height: DsApplePopupSelectField.height),
+        const SizedBox(height: DsApplePopupSelectField.selectorGap),
         ApplePopupSelect<T>(
           value: value,
           options: options,
@@ -444,7 +443,9 @@ class _ApplePopupMenuOverlayState<T> extends State<_ApplePopupMenuOverlay<T>> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: widget.onDismiss,
-            child: const ColoredBox(color: DsApplePopupMenuOverlay.color),
+            child: const ColoredBox(
+              color: DsApplePopupMenuOverlay.dismissalLayerColor,
+            ),
           ),
         ),
         CompositedTransformFollower(
@@ -469,24 +470,20 @@ class _ApplePopupMenuOverlayState<T> extends State<_ApplePopupMenuOverlay<T>> {
                     BoxShadow(
                       color: Colors.black.withAlpha(
                         widget.colors.isDark
-                            ? DsApplePopupMenuOverlay
-                                  .boxShadowColorDarkAlphaByte2
-                            : DsApplePopupMenuOverlay
-                                  .boxShadowColorLightAlphaByte2,
+                            ? DsApplePopupMenuOverlay.darkAmbientAlphaByte
+                            : DsApplePopupMenuOverlay.lightAmbientAlphaByte,
                       ),
-                      blurRadius: DsApplePopupMenuOverlay.boxShadowBlurRadius2,
+                      blurRadius: DsApplePopupMenuOverlay.ambientBlurRadius,
                       spreadRadius: 0,
                       offset: const Offset(0, 10),
                     ),
                     BoxShadow(
                       color: Colors.black.withAlpha(
                         widget.colors.isDark
-                            ? DsApplePopupMenuOverlay
-                                  .boxShadowColorDarkAlphaByte
-                            : DsApplePopupMenuOverlay
-                                  .boxShadowColorLightAlphaByte,
+                            ? DsApplePopupMenuOverlay.darkContactAlphaByte
+                            : DsApplePopupMenuOverlay.lightContactAlphaByte,
                       ),
-                      blurRadius: DsApplePopupMenuOverlay.boxShadowBlurRadius,
+                      blurRadius: DsApplePopupMenuOverlay.contactBlurRadius,
                       offset: const Offset(0, 2),
                     ),
                   ],
@@ -512,7 +509,7 @@ class _ApplePopupMenuOverlayState<T> extends State<_ApplePopupMenuOverlay<T>> {
                           stroke: widget.colors.isDark
                               ? Colors.white.withAlpha(
                                   DsApplePopupMenuOverlay
-                                      .menuBodyStrokeAlphaByte,
+                                      .darkMenuBodyStrokeAlphaByte,
                                 )
                               : widget.colors.line,
                           strokeWidth: AppleControlMetrics.hairline,
@@ -552,8 +549,8 @@ class _ApplePopupMenuOverlayState<T> extends State<_ApplePopupMenuOverlay<T>> {
                       return BackdropFilter(
                         enabled: widget.colors.isDark,
                         filter: ImageFilter.blur(
-                          sigmaX: DsApplePopupMenuOverlay.filterSigmaX,
-                          sigmaY: DsApplePopupMenuOverlay.filterSigmaY,
+                          sigmaX: DsApplePopupMenuOverlay.backdropBlurSigmaX,
+                          sigmaY: DsApplePopupMenuOverlay.backdropBlurSigmaY,
                         ),
                         child: menuBody,
                       );
@@ -594,14 +591,14 @@ class _ApplePopupMenuItem<T> extends StatelessWidget {
     final textColor = dark
         ? Colors.white.withAlpha(
             enabled
-                ? DsApplePopupMenuItem.textColorEnabledAlphaByte
-                : DsApplePopupMenuItem.textColorDisabledAlphaByte,
+                ? DsApplePopupMenuItem.darkTextColorEnabledAlphaByte
+                : DsApplePopupMenuItem.darkTextColorDisabledAlphaByte,
           )
         : enabled
         ? colors.text
         : colors.textDisabled;
     final checkColor = dark
-        ? Colors.white.withAlpha(DsApplePopupMenuItem.checkColorAlphaByte)
+        ? Colors.white.withAlpha(DsApplePopupMenuItem.darkCheckAlphaByte)
         : colors.selectionInk;
 
     return MouseRegion(
@@ -612,16 +609,17 @@ class _ApplePopupMenuItem<T> extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: DsApplePopupMenuItem.padding2,
+          padding: DsApplePopupMenuItem.outerPadding,
           child: AnimatedContainer(
             duration: LicoMotion.micro,
             curve: Curves.easeOut,
-            padding: DsApplePopupMenuItem.padding,
+            padding: DsApplePopupMenuItem.contentPadding,
             decoration: BoxDecoration(
               color: highlight
                   ? (dark
                         ? kAppleMenuSelectionViolet.withValues(
-                            alpha: DsApplePopupMenuItem.colorAlpha,
+                            alpha:
+                                DsApplePopupMenuItem.darkHighlightedFillAlpha,
                           )
                         : colors.selectedSurface)
                   : Colors.transparent,
@@ -632,16 +630,16 @@ class _ApplePopupMenuItem<T> extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: DsApplePopupMenuItem.width2,
+                  width: DsApplePopupMenuItem.leadingSlotWidth,
                   child: selected
                       ? Icon(
                           Icons.check,
-                          size: DsApplePopupMenuItem.size,
+                          size: DsApplePopupMenuItem.selectedCheckIconSize,
                           color: checkColor,
                         )
                       : null,
                 ),
-                const SizedBox(width: DsApplePopupMenuItem.width),
+                const SizedBox(width: DsApplePopupMenuItem.labelGap),
                 Expanded(
                   child: Text(
                     option.label,

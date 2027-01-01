@@ -116,7 +116,7 @@ Decoration appleGlassControlDecoration({
       : (enabled
             ? colors.surfaceLow
             : colors.surfaceLow.withValues(
-                alpha: DsAppleGlass.appleGlassControlDecorationFillAlpha,
+                alpha: DsAppleGlass.disabledControlFillAlpha,
               ));
   return ShapeDecoration(
     color: fill,

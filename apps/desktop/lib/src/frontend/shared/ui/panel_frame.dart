@@ -18,16 +18,16 @@ class PanelFrame extends StatelessWidget {
       decoration: continuousHairlineDecoration(
         color: colors.surface,
         stroke: elevated
-            ? colors.primary.withAlpha(DsPanelFrame.strokeAlphaByte2)
-            : colors.line.withAlpha(DsPanelFrame.strokeAlphaByte),
+            ? colors.primary.withAlpha(DsPanelFrame.elevatedStrokeAlphaByte)
+            : colors.line.withAlpha(DsPanelFrame.restingStrokeAlphaByte),
         borderRadius: BorderRadius.circular(LicoRadius.floating),
         shadows: elevated
             ? [
                 BoxShadow(
                   color: colors.primary.withAlpha(
-                    DsPanelFrame.shadowsColorAlphaByte,
+                    DsPanelFrame.elevatedShadowAlphaByte,
                   ),
-                  blurRadius: DsPanelFrame.shadowsBlurRadius,
+                  blurRadius: DsPanelFrame.elevatedShadowBlurRadius,
                   offset: const Offset(0, 1),
                 ),
               ]

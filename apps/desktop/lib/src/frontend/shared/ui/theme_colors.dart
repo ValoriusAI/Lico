@@ -457,8 +457,8 @@ LicoThemeColors colorsFromResolvedPreset(ResolvedAppearancePreset resolved) {
           DsPaletteFallback.hoverOverlay,
         ).withValues(
           alpha: resolved.mode == AppearancePresetMode.dark
-              ? DsThemeColors.colorsFromResolvedPresetHoverOverlayDarkAlpha
-              : DsThemeColors.colorsFromResolvedPresetHoverOverlayLightAlpha,
+              ? DsThemeColors.hoverOverlayDarkAlpha
+              : DsThemeColors.hoverOverlayLightAlpha,
         ),
     pressedOverlay:
         colorFromAppearanceToken(
@@ -467,8 +467,8 @@ LicoThemeColors colorsFromResolvedPreset(ResolvedAppearancePreset resolved) {
           DsPaletteFallback.pressedOverlay,
         ).withValues(
           alpha: resolved.mode == AppearancePresetMode.dark
-              ? DsThemeColors.colorsFromResolvedPresetPressedOverlayDarkAlpha
-              : DsThemeColors.colorsFromResolvedPresetPressedOverlayLightAlpha,
+              ? DsThemeColors.pressedOverlayDarkAlpha
+              : DsThemeColors.pressedOverlayLightAlpha,
         ),
     selectedSurface: colorFromAppearanceToken(
       tokens,

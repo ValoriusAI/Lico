@@ -81,7 +81,7 @@ class PearlsLoadingPainter extends LoadingLoopPainter {
     if (!palette.mono) {
       paint.shader = RadialGradient(
         center: const Alignment(-0.4, -0.5),
-        radius: DsPearlsLoadingPainter.paintBallRadius,
+        radius: DsPearlsLoadingPainter.ballGradientRadius,
         colors: [Color.lerp(color, Colors.white, 0.4)!, color],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     }
@@ -92,7 +92,7 @@ class PearlsLoadingPainter extends LoadingLoopPainter {
         radius * 0.2,
         Paint()
           ..color = Colors.white.withValues(
-            alpha: DsPearlsLoadingPainter.paintBallAlpha,
+            alpha: DsPearlsLoadingPainter.highlightAlpha,
           ),
       );
     }

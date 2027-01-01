@@ -543,7 +543,7 @@ final class LicoGalaxyPainter extends CustomPainter {
     this.site,
     this.animate = true,
     this.dpr = 1,
-    this.fallbackColor = DsLicoGalaxyPainter.color,
+    this.fallbackColor = DsLicoGalaxyPainter.fallbackColor,
     this.shader,
     this.extendedShader,
     required this.trail,

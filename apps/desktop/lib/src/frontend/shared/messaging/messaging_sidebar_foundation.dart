@@ -51,7 +51,7 @@ final class MessagingGhostIconButton extends StatelessWidget {
         customBorder: const CircleBorder(),
         hoverColor: colors.isDark
             ? Colors.white.withAlpha(
-                DsMessagingGhostIconButton.hoverColorAlphaByte,
+                DsMessagingGhostIconButton.darkHoverAlphaByte,
               )
             : colors.hoverOverlay,
         child: SizedBox.square(
@@ -148,9 +148,11 @@ final class MessagingSidebarFoundation extends StatelessWidget {
                 key: const Key('messaging-sidebar-filters'),
                 padding: EdgeInsets.fromLTRB(
                   inset,
-                  onSearch == null ? 0 : DsMessagingSidebarFoundation.padding2,
+                  onSearch == null
+                      ? 0
+                      : DsMessagingSidebarFoundation.filtersWithSearchTopInset,
                   inset,
-                  DsMessagingSidebarFoundation.padding,
+                  DsMessagingSidebarFoundation.filtersBottomInset,
                 ),
                 child: filters,
               ),

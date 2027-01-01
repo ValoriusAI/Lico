@@ -67,7 +67,7 @@ class LicoLoadingEffect {
       buildIndicator(
         context,
         size: height,
-        strokeWidth: DsLicoLoadingEffect.buildWaitingStrokeWidth,
+        strokeWidth: DsLicoLoadingEffect.waitingStrokeWidth,
       );
 }
 

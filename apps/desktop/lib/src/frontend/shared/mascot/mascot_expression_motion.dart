@@ -70,7 +70,7 @@ final class _MascotExpressionMotionState extends State<MascotExpressionMotion>
 
   late final AnimationController _idle = AnimationController(
     vsync: this,
-    duration: DsMascotExpressionMotion.idle,
+    duration: DsMascotExpressionMotion.idleCycleDuration,
   );
 
   @override

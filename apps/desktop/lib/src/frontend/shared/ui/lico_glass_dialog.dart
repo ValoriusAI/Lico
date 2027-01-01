@@ -41,17 +41,17 @@ class LicoGlassDialog extends StatelessWidget {
         border: Border.all(
           color: colors.isDark
               ? Colors.white.withValues(
-                  alpha: DsLicoGlassDialog.cardBorderColorAlpha,
+                  alpha: DsLicoGlassDialog.darkCardBorderAlpha,
                 )
               : colors.line,
-          width: DsLicoGlassDialog.cardBorderAllWidth,
+          width: DsLicoGlassDialog.cardBorderWidth,
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(
               alpha: colors.isDark
-                  ? DsLicoGlassDialog.cardBoxShadowColorDarkAlpha
-                  : DsLicoGlassDialog.cardBoxShadowColorLightAlpha,
+                  ? DsLicoGlassDialog.cardBoxShadowDarkAlpha
+                  : DsLicoGlassDialog.cardBoxShadowLightAlpha,
             ),
             blurRadius: DsLicoGlassDialog.cardBoxShadowBlurRadius,
             offset: const Offset(0, 12),

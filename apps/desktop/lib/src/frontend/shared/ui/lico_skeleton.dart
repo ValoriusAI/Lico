@@ -168,7 +168,8 @@ final class LicoSkeletonParagraph extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var index = 0; index < lines; index += 1) ...[
-          if (index > 0) const SizedBox(height: DsLicoSkeletonParagraph.height),
+          if (index > 0)
+            const SizedBox(height: DsLicoSkeletonParagraph.lineGap),
           // The last line is short so the block reads as prose rather than a
           // solid rectangle.
           FractionallySizedBox(
@@ -193,7 +194,7 @@ final class LicoSkeletonRow extends StatelessWidget {
     return Row(
       children: [
         LicoSkeleton.avatar(size: avatarSize),
-        const SizedBox(width: DsLicoSkeletonRow.width),
+        const SizedBox(width: DsLicoSkeletonRow.contentGap),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,16 +205,16 @@ final class LicoSkeletonRow extends StatelessWidget {
                 widthFactor: 0.42,
                 child: LicoSkeleton(
                   width: double.infinity,
-                  height: DsLicoSkeletonRow.licoSkeletonHeight2,
+                  height: DsLicoSkeletonRow.titleBarThickness,
                 ),
               ),
-              const SizedBox(height: DsLicoSkeletonRow.height),
+              const SizedBox(height: DsLicoSkeletonRow.lineGap),
               const FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: 0.72,
                 child: LicoSkeleton(
                   width: double.infinity,
-                  height: DsLicoSkeletonRow.licoSkeletonHeight,
+                  height: DsLicoSkeletonRow.supportingBarThickness,
                 ),
               ),
             ],

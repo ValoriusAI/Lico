@@ -54,7 +54,7 @@ class RibbonLoadingPainter extends LoadingLoopPainter {
           ..shader = ui.Gradient.sweep(
             Offset.zero,
             [
-              tail.withValues(alpha: DsRibbonLoadingPainter.paintAlpha),
+              tail.withValues(alpha: DsRibbonLoadingPainter.tailAlpha),
               tail,
               main,
               tip,

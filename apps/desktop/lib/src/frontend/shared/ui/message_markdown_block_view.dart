@@ -375,7 +375,7 @@ final class _WarningBlock extends StatelessWidget {
     final error = Theme.of(context).colorScheme.error;
     final textStyle = baseStyle.copyWith(
       color: error,
-      fontWeight: DsWarningBlock.textStyleFontWeight,
+      fontWeight: DsWarningBlock.textFontWeight,
     );
     return DecoratedBox(
       decoration: continuousHairlineDecoration(
@@ -391,9 +391,9 @@ final class _WarningBlock extends StatelessWidget {
             Icon(
               Icons.warning_amber_rounded,
               color: error,
-              size: DsWarningBlock.size,
+              size: DsWarningBlock.warningIconSize,
             ),
-            const SizedBox(width: DsWarningBlock.width),
+            const SizedBox(width: DsWarningBlock.textGap),
             Expanded(
               child: inline == null
                   ? Text(text, style: textStyle)
@@ -547,11 +547,11 @@ final class _MarkdownTable extends StatelessWidget {
         }
         return DecoratedBox(
           decoration: continuousHairlineDecoration(
-            borderRadius: BorderRadius.circular(DsMarkdownTable.borderRadius2),
+            borderRadius: BorderRadius.circular(DsMarkdownTable.surfaceRadius),
             stroke: borderColor,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(DsMarkdownTable.borderRadius),
+            borderRadius: BorderRadius.circular(DsMarkdownTable.clipRadius),
             child: Table(
               columnWidths: columnWidths,
               defaultColumnWidth: const FlexColumnWidth(),
@@ -572,7 +572,7 @@ final class _MarkdownTable extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: _cellHorizontalPadding,
-                            vertical: DsMarkdownTable.vertical,
+                            vertical: DsMarkdownTable.cellVerticalInset,
                           ),
                           child: Text.rich(
                             TextSpan(
@@ -580,7 +580,8 @@ final class _MarkdownTable extends StatelessWidget {
                                 cell,
                                 rowIndex == 0
                                     ? baseStyle.copyWith(
-                                        fontWeight: DsMarkdownTable.fontWeight,
+                                        fontWeight:
+                                            DsMarkdownTable.headerRowFontWeight,
                                       )
                                     : baseStyle,
                                 accent: accent,
@@ -639,9 +640,9 @@ final class _CodeBlock extends StatelessWidget {
               child: Text(
                 language.trim(),
                 style: TextStyle(
-                  color: foreground.withAlpha(DsCodeBlock.colorAlphaByte),
-                  fontSize: DsCodeBlock.fontSize,
-                  fontWeight: DsCodeBlock.fontWeight,
+                  color: foreground.withAlpha(DsCodeBlock.languageAlphaByte),
+                  fontSize: DsCodeBlock.languageFontSize,
+                  fontWeight: DsCodeBlock.languageFontWeight,
                   fontFamily: 'SF Mono',
                   fontFamilyFallback: const ['Menlo', 'Consolas', 'monospace'],
                 ),
