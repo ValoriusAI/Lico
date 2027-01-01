@@ -33,7 +33,7 @@ final class OptionalCollaborationWorkflowPlanReview extends StatelessWidget {
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(LicoRadius.floating),
       child: Padding(
-        padding: DsOptionalCollaborationWorkflowPlanReview.padding2,
+        padding: DsOptionalCollaborationWorkflowPlanReview.cardPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -41,11 +41,11 @@ final class OptionalCollaborationWorkflowPlanReview extends StatelessWidget {
               isChinese ? '精确计划核对' : 'Exact plan review',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 fontWeight:
-                    DsOptionalCollaborationWorkflowPlanReview.fontWeight2,
+                    DsOptionalCollaborationWorkflowPlanReview.titleFontWeight,
               ),
             ),
             const SizedBox(
-              height: DsOptionalCollaborationWorkflowPlanReview.height4,
+              height: DsOptionalCollaborationWorkflowPlanReview.factsGap,
             ),
             _ReviewLine(
               label: isChinese ? '选择' : 'Selection',
@@ -126,21 +126,22 @@ final class OptionalCollaborationWorkflowPlanReview extends StatelessWidget {
               valueKey: Key('$keyPrefix-package-digest'),
             ),
             const SizedBox(
-              height: DsOptionalCollaborationWorkflowPlanReview.height3,
+              height: DsOptionalCollaborationWorkflowPlanReview.filesHeadingGap,
             ),
             Text(
               '${isChinese ? '文件变更' : 'File changes'} (${plan.fileChanges.length})',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 fontWeight:
-                    DsOptionalCollaborationWorkflowPlanReview.fontWeight,
+                    DsOptionalCollaborationWorkflowPlanReview.filesFontWeight,
               ),
             ),
             const SizedBox(
-              height: DsOptionalCollaborationWorkflowPlanReview.height2,
+              height: DsOptionalCollaborationWorkflowPlanReview.changeListGap,
             ),
             for (final change in plan.fileChanges)
               Padding(
-                padding: DsOptionalCollaborationWorkflowPlanReview.padding,
+                padding:
+                    DsOptionalCollaborationWorkflowPlanReview.changePadding,
                 child: SelectableText(
                   '${change.agentId.isEmpty ? '' : '${change.agentId} · '}'
                   '${change.selectionId} · ${change.destination} · '
@@ -158,7 +159,8 @@ final class OptionalCollaborationWorkflowPlanReview extends StatelessWidget {
                     '${registration.agentId} · ${registration.destination} · ${registration.digestSha256}',
               ),
             const SizedBox(
-              height: DsOptionalCollaborationWorkflowPlanReview.height,
+              height:
+                  DsOptionalCollaborationWorkflowPlanReview.planExplanationGap,
             ),
             Text(
               plan.kind == OptionalCollaborationWorkflowKind.localDeployment
@@ -225,7 +227,8 @@ final class _ReviewLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: DsOptionalCollaborationWorkflowPlanReviewReviewLine.width,
+            width:
+                DsOptionalCollaborationWorkflowPlanReviewReviewLine.labelWidth,
             child: Text(label),
           ),
           Expanded(child: SelectableText(value, key: valueKey)),

@@ -86,7 +86,9 @@ final class _OptionalCollaborationMcpInstallSectionState
               choice: choice,
             ),
           ),
-        const Divider(height: DsOptionalCollaborationMcpInstallSection.height4),
+        const Divider(
+          height: DsOptionalCollaborationMcpInstallSection.choiceRuleHeight,
+        ),
         for (var index = 0; index < _destinations.length; index += 1) ...[
           OptionalCollaborationAgentDestinationFields(
             key: ValueKey(_destinations[index]),
@@ -99,11 +101,12 @@ final class _OptionalCollaborationMcpInstallSectionState
           ),
           if (index != _destinations.length - 1)
             const Divider(
-              height: DsOptionalCollaborationMcpInstallSection.height3,
+              height: DsOptionalCollaborationMcpInstallSection
+                  .destinationRuleHeight,
             ),
         ],
         const SizedBox(
-          height: DsOptionalCollaborationMcpInstallSection.height2,
+          height: DsOptionalCollaborationMcpInstallSection.actionsGap,
         ),
         Wrap(
           alignment: WrapAlignment.end,
@@ -121,7 +124,7 @@ final class _OptionalCollaborationMcpInstallSectionState
                   : null,
               icon: const Icon(
                 Icons.add,
-                size: DsOptionalCollaborationMcpInstallSection.iconSize2,
+                size: DsOptionalCollaborationMcpInstallSection.addIconSize,
               ),
               label: Text(widget.isChinese ? '添加智能体' : 'Add agent'),
             ),
@@ -134,7 +137,7 @@ final class _OptionalCollaborationMcpInstallSectionState
                   : null,
               icon: const Icon(
                 Icons.fact_check_outlined,
-                size: DsOptionalCollaborationMcpInstallSection.iconSize,
+                size: DsOptionalCollaborationMcpInstallSection.reviewIconSize,
               ),
               label: Text(widget.isChinese ? '生成精确计划' : 'Create exact plan'),
             ),
@@ -142,7 +145,7 @@ final class _OptionalCollaborationMcpInstallSectionState
         ),
         if (plan != null) ...[
           const SizedBox(
-            height: DsOptionalCollaborationMcpInstallSection.height,
+            height: DsOptionalCollaborationMcpInstallSection.workflowGap,
           ),
           OptionalCollaborationWorkflowPlanReview(
             plan: plan,

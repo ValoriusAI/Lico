@@ -34,12 +34,14 @@ final class OptionalCollaborationWorkflowSections extends StatelessWidget {
           controller: controller,
           isChinese: isChinese,
         ),
-        const SizedBox(height: DsOptionalCollaborationWorkflowSections.height2),
+        const SizedBox(
+          height: DsOptionalCollaborationWorkflowSections.localGap,
+        ),
         OptionalCollaborationLocalServerSection(
           controller: controller,
           isChinese: isChinese,
         ),
-        const SizedBox(height: DsOptionalCollaborationWorkflowSections.height),
+        const SizedBox(height: DsOptionalCollaborationWorkflowSections.mcpGap),
         OptionalCollaborationMcpInstallSection(
           choices: catalog.mcpInstallChoices,
           controller: controller,

@@ -1921,7 +1921,7 @@ abstract final class DsClientUpdateSettingsCard {
 }
 
 abstract final class DsCollaborationActionButton {
-  static const double minimumSizeHeight = 28;
+  static const double minHeight = 28;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(11, 5, 11, 5);
   static const FontWeight textFontWeight = FontWeight.w600;
 }
@@ -1929,9 +1929,9 @@ abstract final class DsCollaborationActionButton {
 abstract final class DsCollaborationCardMetrics {
   static const double avatar = 30;
   static const double border = 1.5;
-  static const Color color = Color(0x00000000);
-  static const double connectorSizeHeight = 34;
-  static const double connectorSizeWidth = 76;
+  static const Color measurementRoleColor = Color(0x00000000);
+  static const double connectorHeight = 34;
+  static const double connectorWidth = 76;
   static const double lockGap = 3;
   static const double noteGap = 7;
   static const double noteInset = 6;
@@ -1940,30 +1940,30 @@ abstract final class DsCollaborationCardMetrics {
   static const double pillPadX = 8;
   static const double pillPadY = 2;
   static const double rowGap = 6;
-  static const double stackHeadIcon = 14;
+  static const double stackHeadIconSize = 14;
   static const double stackHeadPadY = 9;
   static const double stackWidth = 228;
-  static const double stepIcon = 18;
+  static const double stepIconSize = 18;
   static const double stepPadY = 8;
   static const double taskMinHeight = 104;
   static const double taskWidth = 216;
-  static const double terminalSizeHeight = 52;
-  static const double terminalSizeWidth = 52;
+  static const double terminalHeight = 52;
+  static const double terminalWidth = 52;
 }
 
 abstract final class DsCollaborationFlowchartBanner {
-  static const EdgeInsets actionsContentPadding = EdgeInsets.fromLTRB(
+  static const EdgeInsets revisionInputPadding = EdgeInsets.fromLTRB(
     10,
     7,
     10,
     7,
   );
-  static const double actionsHeight = 30;
-  static const double actionsWidth = 240;
-  static const double constraintsMinWidth = 220;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 9, 14, 9);
+  static const double revisionInputHeight = 30;
+  static const double revisionInputWidth = 240;
+  static const double messageMinWidth = 220;
+  static const EdgeInsets bannerPadding = EdgeInsets.fromLTRB(14, 9, 14, 9);
   static const double runSpacing = 6;
-  static const double size = 15;
+  static const double iconSize = 15;
   static const double spacing = 12;
 }
 
@@ -1974,122 +1974,127 @@ abstract final class DsCollaborationFlowchartView {
     560,
     560,
   );
-  static const Color canvasColor = Color(0x00000000);
-  static const Color canvasPainterColor = Color(0xFF966E46);
-  static const double canvasPainterColorAlpha = 0.3;
-  static const double canvasPainterColorAlpha2 = 0.06;
-  static const double canvasStrokeWidth = 2.5;
+  static const Color glassCanvasColor = Color(0x00000000);
+  static const Color lightGridColor = Color(0xFF966E46);
+  static const double lightGridAlpha = 0.3;
+  static const double darkGridAlpha = 0.06;
+  static const double loadingSpinnerStrokeWidth = 2.5;
   static const Duration runPlanChangeDuration = Duration(microseconds: 1500000);
 }
 
 abstract final class DsCollaborationHeaderBar {
   static const double borderBottomWidth = 0.5;
-  static const double bottomColorAlpha = 0.06;
+  static const double darkBottomAlpha = 0.06;
   static const double compactWidth = 760;
-  static const double constraintsMinHeight = 50;
+  static const double minHeight = 50;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 8, 14, 8);
-  static const double width = 6;
-  static const double width2 = 12;
-  static const double width3 = 14;
-  static const double width4 = 10;
-  static const double width5 = 10;
-  static const double width6 = 10;
+  static const double settingsGap = 6;
+  static const double followGap = 12;
+  static const double diffGap = 14;
+  static const double revisionGap = 10;
+  static const double participantsGap = 10;
+  static const double captionGap = 10;
 }
 
 abstract final class DsCollaborationHistoryDrawer {
-  static const double height = 1;
-  static const double height2 = 1;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 10, 14, 10);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(8, 8, 8, 8);
-  static const EdgeInsets padding3 = EdgeInsets.fromLTRB(14, 8, 6, 8);
-  static const double size = 15;
-  static const double width = 7;
-  static const double width2 = 264;
+  static const double footerRuleHeight = 1;
+  static const double listRuleHeight = 1;
+  static const EdgeInsets footerPadding = EdgeInsets.fromLTRB(14, 10, 14, 10);
+  static const EdgeInsets listPadding = EdgeInsets.fromLTRB(8, 8, 8, 8);
+  static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(14, 8, 6, 8);
+  static const double iconSize = 15;
+  static const double titleGap = 7;
+  static const double drawerWidth = 264;
 }
 
 abstract final class DsCollaborationMinimap {
-  static const double borderRadius = 10;
-  static const double borderRadius2 = 10;
-  static const Color darkColor = Color(0xCC0E0E13);
-  static const double sizeHeight = 72;
-  static const double sizeWidth = 168;
-  static const double strokeAlpha = 0.1;
+  static const double clipRadius = DsCollaborationMinimap.cardRadius;
+  static const double cardRadius = 10;
+  static const Color darkFillColor = Color(0xCC0E0E13);
+  static const double mapHeight = 72;
+  static const double mapWidth = 168;
+  static const double darkStrokeAlpha = 0.1;
 }
 
 abstract final class DsCollaborationMinimapPainter {
-  static const double paintAlpha = 0.45;
-  static const double paintAlpha2 = 0.55;
-  static const double paintAlpha3 = 0.03;
-  static const double paintAlpha4 = 0.04;
-  static const double paintColorAlpha = 0.7;
-  static const double paintColorAlpha2 = 0.8;
-  static const double paintColorAlpha3 = 0.7;
-  static const double paintColorAlpha4 = 0.75;
-  static const double paintColorAlpha5 = 0.3;
-  static const double paintColorAlpha6 = 0.4;
-  static const double paintColorAlpha7 = 0.18;
-  static const double paintRadius = 2;
-  static const double paintViewRadius = 2;
+  static const double lightViewportRimAlpha = 0.45;
+  static const double darkViewportRimAlpha = 0.55;
+  static const double lightViewportFillAlpha = 0.03;
+  static const double darkViewportFillAlpha = 0.04;
+  static const double failedAlpha = 0.7;
+  static const double waitingAlpha = 0.8;
+  static const double activeAlpha = 0.7;
+  static const double lightDoneAlpha = 0.75;
+  static const double darkDoneAlpha = 0.3;
+  static const double lightIdleAlpha = 0.4;
+  static const double darkIdleAlpha = 0.18;
+  static const double nodeRadius = 2;
+  static const double viewportRadius = 2;
 }
 
 abstract final class DsCollaborationNodePopover {
-  static const double height = 9;
-  static const double height2 = 6;
-  static const double height3 = 6;
-  static const double height4 = 10;
-  static const double height5 = 8;
-  static const double height6 = 8;
-  static const double height7 = 10;
-  static const double iconSize = 22;
-  static const double lineHeight = 1.3;
+  static const double actionsGap = 9;
+  static const double assignmentGap = 6;
+  static const double detailGap = 6;
+  static const double escalationGap = 10;
+  static const double artifactCountGap = 8;
+  static const double noteGap = 8;
+  static const double statusGap = 10;
+  static const double avatarIconSize = 22;
+  static const double awaitingLabelLineHeight = 1.3;
   static const double messagingAgentAvatarSize = 40;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(9, 6, 9, 6);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(14, 14, 14, 14);
+  static const EdgeInsets notePadding = EdgeInsets.fromLTRB(9, 6, 9, 6);
+  static const EdgeInsets panelPadding = EdgeInsets.fromLTRB(14, 14, 14, 14);
   static const double runSpacing = 6;
-  static const double size = 15;
-  static const double size2 = 13;
-  static const double size3 = 13;
+  static const double priorityIconSize = 15;
+  static const double artifactIconSize = 13;
+  static const double clockIconSize = 13;
   static const double spacing = 7;
-  static const double width = 7;
-  static const double width2 = 7;
-  static const double width3 = 7;
-  static const double width4 = 6;
-  static const double width5 = 8;
-  static const double width6 = 10;
-  static const double width7 = 270;
+  static const double escalationTextGap = 7;
+  static const double artifactLabelGap = 7;
+  static const double noteTextGap = 7;
+  static const double statusLabelGap = 6;
+  static const double pillGap = 8;
+  static const double identityGap = 10;
+  static const double panelWidth = 270;
 }
 
 abstract final class DsCollaborationPill {
-  static const double size = 10;
-  static const double width = 4;
+  static const double iconSize = 10;
+  static const double iconGap = 4;
 }
 
 abstract final class DsCollaborationRevisionRow {
-  static const double height = 8;
-  static const double height2 = 4;
-  static const double height3 = 4;
-  static const double height4 = 3;
-  static const double height5 = 5;
+  static const double actionsGap = 8;
+  static const double revertGap = 4;
+  static const double reasonGap = 4;
+  static const double statsGap = 3;
+  static const double authorGap = 5;
   static const EdgeInsets margin = EdgeInsets.fromLTRB(0, 0, 0, 7);
   static const EdgeInsets padding = EdgeInsets.fromLTRB(10, 10, 10, 10);
-  static const double shadowsBlurRadius = 3;
-  static const double width = 7;
+  static const double selectedShadowBlurRadius = 3;
+  static const double digestGap = 7;
 }
 
 abstract final class DsCollaborationSettingsMenu {
-  static const double height = 1;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 4, 0, 4);
+  static const double dividerHeight = 1;
+  static const EdgeInsets compactDividerPadding = EdgeInsets.fromLTRB(
+    0,
+    4,
+    0,
+    4,
+  );
   static const double width = 280;
 }
 
 abstract final class DsCollaborationStatusDot {
-  static const double dimension = 7;
+  static const double dotExtent = 7;
 }
 
 abstract final class DsCollaborationSweepPainter {
   static const double band = 130;
-  static const double paintColorsAlpha = 0;
-  static const double paintColorsAlpha2 = 0;
+  static const double accentAlpha = 0;
+  static const double brandAlpha = 0;
 }
 
 abstract final class DsCollaborationSwitch {
@@ -2098,25 +2103,25 @@ abstract final class DsCollaborationSwitch {
 }
 
 abstract final class DsCollaborationToggle {
-  static const double width = 6;
+  static const double switchGap = 6;
 }
 
 abstract final class DsCollaborationZoomHud {
   static const double borderRadius = 16;
-  static const double colorAlpha = 0.08;
-  static const double colorAlpha2 = 0.08;
+  static const double darkFitDividerAlpha = 0.08;
+  static const double darkZoomDividerAlpha = 0.08;
   static const Color fillDarkColor = Color(0xCC0E0E13);
-  static const double height = 16;
-  static const double height2 = 16;
-  static const double height3 = 32;
-  static const double strokeAlpha = 0.1;
-  static const double width = 0.5;
-  static const double width2 = 0.5;
+  static const double fitDividerHeight = 16;
+  static const double zoomDividerHeight = 16;
+  static const double capsuleHeight = 32;
+  static const double darkStrokeAlpha = 0.1;
+  static const double fitDividerWidth = 0.5;
+  static const double zoomDividerWidth = 0.5;
 }
 
 abstract final class DsConnectorCard {
-  static const double size = 14;
-  static const double width = 5;
+  static const double iconSize = 14;
+  static const double labelGap = 5;
 }
 
 abstract final class DsCredentialRow {
@@ -2374,8 +2379,8 @@ abstract final class DsForceStopDialog {
 }
 
 abstract final class DsFramePainter {
-  static const double paintColorsAlpha = 0;
-  static const double paintColorsAlpha2 = 0;
+  static const double accentAlpha = 0;
+  static const double brandAlpha = 0;
 }
 
 abstract final class DsGatewayRecoveryNotification {
@@ -2575,28 +2580,28 @@ abstract final class DsOfferedCode {
 }
 
 abstract final class DsOptionalCollaborationAgentDestinationFields {
-  static const double height = 8;
+  static const double destinationGap = 8;
 }
 
 abstract final class DsOptionalCollaborationCatalogAction {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 4;
+  static const double statusGap = 4;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 14, 14, 14);
-  static const double width = 12;
+  static const double loadActionGap = 12;
 }
 
 abstract final class DsOptionalCollaborationDeploymentSection {
-  static const double height = 12;
-  static const double height2 = 10;
-  static const double height3 = 6;
-  static const double iconSize = 16;
+  static const double workflowGap = 12;
+  static const double actionGap = 10;
+  static const double inputGap = 6;
+  static const double reviewIconSize = 16;
 }
 
 abstract final class DsOptionalCollaborationInstallPlanReview {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 8;
-  static const double height2 = 8;
-  static const double iconSize = 16;
+  static const double confirmationGap = 8;
+  static const double reviewGap = 8;
+  static const double installIconSize = 16;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 14, 14, 14);
   static const double runSpacing = 8;
   static const double spacing = 8;
@@ -2604,12 +2609,12 @@ abstract final class DsOptionalCollaborationInstallPlanReview {
 
 abstract final class DsOptionalCollaborationInstallSection {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 12;
-  static const double height2 = 10;
-  static const double height3 = 8;
-  static const double height4 = 8;
-  static const double height5 = 10;
-  static const double iconSize = 16;
+  static const double planGap = 12;
+  static const double confirmationGap = 10;
+  static const double pluginPathGap = 8;
+  static const double revisionGap = 8;
+  static const double repositoryGap = 10;
+  static const double reviewIconSize = 16;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 14, 14, 14);
 }
 
@@ -2620,22 +2625,22 @@ abstract final class DsOptionalCollaborationLocalServerCard {
 
 abstract final class DsOptionalCollaborationLocalServerSection {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 24;
-  static const double height2 = 10;
-  static const double height3 = 8;
-  static const double iconSize = 16;
+  static const double serverRuleHeight = 24;
+  static const double emptyGap = 10;
+  static const double instructionsGap = 8;
+  static const double refreshIconSize = 16;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(16, 16, 16, 16);
-  static const double size = 18;
-  static const double width = 8;
+  static const double powerIconSize = 18;
+  static const double titleGap = 8;
 }
 
 abstract final class DsOptionalCollaborationMcpInstallSection {
-  static const double height = 12;
-  static const double height2 = 10;
-  static const double height3 = 24;
-  static const double height4 = 24;
-  static const double iconSize = 16;
-  static const double iconSize2 = 16;
+  static const double workflowGap = 12;
+  static const double actionsGap = 10;
+  static const double destinationRuleHeight = 24;
+  static const double choiceRuleHeight = 24;
+  static const double reviewIconSize = 16;
+  static const double addIconSize = 16;
   static const double runSpacing = 8;
   static const double spacing = 8;
 }
@@ -2646,86 +2651,86 @@ abstract final class DsOptionalCollaborationPolicyNotice {
 
 abstract final class DsOptionalCollaborationRunnerTrustSection {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 24;
-  static const double height2 = 8;
-  static const double height3 = 8;
-  static const double height4 = 8;
-  static const double height5 = 8;
-  static const double height6 = 24;
-  static const double height7 = 10;
-  static const double height8 = 6;
-  static const double iconSize = 16;
+  static const double trustRuleHeight = 24;
+  static const double identityGap = 8;
+  static const double fingerprintGap = 8;
+  static const double repositoryGap = 8;
+  static const double publicKeyGap = 8;
+  static const double keyIdRuleHeight = 24;
+  static const double existingTrustGap = 10;
+  static const double instructionsGap = 6;
+  static const double verifyIconSize = 16;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 14, 14, 14);
 }
 
 abstract final class DsOptionalCollaborationSettings {
-  static const double height = 10;
-  static const double height2 = 12;
-  static const double height3 = 12;
-  static const double height4 = 12;
-  static const double height5 = 12;
-  static const double height6 = 12;
-  static const double height7 = 16;
-  static const double height8 = 12;
+  static const double noticeGap = 10;
+  static const double teardownGap = 12;
+  static const double workflowGap = 12;
+  static const double catalogGap = 12;
+  static const double installGap = 12;
+  static const double capabilityGap = 12;
+  static const double statusGap = 16;
+  static const double policyGap = 12;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(16, 16, 16, 16);
 }
 
 abstract final class DsOptionalCollaborationSettingsActionCard {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 6;
+  static const double detailGap = 6;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 14, 14, 14);
 }
 
 abstract final class DsOptionalCollaborationSettingsHeader {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double size = 19;
-  static const double width = 9;
+  static const double workflowIconSize = 19;
+  static const double titleGap = 9;
 }
 
 abstract final class DsOptionalCollaborationStatusCard {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 3;
-  static const double height2 = 3;
-  static const double height3 = 8;
-  static const double height4 = 8;
-  static const double iconSize = 16;
+  static const double digestGap = 3;
+  static const double commitGap = 3;
+  static const double sourceGap = 8;
+  static const double statusGap = 8;
+  static const double refreshIconSize = 16;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 14, 14, 14);
 }
 
 abstract final class DsOptionalCollaborationTeardownSection {
-  static const double height = 12;
+  static const double actionsGap = 12;
 }
 
 abstract final class DsOptionalCollaborationWorkflowCard {
   static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 10;
-  static const double height2 = 8;
+  static const double contentGap = 10;
+  static const double policyGap = 8;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(16, 16, 16, 16);
-  static const double size = 18;
-  static const double width = 8;
+  static const double iconSize = 18;
+  static const double titleGap = 8;
 }
 
 abstract final class DsOptionalCollaborationWorkflowPlanReview {
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const FontWeight fontWeight2 = FontWeight.w700;
-  static const double height = 6;
-  static const double height2 = 4;
-  static const double height3 = 8;
-  static const double height4 = 8;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 0, 0, 5);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(12, 12, 12, 12);
+  static const FontWeight filesFontWeight = FontWeight.w700;
+  static const FontWeight titleFontWeight = FontWeight.w700;
+  static const double planExplanationGap = 6;
+  static const double changeListGap = 4;
+  static const double filesHeadingGap = 8;
+  static const double factsGap = 8;
+  static const EdgeInsets changePadding = EdgeInsets.fromLTRB(0, 0, 0, 5);
+  static const EdgeInsets cardPadding = EdgeInsets.fromLTRB(12, 12, 12, 12);
   static const double runSpacing = 8;
   static const double spacing = 8;
 }
 
 abstract final class DsOptionalCollaborationWorkflowPlanReviewReviewLine {
   static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 2, 0, 2);
-  static const double width = 128;
+  static const double labelWidth = 128;
 }
 
 abstract final class DsOptionalCollaborationWorkflowSections {
-  static const double height = 12;
-  static const double height2 = 12;
+  static const double mcpGap = 12;
+  static const double localGap = 12;
 }
 
 abstract final class DsPackageFact {
@@ -2964,20 +2969,20 @@ abstract final class DsResultTile {
 
 abstract final class DsReviewLine {
   static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 2, 0, 2);
-  static const double width = 132;
+  static const double labelWidth = 132;
 }
 
 abstract final class DsRevisionChip {
-  static const double animatedContainerHeight = 26;
-  static const double colorAlpha = 0.05;
-  static const double colorAlpha2 = 0.08;
+  static const double chipHeight = 26;
+  static const double darkRestAlpha = 0.05;
+  static const double darkHoverAlpha = 0.08;
   static const double fontSize = 12;
   static const FontWeight fontWeight = FontWeight.w600;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(9, 0, 6, 0);
+  static const EdgeInsets chipPadding = EdgeInsets.fromLTRB(9, 0, 6, 0);
   static const double radius = 13;
-  static const double size = 12;
-  static const double strokeAlpha = 0.1;
-  static const double width = 2;
+  static const double disclosureIconSize = 12;
+  static const double darkStrokeAlpha = 0.1;
+  static const double disclosureGap = 2;
 }
 
 abstract final class DsRoundedSettingToggleRow {
@@ -2991,12 +2996,12 @@ abstract final class DsRoundedSettingToggleRow {
 
 abstract final class DsRunChip {
   static const double borderRadius = 12;
-  static const double colorAlpha = 0.12;
+  static const double normalFillAlpha = 0.12;
   static const double fontSize = 12;
   static const FontWeight fontWeight = FontWeight.w600;
   static const double height = 24;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(10, 0, 10, 0);
-  static const double width = 5;
+  static const double labelGap = 5;
 }
 
 abstract final class DsSandboxChipFace {
@@ -3231,7 +3236,7 @@ abstract final class DsSplitTask {
 }
 
 abstract final class DsStackCard {
-  static const double width = 7;
+  static const double labelGap = 7;
 }
 
 abstract final class DsStartupAutostartCard {
@@ -3269,17 +3274,17 @@ abstract final class DsStatePill {
 }
 
 abstract final class DsStepRow {
-  static const double height = 4;
-  static const double size = 10;
-  static const double width = 8;
-  static const double width2 = 4;
+  static const double tagGap = 4;
+  static const double lockIconSize = 10;
+  static const double indicatorGap = 8;
+  static const double labelGap = 4;
 }
 
 abstract final class DsStepStatusIcon {
-  static const double checkSize = 15;
-  static const double dimension = 13;
-  static const double size = 15;
-  static const double size2 = 15;
+  static const double checkIconSize = 15;
+  static const double runningOrRetryingSpinnerExtent = 13;
+  static const double priorityIconSize = 15;
+  static const double closeIconSize = 15;
 }
 
 abstract final class DsStorageSettings {
@@ -3358,21 +3363,21 @@ abstract final class DsTargetsPanel {
 }
 
 abstract final class DsTaskCardApprovalRow {
-  static const double width = 7;
+  static const double reasonGap = 7;
 }
 
 abstract final class DsTaskCardHeaderRow {
-  static const double width = 8;
-  static const double width2 = 8;
+  static const double trailingGap = 8;
+  static const double roleGap = 8;
 }
 
 abstract final class DsTaskCardReceiptNotes {
-  static const double height = 1;
+  static const double dashedRuleHeight = 1;
 }
 
 abstract final class DsTaskCardStatusRow {
-  static const double size = 11;
-  static const double width = 6;
+  static const double lockIconSize = 11;
+  static const double statusGap = 6;
 }
 
 abstract final class DsTelegramChannelCard {
@@ -3434,7 +3439,7 @@ abstract final class DsToneBadge {
 
 abstract final class DsTrustFact {
   static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 2, 0, 2);
-  static const double width = 132;
+  static const double labelWidth = 132;
 }
 
 abstract final class DsUninstallButton {

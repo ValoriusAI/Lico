@@ -45,7 +45,7 @@ final class OptionalCollaborationSettingsActionCard extends StatelessWidget {
             ),
             if (detail.isNotEmpty) ...[
               const SizedBox(
-                height: DsOptionalCollaborationSettingsActionCard.height,
+                height: DsOptionalCollaborationSettingsActionCard.detailGap,
               ),
               SelectableText(detail),
             ],

@@ -65,7 +65,7 @@ final class _OptionalCollaborationInstallSectionState
                   ),
                 ),
                 const SizedBox(
-                  height: DsOptionalCollaborationInstallSection.height5,
+                  height: DsOptionalCollaborationInstallSection.repositoryGap,
                 ),
                 TextField(
                   key: const Key('collaboration-github-url'),
@@ -79,7 +79,7 @@ final class _OptionalCollaborationInstallSectionState
                   ),
                 ),
                 const SizedBox(
-                  height: DsOptionalCollaborationInstallSection.height4,
+                  height: DsOptionalCollaborationInstallSection.revisionGap,
                 ),
                 TextField(
                   key: const Key('collaboration-git-ref'),
@@ -94,7 +94,7 @@ final class _OptionalCollaborationInstallSectionState
                   ),
                 ),
                 const SizedBox(
-                  height: DsOptionalCollaborationInstallSection.height3,
+                  height: DsOptionalCollaborationInstallSection.pluginPathGap,
                 ),
                 TextField(
                   key: const Key('collaboration-plugin-path'),
@@ -107,7 +107,7 @@ final class _OptionalCollaborationInstallSectionState
                   ),
                 ),
                 const SizedBox(
-                  height: DsOptionalCollaborationInstallSection.height2,
+                  height: DsOptionalCollaborationInstallSection.confirmationGap,
                 ),
                 CheckboxListTile(
                   key: const Key('collaboration-confirm-install-plan-download'),
@@ -132,7 +132,8 @@ final class _OptionalCollaborationInstallSectionState
                         : () => unawaited(_plan()),
                     icon: const Icon(
                       Icons.fact_check_outlined,
-                      size: DsOptionalCollaborationInstallSection.iconSize,
+                      size:
+                          DsOptionalCollaborationInstallSection.reviewIconSize,
                     ),
                     label: Text(
                       widget.isChinese
@@ -146,7 +147,7 @@ final class _OptionalCollaborationInstallSectionState
           ),
         ),
         if (widget.plan case final plan?) ...[
-          const SizedBox(height: DsOptionalCollaborationInstallSection.height),
+          const SizedBox(height: DsOptionalCollaborationInstallSection.planGap),
           OptionalCollaborationInstallPlanReview(
             plan: plan,
             confirmed: _confirmed,

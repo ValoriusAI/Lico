@@ -37,7 +37,7 @@ final class OptionalCollaborationCatalogAction extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(
-                    height: DsOptionalCollaborationCatalogAction.height,
+                    height: DsOptionalCollaborationCatalogAction.statusGap,
                   ),
                   Text(
                     loaded
@@ -52,7 +52,9 @@ final class OptionalCollaborationCatalogAction extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: DsOptionalCollaborationCatalogAction.width),
+            const SizedBox(
+              width: DsOptionalCollaborationCatalogAction.loadActionGap,
+            ),
             OutlinedButton(
               key: const Key('collaboration-load-catalog'),
               onPressed: busy ? null : onLoad,

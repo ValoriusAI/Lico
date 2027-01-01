@@ -40,13 +40,13 @@ final class CollaborationZoomHud extends StatelessWidget {
     final isDark = colors.isDark;
     final fill = isDark ? DsCollaborationZoomHud.fillDarkColor : colors.surface;
     final stroke = isDark
-        ? Colors.white.withValues(alpha: DsCollaborationZoomHud.strokeAlpha)
+        ? Colors.white.withValues(alpha: DsCollaborationZoomHud.darkStrokeAlpha)
         : colors.line;
     Widget button(Key key, IconData icon, String tooltip, VoidCallback fn) =>
         _ZoomHudButton(key: key, icon: icon, tooltip: tooltip, onPressed: fn);
     return Container(
       key: const Key('collab-hud'),
-      height: DsCollaborationZoomHud.height3,
+      height: DsCollaborationZoomHud.capsuleHeight,
       decoration: continuousHairlineDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(
@@ -66,11 +66,11 @@ final class CollaborationZoomHud extends StatelessWidget {
             onZoomIn,
           ),
           Container(
-            width: DsCollaborationZoomHud.width2,
-            height: DsCollaborationZoomHud.height2,
+            width: DsCollaborationZoomHud.zoomDividerWidth,
+            height: DsCollaborationZoomHud.zoomDividerHeight,
             color: isDark
                 ? Colors.white.withValues(
-                    alpha: DsCollaborationZoomHud.colorAlpha2,
+                    alpha: DsCollaborationZoomHud.darkZoomDividerAlpha,
                   )
                 : colors.line,
           ),
@@ -81,11 +81,11 @@ final class CollaborationZoomHud extends StatelessWidget {
             onZoomOut,
           ),
           Container(
-            width: DsCollaborationZoomHud.width,
-            height: DsCollaborationZoomHud.height,
+            width: DsCollaborationZoomHud.fitDividerWidth,
+            height: DsCollaborationZoomHud.fitDividerHeight,
             color: isDark
                 ? Colors.white.withValues(
-                    alpha: DsCollaborationZoomHud.colorAlpha,
+                    alpha: DsCollaborationZoomHud.darkFitDividerAlpha,
                   )
                 : colors.line,
           ),
@@ -170,8 +170,8 @@ final class CollaborationMinimap extends StatelessWidget {
   });
 
   static const Size size = Size(
-    DsCollaborationMinimap.sizeWidth,
-    DsCollaborationMinimap.sizeHeight,
+    DsCollaborationMinimap.mapWidth,
+    DsCollaborationMinimap.mapHeight,
   );
 
   final List<(Rect, CollaborationMinimapTone)> cards;
@@ -196,21 +196,21 @@ final class CollaborationMinimap extends StatelessWidget {
         height: size.height,
         decoration: continuousHairlineDecoration(
           color: colors.isDark
-              ? DsCollaborationMinimap.darkColor
+              ? DsCollaborationMinimap.darkFillColor
               : colors.surface,
           borderRadius: BorderRadius.circular(
-            DsCollaborationMinimap.borderRadius2,
+            DsCollaborationMinimap.cardRadius,
           ),
           stroke: colors.isDark
               ? Colors.white.withValues(
-                  alpha: DsCollaborationMinimap.strokeAlpha,
+                  alpha: DsCollaborationMinimap.darkStrokeAlpha,
                 )
               : colors.line,
           shadows: LicoElevation.card.shadows(colors),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(
-            DsCollaborationMinimap.borderRadius,
+            DsCollaborationMinimap.clipRadius,
           ),
           child: MouseRegion(
             cursor: SystemMouseCursors.precise,
@@ -320,7 +320,7 @@ final class CollaborationFlowchartBanner extends StatelessWidget {
     };
     return Container(
       key: Key('collab-banner-${kind.name}'),
-      padding: DsCollaborationFlowchartBanner.padding,
+      padding: DsCollaborationFlowchartBanner.bannerPadding,
       decoration: continuousHairlineDecoration(
         color: proposal
             ? colors.accentSurface
@@ -336,10 +336,14 @@ final class CollaborationFlowchartBanner extends StatelessWidget {
         spacing: DsCollaborationFlowchartBanner.spacing,
         runSpacing: DsCollaborationFlowchartBanner.runSpacing,
         children: [
-          Icon(icon, size: DsCollaborationFlowchartBanner.size, color: tint),
+          Icon(
+            icon,
+            size: DsCollaborationFlowchartBanner.iconSize,
+            color: tint,
+          ),
           ConstrainedBox(
             constraints: const BoxConstraints(
-              minWidth: DsCollaborationFlowchartBanner.constraintsMinWidth,
+              minWidth: DsCollaborationFlowchartBanner.messageMinWidth,
             ),
             child: Text(
               _text(strings, projection),
@@ -388,8 +392,8 @@ final class CollaborationFlowchartBanner extends StatelessWidget {
         reviseOpen
             ? [
                 SizedBox(
-                  width: DsCollaborationFlowchartBanner.actionsWidth,
-                  height: DsCollaborationFlowchartBanner.actionsHeight,
+                  width: DsCollaborationFlowchartBanner.revisionInputWidth,
+                  height: DsCollaborationFlowchartBanner.revisionInputHeight,
                   child: TextField(
                     key: const Key('collab-revise-field'),
                     controller: noteController,
@@ -399,7 +403,7 @@ final class CollaborationFlowchartBanner extends StatelessWidget {
                       hintText: strings.collaborationReviseHint,
                       isDense: true,
                       contentPadding:
-                          DsCollaborationFlowchartBanner.actionsContentPadding,
+                          DsCollaborationFlowchartBanner.revisionInputPadding,
                     ),
                     onSubmitted: onReviseSubmit,
                   ),
@@ -490,7 +494,7 @@ final class CollaborationHistoryDrawer extends StatelessWidget {
     required this.onClose,
   });
 
-  static const double width = DsCollaborationHistoryDrawer.width2;
+  static const double width = DsCollaborationHistoryDrawer.drawerWidth;
 
   final CollaborationProjection projection;
   final bool compare;
@@ -522,15 +526,15 @@ final class CollaborationHistoryDrawer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: DsCollaborationHistoryDrawer.padding3,
+            padding: DsCollaborationHistoryDrawer.headerPadding,
             child: Row(
               children: [
                 Icon(
                   Icons.history_rounded,
-                  size: DsCollaborationHistoryDrawer.size,
+                  size: DsCollaborationHistoryDrawer.iconSize,
                   color: colors.textMuted,
                 ),
-                const SizedBox(width: DsCollaborationHistoryDrawer.width),
+                const SizedBox(width: DsCollaborationHistoryDrawer.titleGap),
                 Expanded(
                   child: Text(
                     strings.collaborationPlanHistory,
@@ -547,12 +551,12 @@ final class CollaborationHistoryDrawer extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: DsCollaborationHistoryDrawer.height2,
+            height: DsCollaborationHistoryDrawer.listRuleHeight,
             child: ColoredBox(color: colors.line),
           ),
           Expanded(
             child: ListView(
-              padding: DsCollaborationHistoryDrawer.padding2,
+              padding: DsCollaborationHistoryDrawer.listPadding,
               children: [
                 for (final revision in projection.revisions)
                   CollaborationRevisionRow(
@@ -576,11 +580,11 @@ final class CollaborationHistoryDrawer extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: DsCollaborationHistoryDrawer.height,
+            height: DsCollaborationHistoryDrawer.footerRuleHeight,
             child: ColoredBox(color: colors.line),
           ),
           Padding(
-            padding: DsCollaborationHistoryDrawer.padding,
+            padding: DsCollaborationHistoryDrawer.footerPadding,
             child: CollaborationToggle(
               key: const Key('collab-drawer-compare'),
               label: strings.collaborationCompare,
@@ -644,7 +648,8 @@ final class CollaborationRevisionRow extends StatelessWidget {
             ? [
                 BoxShadow(
                   color: colors.brandGlow,
-                  blurRadius: DsCollaborationRevisionRow.shadowsBlurRadius,
+                  blurRadius:
+                      DsCollaborationRevisionRow.selectedShadowBlurRadius,
                 ),
               ]
             : null,
@@ -662,7 +667,7 @@ final class CollaborationRevisionRow extends StatelessWidget {
                 Row(
                   children: [
                     Text('v${revision.number}', style: textTheme.labelLarge),
-                    const SizedBox(width: DsCollaborationRevisionRow.width),
+                    const SizedBox(width: DsCollaborationRevisionRow.digestGap),
                     Text(revision.shortDigest, style: textTheme.labelSmall),
                     const Spacer(),
                     _ApprovalBadge(
@@ -674,13 +679,13 @@ final class CollaborationRevisionRow extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: DsCollaborationRevisionRow.height5),
+                const SizedBox(height: DsCollaborationRevisionRow.authorGap),
                 Text(
                   '${strings.collaborationRevisionAuthor(revision.author)}'
                   ' · $stamp',
                   style: textTheme.labelSmall,
                 ),
-                const SizedBox(height: DsCollaborationRevisionRow.height4),
+                const SizedBox(height: DsCollaborationRevisionRow.statsGap),
                 Text(
                   strings.collaborationRevisionStats(
                     revision.added,
@@ -692,7 +697,7 @@ final class CollaborationRevisionRow extends StatelessWidget {
                   ),
                 ),
                 if (revision.reason.isNotEmpty) ...[
-                  const SizedBox(height: DsCollaborationRevisionRow.height3),
+                  const SizedBox(height: DsCollaborationRevisionRow.reasonGap),
                   Text(
                     revision.reason,
                     maxLines: 2,
@@ -703,14 +708,14 @@ final class CollaborationRevisionRow extends StatelessWidget {
                   ),
                 ],
                 if (revision.revertOf != null) ...[
-                  const SizedBox(height: DsCollaborationRevisionRow.height2),
+                  const SizedBox(height: DsCollaborationRevisionRow.revertGap),
                   Text(
                     strings.collaborationRevertOf(revision.revertOf!),
                     style: textTheme.labelSmall,
                   ),
                 ],
                 if (onRevert != null) ...[
-                  const SizedBox(height: DsCollaborationRevisionRow.height),
+                  const SizedBox(height: DsCollaborationRevisionRow.actionsGap),
                   CollaborationActionButton(
                     label: strings.collaborationRevert,
                     onPressed: revertable ? onRevert : null,
@@ -783,7 +788,7 @@ final class CollaborationNodePopover extends StatelessWidget {
     required this.onClose,
   });
 
-  static const double width = DsCollaborationNodePopover.width7;
+  static const double width = DsCollaborationNodePopover.panelWidth;
 
   /// The card whose details are shown; a task or a stack's hot step.
   final CollaborationTaskCardModel model;
@@ -816,7 +821,7 @@ final class CollaborationNodePopover extends StatelessWidget {
       child: Container(
         key: const Key('collab-popover'),
         width: width,
-        padding: DsCollaborationNodePopover.padding2,
+        padding: DsCollaborationNodePopover.panelPadding,
         decoration: continuousHairlineDecoration(
           color: colors.isDark
               ? LicoPaneGlass.contentInnerCardFill
@@ -837,9 +842,9 @@ final class CollaborationNodePopover extends StatelessWidget {
                 MessagingAgentAvatar(
                   target: collaborationAvatarTarget(model.agentId),
                   size: DsCollaborationNodePopover.messagingAgentAvatarSize,
-                  iconSize: DsCollaborationNodePopover.iconSize,
+                  iconSize: DsCollaborationNodePopover.avatarIconSize,
                 ),
-                const SizedBox(width: DsCollaborationNodePopover.width6),
+                const SizedBox(width: DsCollaborationNodePopover.identityGap),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -863,7 +868,7 @@ final class CollaborationNodePopover extends StatelessWidget {
                   ),
                 ),
                 if (model.modelChip != null) ...[
-                  const SizedBox(width: DsCollaborationNodePopover.width5),
+                  const SizedBox(width: DsCollaborationNodePopover.pillGap),
                   CollaborationPill(
                     label: model.modelChip!,
                     metrics: metrics,
@@ -878,11 +883,13 @@ final class CollaborationNodePopover extends StatelessWidget {
                 ],
               ],
             ),
-            const SizedBox(height: DsCollaborationNodePopover.height7),
+            const SizedBox(height: DsCollaborationNodePopover.statusGap),
             Row(
               children: [
                 CollaborationStatusDot(color: ink.dot(model.status)),
-                const SizedBox(width: DsCollaborationNodePopover.width4),
+                const SizedBox(
+                  width: DsCollaborationNodePopover.statusLabelGap,
+                ),
                 Expanded(
                   child: Text(
                     model.statusLabel.isEmpty
@@ -906,9 +913,9 @@ final class CollaborationNodePopover extends StatelessWidget {
               ],
             ),
             for (final note in model.notes) ...[
-              const SizedBox(height: DsCollaborationNodePopover.height6),
+              const SizedBox(height: DsCollaborationNodePopover.noteGap),
               Container(
-                padding: DsCollaborationNodePopover.padding,
+                padding: DsCollaborationNodePopover.notePadding,
                 decoration: continuousHairlineDecoration(
                   color: note.tone == CollaborationNoteTone.receipt
                       ? colors.accentSurface
@@ -931,10 +938,12 @@ final class CollaborationNodePopover extends StatelessWidget {
                           Icons.swap_horiz_rounded,
                         CollaborationNoteTone.muted => Icons.schedule_rounded,
                       },
-                      size: DsCollaborationNodePopover.size3,
+                      size: DsCollaborationNodePopover.clockIconSize,
                       color: ink.note(note.tone),
                     ),
-                    const SizedBox(width: DsCollaborationNodePopover.width3),
+                    const SizedBox(
+                      width: DsCollaborationNodePopover.noteTextGap,
+                    ),
                     Expanded(
                       child: Text(
                         note.text,
@@ -948,15 +957,19 @@ final class CollaborationNodePopover extends StatelessWidget {
               ),
             ],
             if (state != null && state.artifactCount > 0) ...[
-              const SizedBox(height: DsCollaborationNodePopover.height5),
+              const SizedBox(
+                height: DsCollaborationNodePopover.artifactCountGap,
+              ),
               Row(
                 children: [
                   Icon(
                     Icons.description_outlined,
-                    size: DsCollaborationNodePopover.size2,
+                    size: DsCollaborationNodePopover.artifactIconSize,
                     color: colors.textMuted,
                   ),
-                  const SizedBox(width: DsCollaborationNodePopover.width2),
+                  const SizedBox(
+                    width: DsCollaborationNodePopover.artifactLabelGap,
+                  ),
                   Expanded(
                     child: Text(
                       strings.collaborationArtifactCount(state.artifactCount),
@@ -971,17 +984,19 @@ final class CollaborationNodePopover extends StatelessWidget {
               ),
             ],
             if (awaiting) ...[
-              const SizedBox(height: DsCollaborationNodePopover.height4),
+              const SizedBox(height: DsCollaborationNodePopover.escalationGap),
               Row(
                 children: [
                   Icon(
                     escalated
                         ? Icons.shield_outlined
                         : Icons.priority_high_rounded,
-                    size: DsCollaborationNodePopover.size,
+                    size: DsCollaborationNodePopover.priorityIconSize,
                     color: ink.gate,
                   ),
-                  const SizedBox(width: DsCollaborationNodePopover.width),
+                  const SizedBox(
+                    width: DsCollaborationNodePopover.escalationTextGap,
+                  ),
                   Expanded(
                     child: Text(
                       escalated
@@ -990,14 +1005,15 @@ final class CollaborationNodePopover extends StatelessWidget {
                           : '${strings.collaborationGateWaiting} · '
                                 '${gate.title}',
                       style: textTheme.labelLarge?.copyWith(
-                        height: DsCollaborationNodePopover.lineHeight,
+                        height:
+                            DsCollaborationNodePopover.awaitingLabelLineHeight,
                       ),
                     ),
                   ),
                 ],
               ),
               if (gate.detail.isNotEmpty) ...[
-                const SizedBox(height: DsCollaborationNodePopover.height3),
+                const SizedBox(height: DsCollaborationNodePopover.detailGap),
                 Text(
                   gate.detail,
                   style: textTheme.bodySmall?.copyWith(
@@ -1008,7 +1024,9 @@ final class CollaborationNodePopover extends StatelessWidget {
               if (gate.review case CollaborationGateEscalated(
                 :final assistantNote,
               )) ...[
-                const SizedBox(height: DsCollaborationNodePopover.height2),
+                const SizedBox(
+                  height: DsCollaborationNodePopover.assignmentGap,
+                ),
                 Text(
                   strings.collaborationAssistantNote(assistantNote),
                   style: textTheme.bodySmall?.copyWith(
@@ -1016,7 +1034,7 @@ final class CollaborationNodePopover extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: DsCollaborationNodePopover.height),
+              const SizedBox(height: DsCollaborationNodePopover.actionsGap),
               Wrap(
                 spacing: DsCollaborationNodePopover.spacing,
                 runSpacing: DsCollaborationNodePopover.runSpacing,

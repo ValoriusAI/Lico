@@ -17,10 +17,10 @@ final class OptionalCollaborationSettingsHeader extends StatelessWidget {
       children: [
         Icon(
           Icons.hub_outlined,
-          size: DsOptionalCollaborationSettingsHeader.size,
+          size: DsOptionalCollaborationSettingsHeader.workflowIconSize,
           color: Theme.of(context).colorScheme.primary,
         ),
-        const SizedBox(width: DsOptionalCollaborationSettingsHeader.width),
+        const SizedBox(width: DsOptionalCollaborationSettingsHeader.titleGap),
         Expanded(
           child: Text(
             isChinese ? '可选协作' : 'Optional Collaboration',

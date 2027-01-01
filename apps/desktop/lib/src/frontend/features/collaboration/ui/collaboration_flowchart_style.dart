@@ -71,7 +71,9 @@ final class CollaborationCardMetrics {
   }) : title = textTheme.titleSmall!,
        status = textTheme.labelMedium!,
        small = textTheme.labelSmall!,
-       role = LicoTypography.eyebrow(color: DsCollaborationCardMetrics.color);
+       role = LicoTypography.eyebrow(
+         color: DsCollaborationCardMetrics.measurementRoleColor,
+       );
 
   factory CollaborationCardMetrics.of(BuildContext context) =>
       CollaborationCardMetrics(
@@ -96,12 +98,12 @@ final class CollaborationCardMetrics {
   static const double taskWidth = DsCollaborationCardMetrics.taskWidth;
   static const double stackWidth = DsCollaborationCardMetrics.stackWidth;
   static const Size connectorSize = Size(
-    DsCollaborationCardMetrics.connectorSizeWidth,
-    DsCollaborationCardMetrics.connectorSizeHeight,
+    DsCollaborationCardMetrics.connectorWidth,
+    DsCollaborationCardMetrics.connectorHeight,
   );
   static const Size terminalSize = Size(
-    DsCollaborationCardMetrics.terminalSizeWidth,
-    DsCollaborationCardMetrics.terminalSizeHeight,
+    DsCollaborationCardMetrics.terminalWidth,
+    DsCollaborationCardMetrics.terminalHeight,
   );
   static const double border = DsCollaborationCardMetrics.border;
   static const double radius = LicoRadius.card;
@@ -115,9 +117,10 @@ final class CollaborationCardMetrics {
   static const double noteGap = DsCollaborationCardMetrics.noteGap;
   static const double noteInset = DsCollaborationCardMetrics.noteInset;
   static const double stackHeadPadY = DsCollaborationCardMetrics.stackHeadPadY;
-  static const double stackHeadIcon = DsCollaborationCardMetrics.stackHeadIcon;
+  static const double stackHeadIcon =
+      DsCollaborationCardMetrics.stackHeadIconSize;
   static const double stepPadY = DsCollaborationCardMetrics.stepPadY;
-  static const double stepIcon = DsCollaborationCardMetrics.stepIcon;
+  static const double stepIcon = DsCollaborationCardMetrics.stepIconSize;
   static const double pillPadX = DsCollaborationCardMetrics.pillPadX;
   static const double pillPadY = DsCollaborationCardMetrics.pillPadY;
   static const double lockGap = DsCollaborationCardMetrics.lockGap;

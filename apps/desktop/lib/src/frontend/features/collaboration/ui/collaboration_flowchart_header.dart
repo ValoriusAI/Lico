@@ -54,7 +54,7 @@ final class CollaborationActionButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(LicoRadius.chip),
     );
     const padding = DsCollaborationActionButton.padding;
-    const minimumSize = Size(0, DsCollaborationActionButton.minimumSizeHeight);
+    const minimumSize = Size(0, DsCollaborationActionButton.minHeight);
     final child = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
     return switch (tone) {
       CollaborationActionTone.brand => FilledButton(
@@ -147,7 +147,7 @@ final class CollaborationToggle extends StatelessWidget {
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
             children: [
               if (expand) Expanded(child: text) else text,
-              const SizedBox(width: DsCollaborationToggle.width),
+              const SizedBox(width: DsCollaborationToggle.switchGap),
               CollaborationSwitch(value: value, onChanged: onChanged),
             ],
           ),
@@ -239,7 +239,7 @@ final class CollaborationHeaderBar extends StatelessWidget {
             )
           else ...[
             _RunChip(projection: projection),
-            const SizedBox(width: DsCollaborationHeaderBar.width6),
+            const SizedBox(width: DsCollaborationHeaderBar.captionGap),
             Expanded(
               child: Text(
                 _caption(strings, projection),
@@ -249,11 +249,11 @@ final class CollaborationHeaderBar extends StatelessWidget {
               ),
             ),
             if (!compact) ...[
-              const SizedBox(width: DsCollaborationHeaderBar.width5),
+              const SizedBox(width: DsCollaborationHeaderBar.participantsGap),
               _Participants(agentIds: _participants(projection)),
             ],
             if (viewed != null) ...[
-              const SizedBox(width: DsCollaborationHeaderBar.width4),
+              const SizedBox(width: DsCollaborationHeaderBar.revisionGap),
               _RevisionChip(
                 label: strings.collaborationRevisionChip(
                   viewed.number,
@@ -264,14 +264,14 @@ final class CollaborationHeaderBar extends StatelessWidget {
               ),
             ],
             if (!compact) ...[
-              const SizedBox(width: DsCollaborationHeaderBar.width3),
+              const SizedBox(width: DsCollaborationHeaderBar.diffGap),
               CollaborationToggle(
                 key: const Key('collab-toggle-diff'),
                 label: strings.collaborationShowDiff,
                 value: compare,
                 onChanged: onCompareChanged,
               ),
-              const SizedBox(width: DsCollaborationHeaderBar.width2),
+              const SizedBox(width: DsCollaborationHeaderBar.followGap),
               CollaborationToggle(
                 key: const Key('collab-toggle-follow'),
                 label: strings.collaborationFollow,
@@ -279,7 +279,7 @@ final class CollaborationHeaderBar extends StatelessWidget {
                 onChanged: onFollowChanged,
               ),
             ],
-            const SizedBox(width: DsCollaborationHeaderBar.width),
+            const SizedBox(width: DsCollaborationHeaderBar.settingsGap),
             LicoIconButton(
               key: const Key('collab-settings-button'),
               icon: const Icon(Icons.tune_rounded),
@@ -292,7 +292,7 @@ final class CollaborationHeaderBar extends StatelessWidget {
         ];
         return Container(
           constraints: const BoxConstraints(
-            minHeight: DsCollaborationHeaderBar.constraintsMinHeight,
+            minHeight: DsCollaborationHeaderBar.minHeight,
           ),
           padding: DsCollaborationHeaderBar.padding,
           decoration: BoxDecoration(
@@ -300,7 +300,7 @@ final class CollaborationHeaderBar extends StatelessWidget {
               bottom: BorderSide(
                 color: colors.isDark
                     ? Colors.white.withValues(
-                        alpha: DsCollaborationHeaderBar.bottomColorAlpha,
+                        alpha: DsCollaborationHeaderBar.darkBottomAlpha,
                       )
                     : colors.line,
                 width: DsCollaborationHeaderBar.borderBottomWidth,
@@ -392,7 +392,7 @@ final class _RunChip extends StatelessWidget {
             ? (colors.isDark
                   ? LicoPaneGlass.contentInnerCardFill
                   : colors.surfaceLow)
-            : colors.primary.withValues(alpha: DsRunChip.colorAlpha),
+            : colors.primary.withValues(alpha: DsRunChip.normalFillAlpha),
         borderRadius: BorderRadius.circular(DsRunChip.borderRadius),
       ),
       alignment: Alignment.center,
@@ -401,7 +401,7 @@ final class _RunChip extends StatelessWidget {
         children: [
           if (waiting && !failed) ...[
             LicoStatusDot(color: colors.primary, pulsing: true),
-            const SizedBox(width: DsRunChip.width),
+            const SizedBox(width: DsRunChip.labelGap),
           ],
           Text(
             strings.collaborationRunChip(
@@ -514,13 +514,13 @@ final class _RevisionChipState extends State<_RevisionChip> {
           borderRadius: radius,
           child: AnimatedContainer(
             duration: context.motion(LicoMotion.micro),
-            height: DsRevisionChip.animatedContainerHeight,
-            padding: DsRevisionChip.padding,
+            height: DsRevisionChip.chipHeight,
+            padding: DsRevisionChip.chipPadding,
             decoration: continuousHairlineDecoration(
               color: _hovered
                   ? (isDark
                         ? Colors.white.withValues(
-                            alpha: DsRevisionChip.colorAlpha2,
+                            alpha: DsRevisionChip.darkHoverAlpha,
                           )
                         : Color.alphaBlend(
                             colors.hoverOverlay,
@@ -528,12 +528,14 @@ final class _RevisionChipState extends State<_RevisionChip> {
                           ))
                   : (isDark
                         ? Colors.white.withValues(
-                            alpha: DsRevisionChip.colorAlpha,
+                            alpha: DsRevisionChip.darkRestAlpha,
                           )
                         : colors.surfaceLow),
               borderRadius: radius,
               stroke: isDark
-                  ? Colors.white.withValues(alpha: DsRevisionChip.strokeAlpha)
+                  ? Colors.white.withValues(
+                      alpha: DsRevisionChip.darkStrokeAlpha,
+                    )
                   : colors.line,
             ),
             child: Row(
@@ -549,10 +551,10 @@ final class _RevisionChipState extends State<_RevisionChip> {
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(width: DsRevisionChip.width),
+                const SizedBox(width: DsRevisionChip.disclosureGap),
                 Icon(
                   Icons.expand_more_rounded,
-                  size: DsRevisionChip.size,
+                  size: DsRevisionChip.disclosureIconSize,
                   color: colors.textMuted,
                 ),
               ],
@@ -619,9 +621,9 @@ final class CollaborationSettingsMenu extends StatelessWidget {
               onTap: () => onFollowChanged(!follow),
             ),
             Padding(
-              padding: DsCollaborationSettingsMenu.padding,
+              padding: DsCollaborationSettingsMenu.compactDividerPadding,
               child: SizedBox(
-                height: DsCollaborationSettingsMenu.height,
+                height: DsCollaborationSettingsMenu.dividerHeight,
                 child: ColoredBox(color: colors.line),
               ),
             ),

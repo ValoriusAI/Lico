@@ -43,7 +43,7 @@ final class OptionalCollaborationInstallPlanReview extends StatelessWidget {
               ),
             ),
             const SizedBox(
-              height: DsOptionalCollaborationInstallPlanReview.height2,
+              height: DsOptionalCollaborationInstallPlanReview.reviewGap,
             ),
             _ReviewLine(
               label: isChinese ? '插件' : 'Plugin',
@@ -92,7 +92,7 @@ final class OptionalCollaborationInstallPlanReview extends StatelessWidget {
               value: '${plan.fileCount} / ${plan.totalBytes}',
             ),
             const SizedBox(
-              height: DsOptionalCollaborationInstallPlanReview.height,
+              height: DsOptionalCollaborationInstallPlanReview.confirmationGap,
             ),
             CheckboxListTile(
               key: const Key('collaboration-confirm-install'),
@@ -122,7 +122,8 @@ final class OptionalCollaborationInstallPlanReview extends StatelessWidget {
                   onPressed: busy ? null : onApply,
                   icon: const Icon(
                     Icons.install_desktop_outlined,
-                    size: DsOptionalCollaborationInstallPlanReview.iconSize,
+                    size: DsOptionalCollaborationInstallPlanReview
+                        .installIconSize,
                   ),
                   label: Text(isChinese ? '按此绑定安装' : 'Install this binding'),
                 ),
@@ -149,7 +150,7 @@ final class _ReviewLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: DsReviewLine.width, child: Text(label)),
+          SizedBox(width: DsReviewLine.labelWidth, child: Text(label)),
           Expanded(child: SelectableText(value, key: valueKey)),
         ],
       ),

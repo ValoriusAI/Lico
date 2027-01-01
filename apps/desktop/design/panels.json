@@ -220,16 +220,16 @@
     "buildCardStrokeWidth": {"type": "px", "value": 1.6}
   },
   "collaborationActionButton": {
-    "minimumSizeHeight": {"type": "px", "value": 28},
+    "minHeight": {"type": "px", "value": 28},
     "padding": {"type": "insets", "value": [11, 5, 11, 5]},
     "textFontWeight": {"type": "weight", "value": 600}
   },
   "collaborationCardMetrics": {
     "avatar": {"type": "px", "value": 30},
     "border": {"type": "px", "value": 1.5},
-    "color": {"type": "color", "value": "#00000000"},
-    "connectorSizeHeight": {"type": "px", "value": 34},
-    "connectorSizeWidth": {"type": "px", "value": 76},
+    "measurementRoleColor": {"type": "color", "value": "#00000000"},
+    "connectorHeight": {"type": "px", "value": 34},
+    "connectorWidth": {"type": "px", "value": 76},
     "lockGap": {"type": "px", "value": 3},
     "noteGap": {"type": "px", "value": 7},
     "noteInset": {"type": "px", "value": 6},
@@ -238,157 +238,157 @@
     "pillPadX": {"type": "px", "value": 8},
     "pillPadY": {"type": "px", "value": 2},
     "rowGap": {"type": "px", "value": 6},
-    "stackHeadIcon": {"type": "px", "value": 14},
+    "stackHeadIconSize": {"type": "px", "value": 14},
     "stackHeadPadY": {"type": "px", "value": 9},
     "stackWidth": {"type": "px", "value": 228},
-    "stepIcon": {"type": "px", "value": 18},
+    "stepIconSize": {"type": "px", "value": 18},
     "stepPadY": {"type": "px", "value": 8},
     "taskMinHeight": {"type": "px", "value": 104},
     "taskWidth": {"type": "px", "value": 216},
-    "terminalSizeHeight": {"type": "px", "value": 52},
-    "terminalSizeWidth": {"type": "px", "value": 52}
+    "terminalHeight": {"type": "px", "value": 52},
+    "terminalWidth": {"type": "px", "value": 52}
   },
   "collaborationFlowchartBanner": {
-    "actionsContentPadding": {"type": "insets", "value": [10, 7, 10, 7]},
-    "actionsHeight": {"type": "px", "value": 30},
-    "actionsWidth": {"type": "px", "value": 240},
-    "constraintsMinWidth": {"type": "px", "value": 220},
-    "padding": {"type": "insets", "value": [14, 9, 14, 9]},
+    "revisionInputPadding": {"type": "insets", "value": [10, 7, 10, 7]},
+    "revisionInputHeight": {"type": "px", "value": 30},
+    "revisionInputWidth": {"type": "px", "value": 240},
+    "messageMinWidth": {"type": "px", "value": 220},
+    "bannerPadding": {"type": "insets", "value": [14, 9, 14, 9]},
     "runSpacing": {"type": "px", "value": 6},
-    "size": {"type": "px", "value": 15},
+    "iconSize": {"type": "px", "value": 15},
     "spacing": {"type": "px", "value": 12}
   },
   "collaborationFlowchartView": {
     "canvasBoundaryMarginPadding": {"type": "insets", "value": [560, 560, 560, 560]},
-    "canvasColor": {"type": "color", "value": "#00000000"},
-    "canvasPainterColor": {"type": "color", "value": "#FF966E46"},
-    "canvasPainterColorAlpha": {"type": "alpha", "value": 0.3},
-    "canvasPainterColorAlpha2": {"type": "alpha", "value": 0.06},
-    "canvasStrokeWidth": {"type": "px", "value": 2.5},
+    "glassCanvasColor": {"type": "color", "value": "#00000000"},
+    "lightGridColor": {"type": "color", "value": "#FF966E46"},
+    "lightGridAlpha": {"type": "alpha", "value": 0.3},
+    "darkGridAlpha": {"type": "alpha", "value": 0.06},
+    "loadingSpinnerStrokeWidth": {"type": "px", "value": 2.5},
     "runPlanChangeDuration": {"type": "us", "value": 1500000}
   },
   "collaborationHeaderBar": {
     "borderBottomWidth": {"type": "px", "value": 0.5},
-    "bottomColorAlpha": {"type": "alpha", "value": 0.06},
+    "darkBottomAlpha": {"type": "alpha", "value": 0.06},
     "compactWidth": {"type": "px", "value": 760},
-    "constraintsMinHeight": {"type": "px", "value": 50},
+    "minHeight": {"type": "px", "value": 50},
     "padding": {"type": "insets", "value": [14, 8, 14, 8]},
-    "width": {"type": "px", "value": 6},
-    "width2": {"type": "px", "value": 12},
-    "width3": {"type": "px", "value": 14},
-    "width4": {"type": "px", "value": 10},
-    "width5": {"type": "px", "value": 10},
-    "width6": {"type": "px", "value": 10}
+    "settingsGap": {"type": "px", "value": 6},
+    "followGap": {"type": "px", "value": 12},
+    "diffGap": {"type": "px", "value": 14},
+    "revisionGap": {"type": "px", "value": 10},
+    "participantsGap": {"type": "px", "value": 10},
+    "captionGap": {"type": "px", "value": 10}
   },
   "collaborationHistoryDrawer": {
-    "height": {"type": "px", "value": 1},
-    "height2": {"type": "px", "value": 1},
-    "padding": {"type": "insets", "value": [14, 10, 14, 10]},
-    "padding2": {"type": "insets", "value": [8, 8, 8, 8]},
-    "padding3": {"type": "insets", "value": [14, 8, 6, 8]},
-    "size": {"type": "px", "value": 15},
-    "width": {"type": "px", "value": 7},
-    "width2": {"type": "px", "value": 264}
+    "footerRuleHeight": {"type": "px", "value": 1},
+    "listRuleHeight": {"type": "px", "value": 1},
+    "footerPadding": {"type": "insets", "value": [14, 10, 14, 10]},
+    "listPadding": {"type": "insets", "value": [8, 8, 8, 8]},
+    "headerPadding": {"type": "insets", "value": [14, 8, 6, 8]},
+    "iconSize": {"type": "px", "value": 15},
+    "titleGap": {"type": "px", "value": 7},
+    "drawerWidth": {"type": "px", "value": 264}
   },
   "collaborationMinimap": {
-    "borderRadius": {"type": "px", "value": 10},
-    "borderRadius2": {"type": "px", "value": 10},
-    "darkColor": {"type": "color", "value": "#CC0E0E13"},
-    "sizeHeight": {"type": "px", "value": 72},
-    "sizeWidth": {"type": "px", "value": 168},
-    "strokeAlpha": {"type": "alpha", "value": 0.1}
+    "clipRadius": {"type": "px", "ref": "collaborationMinimap.cardRadius"},
+    "cardRadius": {"type": "px", "value": 10},
+    "darkFillColor": {"type": "color", "value": "#CC0E0E13"},
+    "mapHeight": {"type": "px", "value": 72},
+    "mapWidth": {"type": "px", "value": 168},
+    "darkStrokeAlpha": {"type": "alpha", "value": 0.1}
   },
   "collaborationMinimapPainter": {
-    "paintAlpha": {"type": "alpha", "value": 0.45},
-    "paintAlpha2": {"type": "alpha", "value": 0.55},
-    "paintAlpha3": {"type": "alpha", "value": 0.03},
-    "paintAlpha4": {"type": "alpha", "value": 0.04},
-    "paintColorAlpha": {"type": "alpha", "value": 0.7},
-    "paintColorAlpha2": {"type": "alpha", "value": 0.8},
-    "paintColorAlpha3": {"type": "alpha", "value": 0.7},
-    "paintColorAlpha4": {"type": "alpha", "value": 0.75},
-    "paintColorAlpha5": {"type": "alpha", "value": 0.3},
-    "paintColorAlpha6": {"type": "alpha", "value": 0.4},
-    "paintColorAlpha7": {"type": "alpha", "value": 0.18},
-    "paintRadius": {"type": "px", "value": 2},
-    "paintViewRadius": {"type": "px", "value": 2}
+    "lightViewportRimAlpha": {"type": "alpha", "value": 0.45},
+    "darkViewportRimAlpha": {"type": "alpha", "value": 0.55},
+    "lightViewportFillAlpha": {"type": "alpha", "value": 0.03},
+    "darkViewportFillAlpha": {"type": "alpha", "value": 0.04},
+    "failedAlpha": {"type": "alpha", "value": 0.7},
+    "waitingAlpha": {"type": "alpha", "value": 0.8},
+    "activeAlpha": {"type": "alpha", "value": 0.7},
+    "lightDoneAlpha": {"type": "alpha", "value": 0.75},
+    "darkDoneAlpha": {"type": "alpha", "value": 0.3},
+    "lightIdleAlpha": {"type": "alpha", "value": 0.4},
+    "darkIdleAlpha": {"type": "alpha", "value": 0.18},
+    "nodeRadius": {"type": "px", "value": 2},
+    "viewportRadius": {"type": "px", "value": 2}
   },
   "collaborationNodePopover": {
-    "height": {"type": "px", "value": 9},
-    "height2": {"type": "px", "value": 6},
-    "height3": {"type": "px", "value": 6},
-    "height4": {"type": "px", "value": 10},
-    "height5": {"type": "px", "value": 8},
-    "height6": {"type": "px", "value": 8},
-    "height7": {"type": "px", "value": 10},
-    "iconSize": {"type": "px", "value": 22},
-    "lineHeight": {"type": "ratio", "value": 1.3},
+    "actionsGap": {"type": "px", "value": 9},
+    "assignmentGap": {"type": "px", "value": 6},
+    "detailGap": {"type": "px", "value": 6},
+    "escalationGap": {"type": "px", "value": 10},
+    "artifactCountGap": {"type": "px", "value": 8},
+    "noteGap": {"type": "px", "value": 8},
+    "statusGap": {"type": "px", "value": 10},
+    "avatarIconSize": {"type": "px", "value": 22},
+    "awaitingLabelLineHeight": {"type": "ratio", "value": 1.3},
     "messagingAgentAvatarSize": {"type": "px", "value": 40},
-    "padding": {"type": "insets", "value": [9, 6, 9, 6]},
-    "padding2": {"type": "insets", "value": [14, 14, 14, 14]},
+    "notePadding": {"type": "insets", "value": [9, 6, 9, 6]},
+    "panelPadding": {"type": "insets", "value": [14, 14, 14, 14]},
     "runSpacing": {"type": "px", "value": 6},
-    "size": {"type": "px", "value": 15},
-    "size2": {"type": "px", "value": 13},
-    "size3": {"type": "px", "value": 13},
+    "priorityIconSize": {"type": "px", "value": 15},
+    "artifactIconSize": {"type": "px", "value": 13},
+    "clockIconSize": {"type": "px", "value": 13},
     "spacing": {"type": "px", "value": 7},
-    "width": {"type": "px", "value": 7},
-    "width2": {"type": "px", "value": 7},
-    "width3": {"type": "px", "value": 7},
-    "width4": {"type": "px", "value": 6},
-    "width5": {"type": "px", "value": 8},
-    "width6": {"type": "px", "value": 10},
-    "width7": {"type": "px", "value": 270}
+    "escalationTextGap": {"type": "px", "value": 7},
+    "artifactLabelGap": {"type": "px", "value": 7},
+    "noteTextGap": {"type": "px", "value": 7},
+    "statusLabelGap": {"type": "px", "value": 6},
+    "pillGap": {"type": "px", "value": 8},
+    "identityGap": {"type": "px", "value": 10},
+    "panelWidth": {"type": "px", "value": 270}
   },
   "collaborationPill": {
-    "size": {"type": "px", "value": 10},
-    "width": {"type": "px", "value": 4}
+    "iconSize": {"type": "px", "value": 10},
+    "iconGap": {"type": "px", "value": 4}
   },
   "collaborationRevisionRow": {
-    "height": {"type": "px", "value": 8},
-    "height2": {"type": "px", "value": 4},
-    "height3": {"type": "px", "value": 4},
-    "height4": {"type": "px", "value": 3},
-    "height5": {"type": "px", "value": 5},
+    "actionsGap": {"type": "px", "value": 8},
+    "revertGap": {"type": "px", "value": 4},
+    "reasonGap": {"type": "px", "value": 4},
+    "statsGap": {"type": "px", "value": 3},
+    "authorGap": {"type": "px", "value": 5},
     "margin": {"type": "insets", "value": [0, 0, 0, 7]},
     "padding": {"type": "insets", "value": [10, 10, 10, 10]},
-    "shadowsBlurRadius": {"type": "blur", "value": 3},
-    "width": {"type": "px", "value": 7}
+    "selectedShadowBlurRadius": {"type": "blur", "value": 3},
+    "digestGap": {"type": "px", "value": 7}
   },
   "collaborationSettingsMenu": {
-    "height": {"type": "px", "value": 1},
-    "padding": {"type": "insets", "value": [0, 4, 0, 4]},
+    "dividerHeight": {"type": "px", "value": 1},
+    "compactDividerPadding": {"type": "insets", "value": [0, 4, 0, 4]},
     "width": {"type": "px", "value": 280}
   },
   "collaborationStatusDot": {
-    "dimension": {"type": "px", "value": 7}
+    "dotExtent": {"type": "px", "value": 7}
   },
   "collaborationSweepPainter": {
     "band": {"type": "px", "value": 130},
-    "paintColorsAlpha": {"type": "alpha", "value": 0},
-    "paintColorsAlpha2": {"type": "alpha", "value": 0}
+    "accentAlpha": {"type": "alpha", "value": 0},
+    "brandAlpha": {"type": "alpha", "value": 0}
   },
   "collaborationSwitch": {
     "height": {"type": "px", "value": 19},
     "width": {"type": "px", "value": 32}
   },
   "collaborationToggle": {
-    "width": {"type": "px", "value": 6}
+    "switchGap": {"type": "px", "value": 6}
   },
   "collaborationZoomHud": {
     "borderRadius": {"type": "px", "value": 16},
-    "colorAlpha": {"type": "alpha", "value": 0.08},
-    "colorAlpha2": {"type": "alpha", "value": 0.08},
+    "darkFitDividerAlpha": {"type": "alpha", "value": 0.08},
+    "darkZoomDividerAlpha": {"type": "alpha", "value": 0.08},
     "fillDarkColor": {"type": "color", "value": "#CC0E0E13"},
-    "height": {"type": "px", "value": 16},
-    "height2": {"type": "px", "value": 16},
-    "height3": {"type": "px", "value": 32},
-    "strokeAlpha": {"type": "alpha", "value": 0.1},
-    "width": {"type": "px", "value": 0.5},
-    "width2": {"type": "px", "value": 0.5}
+    "fitDividerHeight": {"type": "px", "value": 16},
+    "zoomDividerHeight": {"type": "px", "value": 16},
+    "capsuleHeight": {"type": "px", "value": 32},
+    "darkStrokeAlpha": {"type": "alpha", "value": 0.1},
+    "fitDividerWidth": {"type": "px", "value": 0.5},
+    "zoomDividerWidth": {"type": "px", "value": 0.5}
   },
   "connectorCard": {
-    "size": {"type": "px", "value": 14},
-    "width": {"type": "px", "value": 5}
+    "iconSize": {"type": "px", "value": 14},
+    "labelGap": {"type": "px", "value": 5}
   },
   "credentialRow": {
     "constraintsTightForHeight": {"type": "px", "value": 34},
@@ -614,8 +614,8 @@
     "contentPadding2": {"type": "insets", "value": [0, 2, 0, 0]}
   },
   "framePainter": {
-    "paintColorsAlpha": {"type": "alpha", "value": 0},
-    "paintColorsAlpha2": {"type": "alpha", "value": 0}
+    "accentAlpha": {"type": "alpha", "value": 0},
+    "brandAlpha": {"type": "alpha", "value": 0}
   },
   "gatewayRecoveryNotification": {
     "dimension": {"type": "px", "value": 20},
@@ -782,37 +782,37 @@
     "strokeAlphaByte": {"type": "byte", "value": 80}
   },
   "optionalCollaborationAgentDestinationFields": {
-    "height": {"type": "px", "value": 8}
+    "destinationGap": {"type": "px", "value": 8}
   },
   "optionalCollaborationCatalogAction": {
     "fontWeight": {"type": "weight", "value": 700},
-    "height": {"type": "px", "value": 4},
+    "statusGap": {"type": "px", "value": 4},
     "padding": {"type": "insets", "value": [14, 14, 14, 14]},
-    "width": {"type": "px", "value": 12}
+    "loadActionGap": {"type": "px", "value": 12}
   },
   "optionalCollaborationDeploymentSection": {
-    "height": {"type": "px", "value": 12},
-    "height2": {"type": "px", "value": 10},
-    "height3": {"type": "px", "value": 6},
-    "iconSize": {"type": "px", "value": 16}
+    "workflowGap": {"type": "px", "value": 12},
+    "actionGap": {"type": "px", "value": 10},
+    "inputGap": {"type": "px", "value": 6},
+    "reviewIconSize": {"type": "px", "value": 16}
   },
   "optionalCollaborationInstallPlanReview": {
     "fontWeight": {"type": "weight", "value": 700},
-    "height": {"type": "px", "value": 8},
-    "height2": {"type": "px", "value": 8},
-    "iconSize": {"type": "px", "value": 16},
+    "confirmationGap": {"type": "px", "value": 8},
+    "reviewGap": {"type": "px", "value": 8},
+    "installIconSize": {"type": "px", "value": 16},
     "padding": {"type": "insets", "value": [14, 14, 14, 14]},
     "runSpacing": {"type": "px", "value": 8},
     "spacing": {"type": "px", "value": 8}
   },
   "optionalCollaborationInstallSection": {
     "fontWeight": {"type": "weight", "value": 700},
-    "height": {"type": "px", "value": 12},
-    "height2": {"type": "px", "value": 10},
-    "height3": {"type": "px", "value": 8},
-    "height4": {"type": "px", "value": 8},
-    "height5": {"type": "px", "value": 10},
-    "iconSize": {"type": "px", "value": 16},
+    "planGap": {"type": "px", "value": 12},
+    "confirmationGap": {"type": "px", "value": 10},
+    "pluginPathGap": {"type": "px", "value": 8},
+    "revisionGap": {"type": "px", "value": 8},
+    "repositoryGap": {"type": "px", "value": 10},
+    "reviewIconSize": {"type": "px", "value": 16},
     "padding": {"type": "insets", "value": [14, 14, 14, 14]}
   },
   "optionalCollaborationLocalServerCard": {
@@ -821,21 +821,21 @@
   },
   "optionalCollaborationLocalServerSection": {
     "fontWeight": {"type": "weight", "value": 700},
-    "height": {"type": "px", "value": 24},
-    "height2": {"type": "px", "value": 10},
-    "height3": {"type": "px", "value": 8},
-    "iconSize": {"type": "px", "value": 16},
+    "serverRuleHeight": {"type": "px", "value": 24},
+    "emptyGap": {"type": "px", "value": 10},
+    "instructionsGap": {"type": "px", "value": 8},
+    "refreshIconSize": {"type": "px", "value": 16},
     "padding": {"type": "insets", "value": [16, 16, 16, 16]},
-    "size": {"type": "px", "value": 18},
-    "width": {"type": "px", "value": 8}
+    "powerIconSize": {"type": "px", "value": 18},
+    "titleGap": {"type": "px", "value": 8}
   },
   "optionalCollaborationMcpInstallSection": {
-    "height": {"type": "px", "value": 12},
-    "height2": {"type": "px", "value": 10},
-    "height3": {"type": "px", "value": 24},
-    "height4": {"type": "px", "value": 24},
-    "iconSize": {"type": "px", "value": 16},
-    "iconSize2": {"type": "px", "value": 16},
+    "workflowGap": {"type": "px", "value": 12},
+    "actionsGap": {"type": "px", "value": 10},
+    "destinationRuleHeight": {"type": "px", "value": 24},
+    "choiceRuleHeight": {"type": "px", "value": 24},
+    "reviewIconSize": {"type": "px", "value": 16},
+    "addIconSize": {"type": "px", "value": 16},
     "runSpacing": {"type": "px", "value": 8},
     "spacing": {"type": "px", "value": 8}
   },
@@ -844,77 +844,77 @@
   },
   "optionalCollaborationRunnerTrustSection": {
     "fontWeight": {"type": "weight", "value": 700},
-    "height": {"type": "px", "value": 24},
-    "height2": {"type": "px", "value": 8},
-    "height3": {"type": "px", "value": 8},
-    "height4": {"type": "px", "value": 8},
-    "height5": {"type": "px", "value": 8},
-    "height6": {"type": "px", "value": 24},
-    "height7": {"type": "px", "value": 10},
-    "height8": {"type": "px", "value": 6},
-    "iconSize": {"type": "px", "value": 16},
+    "trustRuleHeight": {"type": "px", "value": 24},
+    "identityGap": {"type": "px", "value": 8},
+    "fingerprintGap": {"type": "px", "value": 8},
+    "repositoryGap": {"type": "px", "value": 8},
+    "publicKeyGap": {"type": "px", "value": 8},
+    "keyIdRuleHeight": {"type": "px", "value": 24},
+    "existingTrustGap": {"type": "px", "value": 10},
+    "instructionsGap": {"type": "px", "value": 6},
+    "verifyIconSize": {"type": "px", "value": 16},
     "padding": {"type": "insets", "value": [14, 14, 14, 14]}
   },
   "optionalCollaborationSettings": {
-    "height": {"type": "px", "value": 10},
-    "height2": {"type": "px", "value": 12},
-    "height3": {"type": "px", "value": 12},
-    "height4": {"type": "px", "value": 12},
-    "height5": {"type": "px", "value": 12},
-    "height6": {"type": "px", "value": 12},
-    "height7": {"type": "px", "value": 16},
-    "height8": {"type": "px", "value": 12},
+    "noticeGap": {"type": "px", "value": 10},
+    "teardownGap": {"type": "px", "value": 12},
+    "workflowGap": {"type": "px", "value": 12},
+    "catalogGap": {"type": "px", "value": 12},
+    "installGap": {"type": "px", "value": 12},
+    "capabilityGap": {"type": "px", "value": 12},
+    "statusGap": {"type": "px", "value": 16},
+    "policyGap": {"type": "px", "value": 12},
     "padding": {"type": "insets", "value": [16, 16, 16, 16]}
   },
   "optionalCollaborationSettingsActionCard": {
     "fontWeight": {"type": "weight", "value": 700},
-    "height": {"type": "px", "value": 6},
+    "detailGap": {"type": "px", "value": 6},
     "padding": {"type": "insets", "value": [14, 14, 14, 14]}
   },
   "optionalCollaborationSettingsHeader": {
     "fontWeight": {"type": "weight", "value": 700},
-    "size": {"type": "px", "value": 19},
-    "width": {"type": "px", "value": 9}
+    "workflowIconSize": {"type": "px", "value": 19},
+    "titleGap": {"type": "px", "value": 9}
   },
   "optionalCollaborationStatusCard": {
     "fontWeight": {"type": "weight", "value": 700},
-    "height": {"type": "px", "value": 3},
-    "height2": {"type": "px", "value": 3},
-    "height3": {"type": "px", "value": 8},
-    "height4": {"type": "px", "value": 8},
-    "iconSize": {"type": "px", "value": 16},
+    "digestGap": {"type": "px", "value": 3},
+    "commitGap": {"type": "px", "value": 3},
+    "sourceGap": {"type": "px", "value": 8},
+    "statusGap": {"type": "px", "value": 8},
+    "refreshIconSize": {"type": "px", "value": 16},
     "padding": {"type": "insets", "value": [14, 14, 14, 14]}
   },
   "optionalCollaborationTeardownSection": {
-    "height": {"type": "px", "value": 12}
+    "actionsGap": {"type": "px", "value": 12}
   },
   "optionalCollaborationWorkflowCard": {
     "fontWeight": {"type": "weight", "value": 700},
-    "height": {"type": "px", "value": 10},
-    "height2": {"type": "px", "value": 8},
+    "contentGap": {"type": "px", "value": 10},
+    "policyGap": {"type": "px", "value": 8},
     "padding": {"type": "insets", "value": [16, 16, 16, 16]},
-    "size": {"type": "px", "value": 18},
-    "width": {"type": "px", "value": 8}
+    "iconSize": {"type": "px", "value": 18},
+    "titleGap": {"type": "px", "value": 8}
   },
   "optionalCollaborationWorkflowPlanReview": {
-    "fontWeight": {"type": "weight", "value": 700},
-    "fontWeight2": {"type": "weight", "value": 700},
-    "height": {"type": "px", "value": 6},
-    "height2": {"type": "px", "value": 4},
-    "height3": {"type": "px", "value": 8},
-    "height4": {"type": "px", "value": 8},
-    "padding": {"type": "insets", "value": [0, 0, 0, 5]},
-    "padding2": {"type": "insets", "value": [12, 12, 12, 12]},
+    "filesFontWeight": {"type": "weight", "value": 700},
+    "titleFontWeight": {"type": "weight", "value": 700},
+    "planExplanationGap": {"type": "px", "value": 6},
+    "changeListGap": {"type": "px", "value": 4},
+    "filesHeadingGap": {"type": "px", "value": 8},
+    "factsGap": {"type": "px", "value": 8},
+    "changePadding": {"type": "insets", "value": [0, 0, 0, 5]},
+    "cardPadding": {"type": "insets", "value": [12, 12, 12, 12]},
     "runSpacing": {"type": "px", "value": 8},
     "spacing": {"type": "px", "value": 8}
   },
   "optionalCollaborationWorkflowPlanReviewReviewLine": {
     "padding": {"type": "insets", "value": [0, 2, 0, 2]},
-    "width": {"type": "px", "value": 128}
+    "labelWidth": {"type": "px", "value": 128}
   },
   "optionalCollaborationWorkflowSections": {
-    "height": {"type": "px", "value": 12},
-    "height2": {"type": "px", "value": 12}
+    "mcpGap": {"type": "px", "value": 12},
+    "localGap": {"type": "px", "value": 12}
   },
   "packageFact": {
     "borderRadius": {"type": "px", "value": 999},
@@ -1125,19 +1125,19 @@
   },
   "reviewLine": {
     "padding": {"type": "insets", "value": [0, 2, 0, 2]},
-    "width": {"type": "px", "value": 132}
+    "labelWidth": {"type": "px", "value": 132}
   },
   "revisionChip": {
-    "animatedContainerHeight": {"type": "px", "value": 26},
-    "colorAlpha": {"type": "alpha", "value": 0.05},
-    "colorAlpha2": {"type": "alpha", "value": 0.08},
+    "chipHeight": {"type": "px", "value": 26},
+    "darkRestAlpha": {"type": "alpha", "value": 0.05},
+    "darkHoverAlpha": {"type": "alpha", "value": 0.08},
     "fontSize": {"type": "sp", "value": 12},
     "fontWeight": {"type": "weight", "value": 600},
-    "padding": {"type": "insets", "value": [9, 0, 6, 0]},
+    "chipPadding": {"type": "insets", "value": [9, 0, 6, 0]},
     "radius": {"type": "px", "value": 13},
-    "size": {"type": "px", "value": 12},
-    "strokeAlpha": {"type": "alpha", "value": 0.1},
-    "width": {"type": "px", "value": 2}
+    "disclosureIconSize": {"type": "px", "value": 12},
+    "darkStrokeAlpha": {"type": "alpha", "value": 0.1},
+    "disclosureGap": {"type": "px", "value": 2}
   },
   "roundedSettingToggleRow": {
     "fontWeight": {"type": "weight", "value": 500},
@@ -1149,12 +1149,12 @@
   },
   "runChip": {
     "borderRadius": {"type": "px", "value": 12},
-    "colorAlpha": {"type": "alpha", "value": 0.12},
+    "normalFillAlpha": {"type": "alpha", "value": 0.12},
     "fontSize": {"type": "sp", "value": 12},
     "fontWeight": {"type": "weight", "value": 600},
     "height": {"type": "px", "value": 24},
     "padding": {"type": "insets", "value": [10, 0, 10, 0]},
-    "width": {"type": "px", "value": 5}
+    "labelGap": {"type": "px", "value": 5}
   },
   "sandboxChipFace": {
     "fontWeight": {"type": "weight", "value": 600},
@@ -1353,7 +1353,7 @@
     "contentWidth": {"type": "px", "value": 420}
   },
   "stackCard": {
-    "width": {"type": "px", "value": 7}
+    "labelGap": {"type": "px", "value": 7}
   },
   "startupAutostartCard": {
     "buildProjectionFontSize": {"type": "sp", "value": 12},
@@ -1382,16 +1382,16 @@
     "dotWidth": {"type": "px", "value": 6}
   },
   "stepRow": {
-    "height": {"type": "px", "value": 4},
-    "size": {"type": "px", "value": 10},
-    "width": {"type": "px", "value": 8},
-    "width2": {"type": "px", "value": 4}
+    "tagGap": {"type": "px", "value": 4},
+    "lockIconSize": {"type": "px", "value": 10},
+    "indicatorGap": {"type": "px", "value": 8},
+    "labelGap": {"type": "px", "value": 4}
   },
   "stepStatusIcon": {
-    "checkSize": {"type": "px", "value": 15},
-    "dimension": {"type": "px", "value": 13},
-    "size": {"type": "px", "value": 15},
-    "size2": {"type": "px", "value": 15}
+    "checkIconSize": {"type": "px", "value": 15},
+    "runningOrRetryingSpinnerExtent": {"type": "px", "value": 13},
+    "priorityIconSize": {"type": "px", "value": 15},
+    "closeIconSize": {"type": "px", "value": 15}
   },
   "storageSettings": {
     "actionsIconHeight": {"type": "px", "value": 14},
@@ -1461,18 +1461,18 @@
     "separatorBuilderHeight": {"type": "px", "value": 8}
   },
   "taskCardApprovalRow": {
-    "width": {"type": "px", "value": 7}
+    "reasonGap": {"type": "px", "value": 7}
   },
   "taskCardHeaderRow": {
-    "width": {"type": "px", "value": 8},
-    "width2": {"type": "px", "value": 8}
+    "trailingGap": {"type": "px", "value": 8},
+    "roleGap": {"type": "px", "value": 8}
   },
   "taskCardReceiptNotes": {
-    "height": {"type": "px", "value": 1}
+    "dashedRuleHeight": {"type": "px", "value": 1}
   },
   "taskCardStatusRow": {
-    "size": {"type": "px", "value": 11},
-    "width": {"type": "px", "value": 6}
+    "lockIconSize": {"type": "px", "value": 11},
+    "statusGap": {"type": "px", "value": 6}
   },
   "telegramChannelCard": {
     "height": {"type": "px", "value": 8},
@@ -1518,7 +1518,7 @@
   },
   "trustFact": {
     "padding": {"type": "insets", "value": [0, 2, 0, 2]},
-    "width": {"type": "px", "value": 132}
+    "labelWidth": {"type": "px", "value": 132}
   },
   "uninstallButton": {
     "uninstallIconSize": {"type": "px", "value": 16}

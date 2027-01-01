@@ -448,7 +448,7 @@ final class _CollaborationFlowchartViewState
       return switch (projection.availability) {
         CollaborationAvailability.loading => const Center(
           child: LicoLoadingIndicator(
-            strokeWidth: DsCollaborationFlowchartView.canvasStrokeWidth,
+            strokeWidth: DsCollaborationFlowchartView.loadingSpinnerStrokeWidth,
           ),
         ),
         CollaborationAvailability.unavailable => LicoEmptyState(
@@ -471,7 +471,7 @@ final class _CollaborationFlowchartViewState
             Positioned.fill(
               child: ColoredBox(
                 color: LicoGlassRegion.hostsContent(context)
-                    ? DsCollaborationFlowchartView.canvasColor
+                    ? DsCollaborationFlowchartView.glassCanvasColor
                     : colors.isDark
                     ? colors.background
                     : colors.surfaceSunken,
@@ -480,13 +480,12 @@ final class _CollaborationFlowchartViewState
                     transform: _view,
                     color: colors.isDark
                         ? Colors.white.withValues(
-                            alpha: DsCollaborationFlowchartView
-                                .canvasPainterColorAlpha2,
+                            alpha: DsCollaborationFlowchartView.darkGridAlpha,
                           )
-                        : DsCollaborationFlowchartView.canvasPainterColor
+                        : DsCollaborationFlowchartView.lightGridColor
                               .withValues(
-                                alpha: DsCollaborationFlowchartView
-                                    .canvasPainterColorAlpha,
+                                alpha:
+                                    DsCollaborationFlowchartView.lightGridAlpha,
                               ),
                   ),
                 ),

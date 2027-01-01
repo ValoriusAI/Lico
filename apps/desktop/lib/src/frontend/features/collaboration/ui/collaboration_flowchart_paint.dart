@@ -323,12 +323,12 @@ final class CollaborationSweepPainter extends CustomPainter {
           end: const Alignment(1, 0.18),
           colors: [
             colors.brandGlow.withValues(
-              alpha: DsCollaborationSweepPainter.paintColorsAlpha2,
+              alpha: DsCollaborationSweepPainter.brandAlpha,
             ),
             colors.brandGlow,
             colors.accentGlow,
             colors.accentGlow.withValues(
-              alpha: DsCollaborationSweepPainter.paintColorsAlpha,
+              alpha: DsCollaborationSweepPainter.accentAlpha,
             ),
           ],
           stops: const [0, 0.45, 0.55, 1],
@@ -398,27 +398,27 @@ final class CollaborationMinimapPainter extends CustomPainter {
         CollaborationMinimapTone.idle =>
           isDark
               ? Colors.white.withValues(
-                  alpha: DsCollaborationMinimapPainter.paintColorAlpha7,
+                  alpha: DsCollaborationMinimapPainter.darkIdleAlpha,
                 )
               : colors.lineStrong.withValues(
-                  alpha: DsCollaborationMinimapPainter.paintColorAlpha6,
+                  alpha: DsCollaborationMinimapPainter.lightIdleAlpha,
                 ),
         CollaborationMinimapTone.done =>
           isDark
               ? Colors.white.withValues(
-                  alpha: DsCollaborationMinimapPainter.paintColorAlpha5,
+                  alpha: DsCollaborationMinimapPainter.darkDoneAlpha,
                 )
               : colors.lineStrong.withValues(
-                  alpha: DsCollaborationMinimapPainter.paintColorAlpha4,
+                  alpha: DsCollaborationMinimapPainter.lightDoneAlpha,
                 ),
         CollaborationMinimapTone.active => colors.selectionInk.withValues(
-          alpha: DsCollaborationMinimapPainter.paintColorAlpha3,
+          alpha: DsCollaborationMinimapPainter.activeAlpha,
         ),
         CollaborationMinimapTone.waiting => colors.primary.withValues(
-          alpha: DsCollaborationMinimapPainter.paintColorAlpha2,
+          alpha: DsCollaborationMinimapPainter.waitingAlpha,
         ),
         CollaborationMinimapTone.failed => colors.error.withValues(
-          alpha: DsCollaborationMinimapPainter.paintColorAlpha,
+          alpha: DsCollaborationMinimapPainter.failedAlpha,
         ),
       };
       canvas.drawRRect(
@@ -429,7 +429,7 @@ final class CollaborationMinimapPainter extends CustomPainter {
             math.max(2.5, mapped.width),
             math.max(2.5, mapped.height),
           ),
-          const Radius.circular(DsCollaborationMinimapPainter.paintRadius),
+          const Radius.circular(DsCollaborationMinimapPainter.nodeRadius),
         ),
         Paint()..color = color,
       );
@@ -447,7 +447,7 @@ final class CollaborationMinimapPainter extends CustomPainter {
         math.max(6, visible.width),
         math.max(6, visible.height),
       ),
-      const Radius.circular(DsCollaborationMinimapPainter.paintViewRadius),
+      const Radius.circular(DsCollaborationMinimapPainter.viewportRadius),
     );
     final isDark = colors.isDark;
     canvas
@@ -456,10 +456,10 @@ final class CollaborationMinimapPainter extends CustomPainter {
         Paint()
           ..color = isDark
               ? Colors.white.withValues(
-                  alpha: DsCollaborationMinimapPainter.paintAlpha4,
+                  alpha: DsCollaborationMinimapPainter.darkViewportFillAlpha,
                 )
               : colors.text.withValues(
-                  alpha: DsCollaborationMinimapPainter.paintAlpha3,
+                  alpha: DsCollaborationMinimapPainter.lightViewportFillAlpha,
                 ),
       )
       ..drawRRect(
@@ -469,10 +469,10 @@ final class CollaborationMinimapPainter extends CustomPainter {
           ..strokeWidth = 1.2
           ..color = isDark
               ? Colors.white.withValues(
-                  alpha: DsCollaborationMinimapPainter.paintAlpha2,
+                  alpha: DsCollaborationMinimapPainter.darkViewportRimAlpha,
                 )
               : colors.text.withValues(
-                  alpha: DsCollaborationMinimapPainter.paintAlpha,
+                  alpha: DsCollaborationMinimapPainter.lightViewportRimAlpha,
                 ),
       );
   }

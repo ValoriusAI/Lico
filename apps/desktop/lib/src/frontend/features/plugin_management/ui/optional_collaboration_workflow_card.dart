@@ -32,11 +32,11 @@ final class OptionalCollaborationWorkflowCard extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  size: DsOptionalCollaborationWorkflowCard.size,
+                  size: DsOptionalCollaborationWorkflowCard.iconSize,
                   color: scheme.primary,
                 ),
                 const SizedBox(
-                  width: DsOptionalCollaborationWorkflowCard.width,
+                  width: DsOptionalCollaborationWorkflowCard.titleGap,
                 ),
                 Expanded(
                   child: Text(
@@ -50,9 +50,13 @@ final class OptionalCollaborationWorkflowCard extends StatelessWidget {
                 _PolicyBadge(label: isChinese ? '仅手动' : 'Manual only'),
               ],
             ),
-            const SizedBox(height: DsOptionalCollaborationWorkflowCard.height2),
+            const SizedBox(
+              height: DsOptionalCollaborationWorkflowCard.policyGap,
+            ),
             Text(policy, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: DsOptionalCollaborationWorkflowCard.height),
+            const SizedBox(
+              height: DsOptionalCollaborationWorkflowCard.contentGap,
+            ),
             ...children,
           ],
         ),

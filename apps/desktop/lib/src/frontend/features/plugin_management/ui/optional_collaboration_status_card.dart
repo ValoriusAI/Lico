@@ -44,13 +44,13 @@ final class OptionalCollaborationStatusCard extends StatelessWidget {
                   onPressed: busy ? null : onLoadStatus,
                   icon: const Icon(
                     Icons.refresh_outlined,
-                    size: DsOptionalCollaborationStatusCard.iconSize,
+                    size: DsOptionalCollaborationStatusCard.refreshIconSize,
                   ),
                   label: Text(isChinese ? '查询状态' : 'Load status'),
                 ),
               ],
             ),
-            const SizedBox(height: DsOptionalCollaborationStatusCard.height4),
+            const SizedBox(height: DsOptionalCollaborationStatusCard.statusGap),
             Text(
               !statusLoaded || state == null
                   ? (isChinese
@@ -60,17 +60,23 @@ final class OptionalCollaborationStatusCard extends StatelessWidget {
               key: const Key('collaboration-status-summary'),
             ),
             if (plugin != null) ...[
-              const SizedBox(height: DsOptionalCollaborationStatusCard.height3),
+              const SizedBox(
+                height: DsOptionalCollaborationStatusCard.sourceGap,
+              ),
               SelectableText(
                 '${isChinese ? '来源' : 'Source'}: ${plugin.sourceUrl}',
                 key: const Key('collaboration-installed-source'),
               ),
-              const SizedBox(height: DsOptionalCollaborationStatusCard.height2),
+              const SizedBox(
+                height: DsOptionalCollaborationStatusCard.commitGap,
+              ),
               SelectableText(
                 '${isChinese ? '来源 commit' : 'Source commit'}: ${plugin.sourceCommitOid}',
                 key: const Key('collaboration-installed-source-commit'),
               ),
-              const SizedBox(height: DsOptionalCollaborationStatusCard.height),
+              const SizedBox(
+                height: DsOptionalCollaborationStatusCard.digestGap,
+              ),
               SelectableText(
                 'SHA-256: ${plugin.packageDigestSha256}',
                 key: const Key('collaboration-installed-digest'),

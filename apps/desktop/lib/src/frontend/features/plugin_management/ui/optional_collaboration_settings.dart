@@ -44,9 +44,9 @@ final class OptionalCollaborationSettings extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           OptionalCollaborationSettingsHeader(isChinese: isChinese),
-          const SizedBox(height: DsOptionalCollaborationSettings.height8),
+          const SizedBox(height: DsOptionalCollaborationSettings.policyGap),
           OptionalCollaborationPolicyNotice(isChinese: isChinese),
-          const SizedBox(height: DsOptionalCollaborationSettings.height7),
+          const SizedBox(height: DsOptionalCollaborationSettings.statusGap),
           OptionalCollaborationStatusCard(
             state: state,
             statusLoaded: projection.statusLoaded,
@@ -54,7 +54,7 @@ final class OptionalCollaborationSettings extends StatelessWidget {
             isChinese: isChinese,
             onLoadStatus: () => unawaited(actions.loadStatus()),
           ),
-          const SizedBox(height: DsOptionalCollaborationSettings.height6),
+          const SizedBox(height: DsOptionalCollaborationSettings.capabilityGap),
           if (state?.capabilityEnabled != true)
             OptionalCollaborationEnableSection(
               controller: actions,
@@ -69,7 +69,9 @@ final class OptionalCollaborationSettings extends StatelessWidget {
               isChinese: isChinese,
             ),
             if (!state.pluginInstalled) ...[
-              const SizedBox(height: DsOptionalCollaborationSettings.height5),
+              const SizedBox(
+                height: DsOptionalCollaborationSettings.installGap,
+              ),
               OptionalCollaborationInstallSection(
                 controller: actions,
                 plan: projection.installPlan,
@@ -80,7 +82,7 @@ final class OptionalCollaborationSettings extends StatelessWidget {
           ],
           if (state?.pluginInstalled == true &&
               state?.capabilityEnabled == true) ...[
-            const SizedBox(height: DsOptionalCollaborationSettings.height4),
+            const SizedBox(height: DsOptionalCollaborationSettings.catalogGap),
             OptionalCollaborationCatalogAction(
               loaded: catalog != null,
               busy: busy,
@@ -88,7 +90,9 @@ final class OptionalCollaborationSettings extends StatelessWidget {
               onLoad: () => unawaited(actions.loadWorkflowCatalog()),
             ),
             if (catalog != null) ...[
-              const SizedBox(height: DsOptionalCollaborationSettings.height3),
+              const SizedBox(
+                height: DsOptionalCollaborationSettings.workflowGap,
+              ),
               OptionalCollaborationWorkflowSections(
                 catalog: catalog,
                 controller: workflowActions,
@@ -98,7 +102,7 @@ final class OptionalCollaborationSettings extends StatelessWidget {
           ],
           if (state != null &&
               (state.pluginInstalled || state.capabilityEnabled)) ...[
-            const SizedBox(height: DsOptionalCollaborationSettings.height2),
+            const SizedBox(height: DsOptionalCollaborationSettings.teardownGap),
             OptionalCollaborationTeardownSection(
               controller: actions,
               state: state,
@@ -107,7 +111,7 @@ final class OptionalCollaborationSettings extends StatelessWidget {
             ),
           ],
           if (projection.notice case final notice?) ...[
-            const SizedBox(height: DsOptionalCollaborationSettings.height),
+            const SizedBox(height: DsOptionalCollaborationSettings.noticeGap),
             Text(
               notice.reasonCode,
               key: const Key('optional-collaboration-error'),

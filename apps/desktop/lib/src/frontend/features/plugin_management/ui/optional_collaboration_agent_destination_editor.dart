@@ -69,7 +69,7 @@ final class OptionalCollaborationAgentDestinationFields
           ),
         ),
         const SizedBox(
-          height: DsOptionalCollaborationAgentDestinationFields.height,
+          height: DsOptionalCollaborationAgentDestinationFields.destinationGap,
         ),
         TextField(
           key: Key('collaboration-mcp-install-destination-$index'),

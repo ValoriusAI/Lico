@@ -42,10 +42,10 @@ final class _OptionalCollaborationLocalServerSectionState
               children: [
                 const Icon(
                   Icons.power_settings_new_outlined,
-                  size: DsOptionalCollaborationLocalServerSection.size,
+                  size: DsOptionalCollaborationLocalServerSection.powerIconSize,
                 ),
                 const SizedBox(
-                  width: DsOptionalCollaborationLocalServerSection.width,
+                  width: DsOptionalCollaborationLocalServerSection.titleGap,
                 ),
                 Expanded(
                   child: Text(
@@ -67,14 +67,15 @@ final class _OptionalCollaborationLocalServerSectionState
                         ),
                   icon: const Icon(
                     Icons.refresh,
-                    size: DsOptionalCollaborationLocalServerSection.iconSize,
+                    size: DsOptionalCollaborationLocalServerSection
+                        .refreshIconSize,
                   ),
                   label: Text(widget.isChinese ? '刷新' : 'Refresh'),
                 ),
               ],
             ),
             const SizedBox(
-              height: DsOptionalCollaborationLocalServerSection.height3,
+              height: DsOptionalCollaborationLocalServerSection.instructionsGap,
             ),
             Text(
               widget.isChinese
@@ -84,7 +85,7 @@ final class _OptionalCollaborationLocalServerSectionState
             ),
             if (servers.isEmpty) ...[
               const SizedBox(
-                height: DsOptionalCollaborationLocalServerSection.height2,
+                height: DsOptionalCollaborationLocalServerSection.emptyGap,
               ),
               Text(
                 widget.isChinese
@@ -95,7 +96,8 @@ final class _OptionalCollaborationLocalServerSectionState
             ],
             for (final server in servers) ...[
               const Divider(
-                height: DsOptionalCollaborationLocalServerSection.height,
+                height:
+                    DsOptionalCollaborationLocalServerSection.serverRuleHeight,
               ),
               OptionalCollaborationLocalServerCard(
                 server: server,

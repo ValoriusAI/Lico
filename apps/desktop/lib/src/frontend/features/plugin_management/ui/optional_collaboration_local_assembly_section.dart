@@ -75,7 +75,7 @@ final class _OptionalCollaborationDeploymentSectionState
             ),
           ),
         const SizedBox(
-          height: DsOptionalCollaborationDeploymentSection.height3,
+          height: DsOptionalCollaborationDeploymentSection.inputGap,
         ),
         TextField(
           key: const Key('collaboration-local-destination'),
@@ -88,7 +88,7 @@ final class _OptionalCollaborationDeploymentSectionState
           ),
         ),
         const SizedBox(
-          height: DsOptionalCollaborationDeploymentSection.height2,
+          height: DsOptionalCollaborationDeploymentSection.actionGap,
         ),
         Align(
           alignment: Alignment.centerRight,
@@ -101,14 +101,14 @@ final class _OptionalCollaborationDeploymentSectionState
                 : null,
             icon: const Icon(
               Icons.fact_check_outlined,
-              size: DsOptionalCollaborationDeploymentSection.iconSize,
+              size: DsOptionalCollaborationDeploymentSection.reviewIconSize,
             ),
             label: Text(widget.isChinese ? '生成组装计划' : 'Create assembly plan'),
           ),
         ),
         if (plan != null) ...[
           const SizedBox(
-            height: DsOptionalCollaborationDeploymentSection.height,
+            height: DsOptionalCollaborationDeploymentSection.workflowGap,
           ),
           OptionalCollaborationWorkflowPlanReview(
             plan: plan,

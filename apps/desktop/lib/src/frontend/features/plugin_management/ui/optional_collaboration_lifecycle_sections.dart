@@ -90,7 +90,9 @@ final class _OptionalCollaborationTeardownSectionState
                 setState(() => _uninstallConfirmed = value ?? false),
             onPressed: _uninstallConfirmed ? _uninstall : null,
           ),
-          const SizedBox(height: DsOptionalCollaborationTeardownSection.height),
+          const SizedBox(
+            height: DsOptionalCollaborationTeardownSection.actionsGap,
+          ),
         ],
         if (widget.state.capabilityEnabled)
           OptionalCollaborationSettingsActionCard(

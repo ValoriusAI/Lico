@@ -63,7 +63,7 @@ final class _OptionalCollaborationRunnerTrustSectionState
               ),
             ),
             const SizedBox(
-              height: DsOptionalCollaborationRunnerTrustSection.height8,
+              height: DsOptionalCollaborationRunnerTrustSection.instructionsGap,
             ),
             Text(
               widget.isChinese
@@ -72,7 +72,8 @@ final class _OptionalCollaborationRunnerTrustSectionState
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(
-              height: DsOptionalCollaborationRunnerTrustSection.height7,
+              height:
+                  DsOptionalCollaborationRunnerTrustSection.existingTrustGap,
             ),
             if (trust != null) ...[
               _TrustFact(
@@ -86,7 +87,8 @@ final class _OptionalCollaborationRunnerTrustSectionState
               _TrustFact(label: 'Runner identity', value: trust.runnerIdentity),
               _TrustFact(label: 'SHA-256', value: trust.fingerprintSha256),
               const Divider(
-                height: DsOptionalCollaborationRunnerTrustSection.height6,
+                height:
+                    DsOptionalCollaborationRunnerTrustSection.keyIdRuleHeight,
               ),
             ],
             TextField(
@@ -98,7 +100,7 @@ final class _OptionalCollaborationRunnerTrustSectionState
               ),
             ),
             const SizedBox(
-              height: DsOptionalCollaborationRunnerTrustSection.height5,
+              height: DsOptionalCollaborationRunnerTrustSection.publicKeyGap,
             ),
             TextField(
               key: const Key('collaboration-runner-trust-public-key-base64url'),
@@ -111,7 +113,7 @@ final class _OptionalCollaborationRunnerTrustSectionState
               ),
             ),
             const SizedBox(
-              height: DsOptionalCollaborationRunnerTrustSection.height4,
+              height: DsOptionalCollaborationRunnerTrustSection.repositoryGap,
             ),
             TextField(
               key: const Key(
@@ -127,7 +129,7 @@ final class _OptionalCollaborationRunnerTrustSectionState
               ),
             ),
             const SizedBox(
-              height: DsOptionalCollaborationRunnerTrustSection.height3,
+              height: DsOptionalCollaborationRunnerTrustSection.fingerprintGap,
             ),
             TextField(
               key: const Key('collaboration-runner-trust-fingerprint-sha256'),
@@ -140,7 +142,7 @@ final class _OptionalCollaborationRunnerTrustSectionState
               ),
             ),
             const SizedBox(
-              height: DsOptionalCollaborationRunnerTrustSection.height2,
+              height: DsOptionalCollaborationRunnerTrustSection.identityGap,
             ),
             _TrustFact(
               label: 'Runner identity',
@@ -167,7 +169,8 @@ final class _OptionalCollaborationRunnerTrustSectionState
                 onPressed: editable && _importConfirmed ? _import : null,
                 icon: const Icon(
                   Icons.verified_user_outlined,
-                  size: DsOptionalCollaborationRunnerTrustSection.iconSize,
+                  size:
+                      DsOptionalCollaborationRunnerTrustSection.verifyIconSize,
                 ),
                 label: Text(
                   widget.isChinese ? '导入精确信任根' : 'Import exact trust',
@@ -176,7 +179,8 @@ final class _OptionalCollaborationRunnerTrustSectionState
             ),
             if (trust != null) ...[
               const Divider(
-                height: DsOptionalCollaborationRunnerTrustSection.height,
+                height:
+                    DsOptionalCollaborationRunnerTrustSection.trustRuleHeight,
               ),
               CheckboxListTile(
                 key: const Key('collaboration-runner-trust-remove-confirm'),
@@ -241,7 +245,7 @@ final class _TrustFact extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: DsTrustFact.width, child: Text(label)),
+          SizedBox(width: DsTrustFact.labelWidth, child: Text(label)),
           Expanded(child: SelectableText(value, key: valueKey)),
         ],
       ),
