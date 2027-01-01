@@ -154,9 +154,7 @@ final class _AgentHubInstallDialogState extends State<_AgentHubInstallDialog> {
           ],
           onChanged: (value) => setState(() => _channelId = value),
         ),
-        const SizedBox(
-          height: DsAgentHubInstallDialog.buildPickerContentHeight3,
-        ),
+        const SizedBox(height: DsAgentHubInstallDialog.versionGap),
         _InstallSelectField(
           selectKey: const Key('agent-hub-install-version'),
           label: strings.agentHubVersion,
@@ -169,17 +167,13 @@ final class _AgentHubInstallDialogState extends State<_AgentHubInstallDialog> {
           ],
           onChanged: (value) => setState(() => _version = value),
         ),
-        const SizedBox(
-          height: DsAgentHubInstallDialog.buildPickerContentHeight2,
-        ),
+        const SizedBox(height: DsAgentHubInstallDialog.sourceGap),
         _InstallPreviewField(
           fieldKey: const Key('agent-hub-install-source'),
           label: strings.agentHubDownloadSource,
           value: _selectedChannel?.httpsSource?.toString() ?? '',
         ),
-        const SizedBox(
-          height: DsAgentHubInstallDialog.buildPickerContentHeight,
-        ),
+        const SizedBox(height: DsAgentHubInstallDialog.commandGap),
         _InstallPreviewField(
           fieldKey: const Key('agent-hub-install-command'),
           label: strings.agentHubPendingCommand,
@@ -202,12 +196,10 @@ final class _AgentHubInstallDialogState extends State<_AgentHubInstallDialog> {
         children: [
           Icon(
             Icons.error_outline_rounded,
-            size: DsAgentHubInstallDialog.buildProgressContentSize,
+            size: DsAgentHubInstallDialog.failedIconSize,
             color: colors.error,
           ),
-          const SizedBox(
-            width: DsAgentHubInstallDialog.buildProgressContentWidth,
-          ),
+          const SizedBox(width: DsAgentHubInstallDialog.failedLabelGap),
           Expanded(
             child: Text(
               strings.agentHubInstallFailedHint,
@@ -222,9 +214,7 @@ final class _AgentHubInstallDialogState extends State<_AgentHubInstallDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const LinearProgressIndicator(key: Key('agent-hub-install-progress')),
-        const SizedBox(
-          height: DsAgentHubInstallDialog.buildProgressContentHeight,
-        ),
+        const SizedBox(height: DsAgentHubInstallDialog.progressHintGap),
         Text(
           strings.agentHubInstallProgressHint,
           style: Theme.of(context).textTheme.bodySmall,
@@ -265,7 +255,7 @@ final class _InstallSelectField extends StatelessWidget {
             color: colors.textMuted,
           ),
         ),
-        const SizedBox(height: DsInstallSelectField.height),
+        const SizedBox(height: DsInstallSelectField.selectorGap),
         ApplePopupSelect<String>(
           key: selectKey,
           value: value,

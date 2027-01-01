@@ -42,7 +42,7 @@ import 'package:licoup/src/presentation/agent_hub/agent_hub_projection.dart';
 import 'package:licoup/src/presentation/presentation_semantics.dart';
 
 const double _hubTileAvatarSize = DsAgentHubPanel.hubTileAvatarSize;
-const double _hubTileAvatarGlyphSize = DsAgentHubPanel.hubTileAvatarGlyphSize;
+const double _hubTileAvatarGlyphSize = DsAgentHubPanel.tileAvatarIconSize;
 const String _hubCardEntryKeyPrefix = 'agent-hub-card-entry-';
 const double _hubTilePadding = DsAgentHubPanel.hubTilePadding;
 const double _hubTileAvatarToNameGap = DsAgentHubPanel.hubTileAvatarToNameGap;
@@ -357,11 +357,10 @@ final class _AgentHubPanelState extends State<AgentHubPanel> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: DsAgentHubPanel.buildProjectionSliversPadding4,
+              padding: DsAgentHubPanel.searchPadding,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                  maxWidth:
-                      DsAgentHubPanel.buildProjectionSliversConstraintsMaxWidth,
+                  maxWidth: DsAgentHubPanel.searchMaxWidth,
                 ),
                 child: LicoSearchField(
                   query: _catalogQuery,
@@ -373,9 +372,9 @@ final class _AgentHubPanelState extends State<AgentHubPanel> {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: DsAgentHubPanel.buildProjectionSliversPadding3,
+              padding: DsAgentHubPanel.filterPadding,
               child: Wrap(
-                spacing: DsAgentHubPanel.buildProjectionSliversSpacing,
+                spacing: DsAgentHubPanel.filterSpacing,
                 children: [
                   for (final (filter, label) in [
                     (_AgentHubCatalogFilter.all, strings.conversationFilterAll),
@@ -400,7 +399,7 @@ final class _AgentHubPanelState extends State<AgentHubPanel> {
           if (projection.phase == PresentationPhase.failed)
             SliverToBoxAdapter(
               child: Padding(
-                padding: DsAgentHubPanel.buildProjectionSliversPadding2,
+                padding: DsAgentHubPanel.failurePadding,
                 child: Text(
                   strings.agentHubCatalogFailed,
                   key: const Key('agent-hub-refresh-failed'),
@@ -409,7 +408,7 @@ final class _AgentHubPanelState extends State<AgentHubPanel> {
               ),
             ),
           SliverPadding(
-            padding: DsAgentHubPanel.buildProjectionSliversPadding,
+            padding: DsAgentHubPanel.gridPadding,
             sliver: SliverLayoutBuilder(
               builder: (context, constraints) {
                 // The design lab's `repeat(auto-fill, minmax(200px, 1fr))`:
@@ -641,10 +640,10 @@ final class _HubFooterAction extends StatelessWidget {
     final background = enabled && highlighted
         ? (colors.isDark
               ? Colors.white.withValues(
-                  alpha: DsHubFooterAction.backgroundAlpha2,
+                  alpha: DsHubFooterAction.highlightedDarkAlpha,
                 )
               : colors.text.withValues(
-                  alpha: DsHubFooterAction.backgroundAlpha,
+                  alpha: DsHubFooterAction.highlightedLightAlpha,
                 ))
         : null;
     return Material(
@@ -903,15 +902,16 @@ final class _AgentHubRecipeCard extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: textTheme.titleSmall?.copyWith(
                                       color: colors.text,
-                                      fontSize: DsAgentHubRecipeCard.fontSize3,
+                                      fontSize:
+                                          DsAgentHubRecipeCard.titleFontSize,
                                       fontWeight:
-                                          DsAgentHubRecipeCard.fontWeight,
+                                          DsAgentHubRecipeCard.titleFontWeight,
                                     ),
                                   ),
                                 ),
                                 for (final badge in _tileBadges(recipe)) ...[
                                   const SizedBox(
-                                    width: DsAgentHubRecipeCard.width2,
+                                    width: DsAgentHubRecipeCard.badgeGap,
                                   ),
                                   badge,
                                 ],
@@ -936,10 +936,10 @@ final class _AgentHubRecipeCard extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: textTheme.bodySmall?.copyWith(
                                           color: colors.textMuted,
-                                          fontSize:
-                                              DsAgentHubRecipeCard.fontSize2,
-                                          height:
-                                              DsAgentHubRecipeCard.lineHeight,
+                                          fontSize: DsAgentHubRecipeCard
+                                              .summaryFontSize,
+                                          height: DsAgentHubRecipeCard
+                                              .summaryLineHeight,
                                         ),
                                       ),
                                     ),
@@ -957,7 +957,7 @@ final class _AgentHubRecipeCard extends StatelessWidget {
                                         ),
                                       ),
                                       const SizedBox(
-                                        width: DsAgentHubRecipeCard.width,
+                                        width: DsAgentHubRecipeCard.statusGap,
                                       ),
                                       Expanded(
                                         child: Text(
@@ -965,8 +965,8 @@ final class _AgentHubRecipeCard extends StatelessWidget {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: textTheme.bodySmall?.copyWith(
-                                            fontSize:
-                                                DsAgentHubRecipeCard.fontSize,
+                                            fontSize: DsAgentHubRecipeCard
+                                                .statusFontSize,
                                             color: recipe.present
                                                 ? colors.textSecondary
                                                 : colors.textMuted,
@@ -997,7 +997,7 @@ final class _AgentHubRecipeCard extends StatelessWidget {
                           shape: LicoIconButtonShape.circle,
                           icon: const Icon(
                             Icons.chevron_right_rounded,
-                            size: DsAgentHubRecipeCard.iconSize,
+                            size: DsAgentHubRecipeCard.disclosureIconSize,
                           ),
                         ),
                       ),
@@ -1006,14 +1006,14 @@ final class _AgentHubRecipeCard extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                height: DsAgentHubRecipeCard.height2,
+                height: DsAgentHubRecipeCard.progressSlotHeight,
                 child: busy
                     ? const LinearProgressIndicator(
                         key: Key('agent-hub-card-busy'),
-                        minHeight: DsAgentHubRecipeCard.minHeight,
+                        minHeight: DsAgentHubRecipeCard.busyProgressMinHeight,
                       )
                     : Divider(
-                        height: DsAgentHubRecipeCard.height,
+                        height: DsAgentHubRecipeCard.idleDividerHeight,
                         thickness: MessagingDesktopMetrics.hairline,
                         color: colors.line,
                       ),
@@ -1125,8 +1125,8 @@ final class _HubTileBadge extends StatelessWidget {
       padding: DsHubTileBadge.padding,
       decoration: continuousHairlineDecoration(
         color: colors.isDark
-            ? Colors.white.withValues(alpha: DsHubTileBadge.colorAlpha2)
-            : colors.text.withValues(alpha: DsHubTileBadge.colorAlpha),
+            ? Colors.white.withValues(alpha: DsHubTileBadge.darkAlpha)
+            : colors.text.withValues(alpha: DsHubTileBadge.lightAlpha),
         borderRadius: BorderRadius.circular(DsHubTileBadge.borderRadius),
         stroke: colors.line,
         strokeWidth: DsHubTileBadge.strokeWidth,
@@ -1164,26 +1164,30 @@ final class _HubFilterChip extends StatelessWidget {
     final foreground = selected ? colors.text : colors.textSecondary;
     final fill = selected
         ? (isDark
-              ? Colors.white.withValues(alpha: DsHubFilterChip.fillAlpha)
+              ? Colors.white.withValues(
+                  alpha: DsHubFilterChip.darkSelectedFillAlpha,
+                )
               : colors.selectedSurface)
         : (isDark ? Colors.transparent : colors.surfaceLow);
     final gradient = selected && isDark
         ? RadialGradient(
             center: const Alignment(0, 1.1),
-            radius: DsHubFilterChip.gradientRadius,
+            radius: DsHubFilterChip.darkSelectedGradientRadius,
             colors: [
               colors.selectionInk.withValues(
-                alpha: DsHubFilterChip.gradientColorsAlpha2,
+                alpha: DsHubFilterChip.darkSelectedGradientStartAlpha,
               ),
               colors.selectionInk.withValues(
-                alpha: DsHubFilterChip.gradientColorsAlpha,
+                alpha: DsHubFilterChip.darkSelectedGradientEndAlpha,
               ),
             ],
           )
         : null;
     final stroke = selected
         ? (isDark
-              ? Colors.white.withValues(alpha: DsHubFilterChip.strokeAlpha)
+              ? Colors.white.withValues(
+                  alpha: DsHubFilterChip.darkSelectedStrokeAlpha,
+                )
               : colors.brandBorder)
         : colors.line;
     return Material(
@@ -1191,14 +1195,14 @@ final class _HubFilterChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: const BorderRadius.all(
-          Radius.circular(DsHubFilterChip.borderRadius2),
+          Radius.circular(DsHubFilterChip.inkRadius),
         ),
         child: DecoratedBox(
           decoration: continuousHairlineDecoration(
             color: gradient == null ? fill : null,
             gradient: gradient,
             borderRadius: const BorderRadius.all(
-              Radius.circular(DsHubFilterChip.borderRadius),
+              Radius.circular(DsHubFilterChip.fillRadius),
             ),
             stroke: stroke,
             strokeWidth: MessagingDesktopMetrics.hairline,
@@ -1265,11 +1269,11 @@ final class _AgentHubDetailPage extends StatelessWidget {
   final VoidCallback onVisit;
 
   static ButtonStyle _ctaStyle(double height) => FilledButton.styleFrom(
-    minimumSize: Size(DsAgentHubDetailPage.ctaStyleMinimumSizeWidth, height),
-    padding: DsAgentHubDetailPage.ctaStylePadding,
+    minimumSize: Size(DsAgentHubDetailPage.ctaMinWidth, height),
+    padding: DsAgentHubDetailPage.ctaPadding,
     textStyle: const TextStyle(
-      fontSize: DsAgentHubDetailPage.ctaStyleFontSize,
-      fontWeight: DsAgentHubDetailPage.ctaStyleFontWeight,
+      fontSize: DsAgentHubDetailPage.ctaFontSize,
+      fontWeight: DsAgentHubDetailPage.ctaFontWeight,
     ),
   );
 
@@ -1281,50 +1285,50 @@ final class _AgentHubDetailPage extends StatelessWidget {
     const buttonHeight = 34.0;
     return ListView(
       key: Key('agent-hub-detail-${recipe.id}'),
-      padding: DsAgentHubDetailPage.padding3,
+      padding: DsAgentHubDetailPage.pagePadding,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: DsAgentHubDetailPage.width2,
-              height: DsAgentHubDetailPage.height9,
+              width: DsAgentHubDetailPage.brandTileWidth,
+              height: DsAgentHubDetailPage.brandTileHeight,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(
-                  DsAgentHubDetailPage.borderRadius,
+                  DsAgentHubDetailPage.brandTileRadius,
                 ),
                 border: Border.all(
                   color: colors.line.withValues(
-                    alpha: DsAgentHubDetailPage.borderColorAlpha,
+                    alpha: DsAgentHubDetailPage.brandTileBorderAlpha,
                   ),
-                  width: DsAgentHubDetailPage.borderAllWidth,
+                  width: DsAgentHubDetailPage.brandTileBorderWidth,
                 ),
               ),
               clipBehavior: Clip.antiAlias,
               child: Center(
                 child: AgentBrandIcon(
                   target: _brandTarget(recipe),
-                  size: DsAgentHubDetailPage.agentBrandIconSize,
-                  iconSize: DsAgentHubDetailPage.iconSize,
+                  size: DsAgentHubDetailPage.brandTileSize,
+                  iconSize: DsAgentHubDetailPage.brandIconSize,
                   selected: recipe.present,
                 ),
               ),
             ),
-            const SizedBox(width: DsAgentHubDetailPage.width),
+            const SizedBox(width: DsAgentHubDetailPage.brandGap),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Wrap(
-                    spacing: DsAgentHubDetailPage.spacing2,
-                    runSpacing: DsAgentHubDetailPage.runSpacing2,
+                    spacing: DsAgentHubDetailPage.identitySpacing,
+                    runSpacing: DsAgentHubDetailPage.identityRunSpacing,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         recipe.displayName,
                         style: textTheme.titleLarge?.copyWith(
-                          fontSize: DsAgentHubDetailPage.fontSize4,
-                          fontWeight: DsAgentHubDetailPage.fontWeight3,
+                          fontSize: DsAgentHubDetailPage.titleFontSize,
+                          fontWeight: DsAgentHubDetailPage.titleFontWeight,
                           color: colors.text,
                         ),
                       ),
@@ -1336,20 +1340,20 @@ final class _AgentHubDetailPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: DsAgentHubDetailPage.height8),
+                  const SizedBox(height: DsAgentHubDetailPage.summaryGap),
                   Text(
                     recipe.summary,
                     key: Key('agent-hub-summary-${recipe.id}'),
                     style: textTheme.bodySmall?.copyWith(
-                      fontSize: DsAgentHubDetailPage.fontSize3,
-                      height: DsAgentHubDetailPage.lineHeight,
+                      fontSize: DsAgentHubDetailPage.summaryFontSize,
+                      height: DsAgentHubDetailPage.summaryLineHeight,
                       color: colors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: DsAgentHubDetailPage.height7),
+                  const SizedBox(height: DsAgentHubDetailPage.actionsGap),
                   Wrap(
-                    spacing: DsAgentHubDetailPage.spacing,
-                    runSpacing: DsAgentHubDetailPage.runSpacing,
+                    spacing: DsAgentHubDetailPage.actionSpacing,
+                    runSpacing: DsAgentHubDetailPage.actionRunSpacing,
                     children: [
                       if (recipe.present)
                         FilledButton(
@@ -1385,13 +1389,13 @@ final class _AgentHubDetailPage extends StatelessWidget {
                           key: Key('agent-hub-visit-${recipe.id}'),
                           style: OutlinedButton.styleFrom(
                             minimumSize: Size(
-                              DsAgentHubDetailPage.minimumSizeWidth2,
+                              DsAgentHubDetailPage.visitMinWidth,
                               buttonHeight,
                             ),
-                            padding: DsAgentHubDetailPage.padding2,
+                            padding: DsAgentHubDetailPage.visitPadding,
                             textStyle: const TextStyle(
-                              fontSize: DsAgentHubDetailPage.fontSize2,
-                              fontWeight: DsAgentHubDetailPage.fontWeight2,
+                              fontSize: DsAgentHubDetailPage.visitFontSize,
+                              fontWeight: DsAgentHubDetailPage.visitFontWeight,
                             ),
                           ),
                           onPressed: onVisit,
@@ -1404,14 +1408,15 @@ final class _AgentHubDetailPage extends StatelessWidget {
                           key: Key('agent-hub-uninstall-${recipe.id}'),
                           style: TextButton.styleFrom(
                             minimumSize: Size(
-                              DsAgentHubDetailPage.minimumSizeWidth,
+                              DsAgentHubDetailPage.uninstallMinWidth,
                               buttonHeight,
                             ),
                             foregroundColor: colors.error,
-                            padding: DsAgentHubDetailPage.padding,
+                            padding: DsAgentHubDetailPage.uninstallPadding,
                             textStyle: const TextStyle(
-                              fontSize: DsAgentHubDetailPage.fontSize,
-                              fontWeight: DsAgentHubDetailPage.fontWeight,
+                              fontSize: DsAgentHubDetailPage.uninstallFontSize,
+                              fontWeight:
+                                  DsAgentHubDetailPage.uninstallFontWeight,
                             ),
                           ),
                           onPressed: actions.uninstallEnabled && !busy
@@ -1427,18 +1432,18 @@ final class _AgentHubDetailPage extends StatelessWidget {
           ],
         ),
         if (loading || busy) ...[
-          const SizedBox(height: DsAgentHubDetailPage.height6),
+          const SizedBox(height: DsAgentHubDetailPage.progressGap),
           LinearProgressIndicator(
             key: Key(
               loading
                   ? 'agent-hub-card-loading-${recipe.id}'
                   : 'agent-hub-card-busy',
             ),
-            minHeight: DsAgentHubDetailPage.minHeight,
+            minHeight: DsAgentHubDetailPage.progressMinHeight,
           ),
         ],
         if (recipe.resolutionFailed) ...[
-          const SizedBox(height: DsAgentHubDetailPage.height5),
+          const SizedBox(height: DsAgentHubDetailPage.loadErrorGap),
           Text(
             strings.isChinese
                 ? '状态加载失败，请刷新重试。'
@@ -1446,18 +1451,18 @@ final class _AgentHubDetailPage extends StatelessWidget {
             style: textTheme.bodySmall?.copyWith(color: colors.error),
           ),
         ],
-        const SizedBox(height: DsAgentHubDetailPage.height4),
+        const SizedBox(height: DsAgentHubDetailPage.infoStripGap),
         _DetailInfoStrip(recipe: recipe),
         if (plugins != null) ...[
-          const SizedBox(height: DsAgentHubDetailPage.height3),
+          const SizedBox(height: DsAgentHubDetailPage.pluginShelfGap),
           _DetailPluginShelf(agentId: recipe.id, binding: plugins!),
         ],
         if (skills != null) ...[
-          const SizedBox(height: DsAgentHubDetailPage.height2),
+          const SizedBox(height: DsAgentHubDetailPage.skillShelfGap),
           _DetailSkillShelf(agentId: recipe.id, binding: skills!),
         ],
         if (events.isNotEmpty) ...[
-          const SizedBox(height: DsAgentHubDetailPage.height),
+          const SizedBox(height: DsAgentHubDetailPage.eventsGap),
           Text(
             events.join(' · '),
             key: Key('agent-hub-events-${recipe.id}'),
@@ -1482,18 +1487,20 @@ final class _DetailStatusCapsule extends StatelessWidget {
     return Container(
       padding: DsDetailStatusCapsule.padding,
       decoration: BoxDecoration(
-        color: colors.text.withValues(alpha: DsDetailStatusCapsule.colorAlpha),
+        color: colors.text.withValues(
+          alpha: DsDetailStatusCapsule.backgroundAlpha,
+        ),
         borderRadius: BorderRadius.circular(LicoRadius.chip),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: DsDetailStatusCapsule.width2,
-            height: DsDetailStatusCapsule.height,
+            width: DsDetailStatusCapsule.dotWidth,
+            height: DsDetailStatusCapsule.dotHeight,
             decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
           ),
-          const SizedBox(width: DsDetailStatusCapsule.width),
+          const SizedBox(width: DsDetailStatusCapsule.labelGap),
           Text(
             label,
             style: TextStyle(
@@ -1569,14 +1576,16 @@ final class _DetailInfoStrip extends StatelessWidget {
           for (var index = 0; index < cells.length; index++) ...[
             if (index > 0)
               Container(
-                width: DsDetailInfoStrip.width,
-                height: DsDetailInfoStrip.height2,
+                width: DsDetailInfoStrip.dividerWidth,
+                height: DsDetailInfoStrip.dividerHeight,
                 color: hairline,
               ),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
-                  left: index == 0 ? 0 : DsDetailInfoStrip.left,
+                  left: index == 0
+                      ? 0
+                      : DsDetailInfoStrip.followingCellLeftInset,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1586,19 +1595,19 @@ final class _DetailInfoStrip extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: DsDetailInfoStrip.fontSize2,
+                        fontSize: DsDetailInfoStrip.labelFontSize,
                         color: colors.textMuted,
                       ),
                     ),
-                    const SizedBox(height: DsDetailInfoStrip.height),
+                    const SizedBox(height: DsDetailInfoStrip.valueGap),
                     Text(
                       cells[index].$2,
                       key: cells[index].$3,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: DsDetailInfoStrip.fontSize,
-                        fontWeight: DsDetailInfoStrip.fontWeight,
+                        fontSize: DsDetailInfoStrip.valueFontSize,
+                        fontWeight: DsDetailInfoStrip.valueFontWeight,
                         color: colors.text,
                       ),
                     ),
@@ -1627,25 +1636,25 @@ final class _DetailSectionHeader extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontSize: DsDetailSectionHeader.fontSize2,
-            fontWeight: DsDetailSectionHeader.fontWeight2,
+            fontSize: DsDetailSectionHeader.titleFontSize,
+            fontWeight: DsDetailSectionHeader.titleFontWeight,
           ),
         ),
         if (count > 0) ...[
-          const SizedBox(width: DsDetailSectionHeader.width),
+          const SizedBox(width: DsDetailSectionHeader.countGap),
           Container(
-            padding: DsDetailSectionHeader.padding,
+            padding: DsDetailSectionHeader.countPadding,
             decoration: BoxDecoration(
               color: colors.text.withValues(
-                alpha: DsDetailSectionHeader.colorAlpha,
+                alpha: DsDetailSectionHeader.countFillAlpha,
               ),
               borderRadius: BorderRadius.circular(LicoRadius.chip),
             ),
             child: Text(
               '$count',
               style: TextStyle(
-                fontSize: DsDetailSectionHeader.fontSize,
-                fontWeight: DsDetailSectionHeader.fontWeight,
+                fontSize: DsDetailSectionHeader.countFontSize,
+                fontWeight: DsDetailSectionHeader.countFontWeight,
                 color: colors.textSecondary,
               ),
             ),
@@ -1690,12 +1699,12 @@ final class _DetailPluginShelf extends StatelessWidget {
                     title: chinese ? '插件' : 'Plugins',
                     count: entries.length,
                   ),
-                  const SizedBox(height: DsDetailPluginShelf.height2),
+                  const SizedBox(height: DsDetailPluginShelf.contentGap),
                   if (loading && entries.isEmpty)
                     const Padding(
-                      padding: DsDetailPluginShelf.padding,
+                      padding: DsDetailPluginShelf.loadingPadding,
                       child: LicoLoadingIndicator(
-                        size: DsDetailPluginShelf.size,
+                        size: DsDetailPluginShelf.spinnerSize,
                       ),
                     )
                   else if (entries.isEmpty)
@@ -1704,19 +1713,18 @@ final class _DetailPluginShelf extends StatelessWidget {
                           ? '此智能体暂无可用插件'
                           : 'No plugins available for this agent',
                       style: TextStyle(
-                        fontSize: DsDetailPluginShelf.fontSize,
+                        fontSize: DsDetailPluginShelf.emptyFontSize,
                         color: context.licoColors.textMuted,
                       ),
                     )
                   else
                     SizedBox(
-                      height: DsDetailPluginShelf.height,
+                      height: DsDetailPluginShelf.listHeight,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: entries.length,
-                        separatorBuilder: (_, _) => const SizedBox(
-                          width: DsDetailPluginShelf.separatorBuilderWidth,
-                        ),
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(width: DsDetailPluginShelf.itemGap),
                         itemBuilder: (context, index) => _DetailPluginCard(
                           agentId: agentId,
                           entry: entries[index],
@@ -1750,16 +1758,16 @@ final class _DetailPluginCard extends StatelessWidget {
     final chinese = strings.isChinese;
     return Container(
       key: Key('agent-hub-plugin-card-${entry.id}'),
-      width: DsDetailPluginCard.width2,
-      padding: DsDetailPluginCard.padding3,
+      width: DsDetailPluginCard.cardWidth,
+      padding: DsDetailPluginCard.cardPadding,
       decoration: BoxDecoration(
-        color: colors.text.withValues(alpha: DsDetailPluginCard.colorAlpha),
+        color: colors.text.withValues(alpha: DsDetailPluginCard.cardFillAlpha),
         borderRadius: BorderRadius.circular(LicoRadius.card),
         border: Border.all(
           color: colors.line.withValues(
-            alpha: DsDetailPluginCard.borderColorAlpha,
+            alpha: DsDetailPluginCard.cardBorderAlpha,
           ),
-          width: DsDetailPluginCard.borderAllWidth,
+          width: DsDetailPluginCard.cardBorderWidth,
         ),
       ),
       child: Column(
@@ -1773,38 +1781,38 @@ final class _DetailPluginCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: DsDetailPluginCard.fontSize5,
-                    fontWeight: DsDetailPluginCard.fontWeight4,
+                    fontSize: DsDetailPluginCard.labelFontSize,
+                    fontWeight: DsDetailPluginCard.labelFontWeight,
                   ),
                 ),
               ),
-              const SizedBox(width: DsDetailPluginCard.width),
+              const SizedBox(width: DsDetailPluginCard.stateGap),
               Text(
                 entry.installationState,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: DsDetailPluginCard.fontSize4,
-                  fontWeight: DsDetailPluginCard.fontWeight3,
+                  fontSize: DsDetailPluginCard.stateFontSize,
+                  fontWeight: DsDetailPluginCard.stateFontWeight,
                   color: colors.textSecondary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: DsDetailPluginCard.height3),
+          const SizedBox(height: DsDetailPluginCard.detailGap),
           Expanded(
             child: Text(
               entry.detail,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: DsDetailPluginCard.fontSize3,
-                height: DsDetailPluginCard.lineHeight,
+                fontSize: DsDetailPluginCard.detailFontSize,
+                height: DsDetailPluginCard.detailLineHeight,
                 color: colors.textSecondary,
               ),
             ),
           ),
-          const SizedBox(height: DsDetailPluginCard.height2),
+          const SizedBox(height: DsDetailPluginCard.actionsGap),
           Align(
             alignment: Alignment.centerRight,
             child: entry.installable
@@ -1812,13 +1820,13 @@ final class _DetailPluginCard extends StatelessWidget {
                     key: Key('adapter-install-$agentId-${entry.id}'),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(
-                        DsDetailPluginCard.minimumSizeWidth2,
-                        DsDetailPluginCard.minimumSizeHeight2,
+                        DsDetailPluginCard.installMinWidth,
+                        DsDetailPluginCard.installMinHeight,
                       ),
-                      padding: DsDetailPluginCard.padding2,
+                      padding: DsDetailPluginCard.installPadding,
                       textStyle: const TextStyle(
-                        fontSize: DsDetailPluginCard.fontSize2,
-                        fontWeight: DsDetailPluginCard.fontWeight2,
+                        fontSize: DsDetailPluginCard.installFontSize,
+                        fontWeight: DsDetailPluginCard.installFontWeight,
                       ),
                     ).merge(AppleControlButtons.lightSecondary(colors)),
                     onPressed: () => binding.intents.send(
@@ -1831,14 +1839,14 @@ final class _DetailPluginCard extends StatelessWidget {
                     key: Key('adapter-uninstall-$agentId-${entry.id}'),
                     style: TextButton.styleFrom(
                       minimumSize: const Size(
-                        DsDetailPluginCard.minimumSizeWidth,
-                        DsDetailPluginCard.minimumSizeHeight,
+                        DsDetailPluginCard.uninstallMinWidth,
+                        DsDetailPluginCard.uninstallMinHeight,
                       ),
                       foregroundColor: colors.error,
-                      padding: DsDetailPluginCard.padding,
+                      padding: DsDetailPluginCard.uninstallPadding,
                       textStyle: const TextStyle(
-                        fontSize: DsDetailPluginCard.fontSize,
-                        fontWeight: DsDetailPluginCard.fontWeight,
+                        fontSize: DsDetailPluginCard.uninstallFontSize,
+                        fontWeight: DsDetailPluginCard.uninstallFontWeight,
                       ),
                     ),
                     onPressed: () => binding.intents.send(
@@ -1846,7 +1854,9 @@ final class _DetailPluginCard extends StatelessWidget {
                     ),
                     child: Text(chinese ? '卸载' : 'Uninstall'),
                   )
-                : const SizedBox(height: DsDetailPluginCard.height),
+                : const SizedBox(
+                    height: DsDetailPluginCard.missingActionPlaceholderHeight,
+                  ),
           ),
         ],
       ),
@@ -1879,29 +1889,30 @@ final class _DetailSkillShelf extends StatelessWidget {
               title: chinese ? '技能' : 'Skills',
               count: skills.length,
             ),
-            const SizedBox(height: DsDetailSkillShelf.height2),
+            const SizedBox(height: DsDetailSkillShelf.contentGap),
             if (loading && skills.isEmpty)
               const Padding(
-                padding: DsDetailSkillShelf.padding,
-                child: LicoLoadingIndicator(size: DsDetailSkillShelf.size),
+                padding: DsDetailSkillShelf.loadingPadding,
+                child: LicoLoadingIndicator(
+                  size: DsDetailSkillShelf.spinnerSize,
+                ),
               )
             else if (skills.isEmpty)
               Text(
                 chinese ? '此智能体暂无关联技能' : 'No skills linked to this agent',
                 style: TextStyle(
-                  fontSize: DsDetailSkillShelf.fontSize,
+                  fontSize: DsDetailSkillShelf.emptyFontSize,
                   color: context.licoColors.textMuted,
                 ),
               )
             else
               SizedBox(
-                height: DsDetailSkillShelf.height,
+                height: DsDetailSkillShelf.listHeight,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: skills.length,
-                  separatorBuilder: (_, _) => const SizedBox(
-                    width: DsDetailSkillShelf.separatorBuilderWidth,
-                  ),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: DsDetailSkillShelf.itemGap),
                   itemBuilder: (context, index) =>
                       _DetailSkillCard(skill: skills[index]),
                 ),
@@ -1923,16 +1934,16 @@ final class _DetailSkillCard extends StatelessWidget {
     final colors = context.licoColors;
     return Container(
       key: Key('agent-hub-skill-card-${skill.id}'),
-      width: DsDetailSkillCard.width2,
+      width: DsDetailSkillCard.cardWidth,
       padding: DsDetailSkillCard.padding,
       decoration: BoxDecoration(
-        color: colors.text.withValues(alpha: DsDetailSkillCard.colorAlpha),
+        color: colors.text.withValues(alpha: DsDetailSkillCard.cardFillAlpha),
         borderRadius: BorderRadius.circular(LicoRadius.card),
         border: Border.all(
           color: colors.line.withValues(
-            alpha: DsDetailSkillCard.borderColorAlpha,
+            alpha: DsDetailSkillCard.cardBorderAlpha,
           ),
-          width: DsDetailSkillCard.borderAllWidth,
+          width: DsDetailSkillCard.cardBorderWidth,
         ),
       ),
       child: Column(
@@ -1946,35 +1957,35 @@ final class _DetailSkillCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: DsDetailSkillCard.fontSize3,
-                    fontWeight: DsDetailSkillCard.fontWeight2,
+                    fontSize: DsDetailSkillCard.nameFontSize,
+                    fontWeight: DsDetailSkillCard.nameFontWeight,
                   ),
                 ),
               ),
               if (skill.version.trim().isNotEmpty) ...[
-                const SizedBox(width: DsDetailSkillCard.width),
+                const SizedBox(width: DsDetailSkillCard.versionGap),
                 Text(
                   skill.version,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: DsDetailSkillCard.fontSize2,
-                    fontWeight: DsDetailSkillCard.fontWeight,
+                    fontSize: DsDetailSkillCard.versionFontSize,
+                    fontWeight: DsDetailSkillCard.versionFontWeight,
                     color: colors.textSecondary,
                   ),
                 ),
               ],
             ],
           ),
-          const SizedBox(height: DsDetailSkillCard.height),
+          const SizedBox(height: DsDetailSkillCard.descriptionGap),
           Expanded(
             child: Text(
               skill.description,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: DsDetailSkillCard.fontSize,
-                height: DsDetailSkillCard.lineHeight,
+                fontSize: DsDetailSkillCard.descriptionFontSize,
+                height: DsDetailSkillCard.descriptionLineHeight,
                 color: colors.textSecondary,
               ),
             ),

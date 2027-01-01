@@ -51,7 +51,7 @@ final class AgentHubSummaryVisit extends StatelessWidget {
         );
     final visitStyle = summaryStyle.copyWith(
       color: colors.error,
-      fontWeight: DsAgentHubSummaryVisit.visitStyleFontWeight,
+      fontWeight: DsAgentHubSummaryVisit.visitFontWeight,
     );
     final iconSize = fontSize;
     const gap = 4.0;

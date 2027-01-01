@@ -18,7 +18,10 @@ final class UninstallButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => OutlinedButton.icon(
     key: const Key('settings-uninstall'),
-    icon: const Icon(Icons.delete_outline, size: DsUninstallButton.iconSize),
+    icon: const Icon(
+      Icons.delete_outline,
+      size: DsUninstallButton.uninstallIconSize,
+    ),
     label: Text(LicoStrings.of(context).uninstallTitle),
     onPressed: () {
       final preview = ref.read(previewUninstallProvider);
@@ -60,7 +63,7 @@ class _ChecklistState extends State<_Checklist> {
         title: Text(title),
         scrollable: true,
         content: SizedBox(
-          width: DsChecklist.confirmAcceptedContentWidth,
+          width: DsChecklist.uninstallConfirmationWidth,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -73,7 +76,7 @@ class _ChecklistState extends State<_Checklist> {
                           ? 'Lico 将停止运行并清理以下类别。删除的数据无法恢复。'
                           : 'Lico will stop and remove the following categories. Deleted data cannot be recovered.'),
               ),
-              const SizedBox(height: DsChecklist.confirmAcceptedContentHeight),
+              const SizedBox(height: DsChecklist.pathsGap),
               if (legacy)
                 for (final path in plan.legacyPaths) Text(path)
               else
@@ -223,7 +226,7 @@ class _ChecklistState extends State<_Checklist> {
     final zh = strings.isChinese;
     return Container(
       margin: DsChecklist.groupMargin,
-      padding: DsChecklist.groupPadding3,
+      padding: DsChecklist.groupPanelPadding,
       decoration: continuousHairlineDecoration(
         color: colors.surfaceLow,
         stroke: colors.line,
@@ -259,7 +262,7 @@ class _ChecklistState extends State<_Checklist> {
                     ),
                     if (group.retained)
                       Container(
-                        padding: DsChecklist.groupPadding2,
+                        padding: DsChecklist.retainedBadgePadding,
                         decoration: continuousHairlineDecoration(
                           color: colors.surface,
                           stroke: colors.line,
@@ -276,7 +279,7 @@ class _ChecklistState extends State<_Checklist> {
             ],
           ),
           Padding(
-            padding: DsChecklist.groupPadding,
+            padding: DsChecklist.descriptionPadding,
             child: DefaultTextStyle(
               style: Theme.of(context).textTheme.bodySmall!
                   .copyWith(color: colors.textMuted),
@@ -290,7 +293,7 @@ class _ChecklistState extends State<_Checklist> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: SelectableText(item.path)),
-                        const SizedBox(width: DsChecklist.groupWidth),
+                        const SizedBox(width: DsChecklist.byteCountGap),
                         Text(switch (item.bytes) {
                           null => '—',
                           final bytes when bytes < 1024 * 1024 => '$bytes B',

@@ -49,10 +49,10 @@ Color resolveSkillIconColor(LicoThemeColors colors, String colorToken) {
     'success' => colors.success,
     'warning' => colors.warning,
     'error' => colors.error,
-    'violet' => DsSkillHubPanelIconPicker.resolveSkillIconColor4,
-    'cyan' => DsSkillHubPanelIconPicker.resolveSkillIconColor3,
-    'orange' => DsSkillHubPanelIconPicker.resolveSkillIconColor2,
-    'rose' => DsSkillHubPanelIconPicker.resolveSkillIconColor,
+    'violet' => DsSkillHubPanelIconPicker.violetColor,
+    'cyan' => DsSkillHubPanelIconPicker.cyanColor,
+    'orange' => DsSkillHubPanelIconPicker.orangeColor,
+    'rose' => DsSkillHubPanelIconPicker.roseColor,
     'slate' => colors.textMuted,
     _ => colors.primary,
   };
@@ -63,7 +63,7 @@ class SkillCategoryIconBadge extends StatelessWidget {
     super.key,
     required this.iconId,
     required this.color,
-    this.size = DsSkillCategoryIconBadge.size,
+    this.size = DsSkillCategoryIconBadge.badgeSize,
     this.iconSize = DsSkillCategoryIconBadge.iconSize,
     this.onTap,
   });
@@ -81,7 +81,9 @@ class SkillCategoryIconBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: continuousHairlineDecoration(
-        color: color.withValues(alpha: DsSkillCategoryIconBadge.colorAlpha),
+        color: color.withValues(
+          alpha: DsSkillCategoryIconBadge.backgroundAlpha,
+        ),
         borderRadius: BorderRadius.circular(LicoRadius.chip),
         stroke: color.withValues(alpha: DsSkillCategoryIconBadge.strokeAlpha),
       ),
@@ -135,7 +137,7 @@ Future<void> showSkillIconPicker({
           key: const Key('skill-icon-picker'),
           title: Text(strings.customizeSkillIcon),
           content: SizedBox(
-            width: DsSkillHubPanelIconPicker.showSkillIconPickerContentWidth,
+            width: DsSkillHubPanelIconPicker.pickerWidth,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,20 +145,16 @@ Future<void> showSkillIconPicker({
                 Text(
                   strings.skillIconColor,
                   style: TextStyle(
-                    fontSize: DsSkillHubPanelIconPicker
-                        .showSkillIconPickerContentFontSize2,
+                    fontSize: DsSkillHubPanelIconPicker.colorFontSize,
                     color: colors.textMuted,
                   ),
                 ),
                 const SizedBox(
-                  height: DsSkillHubPanelIconPicker
-                      .showSkillIconPickerContentHeight3,
+                  height: DsSkillHubPanelIconPicker.colorChoicesGap,
                 ),
                 Wrap(
-                  spacing: DsSkillHubPanelIconPicker
-                      .showSkillIconPickerContentSpacing,
-                  runSpacing: DsSkillHubPanelIconPicker
-                      .showSkillIconPickerContentRunSpacing,
+                  spacing: DsSkillHubPanelIconPicker.pickerSpacing,
+                  runSpacing: DsSkillHubPanelIconPicker.pickerRunSpacing,
                   children: [
                     for (final token in _skillIconColorTokens)
                       _SkillColorDot(
@@ -167,22 +165,15 @@ Future<void> showSkillIconPicker({
                       ),
                   ],
                 ),
-                const SizedBox(
-                  height: DsSkillHubPanelIconPicker
-                      .showSkillIconPickerContentHeight2,
-                ),
+                const SizedBox(height: DsSkillHubPanelIconPicker.iconLabelGap),
                 Text(
                   strings.skillIconGlyph,
                   style: TextStyle(
-                    fontSize: DsSkillHubPanelIconPicker
-                        .showSkillIconPickerContentFontSize,
+                    fontSize: DsSkillHubPanelIconPicker.iconFontSize,
                     color: colors.textMuted,
                   ),
                 ),
-                const SizedBox(
-                  height: DsSkillHubPanelIconPicker
-                      .showSkillIconPickerContentHeight,
-                ),
+                const SizedBox(height: DsSkillHubPanelIconPicker.iconGridGap),
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -200,13 +191,12 @@ Future<void> showSkillIconPicker({
                       borderRadius: BorderRadius.circular(LicoRadius.floating),
                       onTap: () => setState(() => selectedIconId = iconId),
                       child: AnimatedContainer(
-                        duration: DsSkillHubPanelIconPicker
-                            .showSkillIconPickerContentItemBuilderDuration,
+                        duration: DsSkillHubPanelIconPicker.iconTileDuration,
                         decoration: continuousHairlineDecoration(
                           color: selected
                               ? previewColor.withValues(
                                   alpha: DsSkillHubPanelIconPicker
-                                      .showSkillIconPickerItemBuilderColorAlpha,
+                                      .selectedIconTileFillAlpha,
                                 )
                               : (colors.isDark
                                     ? LicoPaneGlass.contentInnerCardFill
@@ -218,21 +208,20 @@ Future<void> showSkillIconPicker({
                               ? previewColor
                               : colors.line.withValues(
                                   alpha: DsSkillHubPanelIconPicker
-                                      .showSkillIconPickerItemBuilderStrokeAlpha,
+                                      .unselectedIconTileStrokeAlpha,
                                 ),
                           strokeWidth: selected
                               ? DsSkillHubPanelIconPicker
-                                    .showSkillIconPickerContentItemBuilderSelectedStrokeWidth
+                                    .iconTileSelectedStrokeWidth
                               : DsSkillHubPanelIconPicker
-                                    .showSkillIconPickerContentItemBuilderUnselectedStrokeWidth,
+                                    .iconTileUnselectedStrokeWidth,
                         ),
                         child: Center(
                           child: SvgPicture.asset(
                             skillCategoryIconAssetPath(iconId),
-                            width: DsSkillHubPanelIconPicker
-                                .showSkillIconPickerContentItemBuilderAssetWidth,
-                            height: DsSkillHubPanelIconPicker
-                                .showSkillIconPickerContentItemBuilderAssetHeight,
+                            width: DsSkillHubPanelIconPicker.iconTileAssetWidth,
+                            height:
+                                DsSkillHubPanelIconPicker.iconTileAssetHeight,
                             colorFilter: ColorFilter.mode(
                               selected ? previewColor : colors.text,
                               BlendMode.srcIn,
@@ -287,15 +276,17 @@ class _SkillColorDot extends StatelessWidget {
       onTap: onTap,
       customBorder: const CircleBorder(),
       child: AnimatedContainer(
-        duration: DsSkillColorDot.duration,
-        width: DsSkillColorDot.animatedContainerWidth,
-        height: DsSkillColorDot.animatedContainerHeight,
+        duration: DsSkillColorDot.transitionDuration,
+        width: DsSkillColorDot.dotWidth,
+        height: DsSkillColorDot.dotHeight,
         decoration: continuousHairlineDecoration(
           color: color,
           borderRadius: BorderRadius.circular(DsSkillColorDot.borderRadius),
           stroke: selected
               ? colors.text
-              : colors.line.withValues(alpha: DsSkillColorDot.strokeAlpha),
+              : colors.line.withValues(
+                  alpha: DsSkillColorDot.unselectedStrokeAlpha,
+                ),
           strokeWidth: selected
               ? DsSkillColorDot.selectedStrokeWidth
               : DsSkillColorDot.unselectedStrokeWidth,
@@ -303,10 +294,10 @@ class _SkillColorDot extends StatelessWidget {
               ? [
                   BoxShadow(
                     color: color.withValues(
-                      alpha: DsSkillColorDot.shadowsColorAlpha,
+                      alpha: DsSkillColorDot.selectedShadowAlpha,
                     ),
-                    blurRadius: DsSkillColorDot.shadowsBlurRadius,
-                    spreadRadius: DsSkillColorDot.shadowsSpreadRadius,
+                    blurRadius: DsSkillColorDot.selectedShadowBlurRadius,
+                    spreadRadius: DsSkillColorDot.selectedShadowSpreadRadius,
                   ),
                 ]
               : null,

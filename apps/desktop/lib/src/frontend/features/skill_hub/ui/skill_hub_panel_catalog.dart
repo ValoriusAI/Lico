@@ -79,7 +79,7 @@ final class _SkillCategoryChip extends StatelessWidget {
     onTap: onTap,
     child: AnimatedContainer(
       duration: context.motion(LicoMotion.short),
-      padding: DsSkillCategoryChip.padding,
+      padding: DsSkillCategoryChip.chipPadding,
       decoration: continuousHairlineDecoration(
         color: isSelected
             ? colors.selectedSurface
@@ -89,9 +89,11 @@ final class _SkillCategoryChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(DsSkillCategoryChip.borderRadius),
         stroke: isSelected
             ? colors.selectionInk.withValues(
-                alpha: DsSkillCategoryChip.strokeAlpha2,
+                alpha: DsSkillCategoryChip.selectedStrokeAlpha,
               )
-            : colors.line.withValues(alpha: DsSkillCategoryChip.strokeAlpha),
+            : colors.line.withValues(
+                alpha: DsSkillCategoryChip.idleStrokeAlpha,
+              ),
       ),
       child: Text(
         label,
@@ -143,14 +145,14 @@ class SkillCollection extends StatelessWidget {
         hasScrollBody: false,
         child: LicoEmptyState(
           icon: Icons.extension_outlined,
-          iconSize: DsSkillCollection.iconSize,
+          iconSize: DsSkillCollection.emptyIconSize,
           title: inputs.phase == PresentationPhase.failed
               ? (LicoStrings.of(context).isChinese
                     ? '技能加载失败'
                     : 'Skills could not be loaded')
               : LicoStrings.of(context).noSkillsFound,
           message: LicoStrings.of(context).refreshSkillsHint,
-          padding: DsSkillCollection.padding,
+          padding: DsSkillCollection.emptyPadding,
         ),
       );
     }
@@ -207,23 +209,23 @@ final class _SkillCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SkillCardHeader(skill: skill, intents: intents),
-                      const SizedBox(height: DsSkillCard.height3),
+                      const SizedBox(height: DsSkillCard.titleGap),
                       SkillCardTitle(title: skill.name, color: colors.text),
                       if (skill.author.isNotEmpty) ...[
-                        const SizedBox(height: DsSkillCard.height2),
+                        const SizedBox(height: DsSkillCard.authorGap),
                         Text(
                           skill.author,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           softWrap: true,
                           style: TextStyle(
-                            fontSize: DsSkillCard.fontSize,
+                            fontSize: DsSkillCard.authorFontSize,
                             color: colors.textMuted,
-                            height: DsSkillCard.lineHeight,
+                            height: DsSkillCard.authorLineHeight,
                           ),
                         ),
                       ],
-                      const SizedBox(height: DsSkillCard.height),
+                      const SizedBox(height: DsSkillCard.descriptionGap),
                       SkillCardDescription(
                         text: skill.description.isEmpty
                             ? strings.noDescription
@@ -255,31 +257,31 @@ final class _SkillCard extends StatelessWidget {
             children: [
               Text('${strings.skillId}: ${skill.id}'),
               if (skill.author.isNotEmpty) ...[
-                const SizedBox(height: DsSkillCard.showDetailsContentHeight7),
+                const SizedBox(height: DsSkillCard.detailsAuthorGap),
                 Text('${strings.author}: ${skill.author}'),
               ],
-              const SizedBox(height: DsSkillCard.showDetailsContentHeight6),
+              const SizedBox(height: DsSkillCard.versionGap),
               Text('${strings.version}: ${skill.version}'),
-              const SizedBox(height: DsSkillCard.showDetailsContentHeight5),
+              const SizedBox(height: DsSkillCard.pathGap),
               Text('${strings.path}: ${skill.pathLabel}'),
-              const SizedBox(height: DsSkillCard.showDetailsContentHeight4),
+              const SizedBox(height: DsSkillCard.typeGap),
               Text(
                 '${strings.type}: '
                 '${skill.public ? strings.publicLabel : strings.privateLabel}',
               ),
               if (usageAvailable) ...[
-                const SizedBox(height: DsSkillCard.showDetailsContentHeight3),
+                const SizedBox(height: DsSkillCard.lifetimeUsageGap),
                 Text(
                   key: const Key('skill-detail-all-time-invocations'),
                   '${strings.allTimeInvocations}: ${skill.usageCount}',
                 ),
-                const SizedBox(height: DsSkillCard.showDetailsContentHeight2),
+                const SizedBox(height: DsSkillCard.windowUsageGap),
                 Text(
                   key: const Key('skill-detail-windowed-invocations'),
                   '${strings.lastDays(30)}: ${skill.windowedUsageCount}',
                 ),
               ],
-              const SizedBox(height: DsSkillCard.showDetailsContentHeight),
+              const SizedBox(height: DsSkillCard.detailsDescriptionGap),
               Text('${strings.description}: ${skill.description}'),
             ],
           ),

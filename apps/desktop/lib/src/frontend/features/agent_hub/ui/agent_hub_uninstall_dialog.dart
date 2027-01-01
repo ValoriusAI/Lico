@@ -53,7 +53,7 @@ final class _AgentHubUninstallConfirmDialogState
           children: [
             Text(strings.agentHubUninstallTypeConfirm(widget.displayName)),
             const SizedBox(
-              height: DsAgentHubUninstallConfirmDialog.contentHeight,
+              height: DsAgentHubUninstallConfirmDialog.confirmationGap,
             ),
             TextField(
               key: const Key('agent-hub-uninstall-name-field'),

@@ -23,9 +23,9 @@ class AgentHubDetailTabs extends StatelessWidget {
 
   static TextStyle _labelStyle(BuildContext context) =>
       Theme.of(context).textTheme.labelLarge!.copyWith(
-        fontSize: DsAgentHubDetailTabs.labelStyleFontSize,
-        height: DsAgentHubDetailTabs.labelStyleLineHeight,
-        fontWeight: DsAgentHubDetailTabs.labelStyleFontWeight,
+        fontSize: DsAgentHubDetailTabs.labelFontSize,
+        height: DsAgentHubDetailTabs.labelLineHeight,
+        fontWeight: DsAgentHubDetailTabs.labelFontWeight,
       );
 
   /// Measure only the short localized labels; large text participates in the
@@ -59,7 +59,7 @@ class AgentHubDetailTabs extends StatelessWidget {
             : colors.surfaceLow),
         stroke: colors.line,
         child: Padding(
-          padding: DsAgentHubDetailTabs.padding2,
+          padding: DsAgentHubDetailTabs.trackPadding,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final segmentWidth = constraints.maxWidth / labels.length;
@@ -84,12 +84,10 @@ class AgentHubDetailTabs extends StatelessWidget {
                           BoxShadow(
                             color: Colors.black.withValues(
                               alpha: colors.isDark
-                                  ? DsAgentHubDetailTabs.boxShadowColorDarkAlpha
-                                  : DsAgentHubDetailTabs
-                                        .boxShadowColorLightAlpha,
+                                  ? DsAgentHubDetailTabs.shadowDarkAlpha
+                                  : DsAgentHubDetailTabs.shadowLightAlpha,
                             ),
-                            blurRadius:
-                                DsAgentHubDetailTabs.boxShadowBlurRadius,
+                            blurRadius: DsAgentHubDetailTabs.shadowBlurRadius,
                             offset: const Offset(0, 1),
                           ),
                         ],
@@ -125,7 +123,7 @@ class AgentHubDetailTabs extends StatelessWidget {
                                 ),
                                 onTap: () => onSelected(index),
                                 child: Padding(
-                                  padding: DsAgentHubDetailTabs.padding,
+                                  padding: DsAgentHubDetailTabs.tabPadding,
                                   child: AnimatedDefaultTextStyle(
                                     duration: duration,
                                     curve: LicoMotion.standard,
@@ -134,8 +132,9 @@ class AgentHubDetailTabs extends StatelessWidget {
                                           ? colors.text
                                           : colors.textMuted,
                                       fontWeight: selectedIndex == index
-                                          ? DsAgentHubDetailTabs.fontWeight2
-                                          : DsAgentHubDetailTabs.fontWeight,
+                                          ? DsAgentHubDetailTabs
+                                                .selectedFontWeight
+                                          : DsAgentHubDetailTabs.idleFontWeight,
                                     ),
                                     child: Text(
                                       label,
@@ -188,8 +187,8 @@ class AgentHubDetailTabView extends StatelessWidget {
                 duration: context.motion(LicoMotion.short),
                 curve: LicoMotion.standard,
                 opacity: index == selectedIndex
-                    ? DsAgentHubDetailTabView.opacity2
-                    : DsAgentHubDetailTabView.opacity,
+                    ? DsAgentHubDetailTabView.activeOpacity
+                    : DsAgentHubDetailTabView.inactiveOpacity,
                 child: TickerMode(
                   enabled: index == selectedIndex,
                   child: child,

@@ -153,7 +153,7 @@ final class PluginWindowView extends StatelessWidget {
         leading: MascotImage.expression(
           'sorry',
           semanticLabel: strings.pluginWindowErrorTitle,
-          size: DsPluginWindowView.bodyLeadingExpressionSize,
+          size: DsPluginWindowView.errorExpressionSize,
         ),
         title: strings.pluginWindowErrorTitle,
         message: strings.pluginWindowErrorMessage,
@@ -227,12 +227,12 @@ final class _PluginWindowLoading extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: DsPluginWindowLoading.height4,
+            height: DsPluginWindowLoading.progressSlotHeight,
             child: showHairline
                 ? LinearProgressIndicator(
                     key: const Key('plugin-window-progress'),
                     value: value,
-                    minHeight: DsPluginWindowLoading.minHeight,
+                    minHeight: DsPluginWindowLoading.progressHairlineMinHeight,
                     color: colors.primary,
                     backgroundColor: Colors.transparent,
                   )
@@ -242,20 +242,20 @@ final class _PluginWindowLoading extends StatelessWidget {
             child: ExcludeSemantics(
               child: SingleChildScrollView(
                 physics: const NeverScrollableScrollPhysics(),
-                padding: DsPluginWindowLoading.padding,
+                padding: DsPluginWindowLoading.scrollPadding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const LicoSkeleton(
-                      width: DsPluginWindowLoading.licoSkeletonWidth,
-                      height: DsPluginWindowLoading.licoSkeletonHeight3,
+                      width: DsPluginWindowLoading.titleWidth,
+                      height: DsPluginWindowLoading.titleHeight,
                     ),
-                    const SizedBox(height: DsPluginWindowLoading.height3),
+                    const SizedBox(height: DsPluginWindowLoading.summaryGap),
                     const LicoSkeleton(
                       width: double.infinity,
-                      height: DsPluginWindowLoading.licoSkeletonHeight2,
+                      height: DsPluginWindowLoading.summaryHeight,
                     ),
-                    const SizedBox(height: DsPluginWindowLoading.height2),
+                    const SizedBox(height: DsPluginWindowLoading.bodyGap),
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final columns = constraints.maxWidth >= 560 ? 3 : 2;
@@ -276,13 +276,14 @@ final class _PluginWindowLoading extends StatelessWidget {
                                     LicoSkeleton(
                                       width: double.infinity,
                                       height: DsPluginWindowLoading
-                                          .licoSkeletonHeight,
+                                          .bodyBarThickness,
                                     ),
                                     SizedBox(
-                                      height: DsPluginWindowLoading.height,
+                                      height: DsPluginWindowLoading.lineGap,
                                     ),
                                     LicoSkeleton.line(
-                                      width: DsPluginWindowLoading.lineWidth,
+                                      width:
+                                          DsPluginWindowLoading.bodyLineWidth,
                                     ),
                                   ],
                                 ),
@@ -476,16 +477,16 @@ final class _PluginWindowMessage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Center(
       child: SingleChildScrollView(
-        padding: DsPluginWindowMessage.padding,
+        padding: DsPluginWindowMessage.scrollPadding,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            maxWidth: DsPluginWindowMessage.constraintsMaxWidth,
+            maxWidth: DsPluginWindowMessage.maxWidth,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(child: leading),
-              const SizedBox(height: DsPluginWindowMessage.height4),
+              const SizedBox(height: DsPluginWindowMessage.titleGap),
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -495,18 +496,18 @@ final class _PluginWindowMessage extends StatelessWidget {
                 ),
               ),
               if (message != null) ...[
-                const SizedBox(height: DsPluginWindowMessage.height3),
+                const SizedBox(height: DsPluginWindowMessage.messageGap),
                 Text(
                   message!,
                   textAlign: TextAlign.center,
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.textSecondary,
-                    height: DsPluginWindowMessage.lineHeight,
+                    height: DsPluginWindowMessage.messageLineHeight,
                   ),
                 ),
               ],
               if (caption != null) ...[
-                const SizedBox(height: DsPluginWindowMessage.height2),
+                const SizedBox(height: DsPluginWindowMessage.captionGap),
                 SelectableText(
                   caption!,
                   textAlign: TextAlign.center,
@@ -516,7 +517,7 @@ final class _PluginWindowMessage extends StatelessWidget {
                 ),
               ],
               if (action != null) ...[
-                const SizedBox(height: DsPluginWindowMessage.height),
+                const SizedBox(height: DsPluginWindowMessage.actionGap),
                 action!,
               ],
             ],

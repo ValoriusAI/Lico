@@ -45,7 +45,7 @@ final class PluginWindowTitleActions extends StatelessWidget {
         children: [
           if (manifest != null) ...[
             PluginWindowSandboxChip(manifest: manifest),
-            const SizedBox(width: DsPluginWindowTitleActions.width),
+            const SizedBox(width: DsPluginWindowTitleActions.menuGap),
           ],
           LicoIconButton(
             key: const Key('plugin-window-reload'),
@@ -79,7 +79,7 @@ final class PluginWindowTitleActions extends StatelessWidget {
           label: strings.pluginWindowPermissionSettings,
           leading: const Icon(
             Icons.admin_panel_settings_outlined,
-            size: DsPluginWindowTitleActions.openMenuActionActionsLeadingSize2,
+            size: DsPluginWindowTitleActions.permissionsIconSize,
           ),
         ),
         MessagingGlassMenuAction(
@@ -87,7 +87,7 @@ final class PluginWindowTitleActions extends StatelessWidget {
           label: strings.pluginWindowClose,
           leading: const Icon(
             Icons.close_rounded,
-            size: DsPluginWindowTitleActions.openMenuActionActionsLeadingSize,
+            size: DsPluginWindowTitleActions.closeIconSize,
           ),
         ),
       ],
@@ -157,7 +157,7 @@ final class _SandboxChipFace extends StatelessWidget {
           child: AnimatedContainer(
             duration: context.motion(LicoMotion.micro),
             curve: LicoMotion.standard,
-            padding: DsSandboxChipFace.padding,
+            padding: DsSandboxChipFace.chipPadding,
             decoration: continuousHairlineDecoration(
               color: open ? colors.accentGlow : colors.accentSurface,
               borderRadius: radius,
@@ -168,10 +168,10 @@ final class _SandboxChipFace extends StatelessWidget {
               children: [
                 Icon(
                   Icons.shield_outlined,
-                  size: DsSandboxChipFace.size,
+                  size: DsSandboxChipFace.shieldIconSize,
                   color: colors.accentStrong,
                 ),
-                const SizedBox(width: DsSandboxChipFace.width),
+                const SizedBox(width: DsSandboxChipFace.labelGap),
                 Text(
                   label,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -222,7 +222,7 @@ final class _SandboxPermissions extends StatelessWidget {
     ];
     return Padding(
       key: const Key('plugin-window-sandbox-permissions'),
-      padding: DsSandboxPermissions.padding2,
+      padding: DsSandboxPermissions.panelPadding,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -231,32 +231,32 @@ final class _SandboxPermissions extends StatelessWidget {
             children: [
               Icon(
                 Icons.shield_outlined,
-                size: DsSandboxPermissions.size,
+                size: DsSandboxPermissions.shieldIconSize,
                 color: colors.textMuted,
               ),
-              const SizedBox(width: DsSandboxPermissions.width2),
+              const SizedBox(width: DsSandboxPermissions.titleGap),
               Expanded(
                 child: Text(
                   strings.pluginWindowSandboxTitle(manifest.name),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelMedium?.copyWith(
-                    fontWeight: DsSandboxPermissions.fontWeight2,
+                    fontWeight: DsSandboxPermissions.manifestFontWeight,
                     color: colors.text,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: DsSandboxPermissions.height),
+          const SizedBox(height: DsSandboxPermissions.rowsGap),
           for (final (label, value) in rows)
             Padding(
-              padding: DsSandboxPermissions.padding,
+              padding: DsSandboxPermissions.rowPadding,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: DsSandboxPermissions.width,
+                    width: DsSandboxPermissions.labelWidth,
                     child: Text(
                       label,
                       style: textTheme.bodySmall?.copyWith(
@@ -269,7 +269,7 @@ final class _SandboxPermissions extends StatelessWidget {
                       value,
                       textAlign: TextAlign.end,
                       style: textTheme.bodySmall?.copyWith(
-                        fontWeight: DsSandboxPermissions.fontWeight,
+                        fontWeight: DsSandboxPermissions.valueFontWeight,
                         color: colors.text,
                       ),
                     ),

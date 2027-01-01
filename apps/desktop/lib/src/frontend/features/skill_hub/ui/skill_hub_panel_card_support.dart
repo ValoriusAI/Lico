@@ -96,18 +96,20 @@ class SkillCardHeader extends StatelessWidget {
           ),
         ),
         Container(
-          padding: DsSkillCardHeader.padding,
+          padding: DsSkillCardHeader.visibilityBadgePadding,
           decoration: BoxDecoration(
             color: (skill.public ? colors.success : colors.warning).withValues(
-              alpha: DsSkillCardHeader.colorAlpha,
+              alpha: DsSkillCardHeader.visibilityBadgeFillAlpha,
             ),
-            borderRadius: BorderRadius.circular(DsSkillCardHeader.borderRadius),
+            borderRadius: BorderRadius.circular(
+              DsSkillCardHeader.visibilityBadgeRadius,
+            ),
           ),
           child: Text(
             skill.public ? strings.publicLabel : strings.privateLabel,
             style: TextStyle(
               color: skill.public ? colors.success : colors.warning,
-              fontSize: DsSkillCardHeader.fontSize,
+              fontSize: DsSkillCardHeader.visibilityBadgeFontSize,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -127,14 +129,12 @@ class SkillCardFooter extends StatelessWidget {
     final colors = context.licoColors;
     return CustomPaint(
       foregroundPainter: ContinuousEdgeHairlinePainter(
-        color: colors.line.withAlpha(
-          DsSkillCardFooter.foregroundPainterColorAlphaByte,
-        ),
+        color: colors.line.withAlpha(DsSkillCardFooter.topDividerAlphaByte),
         edge: AxisDirection.up,
       ),
       child: Container(
         height: DsSkillCardFooter.height,
-        padding: DsSkillCardFooter.padding,
+        padding: DsSkillCardFooter.footerPadding,
         decoration: BoxDecoration(
           color: (colors.isDark
               ? LicoPaneGlass.contentInnerCardFill
@@ -149,7 +149,7 @@ class SkillCardFooter extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final agent = skill.agents[index];
                   return Padding(
-                    padding: DsSkillCardFooter.itemBuilderPadding,
+                    padding: DsSkillCardFooter.agentTilePadding,
                     child: Tooltip(
                       message: agent.label,
                       child: Center(
@@ -163,8 +163,8 @@ class SkillCardFooter extends StatelessWidget {
                             confidence: 1,
                             adapterStatus: 'implemented',
                           ),
-                          size: DsSkillCardFooter.itemBuilderAgentBrandIconSize,
-                          iconSize: DsSkillCardFooter.itemBuilderIconSize,
+                          size: DsSkillCardFooter.agentTileSize,
+                          iconSize: DsSkillCardFooter.agentIconSize,
                         ),
                       ),
                     ),
@@ -182,28 +182,28 @@ class SkillCardFooter extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.bolt_rounded,
-                      size: DsSkillCardFooter.size,
+                      size: DsSkillCardFooter.usageIconSize,
                       color: colors.textMuted,
                     ),
-                    const SizedBox(width: DsSkillCardFooter.width2),
+                    const SizedBox(width: DsSkillCardFooter.usageGap),
                     Text(
                       formatAgentUsageNumber(skill.usageCount),
                       style: TextStyle(
-                        fontSize: DsSkillCardFooter.fontSize2,
-                        fontWeight: DsSkillCardFooter.fontWeight,
+                        fontSize: DsSkillCardFooter.usageFontSize,
+                        fontWeight: DsSkillCardFooter.usageFontWeight,
                         color: colors.textMuted,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: DsSkillCardFooter.width),
+              const SizedBox(width: DsSkillCardFooter.afterUsageGap),
             ],
             if (skill.version.isNotEmpty && skill.version != 'local')
               Text(
                 'v${skill.version}',
                 style: TextStyle(
-                  fontSize: DsSkillCardFooter.fontSize,
+                  fontSize: DsSkillCardFooter.versionFontSize,
                   color: colors.textMuted,
                 ),
               ),
@@ -225,14 +225,14 @@ class SkillScanningPlaceholder extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SizedBox(
-            width: DsSkillScanningPlaceholder.width,
-            height: DsSkillScanningPlaceholder.height2,
+            width: DsSkillScanningPlaceholder.spinnerWidth,
+            height: DsSkillScanningPlaceholder.spinnerHeight,
             child: LicoLoadingIndicator(
-              strokeWidth: DsSkillScanningPlaceholder.strokeWidth,
+              strokeWidth: DsSkillScanningPlaceholder.spinnerStrokeWidth,
               color: colors.selectionInk,
             ),
           ),
-          const SizedBox(height: DsSkillScanningPlaceholder.height),
+          const SizedBox(height: DsSkillScanningPlaceholder.labelGap),
           Text(
             LicoStrings.of(context).scanning,
             style: TextStyle(

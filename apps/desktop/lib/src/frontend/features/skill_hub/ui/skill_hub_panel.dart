@@ -65,7 +65,7 @@ class _SkillHubPanelState extends State<SkillHubPanel> {
             inputs.skills.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
-              padding: DsSkillHubPanel.buildCatalogBodySliversPadding,
+              padding: DsSkillHubPanel.refreshErrorPadding,
               child: Text(
                 LicoStrings.of(context).isChinese
                     ? '技能刷新失败，请重试。'
