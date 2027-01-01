@@ -7,7 +7,7 @@
 /// theming stay with these widgets, not with the contribution.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 
 /// Renders one mounted contribution through its registered primitive.

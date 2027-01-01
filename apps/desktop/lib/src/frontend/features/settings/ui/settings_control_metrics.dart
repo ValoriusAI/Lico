@@ -11,7 +11,7 @@
 /// example `surfaceSunken`), never from brand tints.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';

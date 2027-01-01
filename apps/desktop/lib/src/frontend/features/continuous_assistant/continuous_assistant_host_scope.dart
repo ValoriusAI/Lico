@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/contracts/generated/conversation.g.dart';
 import 'package:licoup/src/frontend/features/continuous_assistant/continuous_assistant_command_intent.dart';

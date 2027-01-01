@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/frontend/features/settings/ui/settings_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_popup_select.dart';

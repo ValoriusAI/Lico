@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';

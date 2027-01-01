@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:ui' show AppExitType, ViewFocusEvent, ViewFocusState;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:licoup/src/frontend/appearance/loading_effect_catalog.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_effect.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'src/composition/client_app_composition.dart';

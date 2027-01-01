@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/frontend/shared/ui/base_surface.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';

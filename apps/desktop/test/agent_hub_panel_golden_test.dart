@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/composition/features/semantic_feature_channel.dart';
 import 'package:licoup/src/presentation/plugin_management/plugin_management_binding.dart';

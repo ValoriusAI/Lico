@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Non-color visual values owned by one complete layout profile.
 final class LayoutVisualTokens extends ThemeExtension<LayoutVisualTokens> {

@@ -1,5 +1,5 @@
 import 'dart:ui' show clampDouble;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
 /// A [ScrollController] for reverse chat-style transcripts that keeps the

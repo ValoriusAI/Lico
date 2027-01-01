@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/frontend/shared/client_platform_ports.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_sidebar_drag_handle.dart';

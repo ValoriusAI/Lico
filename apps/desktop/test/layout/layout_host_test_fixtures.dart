@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/presentation/layout/layout_catalog.dart';
 import 'package:licoup/src/presentation/layout/semantic_destination_catalog.dart';

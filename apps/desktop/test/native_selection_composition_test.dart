@@ -3,7 +3,7 @@ import 'package:licoup/src/frontend/features/models/selection/selection_policy_v
 import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 import 'package:licoup/src/platform/native_client/native_selection_actions.dart';
 import 'package:licoup/src/presentation/presentation_semantics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

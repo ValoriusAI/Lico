@@ -6,7 +6,7 @@ import 'package:licoup/src/frontend/shared/messaging/conversation_motion/agent_w
 import 'package:licoup/src/frontend/shared/messaging/conversation_motion_surface.dart';
 import 'package:licoup/src/frontend/shared/messaging/messaging_self_avatar.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/frontend/features/continuous_assistant/continuous_assistant.dart';

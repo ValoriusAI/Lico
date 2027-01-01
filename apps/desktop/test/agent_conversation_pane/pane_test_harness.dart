@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_pane.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
-export 'package:flutter/material.dart';
+export 'package:material_ui/material_ui.dart';
 export 'package:licoup/src/contracts/agent_conversation_models.dart';
 export 'package:licoup/src/contracts/target_candidate.dart';
 export 'package:licoup/src/frontend/features/agents/ui/agent_conversation_composer.dart';

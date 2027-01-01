@@ -235,7 +235,7 @@ String recordFields(Catalog c, String group) {
 
 String metricsFile(Catalog c) {
   final out = StringBuffer('''$header
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 ''');
   for (final group in c.groups.entries) {
     out.writeln('abstract final class Ds${cap(group.key)} {');

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_image_attachments.dart';
 import 'package:licoup/src/platform/conversation/conversation_image_byte_reader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 
 import 'package:licoup/src/composition/binding_shell_renderer/shell_destinations.dart';

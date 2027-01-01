@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/application/features/layout/layout_manager.dart';
 import 'package:licoup/src/frontend/layout/layout_state_store.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/frontend/features/settings/ui/client_resource_usage_card.dart';
 import 'package:licoup/src/presentation/settings/settings_binding.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LicoUpLogo extends StatelessWidget {
   const LicoUpLogo({super.key, this.size = 24, this.opacity = 1});

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:licoup/src/frontend/features/targets/ui/manual_target_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/presentation/targets/targets_projection.dart';

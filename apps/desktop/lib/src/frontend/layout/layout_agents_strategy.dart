@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// How the shared Agents workspace renders conversation navigation in its
 /// sidebar region.

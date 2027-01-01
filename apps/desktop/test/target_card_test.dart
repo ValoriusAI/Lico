@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:licoup/src/platform/native_client/agent_service.dart';
 import 'package:licoup/src/frontend/features/targets/ui/target_card.dart';
 import 'package:licoup/src/frontend/shared/ui/agent_brand_icon.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/frontend/features/models/selection/selection_facts_section.dart';
 import 'package:licoup/src/frontend/features/models/selection/selection_policy_section.dart';

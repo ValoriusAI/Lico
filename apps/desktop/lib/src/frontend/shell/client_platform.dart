@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show BuildContext, Theme;
+import 'package:material_ui/material_ui.dart' show BuildContext, Theme;
 
 bool isMobileClientTargetPlatform(TargetPlatform platform) {
   return platform == TargetPlatform.android || platform == TargetPlatform.iOS;
