@@ -51,15 +51,15 @@ class MessagingDetailsPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: DsMessagingDetailsPanel.padding2,
+            padding: DsMessagingDetailsPanel.popoverHeaderPadding,
             child: Text(
               strings.details,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: context.licoColors.text,
-                fontSize: DsMessagingDetailsPanel.fontSize2,
-                fontWeight: DsMessagingDetailsPanel.fontWeight2,
+                fontSize: DsMessagingDetailsPanel.popoverTitleFontSize,
+                fontWeight: DsMessagingDetailsPanel.popoverTitleFontWeight,
               ),
             ),
           ),
@@ -78,7 +78,7 @@ class MessagingDetailsPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: DsMessagingDetailsPanel.padding,
+            padding: DsMessagingDetailsPanel.panelHeaderPadding,
             child: Row(
               children: [
                 Expanded(
@@ -88,8 +88,8 @@ class MessagingDetailsPanel extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: DsMessagingDetailsPanel.fontSize,
-                      fontWeight: DsMessagingDetailsPanel.fontWeight,
+                      fontSize: DsMessagingDetailsPanel.panelTitleFontSize,
+                      fontWeight: DsMessagingDetailsPanel.panelTitleFontWeight,
                     ),
                   ),
                 ),
@@ -100,7 +100,7 @@ class MessagingDetailsPanel extends StatelessWidget {
                     onPressed: onClose,
                     icon: Icon(
                       Icons.close_rounded,
-                      size: DsMessagingDetailsPanel.iconSize,
+                      size: DsMessagingDetailsPanel.closeIconSize,
                       color: colors.textMuted,
                     ),
                   ),
@@ -144,7 +144,7 @@ class MessagingDetailsPanelBody extends StatelessWidget {
     return ListView(
       key: const Key('messaging-details-panel-body'),
       shrinkWrap: true,
-      padding: DsMessagingDetailsPanelBody.padding,
+      padding: DsMessagingDetailsPanelBody.listPadding,
       children: [
         _MessagingDetailsSection(
           title: strings.runtimeSection,
@@ -164,7 +164,7 @@ class MessagingDetailsPanelBody extends StatelessWidget {
             onChooseWorkingDirectory: actions.onChooseWorkingDirectory,
           ),
         ),
-        const SizedBox(height: DsMessagingDetailsPanelBody.height3),
+        const SizedBox(height: DsMessagingDetailsPanelBody.capabilitiesGap),
         _MessagingDetailsSection(
           title: strings.capabilitiesSection,
           child: Align(
@@ -173,7 +173,7 @@ class MessagingDetailsPanelBody extends StatelessWidget {
           ),
         ),
         if (connectionChips.isNotEmpty) ...[
-          const SizedBox(height: DsMessagingDetailsPanelBody.height2),
+          const SizedBox(height: DsMessagingDetailsPanelBody.connectionGap),
           _MessagingDetailsSection(
             title: strings.connectionSection,
             child: Wrap(
@@ -184,7 +184,7 @@ class MessagingDetailsPanelBody extends StatelessWidget {
           ),
         ],
         if (session != null) ...[
-          const SizedBox(height: DsMessagingDetailsPanelBody.height),
+          const SizedBox(height: DsMessagingDetailsPanelBody.sessionGap),
           _MessagingDetailsSection(
             title: strings.sessionSection,
             child: Column(
@@ -219,8 +219,8 @@ class MessagingDetailsPanelBody extends StatelessWidget {
         ],
         SizedBox(
           height: colors.isDark
-              ? DsMessagingDetailsPanelBody.darkHeight
-              : DsMessagingDetailsPanelBody.lightHeight,
+              ? DsMessagingDetailsPanelBody.darkSectionGap
+              : DsMessagingDetailsPanelBody.lightSectionGap,
         ),
       ],
     );
@@ -284,7 +284,7 @@ class _MessagingDetailsSection extends StatelessWidget {
             letterSpacing: DsMessagingDetailsSection.letterSpacing,
           ),
         ),
-        const SizedBox(height: DsMessagingDetailsSection.height),
+        const SizedBox(height: DsMessagingDetailsSection.contentGap),
         child,
       ],
     );
@@ -311,19 +311,19 @@ class _MessagingDetailsInfoRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsMessagingDetailsInfoRow.fontSize2,
-              fontWeight: DsMessagingDetailsInfoRow.fontWeight2,
+              fontSize: DsMessagingDetailsInfoRow.labelFontSize,
+              fontWeight: DsMessagingDetailsInfoRow.labelFontWeight,
             ),
           ),
-          const SizedBox(height: DsMessagingDetailsInfoRow.height),
+          const SizedBox(height: DsMessagingDetailsInfoRow.valueGap),
           Text(
             value,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.text,
-              fontSize: DsMessagingDetailsInfoRow.fontSize,
-              fontWeight: DsMessagingDetailsInfoRow.fontWeight,
+              fontSize: DsMessagingDetailsInfoRow.valueFontSize,
+              fontWeight: DsMessagingDetailsInfoRow.valueFontWeight,
             ),
           ),
         ],
@@ -357,7 +357,7 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Padding(
-      padding: DsMessagingDetailsCopyRow.padding2,
+      padding: DsMessagingDetailsCopyRow.rowPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -367,11 +367,11 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsMessagingDetailsCopyRow.fontSize2,
-              fontWeight: DsMessagingDetailsCopyRow.fontWeight2,
+              fontSize: DsMessagingDetailsCopyRow.labelFontSize,
+              fontWeight: DsMessagingDetailsCopyRow.labelFontWeight,
             ),
           ),
-          const SizedBox(height: DsMessagingDetailsCopyRow.height),
+          const SizedBox(height: DsMessagingDetailsCopyRow.valueGap),
           Material(
             color: Colors.transparent,
             child: InkWell(
@@ -379,7 +379,7 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(LicoRadius.chip),
               onTap: () => _copy(context),
               child: Padding(
-                padding: DsMessagingDetailsCopyRow.padding,
+                padding: DsMessagingDetailsCopyRow.valuePadding,
                 child: Row(
                   children: [
                     Expanded(
@@ -389,8 +389,8 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: DsMessagingDetailsCopyRow.fontSize,
-                          fontWeight: DsMessagingDetailsCopyRow.fontWeight,
+                          fontSize: DsMessagingDetailsCopyRow.valueFontSize,
+                          fontWeight: DsMessagingDetailsCopyRow.valueFontWeight,
                           fontFamily: 'Menlo',
                           fontFamilyFallback: const [
                             'Monaco',
@@ -400,10 +400,10 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: DsMessagingDetailsCopyRow.width),
+                    const SizedBox(width: DsMessagingDetailsCopyRow.copyGap),
                     Icon(
                       Icons.copy_outlined,
-                      size: DsMessagingDetailsCopyRow.size,
+                      size: DsMessagingDetailsCopyRow.copyIconSize,
                       color: colors.textMuted,
                     ),
                   ],

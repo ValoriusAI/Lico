@@ -110,7 +110,7 @@ class MessagingConversationHeader extends StatelessWidget {
           size: MessagingDesktopMetrics.conversationAvatarExtent,
           iconSize: MessagingDesktopMetrics.conversationAvatarMarkExtent,
         ),
-        const SizedBox(width: DsMessagingConversationHeader.identityWidth),
+        const SizedBox(width: DsMessagingConversationHeader.titleGap),
         Flexible(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -122,9 +122,9 @@ class MessagingConversationHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.text,
-                  fontWeight: DsMessagingConversationHeader.identityFontWeight2,
-                  fontSize: DsMessagingConversationHeader.identityFontSize2,
-                  height: DsMessagingConversationHeader.identityLineHeight2,
+                  fontWeight: DsMessagingConversationHeader.titleFontWeight,
+                  fontSize: DsMessagingConversationHeader.titleFontSize,
+                  height: DsMessagingConversationHeader.titleLineHeight,
                 ),
               ),
               if (headerSubtitle.isNotEmpty)
@@ -135,9 +135,9 @@ class MessagingConversationHeader extends StatelessWidget {
                   style: TextStyle(
                     color: colors.textMuted,
                     fontWeight:
-                        DsMessagingConversationHeader.identityFontWeight,
-                    fontSize: DsMessagingConversationHeader.identityFontSize,
-                    height: DsMessagingConversationHeader.identityLineHeight,
+                        DsMessagingConversationHeader.subtitleFontWeight,
+                    fontSize: DsMessagingConversationHeader.subtitleFontSize,
+                    height: DsMessagingConversationHeader.subtitleLineHeight,
                   ),
                 ),
             ],
@@ -148,7 +148,7 @@ class MessagingConversationHeader extends StatelessWidget {
 
     if (mobileClient) {
       return Padding(
-        padding: DsMessagingConversationHeader.padding,
+        padding: DsMessagingConversationHeader.mobilePadding,
         child: Row(
           children: [
             Expanded(child: identity),
@@ -195,7 +195,9 @@ class MessagingConversationHeader extends StatelessWidget {
 
     // True stadium: 999 clamps to half the capsule height, so the ends are
     // full semicircles at any content height.
-    final radius = BorderRadius.circular(DsMessagingConversationHeader.radius);
+    final radius = BorderRadius.circular(
+      DsMessagingConversationHeader.identityCapsuleRadius,
+    );
     final identityCapsule = MessagingConversationOverlayGlass(
       key: const Key('messaging-conversation-identity-capsule'),
       borderRadius: radius,
@@ -286,8 +288,7 @@ class MessagingConversationHeader extends StatelessWidget {
                 context: context,
                 builder: (dialogContext) => Dialog(
                   child: SizedBox(
-                    width: DsMessagingConversationHeader
-                        .menuChildrenBuilderOnPressedWidth,
+                    width: DsMessagingConversationHeader.detailsDialogWidth,
                     height: MediaQuery.sizeOf(dialogContext).height * 0.7,
                     child:
                         detailsBuilder?.call(
@@ -375,7 +376,7 @@ class MessagingConversationHeader extends StatelessWidget {
         onPressed: onBackToGroup!,
         icon: const Icon(
           Icons.arrow_back_rounded,
-          size: DsMessagingConversationHeader.trailingActionsIconSize3,
+          size: DsMessagingConversationHeader.backIconSize,
         ),
       ),
     if (_showsHistory)
@@ -386,7 +387,7 @@ class MessagingConversationHeader extends StatelessWidget {
           onPressed: () => _openHistory(buttonContext),
           icon: const Icon(
             Icons.history_rounded,
-            size: DsMessagingConversationHeader.trailingActionsIconSize2,
+            size: DsMessagingConversationHeader.historyIconSize,
           ),
         ),
       ),
@@ -396,7 +397,7 @@ class MessagingConversationHeader extends StatelessWidget {
       onPressed: () => _openDetailsSheet(context),
       icon: const Icon(
         Icons.info_outline_rounded,
-        size: DsMessagingConversationHeader.trailingActionsIconSize,
+        size: DsMessagingConversationHeader.detailsIconSize,
       ),
     ),
   ];

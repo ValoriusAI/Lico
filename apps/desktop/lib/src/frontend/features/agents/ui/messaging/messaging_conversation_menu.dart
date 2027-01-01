@@ -106,7 +106,7 @@ class _MessagingConversationMenuState extends State<MessagingConversationMenu> {
               onPressed: toggle,
               icon: const Icon(
                 Icons.more_horiz_rounded,
-                size: DsMessagingConversationMenu.iconSize,
+                size: DsMessagingConversationMenu.menuIconSize,
               ),
             ),
           ),

@@ -16,7 +16,7 @@ import 'package:licoup/src/frontend/shared/messaging/messaging_traffic_light_anc
 /// Default height of the flat conversation header; presentations may
 /// declare `conversationHeaderBarExtent` (Desktop: 52).
 const double messagingConversationHeaderBarExtent =
-    DsMessagingConversationHeaderBar.messagingConversationHeaderBarExtent;
+    DsMessagingConversationHeaderBar.extent;
 
 /// The active presentation's bar extent.
 double messagingConversationHeaderExtentOf(BuildContext context) =>
@@ -30,8 +30,7 @@ double messagingConversationHeaderBarAvatarExtentOf(BuildContext context) =>
 
 /// Glyph size for a mark drawn inside the header avatar.
 const double messagingConversationHeaderBarAvatarMarkExtent =
-    DsMessagingConversationHeaderBar
-        .messagingConversationHeaderBarAvatarMarkExtent;
+    DsMessagingConversationHeaderBar.avatarMarkExtent;
 
 /// Whether the active profile draws the desktop conversation header as a flat
 /// bar instead of floating capsules.
@@ -70,7 +69,7 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         avatar,
-        const SizedBox(width: DsMessagingConversationHeaderBar.identityWidth),
+        const SizedBox(width: DsMessagingConversationHeaderBar.titleGap),
         Flexible(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -84,11 +83,10 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
                 style: TextStyle(
                   color: colors.text,
                   fontSize: isDark
-                      ? DsMessagingConversationHeaderBar.identityDarkFontSize
-                      : DsMessagingConversationHeaderBar.identityLightFontSize,
-                  height: DsMessagingConversationHeaderBar.identityLineHeight2,
-                  fontWeight:
-                      DsMessagingConversationHeaderBar.identityFontWeight,
+                      ? DsMessagingConversationHeaderBar.darkTitleFontSize
+                      : DsMessagingConversationHeaderBar.lightTitleFontSize,
+                  height: DsMessagingConversationHeaderBar.titleLineHeight,
+                  fontWeight: DsMessagingConversationHeaderBar.titleFontWeight,
                 ),
               ),
               if (subtitle.isNotEmpty)
@@ -99,8 +97,8 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsMessagingConversationHeaderBar.identityFontSize,
-                    height: DsMessagingConversationHeaderBar.identityLineHeight,
+                    fontSize: DsMessagingConversationHeaderBar.subtitleFontSize,
+                    height: DsMessagingConversationHeaderBar.subtitleLineHeight,
                   ),
                 ),
             ],
@@ -116,13 +114,13 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
         ? DsMessagingConversationHeaderBar.fillDarkColor
         : colors.surfaceSunken.withValues(
             alpha: animates
-                ? DsMessagingConversationHeaderBar.fillAnimatesAlpha
-                : DsMessagingConversationHeaderBar.fillWithoutAnimatesAlpha,
+                ? DsMessagingConversationHeaderBar.lightAnimatedFillAlpha
+                : DsMessagingConversationHeaderBar.lightStaticFillAlpha,
           );
     final body = CustomPaint(
       foregroundPainter: ContinuousEdgeHairlinePainter(
         color: isDark
-            ? DsMessagingConversationHeaderBar.bodyForegroundPainterDarkColor
+            ? DsMessagingConversationHeaderBar.darkBottomDividerColor
             : colors.line,
         edge: AxisDirection.down,
       ),
@@ -142,7 +140,7 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
                     (MessagingTrafficLightLeadingClearance.maybeOf(context)
                             ?.leadingExtent ??
                         0),
-                right: DsMessagingConversationHeaderBar.bodyRight,
+                right: DsMessagingConversationHeaderBar.headerRightInset,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -160,12 +158,12 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
                   ),
                   if (actions.isNotEmpty) ...[
                     const SizedBox(
-                      width: DsMessagingConversationHeaderBar.bodyWidth2,
+                      width: DsMessagingConversationHeaderBar.actionsStartGap,
                     ),
                     for (var index = 0; index < actions.length; index++) ...[
                       if (index > 0)
                         const SizedBox(
-                          width: DsMessagingConversationHeaderBar.bodyWidth,
+                          width: DsMessagingConversationHeaderBar.actionGap,
                         ),
                       actions[index],
                     ],

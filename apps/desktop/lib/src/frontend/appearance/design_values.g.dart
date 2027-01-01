@@ -6051,37 +6051,37 @@ abstract final class DsEmojiCell {
 }
 
 abstract final class DsHistoryGroupLabel {
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const double letterSpacing = 0.2;
-  static const double padding = 2;
-  static const double padding2 = 12;
-  static const double padding3 = 8;
-  static const double projectFontSize = 11.5;
-  static const double projectPadding = 12;
-  static const double withoutProjectFontSize = 10.5;
-  static const double withoutProjectPadding = 20;
+  static const FontWeight labelFontWeight = FontWeight.w700;
+  static const double labelLetterSpacing = 0.2;
+  static const double bottomInset = 2;
+  static const double rightInset = 12;
+  static const double topInset = 8;
+  static const double labelProjectFontSize = 11.5;
+  static const double projectLeftInset = 12;
+  static const double labelNonProjectFontSize = 10.5;
+  static const double nonProjectLeftInset = 20;
 }
 
 abstract final class DsHistoryLoadMoreRow {
   static const double fontSize = 12.5;
   static const FontWeight fontWeight = FontWeight.w500;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 9, 14, 9);
-  static const double size = 15;
-  static const double width = 8;
+  static const double disclosureIconSize = 15;
+  static const double labelGap = 8;
 }
 
 abstract final class DsHistoryMenuBody {
-  static const double fontSize = 12.5;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 10, 14, 12);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(0, 6, 0, 6);
+  static const double emptyFontSize = 12.5;
+  static const EdgeInsets emptyPadding = EdgeInsets.fromLTRB(14, 10, 14, 12);
+  static const EdgeInsets listPadding = EdgeInsets.fromLTRB(0, 6, 0, 6);
 }
 
 abstract final class DsHistoryNewConversationRow {
   static const double fontSize = 13;
   static const FontWeight fontWeight = FontWeight.w600;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 10, 12, 10);
-  static const double size = 16;
-  static const double width = 10;
+  static const double newConversationIconSize = 16;
+  static const double labelGap = 10;
 }
 
 abstract final class DsHoldRingPainter {
@@ -6118,14 +6118,14 @@ abstract final class DsMessagingAgentBubble {
 }
 
 abstract final class DsMessagingAvatarTile {
-  static const double borderRadius = 999;
-  static const double borderRadius2 = 999;
-  static const double height = 9;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(2, 2, 2, 2);
-  static const double ringAlpha = 0.85;
-  static const double shadowsBlurRadius = 12;
-  static const double strokeWidth = 2;
-  static const double width = 9;
+  static const double workingBadgeRadius = 999;
+  static const double avatarRadius = 999;
+  static const double workingBadgeHeight = 9;
+  static const EdgeInsets avatarPadding = EdgeInsets.fromLTRB(2, 2, 2, 2);
+  static const double selectedRingAlpha = 0.85;
+  static const double darkSelectedAvatarShadowBlurRadius = 12;
+  static const double workingBadgeStrokeWidth = 2;
+  static const double workingBadgeWidth = 9;
 }
 
 abstract final class DsMessagingBubbleEdgeGlow {
@@ -6142,140 +6142,131 @@ abstract final class DsMessagingBubbleEdgeGlow {
 }
 
 abstract final class DsMessagingCanonicalGroupRow {
-  static const double height = 2;
-  static const double messagingLoadingBarHeight = 9;
-  static const double messagingLoadingBarWidth = 36;
-  static const double size = 12;
-  static const double width = 8;
-  static const double width2 = 6;
-  static const double width3 = 6;
+  static const double previewGap = 2;
+  static const double timePlaceholderHeight = 9;
+  static const double timePlaceholderWidth = 36;
+  static const double pinIconSize = 12;
+  static const double trailingGap = 8;
+  static const double memberCountGap = 6;
+  static const double pinGap = 6;
 }
 
 abstract final class DsMessagingContactList {
-  static const double avatarColumnBodyItemBuilderAvatarBorderRadius = 999;
-  static const double avatarColumnBodyItemBuilderAvatarIconSize = 22;
-  static const double
-  avatarColumnBodyItemBuilderAvatarMessagingAgentAvatarSize = 40;
-  static const double avatarColumnBodyItemBuilderAvatarSize = 40;
-  static const double avatarColumnBodyMessagingGhostIconButtonDimension = 32;
-  static const EdgeInsets avatarColumnBodyPadding = EdgeInsets.fromLTRB(
+  static const double railAvatarBorderRadius = 999;
+  static const double railAvatarIconSize = 22;
+  static const double railAgentAvatarSize = 40;
+  static const double railAvatarSize = 40;
+  static const double railCreateButtonExtent = 32;
+  static const EdgeInsets createActionPadding = EdgeInsets.fromLTRB(
     0,
     4,
     0,
     10,
   );
-  static const EdgeInsets avatarColumnBodyPadding2 = EdgeInsets.fromLTRB(
-    0,
-    0,
-    0,
+  static const EdgeInsets avatarRailPadding = EdgeInsets.fromLTRB(0, 0, 0, 6);
+  static const double emptyFontSize = 12.5;
+  static const double profileAvatarSize = 44;
+  static const double inactiveHeaderBorderRadius = 8;
+  static const double inactiveHeaderFontSize = 12;
+  static const FontWeight inactiveHeaderFontWeight = FontWeight.w600;
+  static const EdgeInsets inactiveHeadingPadding = EdgeInsets.fromLTRB(
+    8,
+    6,
+    8,
     6,
   );
-  static const double contactListBodyFontSize = 12.5;
-  static const double contactListBodyItemBuilderAvatarOverrideAvatarSize = 44;
-  static const double contactListBodyItemBuilderBorderRadius = 8;
-  static const double contactListBodyItemBuilderFontSize = 12;
-  static const FontWeight contactListBodyItemBuilderFontWeight =
-      FontWeight.w600;
-  static const EdgeInsets contactListBodyItemBuilderPadding =
-      EdgeInsets.fromLTRB(8, 6, 8, 6);
-  static const EdgeInsets contactListBodyItemBuilderPadding2 =
-      EdgeInsets.fromLTRB(6, 4, 6, 4);
-  static const double contactListBodyItemBuilderSize = 16;
-  static const double contactListBodyItemBuilderWidth = 4;
-  static const EdgeInsets contactListBodyPadding = EdgeInsets.fromLTRB(
-    8,
-    0,
-    8,
-    16,
+  static const EdgeInsets inactiveOuterPadding = EdgeInsets.fromLTRB(
+    6,
+    4,
+    6,
+    4,
   );
-  static const EdgeInsets contactListBodyPadding2 = EdgeInsets.fromLTRB(
-    18,
-    24,
-    18,
-    12,
-  );
-  static const double showCreateMenuSelectedActionsLeadingSize = 16;
-  static const double showCreateMenuSelectedActionsLeadingSize2 = 16;
-  static const double showCreateMenuSelectedActionsLeadingSize3 = 16;
-  static const double showItemMenuSelectedActionsLeadingSize = 16;
-  static const double showItemMenuSelectedActionsLeadingSize2 = 16;
+  static const double inactiveHeaderIconSize = 16;
+  static const double inactiveHeadingGap = 4;
+  static const EdgeInsets listPadding = EdgeInsets.fromLTRB(8, 0, 8, 16);
+  static const EdgeInsets emptyPadding = EdgeInsets.fromLTRB(18, 24, 18, 12);
+  static const double profileIconSize = 16;
+  static const double groupIconSize = 16;
+  static const double conversationIconSize = 16;
+  static const double archiveIconSize = 16;
+  static const double pinIconSize = 16;
 }
 
 abstract final class DsMessagingContactListEmpty {
   static const double fontSize = 12.5;
   static const FontWeight fontWeight = FontWeight.w600;
-  static const double height = 10;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(18, 24, 18, 12);
-  static const double size = 22;
+  static const double labelGap = 10;
+  static const EdgeInsets listPadding = EdgeInsets.fromLTRB(18, 24, 18, 12);
+  static const double iconSize = 22;
 }
 
 abstract final class DsMessagingContactRow {
-  static const Duration duration = Duration(microseconds: 120000);
-  static const double height = 2;
-  static const double iconSize = 24;
-  static const double messagingLoadingBarHeight = 9;
-  static const double messagingLoadingBarWidth = 36;
-  static const double size = 12;
-  static const double width = 8;
-  static const double width2 = 6;
-  static const double width3 = 6;
-  static const double width4 = 10;
+  static const Duration transitionDuration = Duration(microseconds: 120000);
+  static const double previewGap = 2;
+  static const double avatarIconSize = 24;
+  static const double timePlaceholderHeight = 9;
+  static const double timePlaceholderWidth = 36;
+  static const double pinIconSize = 12;
+  static const double trailingGap = 8;
+  static const double tagGap = 6;
+  static const double pinGap = 6;
+  static const double identityGap = 10;
 }
 
 abstract final class DsMessagingConversationHeader {
   static const double capsuleHeaderButtonBorderRadius = 999;
   static const double capsuleHeaderButtonIconSize = 19;
-  static const double identityFontSize = 11;
-  static const double identityFontSize2 = 14;
-  static const FontWeight identityFontWeight = FontWeight.w500;
-  static const FontWeight identityFontWeight2 = FontWeight.w700;
-  static const double identityLineHeight = 1.2;
-  static const double identityLineHeight2 = 1.15;
-  static const double identityWidth = 14;
-  static const double menuChildrenBuilderOnPressedWidth = 340;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(16, 12, 16, 12);
-  static const double radius = 999;
-  static const double trailingActionsIconSize = 19;
-  static const double trailingActionsIconSize2 = 19;
-  static const double trailingActionsIconSize3 = 19;
+  static const double subtitleFontSize = 11;
+  static const double titleFontSize = 14;
+  static const FontWeight subtitleFontWeight = FontWeight.w500;
+  static const FontWeight titleFontWeight = FontWeight.w700;
+  static const double subtitleLineHeight = 1.2;
+  static const double titleLineHeight = 1.15;
+  static const double titleGap = 14;
+  static const double detailsDialogWidth = 340;
+  static const EdgeInsets mobilePadding = EdgeInsets.fromLTRB(16, 12, 16, 12);
+  static const double identityCapsuleRadius = 999;
+  static const double detailsIconSize = 19;
+  static const double historyIconSize = 19;
+  static const double backIconSize = 19;
 }
 
 abstract final class DsMessagingConversationHeaderBar {
-  static const Color bodyForegroundPainterDarkColor = Color(0x0FFFFFFF);
-  static const double bodyRight = 18;
-  static const double bodyWidth = 8;
-  static const double bodyWidth2 = 10;
-  static const double fillAnimatesAlpha = 0.92;
+  static const Color darkBottomDividerColor = Color(0x0FFFFFFF);
+  static const double headerRightInset = 18;
+  static const double actionGap = 8;
+  static const double actionsStartGap = 10;
+  static const double lightAnimatedFillAlpha = 0.92;
   static const Color fillDarkColor = Color(0xF7121217);
-  static const double fillWithoutAnimatesAlpha = 0.55;
-  static const double identityDarkFontSize = 14;
-  static const double identityFontSize = 12;
-  static const FontWeight identityFontWeight = FontWeight.w600;
-  static const double identityLightFontSize = 15;
-  static const double identityLineHeight = 1.3;
-  static const double identityLineHeight2 = 1.25;
-  static const double identityWidth = 12;
-  static const double messagingConversationHeaderBarAvatarMarkExtent = 20;
-  static const double messagingConversationHeaderBarExtent = 60;
+  static const double lightStaticFillAlpha = 0.55;
+  static const double darkTitleFontSize = 14;
+  static const double subtitleFontSize = 12;
+  static const FontWeight titleFontWeight = FontWeight.w600;
+  static const double lightTitleFontSize = 15;
+  static const double subtitleLineHeight = 1.3;
+  static const double titleLineHeight = 1.25;
+  static const double titleGap = 12;
+  static const double avatarMarkExtent = 20;
+  static const double extent = 60;
 }
 
 abstract final class DsMessagingConversationHistoryMenuHistorySessionRow {
-  static const int colorAlphaByte = 180;
-  static const int colorAlphaByte2 = 180;
-  static const double fontSize = 11;
-  static const double fontSize2 = 11.5;
-  static const double fontSize3 = 13;
-  static const FontWeight fontWeight = FontWeight.w400;
-  static const FontWeight fontWeight2 = FontWeight.w400;
-  static const double height = 7;
-  static const double height2 = 2;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(8, 7, 8, 7);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(6, 1, 6, 1);
-  static const FontWeight selectedFontWeight = FontWeight.w600;
-  static const FontWeight unselectedFontWeight = FontWeight.w500;
-  static const double width = 8;
-  static const double width2 = 7;
-  static const double width3 = 8;
+  static const int darkSelectedTimeAlphaByte = 180;
+  static const int selectedPreviewAlphaByte = 180;
+  static const double timeFontSize = 11;
+  static const double previewFontSize = 11.5;
+  static const double titleFontSize = 13;
+  static const FontWeight timeFontWeight = FontWeight.w400;
+  static const FontWeight previewFontWeight = FontWeight.w400;
+  static const double markerHeight = 7;
+  static const double previewGap = 2;
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(8, 7, 8, 7);
+  static const EdgeInsets outerPadding = EdgeInsets.fromLTRB(6, 1, 6, 1);
+  static const FontWeight titleSelectedFontWeight = FontWeight.w600;
+  static const FontWeight titleUnselectedFontWeight = FontWeight.w500;
+  static const double timeGap = 8;
+  static const double markerWidth = 7;
+  static const double markerGap = 8;
 }
 
 abstract final class DsMessagingConversationHistoryRoute {
@@ -6284,7 +6275,7 @@ abstract final class DsMessagingConversationHistoryRoute {
 
 abstract final class DsMessagingConversationMenu {
   static const double borderRadius = 999;
-  static const double iconSize = 21;
+  static const double menuIconSize = 21;
 }
 
 abstract final class DsMessagingConversationOverlayGlass {
@@ -6301,43 +6292,53 @@ abstract final class DsMessagingDayDividerRow {
 }
 
 abstract final class DsMessagingDetailsCopyRow {
-  static const double fontSize = 12.5;
-  static const double fontSize2 = 11.5;
-  static const FontWeight fontWeight = FontWeight.w500;
-  static const FontWeight fontWeight2 = FontWeight.w500;
-  static const double height = 2;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 2, 0, 2);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(0, 0, 0, 8);
-  static const double size = 14;
-  static const double width = 6;
+  static const double valueFontSize = 12.5;
+  static const double labelFontSize = 11.5;
+  static const FontWeight valueFontWeight = FontWeight.w500;
+  static const FontWeight labelFontWeight = FontWeight.w500;
+  static const double valueGap = 2;
+  static const EdgeInsets valuePadding = EdgeInsets.fromLTRB(0, 2, 0, 2);
+  static const EdgeInsets rowPadding = EdgeInsets.fromLTRB(0, 0, 0, 8);
+  static const double copyIconSize = 14;
+  static const double copyGap = 6;
 }
 
 abstract final class DsMessagingDetailsInfoRow {
-  static const double fontSize = 12.5;
-  static const double fontSize2 = 11.5;
-  static const FontWeight fontWeight = FontWeight.w400;
-  static const FontWeight fontWeight2 = FontWeight.w500;
-  static const double height = 2;
+  static const double valueFontSize = 12.5;
+  static const double labelFontSize = 11.5;
+  static const FontWeight valueFontWeight = FontWeight.w400;
+  static const FontWeight labelFontWeight = FontWeight.w500;
+  static const double valueGap = 2;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 0, 0, 8);
 }
 
 abstract final class DsMessagingDetailsPanel {
-  static const double fontSize = 14;
-  static const double fontSize2 = 13;
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const FontWeight fontWeight2 = FontWeight.w700;
-  static const double iconSize = 18;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(16, 14, 8, 8);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(14, 12, 14, 4);
+  static const double panelTitleFontSize = 14;
+  static const double popoverTitleFontSize = 13;
+  static const FontWeight panelTitleFontWeight = FontWeight.w700;
+  static const FontWeight popoverTitleFontWeight = FontWeight.w700;
+  static const double closeIconSize = 18;
+  static const EdgeInsets panelHeaderPadding = EdgeInsets.fromLTRB(
+    16,
+    14,
+    8,
+    8,
+  );
+  static const EdgeInsets popoverHeaderPadding = EdgeInsets.fromLTRB(
+    14,
+    12,
+    14,
+    4,
+  );
 }
 
 abstract final class DsMessagingDetailsPanelBody {
-  static const double darkHeight = 4;
-  static const double height = 16;
-  static const double height2 = 16;
-  static const double height3 = 16;
-  static const double lightHeight = 8;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 4, 14, 16);
+  static const double darkSectionGap = 4;
+  static const double sessionGap = 16;
+  static const double connectionGap = 16;
+  static const double capabilitiesGap = 16;
+  static const double lightSectionGap = 8;
+  static const EdgeInsets listPadding = EdgeInsets.fromLTRB(14, 4, 14, 16);
   static const double runSpacing = 8;
   static const double spacing = 8;
 }
@@ -6345,7 +6346,7 @@ abstract final class DsMessagingDetailsPanelBody {
 abstract final class DsMessagingDetailsSection {
   static const double fontSize = 11;
   static const FontWeight fontWeight = FontWeight.w600;
-  static const double height = 8;
+  static const double contentGap = 8;
   static const double letterSpacing = 0.8;
 }
 
@@ -6446,9 +6447,10 @@ abstract final class DsMessagingGroupMessageRow {
 }
 
 abstract final class DsMessagingGroupMosaicAvatar {
-  static const double gridHeight = 1;
-  static const double gridWidth = 1;
-  static const double gridWidth2 = 1;
+  static const double rowGap = 1;
+  static const double bottomColumnGap =
+      DsMessagingGroupMosaicAvatar.topColumnGap;
+  static const double topColumnGap = 1;
 }
 
 abstract final class DsMessagingHeaderCollapseControl {
@@ -6457,8 +6459,8 @@ abstract final class DsMessagingHeaderCollapseControl {
 }
 
 abstract final class DsMessagingHeaderSwitcherTrigger {
-  static const double size = 14;
-  static const double width = 6;
+  static const double disclosureIconSize = 14;
+  static const double disclosureGap = 6;
 }
 
 abstract final class DsMessagingMascotPicker {
@@ -6541,17 +6543,22 @@ abstract final class DsMessagingQuotaUsageCard {
 }
 
 abstract final class DsMessagingRowStatus {
-  static const double width = 4;
+  static const double labelGap = 4;
 }
 
 abstract final class DsMessagingRowTag {
-  static const double borderRadius = 5;
-  static const double borderRadius2 = 4;
-  static const double colorAlpha = 0.1;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(5, 2.5, 5, 2.5);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(4, 1, 4, 1);
-  static const double strokeAlpha = 0.35;
-  static const double strokeWidth = 0.5;
+  static const double filledTagRadius = 5;
+  static const double quietTagRadius = 4;
+  static const double darkHelperFillAlpha = 0.1;
+  static const EdgeInsets filledTagPadding = EdgeInsets.fromLTRB(
+    5,
+    2.5,
+    5,
+    2.5,
+  );
+  static const EdgeInsets quietTagPadding = EdgeInsets.fromLTRB(4, 1, 4, 1);
+  static const double quietTagStrokeAlpha = 0.35;
+  static const double quietTagStrokeWidth = 0.5;
 }
 
 abstract final class DsMessagingRuntimeModelCapsule {

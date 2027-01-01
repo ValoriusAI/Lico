@@ -138,17 +138,19 @@ final class MessagingGroupMosaicAvatar extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: cells[0]),
-              const SizedBox(width: DsMessagingGroupMosaicAvatar.gridWidth2),
+              const SizedBox(width: DsMessagingGroupMosaicAvatar.topColumnGap),
               Expanded(child: cells[1]),
             ],
           ),
         ),
-        const SizedBox(height: DsMessagingGroupMosaicAvatar.gridHeight),
+        const SizedBox(height: DsMessagingGroupMosaicAvatar.rowGap),
         Expanded(
           child: Row(
             children: [
               Expanded(child: cells[2]),
-              const SizedBox(width: DsMessagingGroupMosaicAvatar.gridWidth),
+              const SizedBox(
+                width: DsMessagingGroupMosaicAvatar.bottomColumnGap,
+              ),
               Expanded(child: cells[3]),
             ],
           ),

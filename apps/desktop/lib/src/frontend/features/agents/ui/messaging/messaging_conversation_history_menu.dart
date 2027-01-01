@@ -322,7 +322,7 @@ final class _HistoryMenuBody extends StatelessWidget {
     );
     return SingleChildScrollView(
       key: const Key('messaging-conversation-history-scroll'),
-      padding: DsHistoryMenuBody.padding2,
+      padding: DsHistoryMenuBody.listPadding,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -331,12 +331,12 @@ final class _HistoryMenuBody extends StatelessWidget {
             _HistoryNewConversationRow(onPressed: onNewConversation!),
           if (entries.isEmpty)
             Padding(
-              padding: DsHistoryMenuBody.padding,
+              padding: DsHistoryMenuBody.emptyPadding,
               child: Text(
                 strings.noConversationsYet,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: DsHistoryMenuBody.fontSize,
+                  fontSize: DsHistoryMenuBody.emptyFontSize,
                 ),
               ),
             )
@@ -389,10 +389,10 @@ final class _HistoryLoadMoreRow extends StatelessWidget {
           children: [
             Icon(
               Icons.expand_more_rounded,
-              size: DsHistoryLoadMoreRow.size,
+              size: DsHistoryLoadMoreRow.disclosureIconSize,
               color: colors.selectionInk,
             ),
-            const SizedBox(width: DsHistoryLoadMoreRow.width),
+            const SizedBox(width: DsHistoryLoadMoreRow.labelGap),
             Text(
               strings.isChinese ? '加载更多对话' : 'Load more',
               style: TextStyle(
@@ -428,10 +428,10 @@ final class _HistoryNewConversationRow extends StatelessWidget {
             children: [
               Icon(
                 Icons.edit_square,
-                size: DsHistoryNewConversationRow.size,
+                size: DsHistoryNewConversationRow.newConversationIconSize,
                 color: colors.selectionInk,
               ),
-              const SizedBox(width: DsHistoryNewConversationRow.width),
+              const SizedBox(width: DsHistoryNewConversationRow.labelGap),
               Expanded(
                 child: Text(
                   strings.newConversation,
@@ -467,11 +467,11 @@ final class _HistoryGroupLabel extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         project
-            ? DsHistoryGroupLabel.projectPadding
-            : DsHistoryGroupLabel.withoutProjectPadding,
-        DsHistoryGroupLabel.padding3,
-        DsHistoryGroupLabel.padding2,
-        DsHistoryGroupLabel.padding,
+            ? DsHistoryGroupLabel.projectLeftInset
+            : DsHistoryGroupLabel.nonProjectLeftInset,
+        DsHistoryGroupLabel.topInset,
+        DsHistoryGroupLabel.rightInset,
+        DsHistoryGroupLabel.bottomInset,
       ),
       child: Text(
         label,
@@ -480,10 +480,10 @@ final class _HistoryGroupLabel extends StatelessWidget {
         style: TextStyle(
           color: colors.textMuted,
           fontSize: project
-              ? DsHistoryGroupLabel.projectFontSize
-              : DsHistoryGroupLabel.withoutProjectFontSize,
-          fontWeight: DsHistoryGroupLabel.fontWeight,
-          letterSpacing: DsHistoryGroupLabel.letterSpacing,
+              ? DsHistoryGroupLabel.labelProjectFontSize
+              : DsHistoryGroupLabel.labelNonProjectFontSize,
+          fontWeight: DsHistoryGroupLabel.labelFontWeight,
+          letterSpacing: DsHistoryGroupLabel.labelLetterSpacing,
         ),
       ),
     );
@@ -520,7 +520,7 @@ final class _HistorySessionRow extends StatelessWidget {
       selected: selected,
     );
     return Padding(
-      padding: DsMessagingConversationHistoryMenuHistorySessionRow.padding2,
+      padding: DsMessagingConversationHistoryMenuHistorySessionRow.outerPadding,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -532,8 +532,8 @@ final class _HistorySessionRow extends StatelessWidget {
             radius: LicoRadius.chip,
             child: AnimatedContainer(
               duration: context.motion(LicoMotion.micro),
-              padding:
-                  DsMessagingConversationHistoryMenuHistorySessionRow.padding,
+              padding: DsMessagingConversationHistoryMenuHistorySessionRow
+                  .contentPadding,
               decoration: BoxDecoration(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(LicoRadius.chip),
@@ -557,19 +557,19 @@ final class _HistorySessionRow extends StatelessWidget {
                             color: selectedInk ?? colors.text,
                             fontSize:
                                 DsMessagingConversationHistoryMenuHistorySessionRow
-                                    .fontSize3,
+                                    .titleFontSize,
                             fontWeight: selected
                                 ? DsMessagingConversationHistoryMenuHistorySessionRow
-                                      .selectedFontWeight
+                                      .titleSelectedFontWeight
                                 : DsMessagingConversationHistoryMenuHistorySessionRow
-                                      .unselectedFontWeight,
+                                      .titleUnselectedFontWeight,
                           ),
                         ),
                         if (preview.isNotEmpty) ...[
                           const SizedBox(
                             height:
                                 DsMessagingConversationHistoryMenuHistorySessionRow
-                                    .height2,
+                                    .previewGap,
                           ),
                           Text(
                             preview,
@@ -579,15 +579,15 @@ final class _HistorySessionRow extends StatelessWidget {
                               color:
                                   selectedInk?.withAlpha(
                                     DsMessagingConversationHistoryMenuHistorySessionRow
-                                        .colorAlphaByte2,
+                                        .selectedPreviewAlphaByte,
                                   ) ??
                                   supportingInk,
                               fontSize:
                                   DsMessagingConversationHistoryMenuHistorySessionRow
-                                      .fontSize2,
+                                      .previewFontSize,
                               fontWeight:
                                   DsMessagingConversationHistoryMenuHistorySessionRow
-                                      .fontWeight2,
+                                      .previewFontWeight,
                             ),
                           ),
                         ],
@@ -597,15 +597,15 @@ final class _HistorySessionRow extends StatelessWidget {
                   if (running) ...[
                     const SizedBox(
                       width: DsMessagingConversationHistoryMenuHistorySessionRow
-                          .width3,
+                          .markerGap,
                     ),
                     Container(
                       key: const Key('messaging-history-running-dot'),
                       width: DsMessagingConversationHistoryMenuHistorySessionRow
-                          .width2,
+                          .markerWidth,
                       height:
                           DsMessagingConversationHistoryMenuHistorySessionRow
-                              .height,
+                              .markerHeight,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: colors.selectionInk,
@@ -614,7 +614,7 @@ final class _HistorySessionRow extends StatelessWidget {
                   ],
                   const SizedBox(
                     width: DsMessagingConversationHistoryMenuHistorySessionRow
-                        .width,
+                        .timeGap,
                   ),
                   Text(
                     conversationSessionRelativeUpdatedAtLabel(session),
@@ -623,15 +623,15 @@ final class _HistorySessionRow extends StatelessWidget {
                       color: selected && colors.isDark
                           ? colors.selectionInk.withAlpha(
                               DsMessagingConversationHistoryMenuHistorySessionRow
-                                  .colorAlphaByte,
+                                  .darkSelectedTimeAlphaByte,
                             )
                           : supportingInk,
                       fontSize:
                           DsMessagingConversationHistoryMenuHistorySessionRow
-                              .fontSize,
+                              .timeFontSize,
                       fontWeight:
                           DsMessagingConversationHistoryMenuHistorySessionRow
-                              .fontWeight,
+                              .timeFontWeight,
                     ),
                   ),
                 ],

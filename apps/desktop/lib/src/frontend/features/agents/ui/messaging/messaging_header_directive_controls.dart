@@ -42,14 +42,16 @@ final class MessagingHeaderSwitcherTrigger extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(child: identity),
-              const SizedBox(width: DsMessagingHeaderSwitcherTrigger.width),
+              const SizedBox(
+                width: DsMessagingHeaderSwitcherTrigger.disclosureGap,
+              ),
               AnimatedRotation(
                 turns: open ? 0.5 : 0,
                 duration: context.motion(LicoMotion.short),
                 curve: LicoMotion.standard,
                 child: Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: DsMessagingHeaderSwitcherTrigger.size,
+                  size: DsMessagingHeaderSwitcherTrigger.disclosureIconSize,
                   color: colors.textMuted,
                 ),
               ),

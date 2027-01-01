@@ -616,8 +616,7 @@ class _MessagingContactListState extends State<MessagingContactList> {
             label: pinned ? strings.unpinFromTop : strings.pinToTop,
             leading: Icon(
               pinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
-              size: DsMessagingContactList
-                  .showItemMenuSelectedActionsLeadingSize2,
+              size: DsMessagingContactList.pinIconSize,
             ),
           ),
         if (onArchive != null)
@@ -626,8 +625,7 @@ class _MessagingContactListState extends State<MessagingContactList> {
             label: strings.archive,
             leading: const Icon(
               Icons.archive_outlined,
-              size:
-                  DsMessagingContactList.showItemMenuSelectedActionsLeadingSize,
+              size: DsMessagingContactList.archiveIconSize,
             ),
           ),
       ],
@@ -659,8 +657,7 @@ class _MessagingContactListState extends State<MessagingContactList> {
           label: strings.newConversation,
           leading: const Icon(
             Icons.edit_square,
-            size: DsMessagingContactList
-                .showCreateMenuSelectedActionsLeadingSize3,
+            size: DsMessagingContactList.conversationIconSize,
           ),
         ),
         if (widget.onNewGroupConversation != null)
@@ -669,8 +666,7 @@ class _MessagingContactListState extends State<MessagingContactList> {
             label: strings.newGroupConversation,
             leading: const Icon(
               Icons.group_add_outlined,
-              size: DsMessagingContactList
-                  .showCreateMenuSelectedActionsLeadingSize2,
+              size: DsMessagingContactList.groupIconSize,
             ),
           ),
         if (widget.onNewAgentProfile != null)
@@ -679,8 +675,7 @@ class _MessagingContactListState extends State<MessagingContactList> {
             label: strings.newAgentProfile,
             leading: const Icon(
               Icons.smart_toy_outlined,
-              size: DsMessagingContactList
-                  .showCreateMenuSelectedActionsLeadingSize,
+              size: DsMessagingContactList.profileIconSize,
             ),
           ),
       ],
@@ -872,14 +867,14 @@ class _MessagingContactListState extends State<MessagingContactList> {
       if (placeholder != null) {
         return ListView(
           physics: messagingListScrollPhysics,
-          padding: DsMessagingContactList.contactListBodyPadding2,
+          padding: DsMessagingContactList.emptyPadding,
           children: [
             if (recovery?.footer == null)
               Text(
                 placeholder,
                 style: TextStyle(
                   color: context.licoColors.textMuted,
-                  fontSize: DsMessagingContactList.contactListBodyFontSize,
+                  fontSize: DsMessagingContactList.emptyFontSize,
                 ),
               ),
           ],
@@ -908,7 +903,7 @@ class _MessagingContactListState extends State<MessagingContactList> {
       child: ListView.builder(
         key: const Key('messaging-contact-scroll'),
         physics: messagingListScrollPhysics,
-        padding: DsMessagingContactList.contactListBodyPadding,
+        padding: DsMessagingContactList.listPadding,
         itemCount: totalConversationRows + footerCount,
         itemBuilder: (context, index) {
           if (index >= totalConversationRows) {
@@ -924,12 +919,11 @@ class _MessagingContactListState extends State<MessagingContactList> {
             final colors = context.licoColors;
             final isZh = strings.isChinese;
             return Padding(
-              padding:
-                  DsMessagingContactList.contactListBodyItemBuilderPadding2,
+              padding: DsMessagingContactList.inactiveOuterPadding,
               child: InkWell(
                 key: const Key('messaging-inactive-conversations-toggle'),
                 borderRadius: BorderRadius.circular(
-                  DsMessagingContactList.contactListBodyItemBuilderBorderRadius,
+                  DsMessagingContactList.inactiveHeaderBorderRadius,
                 ),
                 onTap: () => setState(() {
                   _inactiveExpanded = !_inactiveExpanded;
@@ -938,21 +932,18 @@ class _MessagingContactListState extends State<MessagingContactList> {
                   }
                 }),
                 child: Padding(
-                  padding:
-                      DsMessagingContactList.contactListBodyItemBuilderPadding,
+                  padding: DsMessagingContactList.inactiveHeadingPadding,
                   child: Row(
                     children: [
                       Icon(
                         _inactiveExpanded
                             ? Icons.expand_less_rounded
                             : Icons.expand_more_rounded,
-                        size: DsMessagingContactList
-                            .contactListBodyItemBuilderSize,
+                        size: DsMessagingContactList.inactiveHeaderIconSize,
                         color: colors.textMuted,
                       ),
                       const SizedBox(
-                        width: DsMessagingContactList
-                            .contactListBodyItemBuilderWidth,
+                        width: DsMessagingContactList.inactiveHeadingGap,
                       ),
                       Expanded(
                         child: Text(
@@ -962,10 +953,10 @@ class _MessagingContactListState extends State<MessagingContactList> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: DsMessagingContactList
-                                .contactListBodyItemBuilderFontSize,
-                            fontWeight: DsMessagingContactList
-                                .contactListBodyItemBuilderFontWeight,
+                            fontSize:
+                                DsMessagingContactList.inactiveHeaderFontSize,
+                            fontWeight:
+                                DsMessagingContactList.inactiveHeaderFontWeight,
                             color: colors.textMuted,
                           ),
                         ),
@@ -1003,8 +994,7 @@ class _MessagingContactListState extends State<MessagingContactList> {
                       'messaging-profile-avatar-${conversation.id}',
                     ),
                     semanticLabel: profile?.name ?? conversation.title,
-                    size: DsMessagingContactList
-                        .contactListBodyItemBuilderAvatarOverrideAvatarSize,
+                    size: DsMessagingContactList.profileAvatarSize,
                   ),
                 ),
                 memberTagLabel: '',
@@ -1143,7 +1133,7 @@ class _MessagingContactListState extends State<MessagingContactList> {
             child: ListView.builder(
               key: const Key('messaging-avatar-column-scroll'),
               physics: messagingListScrollPhysics,
-              padding: DsMessagingContactList.avatarColumnBodyPadding2,
+              padding: DsMessagingContactList.avatarRailPadding,
               itemCount: items.length,
               itemBuilder: (context, index) {
                 final item = items[index];
@@ -1174,14 +1164,12 @@ class _MessagingContactListState extends State<MessagingContactList> {
                     avatar: profile != null
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(
-                              DsMessagingContactList
-                                  .avatarColumnBodyItemBuilderAvatarBorderRadius,
+                              DsMessagingContactList.railAvatarBorderRadius,
                             ),
                             child: MascotImage.avatar(
                               profile.mascotAvatarId,
                               semanticLabel: profile.name,
-                              size: DsMessagingContactList
-                                  .avatarColumnBodyItemBuilderAvatarSize,
+                              size: DsMessagingContactList.railAvatarSize,
                             ),
                           )
                         : MessagingGroupMosaicAvatar(
@@ -1216,10 +1204,8 @@ class _MessagingContactListState extends State<MessagingContactList> {
                   avatar: MessagingAgentAvatar(
                     target: entry.group.members.first,
                     activity: entry.activity,
-                    size: DsMessagingContactList
-                        .avatarColumnBodyItemBuilderAvatarMessagingAgentAvatarSize,
-                    iconSize: DsMessagingContactList
-                        .avatarColumnBodyItemBuilderAvatarIconSize,
+                    size: DsMessagingContactList.railAgentAvatarSize,
+                    iconSize: DsMessagingContactList.railAvatarIconSize,
                   ),
                 );
               },
@@ -1227,15 +1213,14 @@ class _MessagingContactListState extends State<MessagingContactList> {
           ),
         ),
         Padding(
-          padding: DsMessagingContactList.avatarColumnBodyPadding,
+          padding: DsMessagingContactList.createActionPadding,
           child: MessagingGhostIconButton(
             key: _createMenuAnchorKey,
             inkWellKey: const Key('messaging-create-conversation'),
             tooltip: strings.createConversation,
             onPressed: _showCreateMenu,
             icon: Icons.add_rounded,
-            dimension: DsMessagingContactList
-                .avatarColumnBodyMessagingGhostIconButtonDimension,
+            dimension: DsMessagingContactList.railCreateButtonExtent,
             iconExtent: 18,
           ),
         ),
@@ -1526,11 +1511,12 @@ class _MessagingCanonicalGroupRow extends StatelessWidget {
                               if (conversation.pinned &&
                                   nameConstraints.maxWidth >= 44) ...[
                                 const SizedBox(
-                                  width: DsMessagingCanonicalGroupRow.width3,
+                                  width: DsMessagingCanonicalGroupRow.pinGap,
                                 ),
                                 Icon(
                                   Icons.push_pin_rounded,
-                                  size: DsMessagingCanonicalGroupRow.size,
+                                  size:
+                                      DsMessagingCanonicalGroupRow.pinIconSize,
                                   color: colors.textDisabled,
                                 ),
                               ],
@@ -1538,7 +1524,8 @@ class _MessagingCanonicalGroupRow extends StatelessWidget {
                                   resolvedMemberCount > 2 &&
                                   nameConstraints.maxWidth >= 96) ...[
                                 const SizedBox(
-                                  width: DsMessagingCanonicalGroupRow.width2,
+                                  width: DsMessagingCanonicalGroupRow
+                                      .memberCountGap,
                                 ),
                                 ramp.memberCountAsText
                                     ? Text(
@@ -1562,7 +1549,7 @@ class _MessagingCanonicalGroupRow extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(
-                          height: DsMessagingCanonicalGroupRow.height,
+                          height: DsMessagingCanonicalGroupRow.previewGap,
                         ),
                         if (loading)
                           const FractionallySizedBox(
@@ -1582,7 +1569,9 @@ class _MessagingCanonicalGroupRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: DsMessagingCanonicalGroupRow.width),
+                  const SizedBox(
+                    width: DsMessagingCanonicalGroupRow.trailingGap,
+                  ),
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -1590,10 +1579,10 @@ class _MessagingCanonicalGroupRow extends StatelessWidget {
                       if (loading)
                         const MessagingLoadingBar(
                           key: Key('messaging-row-loading-time'),
-                          width: DsMessagingCanonicalGroupRow
-                              .messagingLoadingBarWidth,
+                          width:
+                              DsMessagingCanonicalGroupRow.timePlaceholderWidth,
                           height: DsMessagingCanonicalGroupRow
-                              .messagingLoadingBarHeight,
+                              .timePlaceholderHeight,
                         )
                       else
                         Text(
@@ -1663,7 +1652,9 @@ final class _MessagingAvatarTileState extends State<_MessagingAvatarTile> {
     // Selected: 1.5 accent ring at 85% plus an accent-glow halo; hover on an
     // unselected tile paints a quiet white ring.
     final ring = selected
-        ? colors.selectionInk.withValues(alpha: DsMessagingAvatarTile.ringAlpha)
+        ? colors.selectionInk.withValues(
+            alpha: DsMessagingAvatarTile.selectedRingAlpha,
+          )
         : _hovered
         ? colors.line
         : Colors.transparent;
@@ -1693,13 +1684,13 @@ final class _MessagingAvatarTileState extends State<_MessagingAvatarTile> {
                   AnimatedContainer(
                     duration: duration,
                     curve: LicoMotion.standard,
-                    padding: DsMessagingAvatarTile.padding,
+                    padding: DsMessagingAvatarTile.avatarPadding,
                     decoration: continuousHairlineDecoration(
                       // Avatars are circles: the ring is a concentric circle
                       // — avatar radius + 2 pt gap + stroke centre — which is
                       // the square container's half-extent.
                       borderRadius: BorderRadius.circular(
-                        DsMessagingAvatarTile.borderRadius2,
+                        DsMessagingAvatarTile.avatarRadius,
                       ),
                       stroke: ring,
                       strokeWidth: ringWidth,
@@ -1707,8 +1698,8 @@ final class _MessagingAvatarTileState extends State<_MessagingAvatarTile> {
                           ? [
                               BoxShadow(
                                 color: colors.accentGlow,
-                                blurRadius:
-                                    DsMessagingAvatarTile.shadowsBlurRadius,
+                                blurRadius: DsMessagingAvatarTile
+                                    .darkSelectedAvatarShadowBlurRadius,
                               ),
                             ]
                           : null,
@@ -1721,17 +1712,18 @@ final class _MessagingAvatarTileState extends State<_MessagingAvatarTile> {
                       top: 8,
                       child: Container(
                         key: const Key('messaging-avatar-working-badge'),
-                        width: DsMessagingAvatarTile.width,
-                        height: DsMessagingAvatarTile.height,
+                        width: DsMessagingAvatarTile.workingBadgeWidth,
+                        height: DsMessagingAvatarTile.workingBadgeHeight,
                         decoration: continuousHairlineDecoration(
                           color: colors.selectionInk,
                           borderRadius: BorderRadius.circular(
-                            DsMessagingAvatarTile.borderRadius,
+                            DsMessagingAvatarTile.workingBadgeRadius,
                           ),
                           // Matches the pane surface behind the avatar so
                           // the badge reads as a cutout, not a ring.
                           stroke: colors.surface,
-                          strokeWidth: DsMessagingAvatarTile.strokeWidth,
+                          strokeWidth:
+                              DsMessagingAvatarTile.workingBadgeStrokeWidth,
                         ),
                       ),
                     ),
@@ -1881,17 +1873,17 @@ class _MessagingContactListEmpty extends StatelessWidget {
     return ListView(
       key: const Key('messaging-contact-list-empty'),
       physics: messagingListScrollPhysics,
-      padding: DsMessagingContactListEmpty.padding,
+      padding: DsMessagingContactListEmpty.listPadding,
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: Icon(
             Icons.people_outline_rounded,
-            size: DsMessagingContactListEmpty.size,
+            size: DsMessagingContactListEmpty.iconSize,
             color: colors.textMuted,
           ),
         ),
-        const SizedBox(height: DsMessagingContactListEmpty.height),
+        const SizedBox(height: DsMessagingContactListEmpty.labelGap),
         Text(
           scanning || loading
               ? strings.scanningLocalAgents
@@ -2022,7 +2014,7 @@ class _MessagingContactRow extends StatelessWidget {
             selected: selected,
             radius: LicoRadius.floating,
             child: AnimatedContainer(
-              duration: DsMessagingContactRow.duration,
+              duration: DsMessagingContactRow.transitionDuration,
               height: MessagingDesktopMetrics.sidebarRowExtent,
               padding: const EdgeInsets.symmetric(
                 horizontal: MessagingDesktopMetrics.sidebarRowHorizontalInset,
@@ -2043,10 +2035,10 @@ class _MessagingContactRow extends StatelessWidget {
                       target: entry.group.members.first,
                       activity: entry.activity,
                       size: MessagingDesktopMetrics.sidebarRowLeadingExtent,
-                      iconSize: DsMessagingContactRow.iconSize,
+                      iconSize: DsMessagingContactRow.avatarIconSize,
                     ),
                   ),
-                  const SizedBox(width: DsMessagingContactRow.width4),
+                  const SizedBox(width: DsMessagingContactRow.identityGap),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -2079,24 +2071,26 @@ class _MessagingContactRow extends StatelessWidget {
                               if (entry.pinned &&
                                   nameConstraints.maxWidth >= 44) ...[
                                 const SizedBox(
-                                  width: DsMessagingContactRow.width3,
+                                  width: DsMessagingContactRow.pinGap,
                                 ),
                                 Icon(
                                   Icons.push_pin_rounded,
-                                  size: DsMessagingContactRow.size,
+                                  size: DsMessagingContactRow.pinIconSize,
                                   color: colors.textDisabled,
                                 ),
                               ],
                               if (nameConstraints.maxWidth >= 76) ...[
                                 const SizedBox(
-                                  width: DsMessagingContactRow.width2,
+                                  width: DsMessagingContactRow.tagGap,
                                 ),
                                 _MessagingRowTag(label: strings.memberTagAgent),
                               ],
                             ],
                           ),
                         ),
-                        const SizedBox(height: DsMessagingContactRow.height),
+                        const SizedBox(
+                          height: DsMessagingContactRow.previewGap,
+                        ),
                         // While the conversation loads, the preview line and
                         // the timestamp become anonymous bars pulsing leading→
                         // trailing instead of showing stale or invented text.
@@ -2122,7 +2116,7 @@ class _MessagingContactRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: DsMessagingContactRow.width),
+                  const SizedBox(width: DsMessagingContactRow.trailingGap),
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -2130,9 +2124,8 @@ class _MessagingContactRow extends StatelessWidget {
                       if (loading)
                         const MessagingLoadingBar(
                           key: Key('messaging-row-loading-time'),
-                          width: DsMessagingContactRow.messagingLoadingBarWidth,
-                          height:
-                              DsMessagingContactRow.messagingLoadingBarHeight,
+                          width: DsMessagingContactRow.timePlaceholderWidth,
+                          height: DsMessagingContactRow.timePlaceholderHeight,
                         )
                       else if (latest != null)
                         Text(
@@ -2210,26 +2203,28 @@ final class _MessagingRowTag extends StatelessWidget {
     if (ramp.quietTags) {
       // Graded: a quiet hairline token, not a filled chip.
       return Container(
-        padding: DsMessagingRowTag.padding2,
+        padding: DsMessagingRowTag.quietTagPadding,
         decoration: continuousHairlineDecoration(
           stroke: colors.textMuted.withValues(
-            alpha: DsMessagingRowTag.strokeAlpha,
+            alpha: DsMessagingRowTag.quietTagStrokeAlpha,
           ),
-          strokeWidth: DsMessagingRowTag.strokeWidth,
-          borderRadius: BorderRadius.circular(DsMessagingRowTag.borderRadius2),
+          strokeWidth: DsMessagingRowTag.quietTagStrokeWidth,
+          borderRadius: BorderRadius.circular(DsMessagingRowTag.quietTagRadius),
         ),
         child: Text(label, maxLines: 1, style: ramp.tag),
       );
     }
     return Container(
-      padding: DsMessagingRowTag.padding,
+      padding: DsMessagingRowTag.filledTagPadding,
       decoration: BoxDecoration(
         color: !helper
             ? colors.brandSurface
             : colors.isDark
-            ? Colors.white.withValues(alpha: DsMessagingRowTag.colorAlpha)
+            ? Colors.white.withValues(
+                alpha: DsMessagingRowTag.darkHelperFillAlpha,
+              )
             : colors.accentSurface,
-        borderRadius: BorderRadius.circular(DsMessagingRowTag.borderRadius),
+        borderRadius: BorderRadius.circular(DsMessagingRowTag.filledTagRadius),
       ),
       child: Text(
         label,
@@ -2307,7 +2302,7 @@ final class _MessagingRowStatus extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       LicoStatusDot(color: color, pulsing: pulsing),
-      const SizedBox(width: DsMessagingRowStatus.width),
+      const SizedBox(width: DsMessagingRowStatus.labelGap),
       Text(label, maxLines: 1, style: LicoListTypeRamp.of(context).status),
     ],
   );
