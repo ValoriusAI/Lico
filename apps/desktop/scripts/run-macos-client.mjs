@@ -5,7 +5,8 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { macosCustodyHelperPaths, stampLocalMacosBundle } from "./package-client/macos/metadata.mjs";
+import { signMacosRunnable } from "./package-client/macos/signing.mjs";
+import { stampLocalMacosBundle } from "./package-client/macos/metadata.mjs";
 
 const desktopRoot = fileURLToPath(new URL("../", import.meta.url));
 const repoRoot = path.resolve(desktopRoot, "../..");
@@ -15,9 +16,14 @@ function canonical(file) {
   return path.join(canonical(path.dirname(file)), path.basename(file));
 }
 
+function environmentHome(env) {
+  return env.LICO_HOME?.trim() || env.LICO_PORTABLE_DIR?.trim() ||
+    env.LICOUP_HOME?.trim() || env.LICOUP_PORTABLE_DIR?.trim() || "";
+}
+
 export function developmentHome(
   home = os.homedir(),
-  requested = process.env.LICO_HOME || process.env.LICOUP_HOME,
+  requested = environmentHome(process.env),
 ) {
   const explicit = requested?.trim();
   if (!explicit) return undefined;
@@ -36,28 +42,25 @@ export function developmentHome(
 }
 
 export function macosLaunchOptions(args, environment = process.env, home = os.homedir()) {
-  const { values } = parseArgs({ args, options: { "data-home": { type: "string" } } });
+  const { values } = parseArgs({
+    args, options: { "data-home": { type: "string" }, "sign-identity": { type: "string" } },
+  });
   const flag = values["data-home"];
   if (flag !== undefined && !flag.trim()) throw new Error("--data-home requires a directory");
   const directory = developmentHome(
     home,
-    flag ?? (
-      environment.LICO_HOME?.trim() ||
-      environment.LICO_PORTABLE_DIR?.trim() ||
-      environment.LICOUP_HOME?.trim() ||
-      environment.LICOUP_PORTABLE_DIR ||
-      ""
-    ),
+    flag ?? environmentHome(environment),
   );
   const env = { ...environment };
   delete env.LICO_HOME;
   delete env.LICO_PORTABLE_DIR;
   delete env.LICOUP_HOME;
   delete env.LICOUP_PORTABLE_DIR;
+  delete env.LICO_MACOS_SIGNING_IDENTITY;
   delete env.LICO_CLIENT_PID;
   delete env.LICOUP_CLIENT_PID;
   const openArgs = directory ? ["--args", "--data-home", directory] : [];
-  return { env, openArgs };
+  return { env, openArgs, ...(values["sign-identity"] && { signIdentity: values["sign-identity"] }) };
 }
 
 function run(command, args, options) {
@@ -178,7 +181,7 @@ function main() {
   if (process.platform !== "darwin") {
     throw new Error("Use this development command on macOS.");
   }
-  const { env, openArgs } = macosLaunchOptions(process.argv.slice(2));
+  const { env, openArgs, signIdentity } = macosLaunchOptions(process.argv.slice(2));
   const mode = process.env.LICOUP_BUILD_MODE === "debug" ? "Debug" : "Release";
   const buildFlag = mode === "Debug" ? "--debug" : "--release";
   const cliBin = resolveLocalCliBinary(env);
@@ -187,9 +190,7 @@ function main() {
   run("flutter", ["build", "macos", buildFlag], { cwd: desktopRoot, env });
   const app = path.join(desktopRoot, `build/macos/Build/Products/${mode}/Lico.app`);
   stampLocalMacosBundle(app);
-  run("/usr/bin/codesign", ["--force", "--sign", "-", macosCustodyHelperPaths(app).appPath], { env });
-  run("/usr/bin/codesign", ["--force", "--sign", "-", "--preserve-metadata=entitlements,flags", app], { env });
-  run("/usr/bin/codesign", ["--verify", "--deep", "--strict", app], { env });
+  signMacosRunnable({ appPath: app }, { platform: "macos", mode: mode.toLowerCase(), signIdentity });
   run("open", ["-n", app, ...openArgs], { cwd: desktopRoot, env });
 }
 

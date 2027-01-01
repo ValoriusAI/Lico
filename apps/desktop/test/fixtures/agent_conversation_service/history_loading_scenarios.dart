@@ -10,6 +10,31 @@ import 'package:flutter_test/flutter_test.dart';
 
 void registerAgentConversationHistoryLoadingScenarios() {
   test(
+    'rejects malformed history events and distinguishes unsupported streaming',
+    () async {
+      const service = AgentConversationService();
+      Future<Object> read(Map<String, dynamic> event) => service
+          .streamSessions(
+            agentService: _StreamingAgentService([event]),
+            agentId: 'codex',
+          )
+          .toList();
+      await expectLater(
+        read({'event': 'session', 'session': 'bad'}),
+        throwsFormatException,
+      );
+      await expectLater(
+        read({'event': 'done', 'ok': false, 'code': 'unsupported_command'}),
+        throwsUnsupportedError,
+      );
+      await expectLater(
+        read({'event': 'done', 'ok': false, 'error': 'transport failure'}),
+        throwsException,
+      );
+    },
+  );
+
+  test(
     'loads native agent histories through licoup conversations list',
     () async {
       final captured = <List<String>>[];

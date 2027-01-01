@@ -1,12 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:licoup/src/contracts/generated/conversation_protocol.g.dart';
 import 'package:licoup/src/platform/native_client/agent_service_process_io.dart';
 import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-var _synthSeq = 0;
-String _synth(String label) => '$label-${_synthSeq++}';
 
 void main() {
   test(
@@ -80,58 +78,21 @@ void main() {
     },
   );
 
-  test(
-    'LLM credential writes reuse the persistent authorized process',
-    () async {
-      final svSynthetic = _synth('synthetic');
-      final transport = _FakeStdioTransport();
-      final context = _FakeProcessContext();
-      final processIo = BoundedNativeProcessIo(
-        processContext: context,
-        commandExecutor: _StaticExecutor(const {}),
-        stdioRpcTransport: transport,
-        persistentStdioRpcEnabled: true,
+  test('retired credential commands have no client RPC route', () {
+    for (final action in ['create', 'update']) {
+      expect(
+        conversationProtocolCliRoute([
+          'llm-gateway',
+          'credentials',
+          action,
+          if (action == 'update') 'credential-id',
+          '--stdin-json',
+          'true',
+        ]),
+        isNull,
       );
-
-      final createBody =
-          '{"provider":"kimi","label":"Primary","apiKey":"$svSynthetic",'
-          '"leaseDays":30}';
-      await processIo.runCliWithStdin(const [
-        'llm-gateway',
-        'credentials',
-        'create',
-        '--stdin-json',
-        'true',
-      ], createBody);
-      await processIo.runCliWithStdin(const [
-        'llm-gateway',
-        'credentials',
-        'update',
-        '11111111-1111-4111-8111-111111111111',
-        '--stdin-json',
-        'true',
-      ], '{"label":"Renamed"}');
-
-      expect(context.startCount, 0);
-      // The JSON payload travels as structured params inside the RPC frame,
-      // never inside the CLI argument array (Tier-2 boundary).
-      expect(transport.executions, isEmpty);
-      expect(transport.structuredCalls.map((call) => call.method), [
-        'gateway.credentials.create',
-        'gateway.credentials.update',
-      ]);
-      expect(transport.structuredCalls[0].params, {
-        'provider': 'kimi',
-        'label': 'Primary',
-        'apiKey': svSynthetic,
-        'leaseDays': 30,
-      });
-      expect(transport.structuredCalls[1].params, {
-        'label': 'Renamed',
-        'credentialId': '11111111-1111-4111-8111-111111111111',
-      });
-    },
-  );
+    }
+  });
 
   test('process I/O drains stderr with a fixed upper bound', () async {
     if (Platform.isWindows) {

@@ -35,8 +35,9 @@ void main() {
 
       final fakeCli = File('${tempDir.path}/licoup');
       await fakeCli.writeAsString(r'''#!/bin/sh
-test "$1" = --data-home && test "$3" = --owner-pid || exit 1
-shift 4
+test "$1" = --data-home || exit 1
+shift 2
+if [ "$1" = "--owner-pid" ]; then shift 2; fi
 # Fail conversation stdio immediately to simulate a bricked conversation pipe.
 if [ "$1" = "conversation" ] && [ "$2" = "serve" ] && [ "$3" = "--stdio" ]; then
   echo "transport_failed" >&2
@@ -117,7 +118,7 @@ esac
       );
       addTearDown(service.dispose);
 
-      // Conversation stdio MUST fail immediately when invoked.
+      // Conversation failures must remain isolated from the other domains.
       await expectLater(
         service.conversationNativePort.executeClientConversation(
           ClientConversationCommand(const {'action': 'conversation.list'}),

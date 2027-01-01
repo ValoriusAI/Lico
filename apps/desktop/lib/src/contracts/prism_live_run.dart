@@ -143,6 +143,10 @@ final class PrismLiveRun {
 
   bool get isQueued => state.trim().toLowerCase() == 'queued';
 
+  bool get isAwaitingDependency => isQueued || isDeferred;
+
+  bool get needsAttention => isWaitingApproval || isSuspended;
+
   bool get canCancel => isActive && !cancelRequested;
 
   PrismLiveRun applyProgress(PrismProgressEvent event) {
@@ -207,7 +211,20 @@ final class PrismLiveRun {
     );
   }
 
-  PrismLiveRun markCancelRequested() => _with(cancelRequested: true);
+  PrismLiveRun withRunStatus({
+    required String agentId,
+    required String state,
+    required List<PrismApprovalRequest> pendingApprovals,
+    required List<PrismApprovalDecision> approvalDecisions,
+  }) => _with(
+    agentId: agentId,
+    state: state,
+    pendingApprovals: pendingApprovals,
+    approvalDecisions: approvalDecisions,
+  );
+
+  PrismLiveRun withCancelRequested(bool requested) =>
+      _with(cancelRequested: requested);
 
   /// This run without the requests in [answered], which the host has already
   /// taken an answer for.
@@ -230,6 +247,7 @@ final class PrismLiveRun {
       _with(approvalDecisions: decisions);
 
   PrismLiveRun _with({
+    String? agentId,
     List<PrismApprovalDecision>? approvalDecisions,
     bool? cancelRequested,
     String? state,
@@ -237,7 +255,7 @@ final class PrismLiveRun {
   }) => PrismLiveRun(
     runId: runId,
     seatId: seatId,
-    agentId: agentId,
+    agentId: agentId ?? this.agentId,
     state: state ?? this.state,
     posture: posture,
     mode: mode,

@@ -1,9 +1,35 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:licoup/src/contracts/generated/client_state.g.dart';
 import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 import 'package:licoup/src/platform/native_client/native_state_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test(
+    'every state schema collection round trips through the Dart contract',
+    () async {
+      final schema =
+          jsonDecode(
+                await File(
+                  '../../schemas/client_bridge/state.json',
+                ).readAsString(),
+              )
+              as Map<String, dynamic>;
+      final names = (schema['collections'] as List).cast<String>();
+      expect(
+        ClientStateCollection.values
+            .where((c) => c != ClientStateCollection.unknown)
+            .map((c) => c.wireName),
+        names,
+      );
+      for (final name in names) {
+        expect(ClientStateCollection.fromWire(name).wireName, name);
+      }
+    },
+  );
+
   test('typed state gateway uses structured get and set requests', () async {
     final transport = _StateTransport();
     final actions = NativeStateActions(stdioRpcTransport: transport);

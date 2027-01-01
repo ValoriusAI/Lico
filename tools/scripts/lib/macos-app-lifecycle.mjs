@@ -89,7 +89,7 @@ function removeInstallation(app, ports) {
 }
 
 export function installMacosApplication(
-  { sourceApp, installDir, manifestRoot, stages = [] },
+  { sourceApp, installDir, manifestRoot, preserveConversationHost = true, stages = [] },
   ports = createMacosAppPorts(),
 ) {
   const installedAppPath = path.join(installDir, MACOS_APP_NAME);
@@ -119,8 +119,10 @@ export function installMacosApplication(
 
     stages.push("macos-install-quit-running");
     ports.quitRunning([...new Set([...current.installed, ...current.registrations])]);
-    stages.push("macos-install-stop-conversation-host");
-    ports.stopConversationHosts();
+    if (preserveConversationHost === false) {
+      stages.push("macos-install-stop-conversation-host");
+      ports.stopConversationHosts();
+    }
     stages.push("macos-install-unregister");
     unregister([...new Set([...current.registrations, ...current.installed, sourceApp])], ports, "macos-install-unregister");
 
@@ -154,7 +156,7 @@ export function installMacosApplication(
     if (!ports.register(installedAppPath)) fail("macos_install_register_failed", "macos-install-register");
     stages.push("macos-install-clean-build-apps");
     for (const app of current.builds) {
-      if (ports.canonicalPath(app) !== ports.canonicalPath(installedAppPath)) ports.remove(app);
+      if (ports.canonicalPath(app) !== ports.canonicalPath(installedAppPath)) ports.removeEphemeral(app);
     }
     return {
       installedAppPath, removedApplications: current.installed.length,
@@ -171,11 +173,13 @@ export function uninstallMacosApplication({ installDir }, ports = createMacosApp
   const current = inventory(installDir, ports);
   stages.push("macos-uninstall-quit-running");
   ports.quitRunning([...new Set([...current.installed, ...current.registrations])]);
+  stages.push("macos-uninstall-stop-conversation-host");
+  ports.stopConversationHosts();
   stages.push("macos-uninstall-unregister");
   unregister([...new Set([...current.registrations, ...current.installed])], ports, "macos-uninstall-unregister");
   stages.push("macos-uninstall-remove");
   for (const app of current.installed) removeInstallation(app, ports);
-  for (const app of current.builds) ports.remove(app);
+  for (const app of current.builds) ports.removeEphemeral(app);
   // Also retire a manifest left by an interrupted removal.
   for (const root of new Set([installDir, ...ports.installationRoots()])) {
     ports.remove(path.join(root, METADATA_DIRECTORY));
@@ -268,11 +272,7 @@ function quitRunning(apps) {
 }
 
 function stopConversationHosts() {
-  // The durable conversation host survives app replacement while it holds the
-  // shared state root's owner lock; a next-generation binary then finds the
-  // root wedged and every send fails as transport_failed. Any `licoup rpc
-  // conversation-host` on this machine serves that same state root, so the
-  // install retires them all and lets the next launch spawn a fresh host.
+  // Only uninstall and explicit cold replacement may retire hosts.
   const pids = capture("/bin/ps", ["-axo", "pid=,comm=,args="])
     .split(/\r?\n/u).flatMap((line) => {
       const match = /^\s*(\d+)\s+(\S+)\s+(.+)$/u.exec(line);

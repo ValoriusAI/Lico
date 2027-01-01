@@ -156,7 +156,10 @@ async function main() {
         missing.push(`${root} macOS package manifest has mode=${manifest.mode}`);
       }
       const signing = manifest.signing || {};
-      if (signing.signingKind !== (custodySigning ? "local-provisioned-developer-id-codesign" : "local-ad-hoc-codesign")) {
+      const expectedKind = custodySigning ? "local-provisioned-developer-id-codesign"
+        : execFileSync("/usr/bin/codesign", ["-d", "-r-", appPath], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).includes("cdhash")
+          ? "local-ad-hoc-codesign" : "local-identity-codesign";
+      if (signing.signingKind !== expectedKind) {
         missing.push(`${root} macOS package manifest has signing.signingKind=${signing.signingKind}`);
       }
       if (signing.custodyHelper !== macosCustodyHelper.relativeExecutablePath ||

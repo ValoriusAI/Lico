@@ -141,6 +141,9 @@ export function parsePackageClientArgs(
       } else {
         options.productionEntitlements = true;
       }
+    } else if (arg === "--sign-identity" && next?.trim()) {
+      options.signIdentity = next.trim();
+      index += 1;
     } else if (arg === "--macos-custody-signing") {
       options.macosCustodySigning = true;
     } else if (arg === "--target" && next) {
@@ -223,6 +226,9 @@ export function validatePackagingOptions(options, environment = process.env) {
     packageFailure("packaging_target_not_supported_for_platform");
   }
   validateReleaseBuildPolicy(options);
+  if (options.signIdentity && (options.platform !== "macos" || options.macosCustodySigning)) {
+    packageFailure("local_signing_identity_requires_unprovisioned_macos");
+  }
   if (options.macosCustodySigning) {
     if (options.platform !== "macos" || options.mode !== "release") {
       packageFailure("macos_custody_signing_requires_macos_release");

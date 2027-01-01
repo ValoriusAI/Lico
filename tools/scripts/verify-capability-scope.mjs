@@ -259,7 +259,7 @@ async function main() {
         "PATH", "PATHEXT", "SystemRoot", "ComSpec", "WINDIR", "LANG", "LC_ALL", "LC_CTYPE",
         "TMPDIR", "TEMP", "TMP", "FLUTTER_ROOT", "DART_SDK", "PUB_CACHE", "DEVELOPER_DIR",
         "RUSTUP_HOME", "RUSTUP_TOOLCHAIN", "CARGO_HOME", "CARGO_TARGET_DIR", "CARGO_BUILD_JOBS",
-        "LICOUP_CLI_BIN", "CI", "FLUTTER_SUPPRESS_ANALYTICS",
+        "LICO_CLI_BIN", "LICOUP_CLI_BIN", "LICO_CLI_REPO", "LICOUP_CLI_REPO", "CI", "FLUTTER_SUPPRESS_ANALYTICS",
       ]) {
         if (process.env[key]) env[key] = process.env[key];
       }
@@ -275,10 +275,10 @@ async function main() {
         if (command.check === "local-model-stdio") detail = await liveTurn(binary, dataHome, command, env);
         else detail = await smokeAdapter(binary, home, root, command.agent, cacheHome(process.env.LICOUP_HOME, home), cliRepo);
       } else {
-        if (cliRepo) env.LICOUP_CLI_REPO = cliRepo;
+        if (cliRepo) env.LICO_CLI_REPO = cliRepo;
         if (command.agent) env.LICOUP_VERIFY_ADAPTER = command.agent;
         if (command.argv[0] === "flutter" && command.argv.includes("test/native_json_rpc_cli_contract_test.dart")) {
-          env.LICOUP_CLI_BIN = resolveLocalCliBinary(env, { repoRoot: root, siblingRepo: cliRepo });
+          env.LICO_CLI_BIN = resolveLocalCliBinary(env, { repoRoot: root, siblingRepo: cliRepo });
         }
         const args = command.argv.slice(1);
         if (command.argv[0] === "flutter" && args[0] === "test") {

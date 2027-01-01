@@ -12,7 +12,25 @@ final class MacosStartupSandbox {
   final Map<String, String> _environment;
   final File _helper;
   final starts = <List<String>>[];
-  late final root = PortableDataRoot(environmentOverride: _environment);
+  late final root = PortableDataRoot(
+    environmentOverride: _environment,
+    prepareLegacyHome: () async =>
+        fail('Do not admit a damaged legacy locator'),
+  );
+
+  late final legacyLocator = File(
+    p.join(
+      _environment['HOME']!,
+      'Library',
+      'Application Support',
+      'LicoUp',
+      'data-home',
+    ),
+  );
+
+  String? get _pinnedHome => legacyLocator.existsSync()
+      ? p.join(_environment['HOME']!, '.lico')
+      : null;
   late final blocked = Directory(
     p.join(
       _environment['HOME']!,
@@ -91,7 +109,7 @@ final class MacosStartupSandbox {
     dataHomeSelection: root.dataHomeSelection,
     resolveCliBinary: () async => _helper,
     startCliExecutable: (binary, args, overlay) {
-      starts.add(nativeCommand(args));
+      starts.add(nativeCommand(args, dataHome: _pinnedHome));
       return Process.start(
         _sandbox,
         [..._options, binary, ...args],
@@ -107,6 +125,7 @@ final class MacosStartupSandbox {
       [
         ..._options,
         _helper.path,
+        if (_pinnedHome case final home?) ...['--data-home', home],
         '--owner-pid',
         '$pid',
         'rpc',

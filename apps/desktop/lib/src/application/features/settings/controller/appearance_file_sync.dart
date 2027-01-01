@@ -6,9 +6,6 @@ import 'package:licoup/src/application/features/layout/layout_manager.dart';
 import 'package:licoup/src/application/features/settings/controller/appearance_preference_owner.dart';
 import 'package:licoup/src/application/features/settings/controller/appearance_variables.dart';
 import 'package:licoup/src/contracts/appearance/appearance_preset_config.dart';
-import 'package:licoup/src/contracts/appearance/appearance_state_sync_port.dart';
-import 'package:licoup/src/contracts/generated/client_state.g.dart';
-import 'package:licoup/src/contracts/presentation/presentation_preferences.dart';
 import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 import 'package:licoup/src/platform/appearance/appearance_files_service.dart';
 import 'package:licoup/src/platform/appearance/appearance_preset_catalog_service.dart';
@@ -30,7 +27,6 @@ final class AppearanceFileSync {
     required AppearancePresetCatalogService presets,
     required Future<void> Function(String path) importWallpaper,
     AppearanceFilesService files = const AppearanceFilesService(),
-    AppearanceStateSyncPort? stateSyncPort,
     this.settle = const Duration(milliseconds: 150),
   }) : _portableData = portableData,
        _layoutManager = layoutManager,
@@ -38,8 +34,7 @@ final class AppearanceFileSync {
        _locale = locale,
        _presets = presets,
        _importWallpaper = importWallpaper,
-       _files = files,
-       _stateSyncPort = stateSyncPort;
+       _files = files;
 
   final PortableDataRoot _portableData;
   final LayoutManager _layoutManager;
@@ -48,7 +43,6 @@ final class AppearanceFileSync {
   final AppearancePresetCatalogService _presets;
   final Future<void> Function(String path) _importWallpaper;
   final AppearanceFilesService _files;
-  final AppearanceStateSyncPort? _stateSyncPort;
 
   /// How long a burst of changes is left to finish: one save raises several.
   final Duration settle;
@@ -58,7 +52,6 @@ final class AppearanceFileSync {
   Timer? _publish;
   Future<void> _tail = Future.value();
   List<String> _themeProblems = const [];
-  String? _lastPublishedStateSignature;
   bool _disposed = false;
 
   Future<void> start() async {
@@ -114,87 +107,6 @@ final class AppearanceFileSync {
       errorCodes: catalog.errors,
     );
   }
-
-  /// Pulls governed `appearance-preferences` from `lico`'s `client-state` RPC
-  /// when available, applying valid settings without breaking local file sync.
-  Future<List<String>> syncFromClientState() async {
-    final port = _stateSyncPort;
-    if (port == null || _disposed) return const [];
-    final String sourceLabel =
-        ClientStateCollection.appearancePreferences.wireName;
-    try {
-      final result = await port.get(
-        const ClientStateGetRequest(
-          collection: ClientStateCollection.appearancePreferences,
-        ),
-      );
-      if (_disposed) return const [];
-      final document = result.document.content;
-      final refused = _variables.check(document);
-      final import = wallpaperFileOf(document['wallpaperId']);
-      if (document.containsKey('appearancePresetId') &&
-          !refused.containsKey('appearancePresetId') &&
-          document['appearancePresetId'] is String) {
-        final presetId = document['appearancePresetId']! as String;
-        await _layoutManager.setAppearancePreset(presetId);
-        if (_disposed) return const [];
-        _appearance.replacePreset(presetId);
-      }
-      if (document.containsKey('localePreference') &&
-          !refused.containsKey('localePreference') &&
-          document['localePreference'] is String) {
-        final nextLocale = document['localePreference']! as String;
-        await _layoutManager.setLocalePreference(nextLocale);
-        if (_disposed) return const [];
-        _locale.replace(nextLocale);
-      }
-      if (document.containsKey('reduceMotion') &&
-          !refused.containsKey('reduceMotion')) {
-        final parsed = _parseReduceMotion(document['reduceMotion']);
-        if (parsed != null) {
-          await _layoutManager.setReduceMotion(parsed);
-          if (_disposed) return const [];
-          _appearance.replaceReduceMotion(parsed);
-        }
-      }
-      if (document.containsKey('loadingEffectId') &&
-          !refused.containsKey('loadingEffectId') &&
-          document['loadingEffectId'] is String) {
-        final effectId = document['loadingEffectId']! as String;
-        await _layoutManager.setLoadingEffect(effectId);
-        if (_disposed) return const [];
-        _appearance.replaceLoadingEffect(effectId);
-      }
-      if (import == null &&
-          document.containsKey('wallpaperId') &&
-          !refused.containsKey('wallpaperId') &&
-          document['wallpaperId'] is String) {
-        final wallpaperId = document['wallpaperId']! as String;
-        await _layoutManager.setWallpaper(wallpaperId);
-        if (_disposed) return const [];
-        _appearance.replaceWallpaper(wallpaperId);
-      }
-      return [
-        for (final MapEntry(:key, :value) in refused.entries)
-          '$sourceLabel: $key $value',
-        if (import != null) ...await _import(import),
-      ];
-    } on Object {
-      // Offline CLI or pre-upgrade host keeps local file rendering intact.
-      return const [];
-    }
-  }
-
-  static ReduceMotionPreference? _parseReduceMotion(Object? value) =>
-      switch (value) {
-        true => ReduceMotionPreference.on,
-        false => ReduceMotionPreference.off,
-        final String name =>
-          ReduceMotionPreference.values
-              .where((candidate) => candidate.name == name)
-              .firstOrNull,
-        _ => null,
-      };
 
   /// Returns what could not be used.
   Future<List<String>> _reloadSettings() async {
@@ -302,43 +214,6 @@ final class AppearanceFileSync {
       AppearanceVariables.fileName,
       variablesDocument,
     );
-    await _publishToClientState(current, variablesDocument);
-  }
-
-  Future<void> _publishToClientState(
-    Map<String, Object?> currentPreferences,
-    Map<String, Object?> variablesDocument,
-  ) async {
-    final port = _stateSyncPort;
-    if (port == null || _disposed) return;
-    final signature = jsonEncode([currentPreferences, variablesDocument]);
-    if (signature == _lastPublishedStateSignature) return;
-    try {
-      await port.set(
-        ClientStateSetRequest(
-          collection: ClientStateCollection.appearancePreferences,
-          document: ClientStateDocument(
-            schemaVersion: clientStateSchemaVersion,
-            collection: ClientStateCollection.appearancePreferences,
-            content: currentPreferences,
-          ),
-        ),
-      );
-      await port.set(
-        ClientStateSetRequest(
-          collection: ClientStateCollection.appearanceVariables,
-          document: ClientStateDocument(
-            schemaVersion: clientStateSchemaVersion,
-            collection: ClientStateCollection.appearanceVariables,
-            content: variablesDocument,
-          ),
-        ),
-      );
-      _lastPublishedStateSignature = signature;
-    } on Object {
-      // Best-effort RPC sync: local appearance files remain authoritative
-      // when the native host is unavailable or does not yet expose the collection.
-    }
   }
 
   static String _signature(List<AppearancePresetConfig> presets) => jsonEncode([

@@ -182,6 +182,27 @@ final class PrismTreeViewState {
   }
 }
 
+/// Last reported rollup per loaded tree. The overview never subscribes to
+/// unopened trees, and paging or refreshing replaces rather than adds usage.
+final prismLoadedUsageProvider =
+    NotifierProvider.family<PrismLoadedUsage, Map<String, PrismUsage>, String>(
+      PrismLoadedUsage.new,
+    );
+
+final class PrismLoadedUsage extends Notifier<Map<String, PrismUsage>> {
+  PrismLoadedUsage(String conversationId);
+
+  @override
+  Map<String, PrismUsage> build() => const {};
+
+  void record(String runId, PrismUsage? usage) {
+    if (state[runId] == usage) return;
+    final updated = {...state}..remove(runId);
+    if (usage != null) updated[runId] = usage;
+    state = Map.unmodifiable(updated);
+  }
+}
+
 /// Family keyed by room and run so each workcard owns an isolated activity
 /// tree. It loads when first watched and only invalidates on a terminal
 /// transition or an explicit refresh, so collapsing the card keeps the tree.
@@ -199,6 +220,9 @@ final class PrismTreeNotifier extends AsyncNotifier<PrismTreeViewState> {
   int _generation = 0;
 
   void _reconcilePageStatus(PrismTreePage page) {
+    ref
+        .read(prismLoadedUsageProvider(key.conversationId).notifier)
+        .record(key.runId, page.rollup);
     if (key.conversationId.trim().isEmpty ||
         (page.pendingApprovals.isEmpty && page.approvalDecisions.isEmpty)) {
       return;
@@ -236,7 +260,6 @@ final class PrismTreeNotifier extends AsyncNotifier<PrismTreeViewState> {
       final reader = ref.read(prismTreeReaderProvider);
       final page = await reader(key.conversationId, key.runId, cursor: cursor);
       if (!ref.mounted || generation != _generation) return;
-      _reconcilePageStatus(page);
       final latest = state.value;
       if (latest == null) return;
       if (page.revision != latest.revision &&
@@ -245,6 +268,7 @@ final class PrismTreeNotifier extends AsyncNotifier<PrismTreeViewState> {
         ref.invalidateSelf();
         return;
       }
+      _reconcilePageStatus(page);
       state = AsyncData(latest.appendPage(page));
     } on Object catch (error) {
       if (!ref.mounted || generation != _generation) return;

@@ -55,15 +55,20 @@ extension NativeCliLaunch on NativeCliProcessContext {
   Future<List<String>> launchArguments(
     List<String> command, {
     bool mutateLocator = false,
+    bool sharedConversationHost = false,
   }) async {
     final context = this;
     final home = !mutateLocator && context is NativeCliLaunchRoot
         ? await (context as NativeCliLaunchRoot).launchDataHome()
         : null;
+    // macOS stops a PID-bound host on UI exit. Only shared conversation
+    // launches must survive that exit, never exclusive operations or updates.
     return [
       if (home != null) ...['--data-home', home],
-      '--owner-pid',
-      '$pid',
+      if (!Platform.isMacOS || !sharedConversationHost) ...[
+        '--owner-pid',
+        '$pid',
+      ],
       ...command,
     ];
   }

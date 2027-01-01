@@ -629,6 +629,29 @@ extension LicoStringsLabels on LicoStrings {
   String get dynamicRoomSpecialist =>
       isChinese ? '受邀专员' : 'Summoned specialist';
   String get dynamicRoomWorkcard => isChinese ? '驻场工位卡' : 'Stage Workcard';
+  String get prismOverview =>
+      isChinese ? 'Prism 并行总览' : 'Prism parallel overview';
+  String prismParallelCount(int count) =>
+      isChinese ? '$count 并行' : '$count parallel';
+  String get prismRunning => isChinese ? '运行中' : 'Running';
+  String get prismQueued => isChinese ? '排队 / 等待依赖' : 'Queued / blocked';
+  String get prismChecks => isChinese ? '校验 / 审校' : 'Checks / review';
+  String get prismReviewing => isChinese ? '审校中' : 'Reviewing';
+  String get prismBlocked => isChinese ? '等待依赖' : 'Waiting on dependencies';
+  String get prismStopped => isChinese ? '已停止' : 'Stopped';
+  String get prismPending => isChinese ? '待批' : 'Approval';
+  String get prismCompleted => isChinese ? '已完成' : 'Completed';
+  String get prismDirect => isChinese ? '直接派发' : 'Direct dispatch';
+  String get prismEmpty => isChinese ? '本房间暂无任务' : 'No runs in this room';
+  String get prismUndo => isChinese ? '撤销改动' : 'Undo';
+  String get prismUndone => isChinese ? '已撤销' : 'Undone';
+  String get prismActionFailed =>
+      isChinese ? '操作失败，请重试' : 'Action failed. Try again.';
+  String prismUsage(int loaded, String input, String output, String cache) =>
+      isChinese
+      ? '已加载 $loaded · Token 入 $input / 出 $output · KV 缓存读取 $cache'
+      : '$loaded loaded · Tokens in $input / out $output · KV cache reads $cache';
+
   String get dynamicRoomWorking => isChinese ? '执勤中' : 'Working';
   String get dynamicRoomQueued => isChinese ? '排队中' : 'Queued';
   String get dynamicRoomVerifying => isChinese ? '正在校验' : 'Verifying';
@@ -1228,6 +1251,26 @@ extension LicoStringsLabels on LicoStrings {
             '"problems" lists anything that could not be used.\n'
             'What I would like: ';
   String get portableData => isChinese ? 'Lico 数据目录' : 'Lico Data Directory';
+  String get uninstallTitle => localized(
+    'uninstallTitle',
+    isChinese ? '卸载与残留清理…' : 'Uninstall & Residue Cleanup…',
+  );
+  String get uninstallLegacy => localized(
+    'uninstallLegacy',
+    isChinese ? '仅清理旧版 LicoUp 残留' : 'Clean Legacy LicoUp Residue Only',
+  );
+  String get uninstallAction =>
+      localized('uninstallAction', isChinese ? '卸载 Lico' : 'Uninstall Lico');
+  String get uninstallComplete => localized(
+    'uninstallComplete',
+    isChinese ? '卸载操作已完成。请退出 Lico。' : 'Uninstall finished. Please quit Lico.',
+  );
+  String get uninstallBusy => localized(
+    'uninstallBusy',
+    isChinese ? '正在卸载 Lico…' : 'Uninstalling Lico…',
+  );
+  String get quitLico =>
+      localized('quitLico', isChinese ? '退出 Lico' : 'Quit Lico');
   String dataHomeSource(String source) => switch (source) {
     'launchArgument' => isChinese ? '由 --data-home 指定' : 'Set by --data-home',
     'explicitEnvironment' =>
@@ -1326,6 +1369,10 @@ extension LicoStringsLabels on LicoStrings {
     String operation,
     String code,
   ) => switch (code) {
+    'uninstall_failed' =>
+      isChinese
+          ? '卸载未完成。请重新检查剩余项目。'
+          : 'Uninstall did not finish. Review the remaining items.',
     'data_home_destination_exists' ||
     'data_home_destination_nested' ||
     'data_home_destination_invalid' ||

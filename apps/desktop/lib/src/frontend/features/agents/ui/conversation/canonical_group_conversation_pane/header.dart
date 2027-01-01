@@ -24,6 +24,8 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
     required this.rosterVisible,
     required this.onToggleRoster,
     this.onOpenBoard,
+    this.onToggleOverview,
+    this.overviewVisible = false,
     this.memberCount = 0,
     this.rosterTargets = const [],
     this.selfMascotId,
@@ -38,6 +40,8 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
   final bool rosterVisible;
   final VoidCallback onToggleRoster;
   final VoidCallback? onOpenBoard;
+  final VoidCallback? onToggleOverview;
+  final bool overviewVisible;
 
   /// Members listed by the roster, the local user included. The flat header
   /// bar shows it under the title.
@@ -104,12 +108,23 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
             size: LicoIconButtonSize.compact,
             icon: const Icon(Icons.dashboard_customize_outlined),
           );
+    final overviewButton = onToggleOverview == null
+        ? null
+        : LicoIconButton(
+            key: const Key('prism-overview-toggle'),
+            tooltip: strings.prismOverview,
+            onPressed: onToggleOverview,
+            selected: overviewVisible,
+            size: LicoIconButtonSize.compact,
+            icon: const Icon(Icons.view_week_outlined),
+          );
     final stageBar = ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: (width * 0.27).clamp(40.0, 208.0)),
+      constraints: BoxConstraints(
+        maxWidth: (width * 0.27).clamp(0.0, (width - 230).clamp(0.0, 208.0)),
+      ),
       child: DynamicRoomStageBar(
-        activeTargets: stage.activeTargets,
-        turnPhases: stage.turnPhases,
-        recentCastCount: stage.recentCastCount,
+        stage: stage,
+        onToggleOverview: onToggleOverview,
         onTapRecentCast: onToggleRoster,
       ),
     );
@@ -132,6 +147,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
         switcherTriggerKey: const Key('canonical-group-switcher-trigger'),
         actions: [
           if (stage.hasExternalSpecialists) stageBar,
+          ?overviewButton,
           ?boardButton,
           LicoIconButton(
             key: const Key('canonical-group-members-toggle'),
@@ -146,41 +162,47 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
         ],
       );
     }
-    final identity = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        avatar,
-        const SizedBox(width: 14),
-        Flexible(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Flexible(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: colors.text,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              if (subtitle.isNotEmpty)
+    final identity = LayoutBuilder(
+      builder: (context, bounds) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Preserve the room title and actions when the mosaic no longer fits.
+          if (bounds.maxWidth >=
+              MessagingDesktopMetrics.conversationAvatarExtent + 14 + 48) ...[
+            avatar,
+            const SizedBox(width: 14),
+          ],
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Flexible(
                   child: Text(
-                    subtitle,
+                    title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: colors.textMuted, fontSize: 11),
+                    style: TextStyle(
+                      color: colors.text,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-            ],
+                if (subtitle.isNotEmpty)
+                  Flexible(
+                    child: Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: colors.textMuted, fontSize: 11),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
     final rosterToggle = _CanonicalGroupRosterToggleButton(
       rosterVisible: rosterVisible,
@@ -193,6 +215,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
           children: [
             Expanded(child: identity),
             if (stage.hasExternalSpecialists) stageBar,
+            ?overviewButton,
             ?boardButton,
             rosterToggle,
           ],
@@ -241,6 +264,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
               width: MessagingDesktopMetrics.conversationHeaderCapsuleButtonGap,
             ),
           ],
+          ?overviewButton,
           if (boardButton != null) ...[
             boardButton,
             const SizedBox(

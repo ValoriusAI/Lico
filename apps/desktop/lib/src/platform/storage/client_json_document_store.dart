@@ -61,6 +61,7 @@ class ClientJsonDocumentStore {
     String fileName,
     Object? payload, {
     bool lock = false,
+    Object? Function(Object? current)? updateLocked,
   }) async {
     if (portableData is! PortableDataRoot) {
       throw ArgumentError.value(portableData, 'portableData');
@@ -72,8 +73,8 @@ class ClientJsonDocumentStore {
         final file = await _file(portableData, fileName);
         await _enqueueWrite(
           file.absolute.path,
-          () => lock
-              ? _writeJsonAtomicallyWithLock(file, payload)
+          () => lock || updateLocked != null
+              ? _writeJsonAtomicallyWithLock(file, payload, updateLocked)
               : _writeJsonAtomically(file, payload),
         );
       }),
@@ -116,7 +117,11 @@ class ClientJsonDocumentStore {
     }
   }
 
-  Future<void> _writeJsonAtomicallyWithLock(File file, Object? payload) async {
+  Future<void> _writeJsonAtomicallyWithLock(
+    File file,
+    Object? payload,
+    Object? Function(Object? current)? updateLocked,
+  ) async {
     await file.parent.create(recursive: true);
     final lock = File(
       p.join(file.parent.path, '${p.basename(file.path)}.lock'),
@@ -124,6 +129,14 @@ class ClientJsonDocumentStore {
     final RandomAccessFile lockHandle = await lock.open(mode: FileMode.write);
     try {
       await lockHandle.lock(FileLock.exclusive);
+      if (updateLocked != null) {
+        final exists = await file.exists();
+        final current = exists ? jsonDecode(await file.readAsString()) : null;
+        if (exists && current == null) {
+          throw const FormatException('durable_state_document_invalid');
+        }
+        payload = updateLocked(current);
+      }
       await _writeJsonAtomically(file, payload);
     } finally {
       try {

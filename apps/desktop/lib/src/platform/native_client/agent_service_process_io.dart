@@ -64,9 +64,6 @@ class BoundedNativeProcessIo implements AgentCommandRunner {
       // Named methods take private input in params rather than command arguments.
       final route = conversationProtocolCliRoute(args);
       if (route != null) {
-        // LLM credentials stay on the same process-local authorization context
-        // as inventory reads and Gateway start. The JSON remains inside the
-        // structured stdio RPC frame and is never projected to logs.
         return _stdioRpcTransport.executeStructured(
           route.method.wireName,
           _routeStdinParams(route, args, stdinText),
@@ -215,11 +212,14 @@ class BoundedNativeProcessIo implements AgentCommandRunner {
         final decoded = jsonDecode(trimmed);
         if (decoded is Map<String, dynamic>) {
           yield decoded;
+        } else {
+          throw const FormatException('invalid_stream_event');
         }
       }
       streamFinished = true;
+    } on FormatException {
+      rethrow;
     } on Object {
-      process.kill();
       throw Exception('lico private runtime stream failed.');
     } finally {
       if (!streamFinished) {

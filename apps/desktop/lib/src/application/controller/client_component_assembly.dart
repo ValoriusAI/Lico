@@ -73,6 +73,7 @@ final class ClientComponentAssembly {
     required AgentConversationService conversationService,
     required AgentUsageService agentUsageService,
     required ClientUpdateService clientUpdateService,
+    required Future<void> Function() flushCurrentView,
     required SkillHubPreferencesService skillHubPreferencesService,
     required AgentTabOrderStore agentTabOrderStore,
     required ScannedTargetsCacheStore scannedTargetsCacheStore,
@@ -146,6 +147,7 @@ final class ClientComponentAssembly {
       localCatalogSource: skillHubLocalCatalogSource,
     );
     settings = ClientSettingsComponentAssembly(
+      flushCurrentView: flushCurrentView,
       portableData: portableData,
       agentService: agentService,
       clientUpdateService: clientUpdateService,

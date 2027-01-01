@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test, { after, before } from "node:test";
 import { fileURLToPath } from "node:url";
-import { adapterOwners, shippedAdapters } from "./lib/adapter-owners.mjs";
+import { adapterOwners, resolveConverterRepo, shippedAdapters } from "./lib/adapter-owners.mjs";
 import { transcriptDigest } from "./lib/transcript-digest.mjs";
 import { createDesktopTestHomes } from "../../apps/desktop/scripts/desktop-test-environment.mjs";
 
@@ -21,12 +21,12 @@ if (existsSync(index)) {
   const renderers = ["code", ...expectedAgents.map(id => id === "deepseek-harness" ? "generic" : id)];
   assert.deepEqual(read(index).adapters.toSorted(), renderers.map(id => `${id}.json`).sort());
 }
-const cliRepo = path.resolve(root, process.env.LICOUP_CLI_REPO || "../LicoUp-CLI");
-if (existsSync(cliRepo)) {
+const cliRepo = resolveConverterRepo(root, null, process.env);
+if (cliRepo) {
   // Built-in converters are registered by the CLI, not individual release packages.
-  const tiers = read(path.join(cliRepo, "crates/licoup/resources/agent-adapter-tiers.json"));
+  const tiers = read(path.join(cliRepo, "crates/lico/resources/agent-adapter-tiers.json"));
   assert.deepEqual(tiers.adapters.map(({ agentId }) => agentId).sort(), expectedAgents);
-  assert.equal(adapterOwners(cliRepo, expectedAgents).get("crates/licoup-agent-lico-agent"), "lico-agent");
+  assert.equal(adapterOwners(cliRepo, expectedAgents).get("crates/lico-agent-lico-agent"), "lico-agent");
 }
 const only = process.env.LICOUP_VERIFY_ADAPTER;
 if (only !== undefined) {
@@ -191,8 +191,8 @@ before(() => {
   const harness = process.env.LICOUP_REPLAY_HARNESS;
   const filter = "platform::native_agent_parser::replay::adapter_replay_record_projections";
   const flags = [filter, "--exact", "--ignored", "--nocapture"];
-  const output = execFileSync(harness || "cargo", harness ? flags : ["test", "--offline", "--locked", "-p", "licoup", "--lib", "--", ...flags], {
-    cwd: cliRepo,
+  const output = execFileSync(harness || "cargo", harness ? flags : ["test", "--offline", "--locked", "-p", "lico-runtime-adapters", "--lib", "--", ...flags], {
+    cwd: cliRepo ?? root,
     env: { ...env, LICO_ADAPTER_REPLAY_RECORD_ROOT: recorded }, encoding: "utf8",
   });
   assert.match(output, /test result: ok\. 1 passed/);

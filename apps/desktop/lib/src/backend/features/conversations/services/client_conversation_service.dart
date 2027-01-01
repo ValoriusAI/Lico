@@ -13,9 +13,11 @@ final class ClientConversationServiceFailure implements Exception {
 final class ClientConversationService {
   const ClientConversationService({
     required ClientConversationNativePort native,
+    this.onStartupStatus,
   }) : _native = native;
 
   final ClientConversationNativePort _native;
+  final void Function(Map<String, dynamic>)? onStartupStatus;
 
   /// One latest receipt per member. Ignore stale settlements and unrelated
   /// participants, including historical rotations in the same room.
@@ -60,6 +62,7 @@ final class ClientConversationService {
           : 'conversation_operation_failed';
       throw ClientConversationServiceFailure(code);
     }
+    if (request['action'] == 'conversation.list') onStartupStatus?.call(output);
     return output['result'];
   }
 }

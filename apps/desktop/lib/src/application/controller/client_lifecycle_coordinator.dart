@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:licoup/src/application/state/application_signal.dart';
 
+enum StartupNotice { coldStart, migration }
+
 enum ClientLifecyclePhase { idle, initializing, ready, failed, disposed }
 
 final class ClientLifecycleProjection {
@@ -64,6 +66,36 @@ final class ClientLifecycleCoordinator extends ApplicationStateOwner {
   Future<void>? _initializeFuture;
   String _lastFailureStepId = '';
   int _generation = 0;
+  StartupNotice? _notice;
+  StartupNotice? get notice => _notice;
+
+  void observeStartupStatus(Map<String, dynamic> status) {
+    final code =
+        status['warningCode'] ??
+        status['warning'] ??
+        status['startupState'] ??
+        status['status'];
+    if (status['migrationDegraded'] == true ||
+        status['migrationStatus'] == 'degraded' ||
+        code == 'degraded' ||
+        code == 'migration_degraded' ||
+        code == 'migration_failed' ||
+        code == 'migration_required') {
+      reportNotice(StartupNotice.migration);
+    } else if (status['coldStart'] == true || code == 'cold_start') {
+      reportNotice(StartupNotice.coldStart);
+    }
+  }
+
+  void reportNotice(StartupNotice notice) {
+    if (_notice == StartupNotice.migration ||
+        _notice == notice ||
+        projection.disposed) {
+      return;
+    }
+    _notice = notice;
+    publishChange();
+  }
 
   ClientLifecycleProjection get projection => _projection;
   String get lastFailureStepId => _lastFailureStepId;

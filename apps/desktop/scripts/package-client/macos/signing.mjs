@@ -22,14 +22,23 @@ import {
   packageFailure,
 } from "../cli-policy.mjs";
 import { capturePackageProcess, runPackageProcess } from "../process-runner.mjs";
+import { resolveLocalSigningIdentity, verifyAnchoredRequirement } from "./local-signing-identity.mjs";
 import { macosAppDirFromBundle, macosCustodyHelper, macosCustodyHelperPaths } from "./metadata.mjs";
 
 export function assertMacosSigningPreflight(options, dependencies = {}) {
   if (options.platform !== "macos") return;
   const templatePath = macosEntitlementsPath(options);
   if (!existsSync(templatePath)) packageFailure("macos_entitlements_missing");
-  if (options.productionEntitlements) macosAppIdentifierPrefix(dependencies.environment);
-  if (options.macosCustodySigning) macosCustodySigningConfiguration(dependencies);
+  if (options.macosCustodySigning) {
+    macosCustodySigningConfiguration(dependencies);
+  } else {
+    options.localSigningIdentity = localIdentity(options, dependencies);
+  }
+}
+
+function localIdentity(options, dependencies) {
+  if (options.productionEntitlements) packageFailure("macos_production_profiles_required");
+  return options.localSigningIdentity ?? resolveLocalSigningIdentity({ ...dependencies, signIdentity: options.signIdentity });
 }
 
 export function packageSigningPolicyRecord(options) {
@@ -42,10 +51,13 @@ export function packageSigningPolicyRecord(options) {
       productionEntitlementsRequested: false,
     });
   }
+  const identity = options.localSigningIdentity ?? options.signIdentity;
   return Object.freeze({
     platform: "macos",
     signingKind: options.macosCustodySigning
-      ? "local-provisioned-developer-id-codesign" : "local-ad-hoc-codesign",
+      ? "local-provisioned-developer-id-codesign"
+      : identity === "-" ? "local-ad-hoc-codesign"
+      : identity ? "local-identity-codesign" : "local-auto-codesign",
     custodyHelper: macosCustodyHelper.relativeExecutablePath,
     custodyProvisioningRequested: options.macosCustodySigning === true,
     entitlementsFile: path.relative(
@@ -83,63 +95,45 @@ export function signMacosBundle(bundle, copiedArtifacts, options, dependencies =
   if (options.platform !== "macos") return;
   const appDir = macosAppDirFromBundle(bundle);
   if (options.mode === "release") assertNoBuildPaths(appDir, options.flutterBuildProjectRoot);
-  const signing = options.macosCustodySigning
-    ? macosCustodySigningConfiguration(dependencies) : null;
-  const helper = macosCustodyHelperPaths(appDir);
-  prepareMacosProfiles(appDir, signing);
-  const entitlementsPath = macosEntitlementsPathForSigning(options, signing?.prefix, dependencies.signingRoot);
-  for (const frameworkPath of repairMacosFrameworkSymlinks(
-    macosAppDirFromBundle(bundle),
-  )) {
-    signMacosArtifact(frameworkPath, "", signing, dependencies);
-  }
-  for (const artifact of copiedArtifacts) {
-    if (existsSync(artifact) && statSync(artifact).isFile()) {
-      if (path.resolve(artifact) === helper.executablePath) continue;
-      signMacosArtifact(artifact, signing ? "" : entitlementsPath, signing, dependencies);
-    }
-  }
-  signMacosArtifact(helper.appPath, options.productionEntitlements
-    ? custodyEntitlementsPathForSigning(signing?.prefix || macosAppIdentifierPrefix(), dependencies.signingRoot) : entitlementsPath,
-    signing, dependencies);
-  signMacosArtifact(appDir, entitlementsPath, signing, dependencies);
+  signApplication(appDir, copiedArtifacts, options, dependencies);
 }
 
 export function signMacosRunnable(runnable, options, dependencies = {}) {
-  if (options.platform !== "macos") return;
-  const signing = options.macosCustodySigning
-    ? macosCustodySigningConfiguration(dependencies) : null;
-  prepareMacosProfiles(runnable.appPath, signing);
-  for (const frameworkPath of repairMacosFrameworkSymlinks(
-    runnable.appPath,
-  )) {
-    signMacosArtifact(frameworkPath, "", signing, dependencies);
-  }
-  signMacosArtifact(macosCustodyHelperPaths(runnable.appPath).appPath,
-    options.productionEntitlements ? custodyEntitlementsPathForSigning(signing?.prefix || macosAppIdentifierPrefix(), dependencies.signingRoot) : macosEntitlementsPathForSigning(options),
-    signing, dependencies);
-  signMacosArtifact(
-    runnable.appPath,
-    macosEntitlementsPathForSigning(options, signing?.prefix, dependencies.signingRoot),
-    signing, dependencies,
-  );
+  if (options.platform === "macos") signApplication(runnable.appPath, [], options, dependencies);
 }
 
-export function signMacosArtifact(artifactPath, entitlementsPath = "", signing = null,
-  { runProcess = runPackageProcess } = {}) {
-  const args = ["--force", "--sign", signing?.identity || "-"];
-  // This mode performs local validation only; secure timestamping and notarization
-  // apply only to full Developer ID release builds.
-  if (signing) args.push("--options", "runtime", "--timestamp=none");
-  if (entitlementsPath) args.push("--entitlements", entitlementsPath);
-  args.push(artifactPath);
-  runProcess("codesign", args, {
-    failureCode: "macos_codesign_failed",
-    stage: "macos-signing",
-  });
-  if (signing) runProcess("codesign", ["--verify", "--strict", artifactPath], {
+function signApplication(appDir, copiedArtifacts, options, dependencies) {
+  const signing = options.macosCustodySigning
+    ? macosCustodySigningConfiguration(dependencies) : null;
+  const identity = signing?.identity ?? localIdentity(options, dependencies);
+  const helper = macosCustodyHelperPaths(appDir);
+  prepareMacosProfiles(appDir, signing);
+  const entitlements = macosEntitlementsPathForSigning(options, signing?.prefix, dependencies.signingRoot);
+  const run = dependencies.runProcess ?? runPackageProcess;
+  const sign = (artifact, rights) => {
+    const args = ["--force", "--sign", identity, "--timestamp=none"];
+    if (signing) args.push("--options", "runtime");
+    if (rights) args.push("--entitlements", rights);
+    run("codesign", [...args, artifact], { failureCode: "macos_codesign_failed", stage: "macos-signing" });
+    if (signing && artifact !== appDir) {
+      run("codesign", ["--verify", "--strict", artifact], {
+        failureCode: "macos_codesign_verification_failed", stage: "macos-signing",
+      });
+    }
+  };
+  for (const framework of repairMacosFrameworkSymlinks(appDir)) sign(framework);
+  for (const artifact of copiedArtifacts) {
+    if (path.resolve(artifact) !== helper.executablePath && statSync(artifact, { throwIfNoEntry: false })?.isFile()) {
+      sign(artifact);
+    }
+  }
+  sign(helper.appPath, signing
+    ? custodyEntitlementsPathForSigning(signing.prefix, dependencies.signingRoot) : entitlements);
+  sign(appDir, entitlements);
+  run("codesign", ["--verify", "--deep", "--strict", appDir], {
     failureCode: "macos_codesign_verification_failed", stage: "macos-signing",
   });
+  if (identity !== "-") verifyAnchoredRequirement(appDir, dependencies.inspect);
 }
 
 export function validateMacosCustodyProfile(profile, { bundleId, prefix, identity }, now = Date.now()) {
@@ -296,6 +290,7 @@ function repairMacosFrameworkSymlinks(appDir) {
     const frameworkName = path.basename(entry, ".framework");
     const versionsDir = path.join(frameworkPath, "Versions");
     const versionRoot = path.join(versionsDir, "A");
+    repaired.push(frameworkPath);
     if (!existsSync(versionRoot)) continue;
     rmSync(path.join(versionsDir, "Current"), { force: true });
     symlinkSync("A", path.join(versionsDir, "Current"));
@@ -315,7 +310,6 @@ function repairMacosFrameworkSymlinks(appDir) {
         path.join(frameworkPath, "Resources"),
       );
     }
-    repaired.push(frameworkPath);
   }
   return repaired;
 }

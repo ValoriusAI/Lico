@@ -86,8 +86,9 @@ metadata records only the mode and repository-owned helper path.
 
 This mode performs local validation without a secure timestamp, notarization,
 publication, or release acceptance. It does not load update-signing or notary
-credentials. Ordinary local builds remain ad hoc and do not claim Data
-Protection authorization; `--production-entitlements` alone does not grant it.
+credentials. Ordinary local builds use a keychain identity when available.
+They omit profile-only entitlements. Packaging rejects
+`--production-entitlements` without custody provisioning.
 The release acceptance boundary above remains unchanged. Real validation must
 exercise protected synthetic items through the installed helper and any
 configured terminal entry that invokes it; a valid signature alone does not prove one-prompt credential

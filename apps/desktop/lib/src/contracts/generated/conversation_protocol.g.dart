@@ -182,22 +182,6 @@ const List<ConversationProtocolCliRoute> conversationProtocolCliRoutes =
           ConversationProtocolParamAlias(argvIndex: 3, param: 'target'),
         ],
       ),
-      ConversationProtocolCliRoute(
-        method: ConversationProtocolMethod.gatewayCredentialsCreate,
-        argv: ['llm-gateway', 'credentials', 'create'],
-        positionals: 0,
-        flags: ['--stdin-json', 'true'],
-        paramAliases: [],
-      ),
-      ConversationProtocolCliRoute(
-        method: ConversationProtocolMethod.gatewayCredentialsUpdate,
-        argv: ['llm-gateway', 'credentials', 'update'],
-        positionals: 1,
-        flags: ['--stdin-json', 'true'],
-        paramAliases: [
-          ConversationProtocolParamAlias(argvIndex: 3, param: 'credentialId'),
-        ],
-      ),
     ];
 
 final class ConversationProtocolCliRouteMatcher {

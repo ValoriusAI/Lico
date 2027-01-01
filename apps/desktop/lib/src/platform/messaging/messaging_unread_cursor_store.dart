@@ -11,20 +11,16 @@ final class PlatformMessagingUnreadCursorStore {
   final ClientJsonDocumentStore _jsonStore;
 
   Future<MessagingUnreadCursorSnapshot?> load(Object portableData) async {
-    final document = await _readDocument(portableData);
+    final document = _current(
+      await _jsonStore.readCurrent(portableData, _fileName),
+    );
     if (document == null) return null;
-    if (document['schemaVersion'] != _schemaVersion) {
-      // Earlier schemas cannot distinguish a send from a passive history read.
-      await save(portableData, const {});
-      return const MessagingUnreadCursorSnapshot(cursors: {});
-    }
-    final raw = document['cursors'];
-    if (raw is! Map) throw const FormatException('invalid_unread_cursors');
+    final raw = document['cursors'] as Map<String, dynamic>;
     final cursors = <String, int>{};
     for (final entry in raw.entries) {
       final id = entry.key;
       final value = entry.value;
-      if (id is String && id.trim().isNotEmpty && value is int && value >= 0) {
+      if (id.trim().isNotEmpty && value is int && value >= 0) {
         cursors[id.trim()] = value;
       }
     }
@@ -40,19 +36,29 @@ final class PlatformMessagingUnreadCursorStore {
         if (entry.key.trim().isNotEmpty && entry.value >= 0)
           entry.key.trim(): entry.value,
     };
-    await _jsonStore.write(portableData, _fileName, {
-      'schemaVersion': _schemaVersion,
-      'cursors': resolved,
-    }, lock: true);
+    await _jsonStore.write(
+      portableData,
+      _fileName,
+      null,
+      updateLocked: (current) => {
+        ...?_current(current),
+        'schemaVersion': _schemaVersion,
+        'cursors': resolved,
+      },
+    );
     return Map.unmodifiable(resolved);
   }
 
-  Future<Map<String, dynamic>?> _readDocument(Object portableData) async {
-    final decoded = await _jsonStore.readCurrent(portableData, _fileName);
+  // Older cursors include passive reads. Leave incompatible files untouched
+  // and let the tracker keep this session's changes in memory.
+  Map<String, dynamic>? _current(Object? decoded) {
     if (decoded == null) return null;
     if (decoded is! Map<String, dynamic> ||
-        !const {1, 2, _schemaVersion}.contains(decoded['schemaVersion'])) {
+        decoded['schemaVersion'] != _schemaVersion) {
       throw StateError('messaging_unread_cursors_requires_startup_migration');
+    }
+    if (decoded['cursors'] is! Map) {
+      throw const FormatException('invalid_unread_cursors');
     }
     return decoded;
   }

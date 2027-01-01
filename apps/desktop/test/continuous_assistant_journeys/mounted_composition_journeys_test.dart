@@ -386,11 +386,11 @@ void main() {
       final narrow = JourneySession();
       await narrow.start();
       await narrow.select(parentId);
-      var overflowed = false;
+      final overflows = <String>[];
       final previousOnError = FlutterError.onError;
       FlutterError.onError = (details) {
         if (details.toString().contains('overflowed')) {
-          overflowed = true;
+          overflows.add(details.toString());
           return;
         }
         previousOnError?.call(details);
@@ -410,8 +410,8 @@ void main() {
         FlutterError.onError = previousOnError;
       }
       expect(
-        overflowed,
-        isFalse,
+        overflows,
+        isEmpty,
         reason:
             'narrow 280x720 overflowed the mounted sidebar/pane/card composition',
       );

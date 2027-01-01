@@ -5,6 +5,15 @@ import 'package:riverpod/riverpod.dart';
 
 import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_preference.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
+import 'package:licoup/src/contracts/conversation_reconnect.dart';
+
+typedef PrismWorkspaceUndo =
+    Future<Map<String, dynamic>> Function(
+      String conversationId, {
+      required String opId,
+    });
+
+final prismWorkspaceUndoProvider = Provider<PrismWorkspaceUndo?>((ref) => null);
 
 abstract interface class PrismRoomRunsPort {
   bool get isLive;
@@ -270,7 +279,6 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
   PrismRoomRunsNotifier(this.conversationId);
 
   static const Duration frameCoalesceWindow = Duration(milliseconds: 32);
-  static const Duration errorBackoff = Duration(milliseconds: 1000);
 
   /// Shortest interval between two waits that bring no news. A port that
   /// answers at once instead of holding the wait open would otherwise keep the
@@ -317,23 +325,37 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
     final port = ref.read(prismRoomRunsPortProvider);
     final current = _stagedState ?? state;
     final target = current.runsById[normalized];
-    if (target != null && !target.cancelRequested) {
-      final updated = Map<String, PrismLiveRun>.of(current.runsById);
-      updated[normalized] = target.markCancelRequested();
+    if (target != null && !target.canCancel) return false;
+    void setRequested(bool value) {
+      final latest = _stagedState ?? state;
+      final run = latest.runsById[normalized];
+      if (run == null || !run.isActive || run.cancelRequested == value) return;
       _publishCoalesced(
-        current._with(runsById: Map.unmodifiable(updated)),
+        latest._with(
+          runsById: Map.unmodifiable({
+            ...latest.runsById,
+            normalized: run.withCancelRequested(value),
+          }),
+        ),
         immediate: true,
       );
     }
+
+    setRequested(true);
+    var accepted = false;
     try {
-      final ok = await port.cancelRun(room, normalized, reason: reason);
-      if (ok && ref.mounted) {
-        _scheduleDurableReload(port, room);
-      }
-      return ok;
+      accepted = await port.cancelRun(room, normalized, reason: reason);
     } on Object {
-      return false;
+      accepted = false;
     }
+    if (ref.mounted) {
+      if (accepted) {
+        _scheduleDurableReload(port, room);
+      } else {
+        setRequested(false);
+      }
+    }
+    return accepted;
   }
 
   /// Delivers the user's answer to one waiting request.
@@ -401,6 +423,7 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
     var cursorEventSeq = 0;
     var cursorProgressSeq = 0;
     var initializedBaseline = false;
+    var failures = 0;
     final PrismRoomWakeSource? wakeSource = port is PrismRoomWakeSource
         ? port as PrismRoomWakeSource
         : null;
@@ -419,10 +442,16 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
           if (!initializedBaseline) {
             final snapshot = await port.listRuns(room);
             if (!ref.mounted || _generation != generation) return;
+            if (failures > 0 && snapshot.latestEventSeq > cursorEventSeq) {
+              _scheduleDurableReload(port, room);
+            }
             cursorEventSeq = snapshot.latestEventSeq;
             cursorProgressSeq = snapshot.latestProgressSeq;
             initializedBaseline = true;
-            _publishCoalesced(_mergeSnapshot(state, snapshot), immediate: true);
+            _publishCoalesced(
+              _mergeSnapshot(_stagedState ?? state, snapshot),
+              immediate: true,
+            );
           }
 
           // When backed by a reactive wake source and no runs are active, park
@@ -435,12 +464,9 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
             final snapshot = await port.listRuns(room);
             if (!ref.mounted || _generation != generation) return;
             final durableAdvanced = snapshot.latestEventSeq > cursorEventSeq;
-            if (snapshot.latestEventSeq > cursorEventSeq) {
-              cursorEventSeq = snapshot.latestEventSeq;
-            }
-            if (snapshot.latestProgressSeq > cursorProgressSeq) {
-              cursorProgressSeq = snapshot.latestProgressSeq;
-            }
+            failures = 0;
+            cursorEventSeq = snapshot.latestEventSeq;
+            cursorProgressSeq = snapshot.latestProgressSeq;
             final base = _stagedState ?? state;
             final nextState = _mergeSnapshot(base, snapshot);
             if (nextState != base) {
@@ -466,6 +492,7 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
           );
           if (!ref.mounted || _generation != generation) return;
           if (waitResult.wakeReason == 'unavailable') return;
+          failures = 0;
 
           final durableAdvanced = waitResult.latestEventSeq > cursorEventSeq;
           final advanced =
@@ -497,7 +524,10 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
           }
         } on Object {
           if (!ref.mounted || _generation != generation) return;
-          await Future<void>.delayed(errorBackoff);
+          // Progress sequences are local to a host generation. Keep the
+          // last cards visible while acquiring the next authoritative list.
+          initializedBaseline = false;
+          await Future<void>.delayed(conversationReconnectDelay(failures++));
         }
       }
     } finally {
@@ -551,21 +581,9 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
           run.withoutApprovals(_answeredApprovals),
         );
         final merged = prior != null && prior.cancelRequested && run.isActive
-            ? current.markCancelRequested()
+            ? current.withCancelRequested(true)
             : current;
-        if (prior != null &&
-            prior.state == merged.state &&
-            prior.progressEventsCount == merged.progressEventsCount &&
-            prior.lastProgressKind == merged.lastProgressKind &&
-            prior.lastProgressSummary == merged.lastProgressSummary &&
-            prior.stalled == merged.stalled &&
-            listEquals(prior.pendingApprovals, merged.pendingApprovals) &&
-            listEquals(prior.approvalDecisions, merged.approvalDecisions) &&
-            prior.cancelRequested == merged.cancelRequested) {
-          map[run.runId] = prior;
-        } else {
-          map[run.runId] = merged;
-        }
+        map[run.runId] = prior == merged ? prior! : merged;
       }
     } else if (result.activeCount == 0 &&
         result.progressEvents.isEmpty &&
@@ -657,26 +675,11 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
           : (runState != null && runState.isNotEmpty
                 ? runState
                 : existing.state);
-      updated = PrismLiveRun(
-        runId: existing.runId,
-        seatId: existing.seatId,
+      updated = existing.withRunStatus(
         agentId: existing.agentId.isNotEmpty ? existing.agentId : agentId,
         state: nextState,
-        posture: existing.posture,
-        mode: existing.mode,
-        model: existing.model,
-        reasoningEffort: existing.reasoningEffort,
-        createdAtUnixMs: existing.createdAtUnixMs,
-        updatedAtUnixMs: existing.updatedAtUnixMs,
-        lastActivityAtUnixMs: existing.lastActivityAtUnixMs,
-        idleMs: existing.idleMs,
-        progressEventsCount: existing.progressEventsCount,
-        lastProgressKind: existing.lastProgressKind,
-        lastProgressSummary: existing.lastProgressSummary,
-        stalled: existing.stalled,
         pendingApprovals: nextApprovals,
         approvalDecisions: mergedDecisions,
-        cancelRequested: existing.cancelRequested,
       );
       if (updated == existing) return;
     } else {

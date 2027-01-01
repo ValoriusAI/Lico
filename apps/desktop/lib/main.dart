@@ -31,7 +31,7 @@ void main(List<String> arguments) {
     LicoApp(
       compositionFactory: () => ClientAppComposition(
         requireInstance: _requireInstance,
-        portableData: PortableDataRoot(
+        portableData: ClientAppComposition.productionRoot(
           launchArguments: arguments,
           requireInstance: _requireInstance,
         ),

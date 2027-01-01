@@ -2,8 +2,14 @@ import 'package:presentation_contract/presentation_contract.dart';
 import 'package:presentation_runtime/presentation_runtime.dart';
 import 'package:riverpod/riverpod.dart';
 
+import 'package:licoup/src/contracts/system_uninstall.dart';
 import 'package:licoup/src/presentation/settings/settings_inputs.dart';
 import 'package:licoup/src/presentation/settings/settings_projection.dart';
+
+final previewUninstallProvider = Provider<PreviewUninstall>(
+  (_) => throw StateError('uninstall_not_bound'),
+  dependencies: const [],
+);
 
 /// Static feature providers for the settings presentation regions.
 ///

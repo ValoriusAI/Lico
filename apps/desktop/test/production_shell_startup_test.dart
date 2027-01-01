@@ -15,10 +15,12 @@ void main() {
     setUp(() async {
       sandbox = await MacosStartupSandbox.create();
       await sandbox.blocked.create(recursive: true);
+      await sandbox.legacyLocator.create(recursive: true);
+      await sandbox.legacyLocator.writeAsString('invalid-relative-location');
     });
 
     testWidgets(
-      'cold shell retries the store and restores a Local message after restart',
+      'degraded migration allows Local send, store retry and history after restart',
       (tester) async {
         tester.view.physicalSize = const Size(980, 660);
         tester.view.devicePixelRatio = 1;
@@ -108,6 +110,11 @@ void main() {
                   refreshing.evaluate().isEmpty,
             );
             expect(tester.element(shell), same(firstShell));
+            expect(find.byKey(const Key('startup-advisory')), findsOneWidget);
+            expect(
+              sandbox.legacyLocator.readAsStringSync(),
+              'invalid-relative-location',
+            );
             final group = panel.selectedConversation!;
             expect(group.id, localId);
             expect(group.memberships.single, same(group.localOwnerMembership));

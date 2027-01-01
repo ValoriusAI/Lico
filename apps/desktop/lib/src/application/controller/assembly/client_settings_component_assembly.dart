@@ -17,6 +17,7 @@ final class ClientSettingsComponentAssembly {
     required PortableDataRoot portableData,
     required AgentService agentService,
     required ClientUpdateService clientUpdateService,
+    required Future<void> Function() flushCurrentView,
     required ClientLogExportService clientLogExportService,
     required RuntimePlatformBridge runtimePlatformBridge,
     required String Function() directoryCaption,
@@ -37,7 +38,7 @@ final class ClientSettingsComponentAssembly {
          gateway: clientUpdateService,
          trackPreference: FileClientUpdateTrackPreference(portableData),
          agentService: agentService,
-         beforeExit: agentService.stopConversationHostForUpdate,
+         beforeExit: flushCurrentView,
          dataDirectory: () async => (await portableData.dataDirectory()).path,
          onStatus: (update) => reportStatus(
            chinese: update.chinese,

@@ -72,19 +72,17 @@ jobs:
           CLI_RELEASE_METADATA_TOKEN: ${{ github.token }}
         run: npm run client:stage:cli
 
-      - name: Set up Rust toolchain for live CLI contract verification
-        uses: dtolnay/rust-toolchain@1.95.0
-
-      - name: Build Lico-CLI release binary for contract tests
+      - name: Bind contract tests to the staged CLI
         run: |
-          git clone --depth 1 --branch release https://github.com/LicoLand/Lico-CLI.git "$RUNNER_TEMP/lico-cli"
-          cargo build --manifest-path "$RUNNER_TEMP/lico-cli/Cargo.toml" --locked -p lico --bin lico --target-dir "$RUNNER_TEMP/lico-cli-target"
+          cli="$GITHUB_WORKSPACE/build/native-artifacts/macos-arm64/lico"
+          test -x "$cli"
+          echo "STAGED_CLI=$cli" >> "$GITHUB_ENV"
 
       - name: Verify release inputs and bundle identity
         run: |
           node tools/scripts/macos-release/gate-source.mjs
           node tools/scripts/macos-release/gate-release-policy.mjs
-          LICO_CLI_BIN="$RUNNER_TEMP/lico-cli-target/debug/lico" npm run client:test -- --node-tests apps/desktop/scripts/test-desktop.test.mjs apps/desktop/scripts/package-client/*.test.mjs tools/scripts/macos-release/release.test.mjs
+          LICO_CLI_BIN="$STAGED_CLI" npm run client:test -- --node-tests apps/desktop/scripts/test-desktop.test.mjs apps/desktop/scripts/package-client/*.test.mjs tools/scripts/macos-release/release.test.mjs
 
       - name: Format, Analyze & Test Desktop
         run: |
@@ -93,4 +91,4 @@ jobs:
           dart format --output=none --set-exit-if-changed lib test
           flutter analyze
           cd ../..
-          LICO_CLI_BIN="$RUNNER_TEMP/lico-cli-target/debug/lico" npm run client:test
+          LICO_CLI_BIN="$STAGED_CLI" npm run client:test

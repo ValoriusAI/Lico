@@ -439,8 +439,8 @@ mixin AgentConversationSessionController
     required AgentDispatchBind bind,
     ConversationSessionProgressCallback? onProgress,
   }) async {
+    final streamedByIdentity = <String, AgentConversationSession>{};
     try {
-      final streamedByIdentity = <String, AgentConversationSession>{};
       var hasMore = false;
       var nextMilestoneIndex = 0;
       await for (final session in conversationGateway.streamSessions(
@@ -487,7 +487,8 @@ mixin AgentConversationSessionController
         sessions: sessions,
       );
       return ConversationSessionPage(sessions: sessions, hasMore: hasMore);
-    } catch (_) {
+    } on UnsupportedError {
+      if (streamedByIdentity.isNotEmpty) rethrow;
       final loaded = sortConversationSessionsByUpdatedAt(
         await conversationGateway.loadSessions(
           agentId: agentId,

@@ -141,6 +141,7 @@ final class ClientUpdateAdmission {
     required this.decision,
     this.blockers = const [],
     this.truncated = false,
+    this.allowsSeamlessUpdate = false,
     this.reasonCode = '',
   });
 
@@ -149,6 +150,7 @@ final class ClientUpdateAdmission {
     this.reasonCode = 'client_update_admission_unavailable',
   ]) : decision = ClientUpdateAdmissionDecision.unknown,
        blockers = const [],
+       allowsSeamlessUpdate = false,
        truncated = false;
 
   final ClientUpdateAdmissionDecision decision;
@@ -167,9 +169,24 @@ final class ClientUpdateAdmission {
   /// answer: the client cannot approve an update on its own.
   bool get allowsMaintenance => decision == ClientUpdateAdmissionDecision.idle;
 
+  /// Native permission for a UI-only restart while conversation work runs.
+  /// This never grants general maintenance or overrides a closed barrier.
+  final bool allowsSeamlessUpdate;
+  bool get allowsUpdate =>
+      allowsMaintenance ||
+      (allowsSeamlessUpdate &&
+          decision == ClientUpdateAdmissionDecision.blocked &&
+          !truncated &&
+          blockers.isNotEmpty &&
+          blockers.every(
+            (item) =>
+                item.owner == ClientUpdateBlockerOwner.canonicalConversation,
+          ));
+
   /// The stable code a locked update reports, or empty when apply may proceed.
   String get lockReasonCode => switch (decision) {
     ClientUpdateAdmissionDecision.idle => '',
+    ClientUpdateAdmissionDecision.blocked when allowsUpdate => '',
     ClientUpdateAdmissionDecision.blocked => 'client_update_admission_blocked',
     ClientUpdateAdmissionDecision.closed => 'client_update_admission_closed',
     ClientUpdateAdmissionDecision.unknown =>
@@ -197,6 +214,11 @@ final class ClientUpdateAdmission {
       decision: decision,
       blockers: List<ClientUpdateBlocker>.unmodifiable(blockers),
       truncated: value['truncated'] == true,
+      allowsSeamlessUpdate:
+          value['allowsSeamlessUpdate'] == true &&
+          value['truncated'] != true &&
+          value['blockers'] is List &&
+          (value['blockers'] as List).length == blockers.length,
       reasonCode: decision == ClientUpdateAdmissionDecision.unknown
           ? 'client_update_admission_unreadable'
           : '',
@@ -208,13 +230,19 @@ final class ClientUpdateAdmission {
       identical(this, other) ||
       other is ClientUpdateAdmission &&
           other.decision == decision &&
+          other.allowsSeamlessUpdate == allowsSeamlessUpdate &&
           other.truncated == truncated &&
           other.reasonCode == reasonCode &&
           _sameBlockers(other.blockers, blockers);
 
   @override
-  int get hashCode =>
-      Object.hash(decision, truncated, reasonCode, Object.hashAll(blockers));
+  int get hashCode => Object.hash(
+    decision,
+    truncated,
+    allowsSeamlessUpdate,
+    reasonCode,
+    Object.hashAll(blockers),
+  );
 }
 
 bool _sameBlockers(

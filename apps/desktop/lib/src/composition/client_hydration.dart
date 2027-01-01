@@ -1,4 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:licoup/src/application/controller/client_lifecycle_coordinator.dart';
+
+final startupNoticeProvider = StreamProvider<StartupNotice?>(
+  (_) => const Stream.empty(),
+  dependencies: const [],
+);
 
 enum HydrationPhase { admitted, ready }
 

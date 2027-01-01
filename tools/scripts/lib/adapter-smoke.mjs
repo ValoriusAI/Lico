@@ -41,7 +41,8 @@ function adapterFingerprint(repo, cliRepo, agent, binary, env) {
   const effectiveCliRepo = resolveConverterRepo(repo, cliRepo, env);
   if (!effectiveCliRepo) return null;
   const [dir] = adapterOwners(effectiveCliRepo, [agent]).keys();
-  assert.ok(dir, `Missing native converter package for ${agent}`);
+  // Externally packaged converters have no local source tree to fingerprint.
+  if (!dir) return null;
   const stat = statSync(binary, { bigint: true });
   const hash = createHash("sha256").update(`${binary}:${realpathSync(binary)}:${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}\0`);
   function add(base, file) {

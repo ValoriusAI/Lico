@@ -11,6 +11,30 @@ import 'package:licoup/src/platform/native_client/native_conversation_port.dart'
 import 'support/fake_conversation_transport.dart';
 
 void main() {
+  test('retries transcript reads but never replays a mutation', () async {
+    var calls = 0;
+    final peer = FakeConversationTransport(
+      command: (_, params) async {
+        if (++calls == 2) return {'ok': true};
+        throw const LicoClientRpcException('transport_failed');
+      },
+    );
+    final result = await peer.native.executeClientConversation(
+      ClientConversationCommand({
+        'action': 'conversation.get',
+        'conversationId': 'room',
+      }),
+    );
+    expect(result['ok'], true);
+    await expectLater(
+      peer.native.executeClientConversation(
+        ClientConversationCommand({'action': 'conversation.message.post'}),
+      ),
+      throwsA(isA<NativeConversationException>()),
+    );
+    expect(calls, 3);
+  });
+
   test(
     'semantic conversations always use structured RPC with an injected CLI executor',
     () async {

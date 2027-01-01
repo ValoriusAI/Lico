@@ -16,6 +16,8 @@ import {
   stableReadFile,
 } from "../../../tools/scripts/lib/client-release-artifact-digest.mjs";
 import { inspectLinuxTarGzipArchive } from "../../../tools/scripts/lib/linux-tar-resource-bounds.mjs";
+import { linuxBundleLayout } from "./package-client/bundle-resolver/linux.mjs";
+import { CLI_RELEASE_BINARIES } from "./package-client/cli-release/targets.mjs";
 
 const workspaceRoot = path.resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const bundleRoot = path.join(workspaceRoot, "build", "apps", "desktop", "bundles", "linux", "release", "bundle");
@@ -31,12 +33,11 @@ function requiredEnvironment(name) {
   return value;
 }
 
-function assertArm64Bundle() {
-  if (process.platform !== "linux" || !["arm64", "aarch64"].includes(process.arch)) {
-    throw new Error("Linux ARM64 verification carriers must be produced on a native Linux ARM64 runner.");
-  }
-  for (const fileName of ["licoup", path.join("helpers", "licoup")]) {
-    const filePath = path.join(bundleRoot, fileName);
+export function assertArm64Bundle(root) {
+  const layout = linuxBundleLayout(root);
+  const helpers = CLI_RELEASE_BINARIES.map(name => path.join(layout.sidecarDir, name));
+  for (const filePath of [layout.flutterExecutable, ...helpers]) {
+    const fileName = path.relative(root, filePath);
     if (!existsSync(filePath) || !statSync(filePath).isFile()) {
       throw new Error(`Linux ARM64 bundle is missing ${fileName}.`);
     }
@@ -48,7 +49,10 @@ function assertArm64Bundle() {
 }
 
 function main() {
-  assertArm64Bundle();
+  if (process.platform !== "linux" || !["arm64", "aarch64"].includes(process.arch)) {
+    throw new Error("Linux ARM64 verification carriers must be produced on a native Linux ARM64 runner.");
+  }
+  assertArm64Bundle(bundleRoot);
   const clientVersion = JSON.parse(stableReadFile(
     path.join(workspaceRoot, "tools", "client-version.json"),
     { maxBytes: 1024 * 1024 },
@@ -144,4 +148,4 @@ function main() {
   console.log(`Linux ARM64 verification carrier ready: ${path.relative(workspaceRoot, archivePath)}`);
 }
 
-main();
+if (fileURLToPath(import.meta.url) === path.resolve(process.argv[1] || "")) main();

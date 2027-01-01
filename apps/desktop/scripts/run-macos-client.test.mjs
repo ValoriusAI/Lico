@@ -7,6 +7,13 @@ import test from "node:test";
 
 import { macosLaunchOptions, resolveLocalCliBinary } from "./run-macos-client.mjs";
 
+test("local signing overrides are not forwarded to the launched app", () => {
+  const options = macosLaunchOptions(["--sign-identity", "fixture"], {
+    LICO_MACOS_SIGNING_IDENTITY: "configured",
+  });
+  assert.deepEqual(options, { env: {}, openArgs: [], signIdentity: "fixture" });
+});
+
 test("ordinary launches preserve the selected data root without creating one", t => {
   const { dir } = layout(t);
   const options = macosLaunchOptions([], { HOME: dir }, dir);
@@ -157,4 +164,14 @@ test("after a real cargo build the resolver finds the binary in the external tar
   const resolved = f.resolve(env);
   assert.equal(realpathSync(resolved), realpathSync(path.join(f.dir, "external-target/debug/lico")));
   assert.equal(execFileSync(resolved, { encoding: "utf8" }).trim(), "fresh");
+});
+
+test("launch selects the first nonblank current or legacy data root", t => {
+  const { dir } = layout(t);
+  const env = Object.fromEntries(["LICO_HOME", "LICO_PORTABLE_DIR", "LICOUP_HOME", "LICOUP_PORTABLE_DIR"]
+    .map(key => [key, path.join(dir, key)]));
+  for (const [key, value] of Object.entries(env)) {
+    assert.deepEqual(macosLaunchOptions([], env, dir).openArgs, ["--args", "--data-home", value]);
+    env[key] = " ";
+  }
 });

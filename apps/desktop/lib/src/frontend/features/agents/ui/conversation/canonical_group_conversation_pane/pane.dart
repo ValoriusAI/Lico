@@ -42,6 +42,7 @@ import 'package:licoup/src/presentation/presentation_semantics.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
 import 'prism_approvals.dart';
+import 'prism_parallel_overview_pane.dart';
 import 'prism_live_seat_activity.dart';
 import 'room_blackboard.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_header_bar.dart';
@@ -98,7 +99,8 @@ class _CanonicalGroupConversationPaneState
     extends State<CanonicalGroupConversationPane> {
   /// The user's last explicit choice; the panel starts collapsed until the
   /// header toggle or the panel's own collapse affordance changes it.
-  bool? _rosterVisibleChoice;
+  bool _rosterVisible = false;
+  bool _overviewVisible = false;
 
   /// The self avatar identity is shared session state — see
   /// [selfMascotIdentity]; the pane only writes the picker's choice back to
@@ -169,6 +171,7 @@ class _CanonicalGroupConversationPaneState
   void didUpdateWidget(covariant CanonicalGroupConversationPane oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.canonical.conversationId != widget.canonical.conversationId) {
+      _overviewVisible = false;
       _rosterGeneration++;
       _rosterLoading = false;
       _roster = const [];
@@ -674,7 +677,17 @@ class _CanonicalGroupConversationPaneState
         !isMobileClientPlatform(context) &&
         maybeLayoutAgentsPresentationOf(context)?.groupMembersPlacement ==
             LayoutGroupMembersPlacement.sidePanel;
-    final rosterVisible = _rosterVisibleChoice ?? false;
+    final rosterVisible = _rosterVisible;
+    void toggleOverview() => setState(() {
+      _rosterVisible = false;
+      _overviewVisible = !_overviewVisible;
+    });
+    final overview = PrismParallelOverviewPane(
+      key: ValueKey(conversation.id),
+      conversationId: conversation.id,
+      targets: rosterTargets,
+      onClose: toggleOverview,
+    );
     final memberCount =
         (conversation.localOwnerMembership == null ? 0 : 1) +
         rosterTargets.length;
@@ -968,17 +981,24 @@ class _CanonicalGroupConversationPaneState
         rosterTargets: rosterTargets,
         selfMascotId: mascotId,
         presenceLabel: assistantPresenceLabel,
+        overviewVisible: _overviewVisible,
+        onToggleOverview: conversation.group ? toggleOverview : null,
         onOpenBoard: conversation.group
-            ? () => showDialog<void>(
-                context: context,
-                builder: (_) => RoomBlackboardDialog(
-                  room: conversation,
-                  binding: widget.conversation,
-                ),
-              )
+            ? () {
+                if (_overviewVisible) toggleOverview();
+                showDialog<void>(
+                  context: context,
+                  builder: (_) => RoomBlackboardDialog(
+                    room: conversation,
+                    binding: widget.conversation,
+                  ),
+                );
+              }
             : null,
-        onToggleRoster: () =>
-            setState(() => _rosterVisibleChoice = !rosterVisible),
+        onToggleRoster: () => setState(() {
+          _overviewVisible = false;
+          _rosterVisible = !rosterVisible;
+        }),
       ),
     );
     final headerHeight = messagingConversationHeaderExtentOf(context);
@@ -1010,48 +1030,59 @@ class _CanonicalGroupConversationPaneState
     final conversationBody = membersSidePanel
         ? LayoutBuilder(
             builder: (context, constraints) {
+              final width = _overviewVisible
+                  ? math.min(368.0, constraints.maxWidth)
+                  : _membersPanelWidth;
               final fits =
-                  constraints.maxWidth - _membersPanelWidth >=
+                  constraints.maxWidth - width >=
                   MessagingDesktopMetrics.conversationDetailMinExtent;
-              final showPanel = rosterVisible && memberCount > 0;
-              final panel = PaneEdgeDragHandle(
-                dragHandleKey: const Key(
-                  'canonical-group-members-resize-handle',
-                ),
-                width: 6,
-                onDragDelta: (delta) => setState(
-                  () => _membersPanelWidth = (_membersPanelWidth - delta)
-                      .clamp(_membersPanelMinWidth, _membersPanelMaxWidth)
-                      .toDouble(),
-                ),
-                child: ValueListenableBuilder<String?>(
-                  valueListenable: selfMascotIdentity,
-                  builder: (context, mascotId, _) => CanonicalGroupMembersPanel(
-                    conversation: conversation,
-                    targets: rosterTargets,
-                    turnPhases: stage.turnPhases,
-                    onMentionAgent: (target) =>
-                        _mentionAgent(conversation, target),
-                    onOpenMemberHistory: widget.onOpenMemberHistory,
-                    onOpenSettings: widget.onOpenSettings,
-                    selfMascotId: mascotId,
-                    onSelfMascotChanged: (id) => selfMascotIdentity.value = id,
-                    memberSessionCounts: _memberSessionCounts(),
-                    availableTargets: allTargets,
-                    onAddMember: conversation.group
-                        ? (target) => widget.conversation.intents.send(
-                            EnsureCanonicalAgentMembership(
-                              agentId: target.target,
-                              displayName: agentConversationTargetDisplayName(
-                                target,
-                              ),
+              final showPanel =
+                  _overviewVisible || (rosterVisible && memberCount > 0);
+              final panel = _overviewVisible
+                  ? SizedBox(width: width, child: overview)
+                  : PaneEdgeDragHandle(
+                      dragHandleKey: const Key(
+                        'canonical-group-members-resize-handle',
+                      ),
+                      width: 6,
+                      onDragDelta: (delta) => setState(
+                        () => _membersPanelWidth = (_membersPanelWidth - delta)
+                            .clamp(_membersPanelMinWidth, _membersPanelMaxWidth)
+                            .toDouble(),
+                      ),
+                      child: ValueListenableBuilder<String?>(
+                        valueListenable: selfMascotIdentity,
+                        builder: (context, mascotId, _) =>
+                            CanonicalGroupMembersPanel(
+                              conversation: conversation,
+                              targets: rosterTargets,
+                              turnPhases: stage.turnPhases,
+                              onMentionAgent: (target) =>
+                                  _mentionAgent(conversation, target),
+                              onOpenMemberHistory: widget.onOpenMemberHistory,
+                              onOpenSettings: widget.onOpenSettings,
+                              selfMascotId: mascotId,
+                              onSelfMascotChanged: (id) =>
+                                  selfMascotIdentity.value = id,
+                              memberSessionCounts: _memberSessionCounts(),
+                              availableTargets: allTargets,
+                              onAddMember: conversation.group
+                                  ? (
+                                      target,
+                                    ) => widget.conversation.intents.send(
+                                      EnsureCanonicalAgentMembership(
+                                        agentId: target.target,
+                                        displayName:
+                                            agentConversationTargetDisplayName(
+                                              target,
+                                            ),
+                                      ),
+                                    )
+                                  : null,
+                              width: _membersPanelWidth,
                             ),
-                          )
-                        : null,
-                    width: _membersPanelWidth,
-                  ),
-                ),
-              );
+                      ),
+                    );
               return Stack(
                 fit: StackFit.expand,
                 children: [
@@ -1174,6 +1205,17 @@ class _CanonicalGroupConversationPaneState
         clipBehavior: Clip.none,
         children: [
           conversationBody,
+          if (!membersSidePanel && _overviewVisible)
+            Positioned(
+              top: headerHeight,
+              right: 0,
+              bottom: 0,
+              left: 0,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: SizedBox(width: 368, child: overview),
+              ),
+            ),
           if (conversation.group)
             Positioned(
               top: 0,
