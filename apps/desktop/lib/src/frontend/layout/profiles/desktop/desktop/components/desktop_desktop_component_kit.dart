@@ -52,37 +52,35 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
             onTap: onPressed,
             mouseCursor: SystemMouseCursors.click,
             borderRadius: BorderRadius.circular(
-              DsDesktopDesktopComponentKit.navigationItemBorderRadius2,
+              DsDesktopDesktopComponentKit.navigationItemInkRadius,
             ),
             focusColor: colors.primary.withValues(
-              alpha: DsDesktopDesktopComponentKit.navigationItemFocusColorAlpha,
+              alpha: DsDesktopDesktopComponentKit.navigationItemFocusAlpha,
             ),
             hoverColor: colors.text.withValues(
-              alpha: DsDesktopDesktopComponentKit.navigationItemHoverColorAlpha,
+              alpha: DsDesktopDesktopComponentKit.navigationItemHoverAlpha,
             ),
             highlightColor: colors.primary.withValues(
-              alpha: DsDesktopDesktopComponentKit
-                  .navigationItemHighlightColorAlpha,
+              alpha: DsDesktopDesktopComponentKit.navigationItemHighlightAlpha,
             ),
             child: AnimatedContainer(
               duration: duration,
               curve: Curves.easeOutCubic,
               constraints: const BoxConstraints(
-                minHeight: DsDesktopDesktopComponentKit
-                    .navigationItemConstraintsMinHeight,
+                minHeight: DsDesktopDesktopComponentKit.navigationItemMinHeight,
               ),
               decoration: BoxDecoration(
                 color: selected
                     ? colors.primary.withValues(
                         alpha: colors.isDark
                             ? DsDesktopDesktopComponentKit
-                                  .navigationItemColorDarkAlpha
+                                  .selectedNavigationItemDarkAlpha
                             : DsDesktopDesktopComponentKit
-                                  .navigationItemColorLightAlpha,
+                                  .selectedNavigationItemLightAlpha,
                       )
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(
-                  DsDesktopDesktopComponentKit.navigationItemBorderRadius,
+                  DsDesktopDesktopComponentKit.navigationItemFillRadius,
                 ),
               ),
               padding: EdgeInsetsDirectional.only(
@@ -169,7 +167,7 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         side: BorderSide(
           color: colors.line.withAlpha(
-            DsDesktopDesktopComponentKit.cardShapeSideColorAlphaByte,
+            DsDesktopDesktopComponentKit.cardBorderAlphaByte,
           ),
         ),
       ),
@@ -231,7 +229,7 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
     return ConstrainedBox(
       key: key,
       constraints: const BoxConstraints(
-        maxWidth: DsDesktopDesktopComponentKit.dialogSurfaceConstraintsMaxWidth,
+        maxWidth: DsDesktopDesktopComponentKit.dialogSurfaceMaxWidth,
       ),
       child: Material(
         color: colors.surface,
@@ -240,7 +238,7 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
           borderRadius: BorderRadius.circular(tokens.cardRadius + 4),
           side: BorderSide(
             color: colors.line.withAlpha(
-              DsDesktopDesktopComponentKit.dialogSurfaceShapeSideColorAlphaByte,
+              DsDesktopDesktopComponentKit.dialogSurfaceBorderAlphaByte,
             ),
           ),
         ),
@@ -276,19 +274,17 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
           ),
           top: BorderSide(
             color: colors.line.withAlpha(
-              DsDesktopDesktopComponentKit.statusSurfaceBorderTopColorAlphaByte,
+              DsDesktopDesktopComponentKit.statusSurfaceBorderTopAlphaByte,
             ),
           ),
           right: BorderSide(
             color: colors.line.withAlpha(
-              DsDesktopDesktopComponentKit
-                  .statusSurfaceBorderRightColorAlphaByte,
+              DsDesktopDesktopComponentKit.statusSurfaceBorderRightAlphaByte,
             ),
           ),
           bottom: BorderSide(
             color: colors.line.withAlpha(
-              DsDesktopDesktopComponentKit
-                  .statusSurfaceBorderBottomColorAlphaByte,
+              DsDesktopDesktopComponentKit.statusSurfaceBorderBottomAlphaByte,
             ),
           ),
         ),

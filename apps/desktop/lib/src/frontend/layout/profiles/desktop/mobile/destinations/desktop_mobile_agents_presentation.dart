@@ -108,12 +108,12 @@ final class DesktopMobileAgentsPresentation
               color: Colors.black.withAlpha(
                 palette.isDark
                     ? DsDesktopMobileAgentsPresentation
-                          .frameDetailShadowsColorDarkAlphaByte
+                          .frameDetailShadowDarkAlphaByte
                     : DsDesktopMobileAgentsPresentation
-                          .frameDetailShadowsColorLightAlphaByte,
+                          .frameDetailShadowLightAlphaByte,
               ),
-              blurRadius: DsDesktopMobileAgentsPresentation
-                  .frameDetailShadowsBlurRadius,
+              blurRadius:
+                  DsDesktopMobileAgentsPresentation.frameDetailShadowBlurRadius,
               offset: const Offset(0, 10),
             ),
           ],

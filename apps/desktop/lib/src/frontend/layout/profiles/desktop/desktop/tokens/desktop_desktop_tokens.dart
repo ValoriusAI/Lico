@@ -54,20 +54,20 @@ abstract final class DesktopDesktopGlass {
   static List<BoxShadow> dockShadows({required bool isDark}) => [
     BoxShadow(
       color: (isDark
-          ? DsDesktopDesktopGlass.dockShadowsDarkColor
-          : DsDesktopDesktopGlass.dockShadowsLightColor),
+          ? DsDesktopDesktopGlass.dockAmbientDarkColor
+          : DsDesktopDesktopGlass.dockAmbientLightColor),
       blurRadius: isDark
-          ? DsDesktopDesktopGlass.dockShadowsDarkBlurRadius2
-          : DsDesktopDesktopGlass.dockShadowsLightBlurRadius2,
+          ? DsDesktopDesktopGlass.dockAmbientDarkBlurRadius
+          : DsDesktopDesktopGlass.dockAmbientLightBlurRadius,
       offset: isDark ? const Offset(0, 8) : const Offset(0, 10),
     ),
     BoxShadow(
       color: (isDark
-          ? DsDesktopDesktopGlass.dockShadowsDarkColor2
-          : DsDesktopDesktopGlass.dockShadowsLightColor2),
+          ? DsDesktopDesktopGlass.dockContactDarkColor
+          : DsDesktopDesktopGlass.dockContactLightColor),
       blurRadius: isDark
-          ? DsDesktopDesktopGlass.dockShadowsDarkBlurRadius
-          : DsDesktopDesktopGlass.dockShadowsLightBlurRadius,
+          ? DsDesktopDesktopGlass.dockContactDarkBlurRadius
+          : DsDesktopDesktopGlass.dockContactLightBlurRadius,
       offset: const Offset(0, 1),
     ),
   ];
@@ -85,11 +85,11 @@ abstract final class DesktopDesktopGlass {
 
   /// Dock running dots and group dividers.
   static Color dockDotColor({required bool isDark}) => (isDark
-      ? DsDesktopDesktopGlass.dockDotColorDarkColor
-      : DsDesktopDesktopGlass.dockDotColorLightColor);
+      ? DsDesktopDesktopGlass.dockDotDarkColor
+      : DsDesktopDesktopGlass.dockDotLightColor);
   static Color dockDividerColor({required bool isDark}) => (isDark
-      ? DsDesktopDesktopGlass.dockDividerColorDarkColor
-      : DsDesktopDesktopGlass.dockDividerColorLightColor);
+      ? DsDesktopDesktopGlass.dockDividerDarkColor
+      : DsDesktopDesktopGlass.dockDividerLightColor);
 
   /// The hover label's fill and rim.
   static Color dockLabelFill({required bool isDark}) => isDark
@@ -125,8 +125,7 @@ abstract final class DesktopDesktopMetrics {
   static const double dockRadius = DsDesktopDesktopMetrics.dockRadius;
   static const double dockIconExtent = DsDesktopDesktopMetrics.dockIconExtent;
   static const double dockIconRadius = DsDesktopDesktopMetrics.dockIconRadius;
-  static const double dockIconGlyphSize =
-      DsDesktopDesktopMetrics.dockIconGlyphSize;
+  static const double dockIconGlyphSize = DsDesktopDesktopMetrics.dockIconSize;
   static const double dockIconGap = DsDesktopDesktopMetrics.dockIconGap;
   static const double dockPaddingH = DsDesktopDesktopMetrics.dockPaddingH;
   static const double dockBottomInset = DsDesktopDesktopMetrics.dockBottomInset;

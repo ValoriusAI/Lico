@@ -58,24 +58,22 @@ final class DesktopMobileSettingsPresentation
     return AnimatedContainer(
       duration: DsDesktopMobileSettingsPresentation.frameIndexDuration,
       curve: Curves.easeOut,
-      width:
-          DsDesktopMobileSettingsPresentation.frameIndexAnimatedContainerWidth,
+      width: DsDesktopMobileSettingsPresentation.indexRailWidth,
       decoration: BoxDecoration(
         color: hovered
             ? palette.surface.withAlpha(
                 palette.isDark
                     ? DsDesktopMobileSettingsPresentation
-                          .frameIndexColorDarkAlphaByte
+                          .hoverFrameIndexDarkAlphaByte
                     : DsDesktopMobileSettingsPresentation
-                          .frameIndexColorLightAlphaByte,
+                          .hoverFrameIndexLightAlphaByte,
               )
             : Colors.transparent,
       ),
       child: CustomPaint(
         foregroundPainter: ContinuousEdgeHairlinePainter(
           color: palette.line.withAlpha(
-            DsDesktopMobileSettingsPresentation
-                .frameIndexForegroundPainterColorAlphaByte,
+            DsDesktopMobileSettingsPresentation.indexForegroundAlphaByte,
           ),
           edge: AxisDirection.right,
         ),

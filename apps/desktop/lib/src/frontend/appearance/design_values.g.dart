@@ -675,36 +675,37 @@ abstract final class DsDashboardRailButton {
 }
 
 abstract final class DsDesktopDesktopComponentKit {
-  static const int cardShapeSideColorAlphaByte = 110;
-  static const double dialogSurfaceConstraintsMaxWidth = 720;
-  static const int dialogSurfaceShapeSideColorAlphaByte = 130;
+  static const int cardBorderAlphaByte = 110;
+  static const double dialogSurfaceMaxWidth = 720;
+  static const int dialogSurfaceBorderAlphaByte = 130;
   static const int fieldFrameStrokeAlphaByte = 110;
-  static const double navigationItemBorderRadius = 12;
-  static const double navigationItemBorderRadius2 = 12;
-  static const double navigationItemColorDarkAlpha = 0.16;
-  static const double navigationItemColorLightAlpha = 0.11;
-  static const double navigationItemConstraintsMinHeight = 34;
-  static const double navigationItemFocusColorAlpha = 0.1;
-  static const double navigationItemHighlightColorAlpha = 0.08;
-  static const double navigationItemHoverColorAlpha = 0.05;
+  static const double navigationItemFillRadius = 12;
+  static const double navigationItemInkRadius =
+      DsDesktopDesktopComponentKit.navigationItemFillRadius;
+  static const double selectedNavigationItemDarkAlpha = 0.16;
+  static const double selectedNavigationItemLightAlpha = 0.11;
+  static const double navigationItemMinHeight = 34;
+  static const double navigationItemFocusAlpha = 0.1;
+  static const double navigationItemHighlightAlpha = 0.08;
+  static const double navigationItemHoverAlpha = 0.05;
   static const double navigationItemIconSize = 17;
   static const double navigationItemLetterSpacing = 0.05;
   static const FontWeight navigationItemSelectedFontWeight = FontWeight.w600;
   static const FontWeight navigationItemUnselectedFontWeight = FontWeight.w500;
   static const int panelStrokeAlphaByte = 90;
-  static const int statusSurfaceBorderBottomColorAlphaByte = 90;
+  static const int statusSurfaceBorderBottomAlphaByte = 90;
   static const double statusSurfaceBorderLeftWidth = 2;
-  static const int statusSurfaceBorderRightColorAlphaByte = 90;
-  static const int statusSurfaceBorderTopColorAlphaByte = 90;
+  static const int statusSurfaceBorderRightAlphaByte = 90;
+  static const int statusSurfaceBorderTopAlphaByte = 90;
 }
 
 abstract final class DsDesktopDesktopGlass {
   static const Color controlFillDarkColor = Color(0x0CFFFFFF);
   static const Color controlFillLightColor = Color(0x0C000000);
-  static const Color dockDividerColorDarkColor = Color(0x1AFFFFFF);
-  static const Color dockDividerColorLightColor = Color(0x1A000000);
-  static const Color dockDotColorDarkColor = Color(0x73FFFFFF);
-  static const Color dockDotColorLightColor = Color(0x59000000);
+  static const Color dockDividerDarkColor = Color(0x1AFFFFFF);
+  static const Color dockDividerLightColor = Color(0x1A000000);
+  static const Color dockDotDarkColor = Color(0x73FFFFFF);
+  static const Color dockDotLightColor = Color(0x59000000);
   static const Color dockFillDarkColor = Color(0xB8101015);
   static const Color dockFillLightColor = Color(0xC7FFFFFF);
   static const Color dockLabelFillDarkColor = Color(0xF016161B);
@@ -715,14 +716,14 @@ abstract final class DsDesktopDesktopGlass {
   static const Color dockRimHiLight = Color(0x14000000);
   static const Color dockRimLo = Color(0x0AFFFFFF);
   static const Color dockRimLoLight = Color(0x0A000000);
-  static const double dockShadowsDarkBlurRadius = 2;
-  static const double dockShadowsDarkBlurRadius2 = 24;
-  static const Color dockShadowsDarkColor = Color(0x80000000);
-  static const Color dockShadowsDarkColor2 = Color(0x4D000000);
-  static const double dockShadowsLightBlurRadius = 4;
-  static const double dockShadowsLightBlurRadius2 = 28;
-  static const Color dockShadowsLightColor = Color(0x22000000);
-  static const Color dockShadowsLightColor2 = Color(0x0E000000);
+  static const double dockContactDarkBlurRadius = 2;
+  static const double dockAmbientDarkBlurRadius = 24;
+  static const Color dockAmbientDarkColor = Color(0x80000000);
+  static const Color dockContactDarkColor = Color(0x4D000000);
+  static const double dockContactLightBlurRadius = 4;
+  static const double dockAmbientLightBlurRadius = 28;
+  static const Color dockAmbientLightColor = Color(0x22000000);
+  static const Color dockContactLightColor = Color(0x0E000000);
   static const Color dockTileActiveFillDarkColor = Color(0x0FFFFFFF);
   static const Color dockTileActiveFillLightColor = Color(0x0A000000);
   static const Color dockTileActiveRimDarkColor = Color(0x1AFFFFFF);
@@ -743,7 +744,7 @@ abstract final class DsDesktopDesktopMetrics {
   static const double dockHoverScale = 1.35;
   static const double dockIconExtent = 44;
   static const double dockIconGap = 8;
-  static const double dockIconGlyphSize = 22;
+  static const double dockIconSize = 22;
   static const double dockIconRadius = 12;
   static const double dockNeighborScale = 1.15;
   static const double dockPaddingH = 10;
@@ -761,61 +762,62 @@ abstract final class DsDesktopDesktopMetrics {
 }
 
 abstract final class DsDesktopDesktopPreview {
-  static const int alphaByte = 60;
-  static const int alphaByte2 = 120;
-  static const double barHeight = 6;
-  static const double barHeight2 = 5;
-  static const double borderRadius = 4;
-  static const double borderRadius2 = 1.5;
-  static const double borderRadius3 = 4;
-  static const double borderRadius4 = 2;
+  static const int messageAlphaByte = 60;
+  static const int appMarkAlphaByte = 120;
+  static const double messageBarHeight = 6;
+  static const double appMarkBarHeight = 5;
+  static const double composerRadius = 4;
+  static const double dockTileRadius = 1.5;
+  static const double dockRadius = 4;
+  static const double workspaceCardRadius = 2;
   static const int cardLineDarkAlphaByte = 110;
   static const int cardLineLightAlphaByte = 140;
-  static const int colorAlphaByte = 120;
-  static const int colorAlphaByte2 = 140;
-  static const int colorAlphaByte3 = 90;
-  static const int colorAlphaByte4 = 45;
-  static const double height = 8;
-  static const double height2 = 2;
-  static const double height3 = 6;
-  static const double height4 = 5;
-  static const double height5 = 10;
-  static const double height6 = 10;
-  static const double height7 = 18;
-  static const double height8 = 6;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 0, 0, 3);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(1, 4, 4, 4);
-  static const EdgeInsets padding3 = EdgeInsets.fromLTRB(0, 0, 0, 3);
-  static const EdgeInsets padding4 = EdgeInsets.fromLTRB(3, 3, 3, 3);
-  static const EdgeInsets padding5 = EdgeInsets.fromLTRB(1, 0, 1, 0);
-  static const EdgeInsets padding6 = EdgeInsets.fromLTRB(3, 0, 3, 0);
-  static const EdgeInsets padding7 = EdgeInsets.fromLTRB(4, 4, 4, 4);
-  static const EdgeInsets padding8 = EdgeInsets.fromLTRB(5, 5, 5, 5);
-  static const double strokeWidth = 0.5;
-  static const double strokeWidth2 = 0.5;
-  static const double width = 6;
-  static const double width2 = 4;
-  static const double width3 = 5;
-  static const double width4 = 16;
-  static const double width5 = 3;
-  static const double width6 = 4;
+  static const int avatarAlphaByte = 120;
+  static const int selectedAvatarAlphaByte = 140;
+  static const int workspaceCardAlphaByte = 90;
+  static const int activeWorkspaceCardAlphaByte = 45;
+  static const double composerHeight = 8;
+  static const double composerGap = 2;
+  static const double avatarHeight = 6;
+  static const double dockTileHeight = 5;
+  static const double dockHeight = 10;
+  static const double workspaceCardHeight = 10;
+  static const double activeWorkspaceCardHeight = 18;
+  static const double workspaceHeaderGap = 6;
+  static const EdgeInsets messagePadding = EdgeInsets.fromLTRB(0, 0, 0, 3);
+  static const EdgeInsets transcriptPadding = EdgeInsets.fromLTRB(1, 4, 4, 4);
+  static const EdgeInsets avatarPadding = EdgeInsets.fromLTRB(0, 0, 0, 3);
+  static const EdgeInsets avatarColumnPadding = EdgeInsets.fromLTRB(3, 3, 3, 3);
+  static const EdgeInsets dockTilePadding = EdgeInsets.fromLTRB(1, 0, 1, 0);
+  static const EdgeInsets dockPadding = EdgeInsets.fromLTRB(3, 0, 3, 0);
+  static const EdgeInsets workspacePadding = EdgeInsets.fromLTRB(4, 4, 4, 4);
+  static const EdgeInsets windowPadding = EdgeInsets.fromLTRB(5, 5, 5, 5);
+  static const double composerStrokeWidth = 0.5;
+  static const double dockStrokeWidth = 0.5;
+  static const double avatarWidth = 6;
+  static const double paneGap = 4;
+  static const double dockTileWidth = 5;
+  static const double workspaceCardWidth = 16;
+  static const double appNameGap = 3;
+  static const double appMarkGap = 4;
 }
 
 abstract final class DsDesktopDesktopSettingsPresentation {
-  static const double rowPadding = 20;
-  static const double rowPadding2 = 20;
-  static const double sectionHeaderPadding = 20;
-  static const double sectionHeaderPadding2 = 20;
-  static const double selectorGridPadding = 20;
-  static const double selectorGridPadding2 = 20;
+  static const double rowRightInset = 20;
+  static const double rowLeftInset = 20;
+  static const double sectionHeaderRightInset = 20;
+  static const double sectionHeaderLeftInset = 20;
+  static const double selectorGridRightInset = 20;
+  static const double selectorGridLeftInset =
+      DsDesktopDesktopSettingsPresentation.rowLeftInset;
 }
 
 abstract final class DsDesktopDesktopShell {
-  static const double buildDockReadyOpacity = 1;
-  static const double buildDockWithoutReadyOpacity = 0;
-  static const Color buildSidebarBorderBottomDarkColor = Color(0x0FFFFFFF);
-  static const Color buildSidebarBorderBottomLightColor = Color(0x12000000);
-  static const double buildSidebarBorderBottomWidth = 0.5;
+  static const double readyDockOpacity = 1;
+  static const double hiddenDockOpacity = 0;
+  static const Color leftSidebarBottomDarkColor = Color(0x0FFFFFFF);
+  static const Color leftSidebarBottomLightColor = Color(0x12000000);
+  static const double leftSidebarBottomBorderWidth = 0.5;
 }
 
 abstract final class DsDesktopDesktopTokens {
@@ -831,53 +833,51 @@ abstract final class DsDesktopDesktopTokens {
 }
 
 abstract final class DsDesktopDockBar {
-  static const double buildEntryChildWhenDraggingOpacity = 0.35;
+  static const double draggingEntryOpacity = 0.35;
 }
 
 abstract final class DsDesktopDockFolderView {
   static const double borderRadius = 20;
-  static const double constraintsMaxWidth = 340;
+  static const double maxWidth = 340;
   static const double fontSize = 11;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 14, 14, 14);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(0, 0, 0, 8);
+  static const EdgeInsets panelPadding = EdgeInsets.fromLTRB(14, 14, 14, 14);
+  static const EdgeInsets anchorPadding = EdgeInsets.fromLTRB(0, 0, 0, 8);
   static const double runSpacing = 8;
   static const double spacing = 6;
   static const double strokeWidth = 0.5;
-  static const double width = 72;
+  static const double tileWidth = 72;
 }
 
 abstract final class DsDesktopMobileAgentsPresentation {
   static const double floatingCardInset = 12;
   static const double floatingCardRadius = 16;
-  static const double frameDetailShadowsBlurRadius = 28;
-  static const int frameDetailShadowsColorDarkAlphaByte = 90;
-  static const int frameDetailShadowsColorLightAlphaByte = 28;
+  static const double frameDetailShadowBlurRadius = 28;
+  static const int frameDetailShadowDarkAlphaByte = 90;
+  static const int frameDetailShadowLightAlphaByte = 28;
   static const int frameDetailStrokeAlphaByte = 80;
 }
 
 abstract final class DsDesktopMobileComponentKit {
-  static const double cardFocusColorAlpha = 0.12;
-  static const double cardHoverColorAlpha = 0.06;
-  static const double cardShadowColorAlpha = 0.12;
-  static const double cardSideColorAlpha = 0.5;
-  static const double dialogSurfaceShadowColorAlpha = 0.18;
-  static const double dialogSurfaceSideColorAlpha = 0.64;
-  static const double fieldFrameConstraintsMinHeight = 52;
+  static const double cardFocusAlpha = 0.12;
+  static const double cardHoverAlpha = 0.06;
+  static const double cardShadowAlpha = 0.12;
+  static const double cardBorderAlpha = 0.5;
+  static const double dialogSurfaceShadowAlpha = 0.18;
+  static const double dialogSurfaceBorderAlpha = 0.64;
+  static const double fieldFrameMinHeight = 52;
   static const double fieldFrameStrokeAlpha = 0.72;
-  static const double navigationItemColorAlpha = 0.14;
-  static const double navigationItemConstraintsMinHeight = 48;
-  static const double navigationItemFocusColorAlpha = 0.14;
-  static const double navigationItemHoverColorAlpha = 0.08;
+  static const double selectedNavigationItemAlpha = 0.14;
+  static const double navigationItemMinHeight = 48;
+  static const double navigationItemFocusAlpha = 0.14;
+  static const double navigationItemHoverAlpha = 0.08;
   static const double navigationItemIconSize = 22;
-  static const FontWeight navigationItemLabelStyleSelectedFontWeight =
-      FontWeight.w700;
-  static const FontWeight navigationItemLabelStyleUnselectedFontWeight =
-      FontWeight.w600;
-  static const double navigationItemSideColorAlpha = 0.55;
-  static const double navigationItemSideColorAlpha2 = 0.24;
-  static const double panelShadowColorAlpha = 0.14;
-  static const double panelSideColorAlpha = 0.62;
-  static const double panelSideColorAlpha2 = 0.22;
+  static const FontWeight navigationLabelSelectedFontWeight = FontWeight.w700;
+  static const FontWeight navigationLabelUnselectedFontWeight = FontWeight.w600;
+  static const double navigationIdleBorderAlpha = 0.55;
+  static const double navigationSelectedBorderAlpha = 0.24;
+  static const double panelShadowAlpha = 0.14;
+  static const double panelRestBorderAlpha = 0.62;
+  static const double panelEmphasisBorderAlpha = 0.22;
   static const FontWeight statusSurfaceFontWeight = FontWeight.w600;
   static const double statusSurfaceStrokeAlpha = 0.2;
 }
@@ -894,16 +894,16 @@ abstract final class DsDesktopMobileMetrics {
 }
 
 abstract final class DsDesktopMobilePreview {
-  static const double buildDesktopMobilePreviewStrokeAlpha = 0.7;
+  static const double frameStrokeAlpha = 0.7;
 }
 
 abstract final class DsDesktopMobileSettingsPresentation {
   static const double contentPaddingHorizontal = 20;
-  static const double frameIndexAnimatedContainerWidth = 180;
-  static const int frameIndexColorDarkAlphaByte = 30;
-  static const int frameIndexColorLightAlphaByte = 18;
+  static const double indexRailWidth = 180;
+  static const int hoverFrameIndexDarkAlphaByte = 30;
+  static const int hoverFrameIndexLightAlphaByte = 18;
   static const Duration frameIndexDuration = Duration(microseconds: 200000);
-  static const int frameIndexForegroundPainterColorAlphaByte = 60;
+  static const int indexForegroundAlphaByte = 60;
 }
 
 abstract final class DsDesktopMobileTokens {
@@ -934,7 +934,7 @@ abstract final class DsDockBadge {
 
 abstract final class DsDockContextMenu {
   static const double borderRadius = 12;
-  static const double constraintsMinWidth = 168;
+  static const double minWidth = 168;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(5, 5, 5, 5);
   static const double strokeWidth = 0.5;
 }
@@ -946,13 +946,13 @@ abstract final class DsDockDivider {
 }
 
 abstract final class DsDockFolderGlyph {
-  static const double dimension = 28;
-  static const double size = 12;
+  static const double folderGridExtent = 28;
+  static const double iconSize = 12;
 }
 
 abstract final class DsDockGap {
-  static const double animatedContainerHeight = 30;
-  static const double animatedContainerWidth = 2;
+  static const double dropTargetHeight = 30;
+  static const double dropTargetWidth = 2;
   static const double borderRadius = 1;
 }
 
@@ -1312,10 +1312,10 @@ abstract final class DsSubagent {
 }
 
 abstract final class DsTitleRowButton {
-  static const double animatedContainerHeight = 32;
-  static const double animatedContainerWidth = 32;
+  static const double buttonHeight = 32;
+  static const double buttonWidth = 32;
   static const double borderRadius = 8;
-  static const double size = 18;
+  static const double iconSize = 18;
 }
 
 abstract final class DsWaffleBandPainter {
@@ -1327,22 +1327,22 @@ abstract final class DsWorkAreaTitleRow {
   static const Color borderBottomDarkColor = Color(0x0FFFFFFF);
   static const Color borderBottomLightColor = Color(0x12000000);
   static const double borderBottomWidth = 0.5;
-  static const double borderRadius = 8;
-  static const Color darkColor = Color(0x0DFFFFFF);
-  static const double fontSize = 14;
-  static const double fontSize2 = 13;
-  static const FontWeight fontWeight = FontWeight.w400;
-  static const FontWeight fontWeight2 = FontWeight.w600;
-  static const FontWeight fontWeight3 = FontWeight.w700;
-  static const Color lightColor = Color(0x0A000000);
+  static const double appTileRadius = 8;
+  static const Color appTileDarkFillColor = Color(0x0DFFFFFF);
+  static const double titleFontSize = 14;
+  static const double appInitialFontSize = 13;
+  static const FontWeight subtitleFontWeight = FontWeight.w400;
+  static const FontWeight titleFontWeight = FontWeight.w600;
+  static const FontWeight appInitialFontWeight = FontWeight.w700;
+  static const Color appTileLightFillColor = Color(0x0A000000);
   static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 0, 12, 0);
-  static const double size = 16;
-  static const Color strokeDarkColor = Color(0x17FFFFFF);
-  static const Color strokeLightColor = Color(0x14000000);
-  static const double strokeWidth = 0.5;
-  static const double width = 4;
-  static const double width2 = 10;
-  static const double width3 = 14;
+  static const double appTileIconSize = 16;
+  static const Color appTileDarkStrokeColor = Color(0x17FFFFFF);
+  static const Color appTileLightStrokeColor = Color(0x14000000);
+  static const double appTileStrokeWidth = 0.5;
+  static const double quickSwitcherGap = 4;
+  static const double titleGap = 10;
+  static const double appTileGap = 14;
 }
 
 abstract final class DsLicoMotion {

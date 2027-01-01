@@ -56,7 +56,7 @@ final class DesktopDesktopPreview extends StatelessWidget {
         key: const ValueKey<String>('desktop-desktop-preview'),
         colors: colors,
         child: Padding(
-          padding: DsDesktopDesktopPreview.padding8,
+          padding: DsDesktopDesktopPreview.windowPadding,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -68,7 +68,7 @@ final class DesktopDesktopPreview extends StatelessWidget {
                   ),
                   decoration: card(),
                   child: Padding(
-                    padding: DsDesktopDesktopPreview.padding7,
+                    padding: DsDesktopDesktopPreview.workspacePadding,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -76,22 +76,24 @@ final class DesktopDesktopPreview extends StatelessWidget {
                           children: [
                             LicoPreviewWindow.trafficLights(dot: 3),
                             const SizedBox(
-                              width: DsDesktopDesktopPreview.width6,
+                              width: DsDesktopDesktopPreview.appMarkGap,
                             ),
                             bar(
                               5,
                               colors.primary.withAlpha(
-                                DsDesktopDesktopPreview.alphaByte2,
+                                DsDesktopDesktopPreview.appMarkAlphaByte,
                               ),
-                              height: DsDesktopDesktopPreview.barHeight2,
+                              height: DsDesktopDesktopPreview.appMarkBarHeight,
                             ),
                             const SizedBox(
-                              width: DsDesktopDesktopPreview.width5,
+                              width: DsDesktopDesktopPreview.appNameGap,
                             ),
                             bar(22, LicoPreviewWindow.titleBar(colors)),
                           ],
                         ),
-                        const SizedBox(height: DsDesktopDesktopPreview.height8),
+                        const SizedBox(
+                          height: DsDesktopDesktopPreview.workspaceHeaderGap,
+                        ),
                         Expanded(
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
@@ -99,22 +101,26 @@ final class DesktopDesktopPreview extends StatelessWidget {
                             children: [
                               for (var index = 0; index < 3; index++)
                                 Container(
-                                  width: DsDesktopDesktopPreview.width4,
+                                  width: DsDesktopDesktopPreview
+                                      .workspaceCardWidth,
                                   height: index == 1
-                                      ? DsDesktopDesktopPreview.height7
-                                      : DsDesktopDesktopPreview.height6,
+                                      ? DsDesktopDesktopPreview
+                                            .activeWorkspaceCardHeight
+                                      : DsDesktopDesktopPreview
+                                            .workspaceCardHeight,
                                   decoration: BoxDecoration(
                                     color: index == 1
                                         ? colors.primary.withAlpha(
                                             DsDesktopDesktopPreview
-                                                .colorAlphaByte4,
+                                                .activeWorkspaceCardAlphaByte,
                                           )
                                         : colors.line.withAlpha(
                                             DsDesktopDesktopPreview
-                                                .colorAlphaByte3,
+                                                .workspaceCardAlphaByte,
                                           ),
                                     borderRadius: BorderRadius.circular(
-                                      DsDesktopDesktopPreview.borderRadius4,
+                                      DsDesktopDesktopPreview
+                                          .workspaceCardRadius,
                                     ),
                                   ),
                                 ),
@@ -126,31 +132,36 @@ final class DesktopDesktopPreview extends StatelessWidget {
                             key: const ValueKey<String>(
                               'desktop-desktop-preview-dock',
                             ),
-                            height: DsDesktopDesktopPreview.height5,
-                            padding: DsDesktopDesktopPreview.padding6,
+                            height: DsDesktopDesktopPreview.dockHeight,
+                            padding: DsDesktopDesktopPreview.dockPadding,
                             decoration: continuousHairlineDecoration(
                               color: colors.background,
                               borderRadius: BorderRadius.circular(
-                                DsDesktopDesktopPreview.borderRadius3,
+                                DsDesktopDesktopPreview.dockRadius,
                               ),
                               stroke: cardLine,
-                              strokeWidth: DsDesktopDesktopPreview.strokeWidth2,
+                              strokeWidth:
+                                  DsDesktopDesktopPreview.dockStrokeWidth,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 for (var index = 0; index < 6; index++)
                                   Padding(
-                                    padding: DsDesktopDesktopPreview.padding5,
+                                    padding:
+                                        DsDesktopDesktopPreview.dockTilePadding,
                                     child: Container(
-                                      width: DsDesktopDesktopPreview.width3,
-                                      height: DsDesktopDesktopPreview.height4,
+                                      width:
+                                          DsDesktopDesktopPreview.dockTileWidth,
+                                      height: DsDesktopDesktopPreview
+                                          .dockTileHeight,
                                       decoration: BoxDecoration(
                                         color: index == 0
                                             ? colors.primary
                                             : LicoPreviewWindow.textBar(colors),
                                         borderRadius: BorderRadius.circular(
-                                          DsDesktopDesktopPreview.borderRadius2,
+                                          DsDesktopDesktopPreview
+                                              .dockTileRadius,
                                         ),
                                       ),
                                     ),
@@ -164,7 +175,7 @@ final class DesktopDesktopPreview extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: DsDesktopDesktopPreview.width2),
+              const SizedBox(width: DsDesktopDesktopPreview.paneGap),
               Expanded(
                 flex: 7,
                 child: DecoratedBox(
@@ -176,25 +187,25 @@ final class DesktopDesktopPreview extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Padding(
-                        padding: DsDesktopDesktopPreview.padding4,
+                        padding: DsDesktopDesktopPreview.avatarColumnPadding,
                         child: Column(
                           children: [
                             for (var index = 0; index < 4; index++)
                               Padding(
-                                padding: DsDesktopDesktopPreview.padding3,
+                                padding: DsDesktopDesktopPreview.avatarPadding,
                                 child: Container(
-                                  width: DsDesktopDesktopPreview.width,
-                                  height: DsDesktopDesktopPreview.height3,
+                                  width: DsDesktopDesktopPreview.avatarWidth,
+                                  height: DsDesktopDesktopPreview.avatarHeight,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: index == 0
                                         ? colors.primary.withAlpha(
                                             DsDesktopDesktopPreview
-                                                .colorAlphaByte2,
+                                                .selectedAvatarAlphaByte,
                                           )
                                         : colors.line.withAlpha(
                                             DsDesktopDesktopPreview
-                                                .colorAlphaByte,
+                                                .avatarAlphaByte,
                                           ),
                                   ),
                                 ),
@@ -204,7 +215,7 @@ final class DesktopDesktopPreview extends StatelessWidget {
                       ),
                       Expanded(
                         child: Padding(
-                          padding: DsDesktopDesktopPreview.padding2,
+                          padding: DsDesktopDesktopPreview.transcriptPadding,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -216,33 +227,36 @@ final class DesktopDesktopPreview extends StatelessWidget {
                                       ? Alignment.centerLeft
                                       : Alignment.centerRight,
                                   child: Padding(
-                                    padding: DsDesktopDesktopPreview.padding,
+                                    padding:
+                                        DsDesktopDesktopPreview.messagePadding,
                                     child: bar(
                                       index == 0 ? 22 : 28,
                                       index == 0
                                           ? LicoPreviewWindow.textBar(colors)
                                           : colors.primary.withAlpha(
-                                              DsDesktopDesktopPreview.alphaByte,
+                                              DsDesktopDesktopPreview
+                                                  .messageAlphaByte,
                                             ),
-                                      height: DsDesktopDesktopPreview.barHeight,
+                                      height: DsDesktopDesktopPreview
+                                          .messageBarHeight,
                                     ),
                                   ),
                                 ),
                               const SizedBox(
-                                height: DsDesktopDesktopPreview.height2,
+                                height: DsDesktopDesktopPreview.composerGap,
                               ),
                               Container(
                                 key: const ValueKey<String>(
                                   'desktop-desktop-preview-composer',
                                 ),
-                                height: DsDesktopDesktopPreview.height,
+                                height: DsDesktopDesktopPreview.composerHeight,
                                 decoration: continuousHairlineDecoration(
                                   color: colors.background,
                                   stroke: cardLine,
-                                  strokeWidth:
-                                      DsDesktopDesktopPreview.strokeWidth,
+                                  strokeWidth: DsDesktopDesktopPreview
+                                      .composerStrokeWidth,
                                   borderRadius: BorderRadius.circular(
-                                    DsDesktopDesktopPreview.borderRadius,
+                                    DsDesktopDesktopPreview.composerRadius,
                                   ),
                                 ),
                               ),

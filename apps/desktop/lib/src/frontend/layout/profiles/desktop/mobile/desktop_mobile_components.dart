@@ -32,10 +32,8 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
       fontSize:
           (baseLabelStyle.fontSize ?? 14) * desktopMobileTokens.typographyScale,
       fontWeight: selected
-          ? DsDesktopMobileComponentKit
-                .navigationItemLabelStyleSelectedFontWeight
-          : DsDesktopMobileComponentKit
-                .navigationItemLabelStyleUnselectedFontWeight,
+          ? DsDesktopMobileComponentKit.navigationLabelSelectedFontWeight
+          : DsDesktopMobileComponentKit.navigationLabelUnselectedFontWeight,
     );
     final foreground = selected
         ? colors.onPrimaryContainer
@@ -49,7 +47,7 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
       child: Material(
         color: selected
             ? colors.primary.withValues(
-                alpha: DsDesktopMobileComponentKit.navigationItemColorAlpha,
+                alpha: DsDesktopMobileComponentKit.selectedNavigationItemAlpha,
               )
             : Colors.transparent,
         shape: ContinuousRoundedBorder(
@@ -60,11 +58,11 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
             color: selected
                 ? colors.primary.withValues(
                     alpha: DsDesktopMobileComponentKit
-                        .navigationItemSideColorAlpha2,
+                        .navigationSelectedBorderAlpha,
                   )
                 : colors.outlineVariant.withValues(
-                    alpha: DsDesktopMobileComponentKit
-                        .navigationItemSideColorAlpha,
+                    alpha:
+                        DsDesktopMobileComponentKit.navigationIdleBorderAlpha,
                   ),
           ),
         ),
@@ -73,15 +71,14 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
           onTap: onPressed,
           mouseCursor: SystemMouseCursors.click,
           focusColor: colors.primary.withValues(
-            alpha: DsDesktopMobileComponentKit.navigationItemFocusColorAlpha,
+            alpha: DsDesktopMobileComponentKit.navigationItemFocusAlpha,
           ),
           hoverColor: colors.primary.withValues(
-            alpha: DsDesktopMobileComponentKit.navigationItemHoverColorAlpha,
+            alpha: DsDesktopMobileComponentKit.navigationItemHoverAlpha,
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              minHeight: DsDesktopMobileComponentKit
-                  .navigationItemConstraintsMinHeight,
+              minHeight: DsDesktopMobileComponentKit.navigationItemMinHeight,
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(
@@ -133,17 +130,17 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
           : colors.surfaceContainerLow,
       elevation: emphasized ? desktopMobileTokens.elevation : 0,
       shadowColor: colors.shadow.withValues(
-        alpha: DsDesktopMobileComponentKit.panelShadowColorAlpha,
+        alpha: DsDesktopMobileComponentKit.panelShadowAlpha,
       ),
       shape: ContinuousRoundedBorder(
         borderRadius: BorderRadius.circular(desktopMobileTokens.cardRadius),
         side: BorderSide(
           color: emphasized
               ? colors.primary.withValues(
-                  alpha: DsDesktopMobileComponentKit.panelSideColorAlpha2,
+                  alpha: DsDesktopMobileComponentKit.panelEmphasisBorderAlpha,
                 )
               : colors.outlineVariant.withValues(
-                  alpha: DsDesktopMobileComponentKit.panelSideColorAlpha,
+                  alpha: DsDesktopMobileComponentKit.panelRestBorderAlpha,
                 ),
         ),
       ),
@@ -175,7 +172,7 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
         color: colors.surfaceContainer,
         elevation: desktopMobileTokens.elevation,
         shadowColor: colors.shadow.withValues(
-          alpha: DsDesktopMobileComponentKit.cardShadowColorAlpha,
+          alpha: DsDesktopMobileComponentKit.cardShadowAlpha,
         ),
         shape: ContinuousRoundedBorder(
           borderRadius: BorderRadius.circular(
@@ -183,7 +180,7 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
           ),
           side: BorderSide(
             color: colors.outlineVariant.withValues(
-              alpha: DsDesktopMobileComponentKit.cardSideColorAlpha,
+              alpha: DsDesktopMobileComponentKit.cardBorderAlpha,
             ),
           ),
         ),
@@ -194,10 +191,10 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
                 onTap: onPressed,
                 mouseCursor: SystemMouseCursors.click,
                 focusColor: colors.primary.withValues(
-                  alpha: DsDesktopMobileComponentKit.cardFocusColorAlpha,
+                  alpha: DsDesktopMobileComponentKit.cardFocusAlpha,
                 ),
                 hoverColor: colors.primary.withValues(
-                  alpha: DsDesktopMobileComponentKit.cardHoverColorAlpha,
+                  alpha: DsDesktopMobileComponentKit.cardHoverAlpha,
                 ),
                 child: content,
               ),
@@ -229,8 +226,7 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minHeight:
-                DsDesktopMobileComponentKit.fieldFrameConstraintsMinHeight,
+            minHeight: DsDesktopMobileComponentKit.fieldFrameMinHeight,
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -256,13 +252,13 @@ final class DesktopMobileComponentKit implements LayoutComponentKit {
       color: colors.surfaceContainerHigh,
       elevation: desktopMobileTokens.elevation * 3,
       shadowColor: colors.shadow.withValues(
-        alpha: DsDesktopMobileComponentKit.dialogSurfaceShadowColorAlpha,
+        alpha: DsDesktopMobileComponentKit.dialogSurfaceShadowAlpha,
       ),
       shape: ContinuousRoundedBorder(
         borderRadius: BorderRadius.circular(desktopMobileTokens.cardRadius),
         side: BorderSide(
           color: colors.outlineVariant.withValues(
-            alpha: DsDesktopMobileComponentKit.dialogSurfaceSideColorAlpha,
+            alpha: DsDesktopMobileComponentKit.dialogSurfaceBorderAlpha,
           ),
         ),
       ),

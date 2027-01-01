@@ -30,8 +30,7 @@ Widget buildDesktopMobilePreview(BuildContext context, LayoutStyleId? style) {
                 desktopMobileTokens.cardRadius * 0.72,
               ),
               stroke: colors.outlineVariant.withValues(
-                alpha:
-                    DsDesktopMobilePreview.buildDesktopMobilePreviewStrokeAlpha,
+                alpha: DsDesktopMobilePreview.frameStrokeAlpha,
               ),
             ),
             child: Padding(

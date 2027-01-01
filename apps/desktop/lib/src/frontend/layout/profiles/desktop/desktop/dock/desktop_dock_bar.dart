@@ -363,7 +363,7 @@ final class _DesktopDockBarState extends State<DesktopDockBar> {
         ),
       ),
       childWhenDragging: Opacity(
-        opacity: DsDesktopDockBar.buildEntryChildWhenDraggingOpacity,
+        opacity: DsDesktopDockBar.draggingEntryOpacity,
         child: tile(scale: 1, labelVisible: false),
       ),
       child: DragTarget<DesktopDockDragData>(
@@ -600,7 +600,7 @@ final class _DockFolderGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = IconTheme.of(context).color;
     return SizedBox.square(
-      dimension: DsDockFolderGlyph.dimension,
+      dimension: DsDockFolderGlyph.folderGridExtent,
       child: GridView.count(
         crossAxisCount: 2,
         physics: const NeverScrollableScrollPhysics(),
@@ -610,7 +610,7 @@ final class _DockFolderGlyph extends StatelessWidget {
           for (final app in children.take(4))
             Icon(
               desktopAppIcon(app),
-              size: DsDockFolderGlyph.size,
+              size: DsDockFolderGlyph.iconSize,
               color: color,
             ),
         ],
@@ -742,8 +742,8 @@ final class _DockGap extends StatelessWidget {
         alignment: Alignment.center,
         child: AnimatedContainer(
           duration: context.motion(LicoMotion.micro),
-          width: DsDockGap.animatedContainerWidth,
-          height: candidates.isNotEmpty ? DsDockGap.animatedContainerHeight : 0,
+          width: DsDockGap.dropTargetWidth,
+          height: candidates.isNotEmpty ? DsDockGap.dropTargetHeight : 0,
           decoration: BoxDecoration(
             color: candidates.isNotEmpty
                 ? colors.selectionInk
@@ -780,7 +780,7 @@ final class DesktopDockFolderView extends StatelessWidget {
     final colors = context.layoutPalette;
     final strings = LicoStrings.of(context);
     Widget tile(DesktopAppId app) => SizedBox(
-      width: DsDesktopDockFolderView.width,
+      width: DsDesktopDockFolderView.tileWidth,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -819,16 +819,16 @@ final class DesktopDockFolderView extends StatelessWidget {
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Padding(
-          padding: DsDesktopDockFolderView.padding2,
+          padding: DsDesktopDockFolderView.anchorPadding,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {},
             child: Container(
               key: const Key('desktop-folder-popup'),
               constraints: const BoxConstraints(
-                maxWidth: DsDesktopDockFolderView.constraintsMaxWidth,
+                maxWidth: DsDesktopDockFolderView.maxWidth,
               ),
-              padding: DsDesktopDockFolderView.padding,
+              padding: DsDesktopDockFolderView.panelPadding,
               decoration: continuousHairlineDecoration(
                 color: DesktopDesktopGlass.dockFill(colors),
                 borderRadius: BorderRadius.circular(

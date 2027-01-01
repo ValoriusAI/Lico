@@ -783,8 +783,8 @@ final class _DesktopDesktopShellState extends State<DesktopDesktopShell> {
       ignoring: !_dock.ready,
       child: AnimatedOpacity(
         opacity: _dock.ready
-            ? DsDesktopDesktopShell.buildDockReadyOpacity
-            : DsDesktopDesktopShell.buildDockWithoutReadyOpacity,
+            ? DsDesktopDesktopShell.readyDockOpacity
+            : DsDesktopDesktopShell.hiddenDockOpacity,
         duration: context.motion(LicoMotion.short),
         child: dock,
       ),
@@ -901,12 +901,10 @@ final class _DesktopDesktopShellState extends State<DesktopDesktopShell> {
                     border: Border(
                       bottom: BorderSide(
                         color: colors.isDark
-                            ? DsDesktopDesktopShell
-                                  .buildSidebarBorderBottomDarkColor
-                            : DsDesktopDesktopShell
-                                  .buildSidebarBorderBottomLightColor,
+                            ? DsDesktopDesktopShell.leftSidebarBottomDarkColor
+                            : DsDesktopDesktopShell.leftSidebarBottomLightColor,
                         width:
-                            DsDesktopDesktopShell.buildSidebarBorderBottomWidth,
+                            DsDesktopDesktopShell.leftSidebarBottomBorderWidth,
                       ),
                     ),
                   ),
@@ -1064,7 +1062,7 @@ final class _WorkAreaTitleRow extends StatelessWidget {
               key: Key('desktop-main-traffic-light-anchor'),
             )
           else
-            const SizedBox(width: DsWorkAreaTitleRow.width3),
+            const SizedBox(width: DsWorkAreaTitleRow.appTileGap),
           Container(
             key: const Key('desktop-work-area-title-icon'),
             width: DesktopDesktopMetrics.titleIconExtent,
@@ -1072,15 +1070,15 @@ final class _WorkAreaTitleRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: continuousHairlineDecoration(
               color: colors.isDark
-                  ? DsWorkAreaTitleRow.darkColor
-                  : DsWorkAreaTitleRow.lightColor,
+                  ? DsWorkAreaTitleRow.appTileDarkFillColor
+                  : DsWorkAreaTitleRow.appTileLightFillColor,
               borderRadius: BorderRadius.circular(
-                DsWorkAreaTitleRow.borderRadius,
+                DsWorkAreaTitleRow.appTileRadius,
               ),
               stroke: colors.isDark
-                  ? DsWorkAreaTitleRow.strokeDarkColor
-                  : DsWorkAreaTitleRow.strokeLightColor,
-              strokeWidth: DsWorkAreaTitleRow.strokeWidth,
+                  ? DsWorkAreaTitleRow.appTileDarkStrokeColor
+                  : DsWorkAreaTitleRow.appTileLightStrokeColor,
+              strokeWidth: DsWorkAreaTitleRow.appTileStrokeWidth,
             ),
             child: icon == null
                 ? Text(
@@ -1090,17 +1088,17 @@ final class _WorkAreaTitleRow extends StatelessWidget {
                               .toUpperCase(),
                     style: TextStyle(
                       color: colors.primaryStrong,
-                      fontSize: DsWorkAreaTitleRow.fontSize2,
-                      fontWeight: DsWorkAreaTitleRow.fontWeight3,
+                      fontSize: DsWorkAreaTitleRow.appInitialFontSize,
+                      fontWeight: DsWorkAreaTitleRow.appInitialFontWeight,
                     ),
                   )
                 : Icon(
                     icon,
-                    size: DsWorkAreaTitleRow.size,
+                    size: DsWorkAreaTitleRow.appTileIconSize,
                     color: colors.primaryStrong,
                   ),
           ),
-          const SizedBox(width: DsWorkAreaTitleRow.width2),
+          const SizedBox(width: DsWorkAreaTitleRow.titleGap),
           Expanded(
             child: Text.rich(
               TextSpan(
@@ -1109,7 +1107,7 @@ final class _WorkAreaTitleRow extends StatelessWidget {
                     text: name,
                     style: TextStyle(
                       color: colors.text,
-                      fontWeight: DsWorkAreaTitleRow.fontWeight2,
+                      fontWeight: DsWorkAreaTitleRow.titleFontWeight,
                     ),
                   ),
                   if (subtitle.isNotEmpty)
@@ -1117,7 +1115,7 @@ final class _WorkAreaTitleRow extends StatelessWidget {
                       text: ' · $subtitle',
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontWeight: DsWorkAreaTitleRow.fontWeight,
+                        fontWeight: DsWorkAreaTitleRow.subtitleFontWeight,
                       ),
                     ),
                 ],
@@ -1126,7 +1124,7 @@ final class _WorkAreaTitleRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: textTheme.titleSmall?.copyWith(
-                fontSize: DsWorkAreaTitleRow.fontSize,
+                fontSize: DsWorkAreaTitleRow.titleFontSize,
               ),
             ),
           ),
@@ -1138,7 +1136,7 @@ final class _WorkAreaTitleRow extends StatelessWidget {
             ),
           ?actions,
           if (onOpenQuickSwitcher != null) ...[
-            const SizedBox(width: DsWorkAreaTitleRow.width),
+            const SizedBox(width: DsWorkAreaTitleRow.quickSwitcherGap),
             _TitleRowButton(
               key: const Key('desktop-quick-switcher-button'),
               icon: Icons.search_rounded,
@@ -1190,8 +1188,8 @@ final class _TitleRowButtonState extends State<_TitleRowButton> {
             child: AnimatedContainer(
               duration: context.motion(LicoMotion.micro),
               curve: LicoMotion.standard,
-              width: DsTitleRowButton.animatedContainerWidth,
-              height: DsTitleRowButton.animatedContainerHeight,
+              width: DsTitleRowButton.buttonWidth,
+              height: DsTitleRowButton.buttonHeight,
               decoration: BoxDecoration(
                 color: _hovered
                     ? DesktopDesktopGlass.hoverFill(isDark: colors.isDark)
@@ -1202,7 +1200,7 @@ final class _TitleRowButtonState extends State<_TitleRowButton> {
               ),
               child: Icon(
                 widget.icon,
-                size: DsTitleRowButton.size,
+                size: DsTitleRowButton.iconSize,
                 color: _hovered ? colors.text : colors.textSecondary,
               ),
             ),
@@ -1318,9 +1316,7 @@ final class _DockContextMenu extends StatelessWidget {
     final colors = context.layoutPalette;
     return Container(
       key: const Key('desktop-dock-menu'),
-      constraints: const BoxConstraints(
-        minWidth: DsDockContextMenu.constraintsMinWidth,
-      ),
+      constraints: const BoxConstraints(minWidth: DsDockContextMenu.minWidth),
       padding: DsDockContextMenu.padding,
       decoration: continuousHairlineDecoration(
         color: DesktopDesktopGlass.dockFill(colors),
