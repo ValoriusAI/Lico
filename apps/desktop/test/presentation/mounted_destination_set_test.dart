@@ -46,9 +46,8 @@ void main() {
     ]);
     expect(mounts.recoveryFor(ClientSection.skillHub), ClientSection.agents);
     expect(
-      MountedDestinationSet(const [
-        ClientSection.models,
-      ]).recoveryFor(ClientSection.skillHub),
+      MountedDestinationSet(const [ClientSection.models])
+          .recoveryFor(ClientSection.skillHub),
       ClientSection.models,
     );
   });

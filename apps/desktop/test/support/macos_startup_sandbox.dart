@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/platform/native_client/native_cli_runtime_context.dart';
 import 'package:licoup/src/platform/storage/portable_data_root.dart';
 import 'package:path/path.dart' as p;
+
 import 'native_launch.dart';
 
 final class MacosStartupSandbox {

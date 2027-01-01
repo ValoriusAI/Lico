@@ -21,14 +21,11 @@ class _BoundedProcessOutput {
 
 class BoundedNativeProcessIo implements AgentCommandRunner {
   BoundedNativeProcessIo({
-    required NativeCliProcessContext processContext,
-    required NativeCommandExecutor commandExecutor,
-    required NativeStdioRpcTransport stdioRpcTransport,
-    required bool persistentStdioRpcEnabled,
-  }) : _processContext = processContext,
-       _commandExecutor = commandExecutor,
-       _stdioRpcTransport = stdioRpcTransport,
-       _persistentStdioRpcEnabled = persistentStdioRpcEnabled;
+    required this._processContext,
+    required this._commandExecutor,
+    required this._stdioRpcTransport,
+    required this._persistentStdioRpcEnabled,
+  });
 
   final NativeCliProcessContext _processContext;
   final NativeCommandExecutor _commandExecutor;

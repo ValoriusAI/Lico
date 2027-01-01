@@ -14,19 +14,18 @@ final class DirectoryPathStatusUpdate {
   final Object? error;
 }
 
-typedef DirectoryPathStatusSink =
-    void Function(DirectoryPathStatusUpdate update);
+typedef DirectoryPathStatusSink = void Function(
+  DirectoryPathStatusUpdate update,
+);
 typedef DirectoryCaptionProvider = String Function();
 
 /// Independently testable application workflow for revealing directories.
 final class DirectoryPathController {
   const DirectoryPathController({
-    required DirectoryOpener opener,
-    required DirectoryCaptionProvider defaultCaption,
-    required DirectoryPathStatusSink onStatus,
-  }) : _opener = opener,
-       _defaultCaption = defaultCaption,
-       _onStatus = onStatus;
+    required this._opener,
+    required this._defaultCaption,
+    required this._onStatus,
+  });
 
   final DirectoryOpener _opener;
   final DirectoryCaptionProvider _defaultCaption;

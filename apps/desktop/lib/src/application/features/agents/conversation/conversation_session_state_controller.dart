@@ -32,8 +32,9 @@ final class ConversationSessionPage {
   final bool hasMore;
 }
 
-typedef ConversationSessionProgressCallback =
-    void Function(ConversationSessionPage page);
+typedef ConversationSessionProgressCallback = void Function(
+  ConversationSessionPage page,
+);
 
 int conversationSessionLoadMorePageSize(int completedLoadMoreCount) {
   return (completedLoadMoreCount + 1) * conversationSessionLoadMoreIncrement;

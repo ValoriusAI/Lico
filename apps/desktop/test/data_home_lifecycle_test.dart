@@ -186,9 +186,8 @@ final class _RelocationAgentService extends FakeAgentService {
     final destination = Directory('$destinationParent/LicoUp');
     await destination.create(recursive: true);
     await Directory('${destination.path}/client-state').create();
-    await File(
-      '${source.path}/client-state/appearance-preferences.json',
-    ).copy('${destination.path}/client-state/appearance-preferences.json');
+    await File('${source.path}/client-state/appearance-preferences.json')
+        .copy('${destination.path}/client-state/appearance-preferences.json');
     onPublished(destination);
     return <String, dynamic>{'status': 'relocated'};
   }

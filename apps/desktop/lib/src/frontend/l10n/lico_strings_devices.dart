@@ -180,10 +180,7 @@ extension LicoStringsDevices on LicoStrings {
       isChinese
           ? '站点地址必须是 https 地址。'
           : 'The station address must be an https URL.',
-    'devices_station_unreachable' =>
-      isChinese
-          ? '无法连接该站点，请检查站点地址或网络连通性。'
-          : 'Could not reach the station. Check the URL and network connection.',
+    'devices_station_unreachable' => isChinese ? '无法连接该站点，请检查站点地址或网络连通性。' : 'Could not reach the station. Check the URL and network connection.',
     'devices_station_not_recognized' =>
       isChinese
           ? '该地址未响应 Cordinary 站点协议，请核对站点地址。'

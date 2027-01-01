@@ -1,5 +1,6 @@
 import 'package:licoup/src/contracts/conversation_native_port.dart';
 import 'package:licoup/src/contracts/generated/conversation_protocol.g.dart';
+
 import '../../../support/fake_conversation_transport.dart';
 import 'client_controller_scenario_dependencies.dart';
 import 'fake_agent_conversation_fixture.dart';

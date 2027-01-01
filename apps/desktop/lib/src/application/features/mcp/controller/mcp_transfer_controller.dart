@@ -5,8 +5,7 @@ import 'package:licoup/src/contracts/mcp_adapter.dart';
 /// Owns one explicit preview/confirm transfer closure. Construction and state
 /// changes never issue MCP requests automatically.
 final class McpTransferController extends ApplicationStateOwner {
-  McpTransferController({required McpAdapterGateway gateway})
-    : _gateway = gateway;
+  McpTransferController({required this._gateway});
 
   final McpAdapterGateway _gateway;
 

@@ -159,13 +159,11 @@ Future<void> _capture(WidgetTester tester, String name) async {
     try {
       final dir = await Directory(folder).create(recursive: true);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      await File(
-        '${dir.path}/$name.png',
-      ).writeAsBytes(data!.buffer.asUint8List());
+      await File('${dir.path}/$name.png')
+          .writeAsBytes(data!.buffer.asUint8List());
       final pixels = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      await File(
-        '${dir.path}/$name.rgba',
-      ).writeAsBytes(pixels!.buffer.asUint8List());
+      await File('${dir.path}/$name.rgba')
+          .writeAsBytes(pixels!.buffer.asUint8List());
     } finally {
       image.dispose();
     }

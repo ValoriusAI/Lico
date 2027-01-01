@@ -1,5 +1,6 @@
 import 'package:licoup/src/frontend/appearance/loading_effect_catalog.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_effect.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -10,7 +11,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:presentation_contract/presentation_contract.dart';
+
 import '../support/bundled_font_loader.dart';
+
 import 'package:licoup/src/application/features/agents/conversation/conversation_state_holder.dart';
 import 'package:licoup/src/contracts/generated/conversation_protocol.g.dart';
 

@@ -49,36 +49,33 @@ void main() {
       );
     });
 
-    test(
-      'human decideGate user:<optionId> and user_decided reviews never misattribute to Assistant',
-      () {
-        final fromBridge = CollaborationGateReview.fromJson({
-          'state': 'assistant_approved',
-          'reason': 'user:approve',
-        });
-        expect(
-          fromBridge,
-          isA<CollaborationGateUserDecided>().having(
-            (r) => r.optionId,
-            'optionId',
-            'approve',
-          ),
-        );
+    test('human decideGate user:<optionId> and user_decided reviews never misattribute to Assistant', () {
+      final fromBridge = CollaborationGateReview.fromJson({
+        'state': 'assistant_approved',
+        'reason': 'user:approve',
+      });
+      expect(
+        fromBridge,
+        isA<CollaborationGateUserDecided>().having(
+          (r) => r.optionId,
+          'optionId',
+          'approve',
+        ),
+      );
 
-        final explicitUser = CollaborationGateReview.fromJson({
-          'state': 'user_decided',
-          'optionId': 'full',
-        });
-        expect(
-          explicitUser,
-          isA<CollaborationGateUserDecided>().having(
-            (r) => r.optionId,
-            'optionId',
-            'full',
-          ),
-        );
-      },
-    );
+      final explicitUser = CollaborationGateReview.fromJson({
+        'state': 'user_decided',
+        'optionId': 'full',
+      });
+      expect(
+        explicitUser,
+        isA<CollaborationGateUserDecided>().having(
+          (r) => r.optionId,
+          'optionId',
+          'full',
+        ),
+      );
+    });
 
     Map<String, dynamic> payload() => collabSnapshotPayload();
 

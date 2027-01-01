@@ -10,10 +10,9 @@ import 'package:licoup/src/projections/close_broadcast_controller.dart';
 final class SettingsAutostartProjectionSource
     implements ProjectionSource<SettingsAutostartProjection> {
   SettingsAutostartProjectionSource({
-    required AgentCommandRunner runner,
-    required int Function() readGatewayPort,
-  }) : _runner = runner,
-       _readGatewayPort = readGatewayPort;
+    required this._runner,
+    required this._readGatewayPort,
+  });
 
   final AgentCommandRunner _runner;
   final int Function() _readGatewayPort;

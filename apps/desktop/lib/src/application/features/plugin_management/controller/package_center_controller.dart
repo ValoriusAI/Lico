@@ -16,8 +16,9 @@ final class PackageCenterStatusUpdate {
   final String errorCode;
 }
 
-typedef PackageCenterStatusSink =
-    void Function(PackageCenterStatusUpdate update);
+typedef PackageCenterStatusSink = void Function(
+  PackageCenterStatusUpdate update,
+);
 
 /// Reads and mutates the native package store.
 ///
@@ -29,11 +30,7 @@ typedef PackageCenterStatusSink =
 /// never renders a result older than a preceding mutation, and it refuses to
 /// publish a report the store could not have produced.
 final class PackageCenterController extends ApplicationStateOwner {
-  PackageCenterController({
-    required AgentCommandRunner runner,
-    required PackageCenterStatusSink onStatus,
-  }) : _runner = runner,
-       _onStatus = onStatus;
+  PackageCenterController({required this._runner, required this._onStatus});
 
   final AgentCommandRunner _runner;
   final PackageCenterStatusSink _onStatus;

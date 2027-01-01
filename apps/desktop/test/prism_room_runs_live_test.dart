@@ -298,9 +298,8 @@ Future<void> _pumpCards(
         locale: const Locale('en'),
         supportedLocales: LicoStrings.supportedLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: child!,
@@ -671,43 +670,40 @@ void main() {
     },
   );
 
-  test(
-    'settlement removes only the workcard summon banner and retains speech summons',
-    () {
-      final room = ClientConversation.fromJson({
-        'id': 'room',
-        'title': 'Prism',
-        'isGroup': true,
-      });
-      List<AgentConversationMessage> project(
-        List<ClientConversationEvent> events,
-      ) => canonicalGroupConversationSession(room, events, _strings).messages;
-      final summon = _event('workcard', summon: true);
-      final open = project([summon]);
-      expect(open.map((message) => message.cardType), [
-        'availability',
-        'dynamic-room.workcard',
-      ]);
-      expect(open.first.id, summon.id);
-      expect(open.last.workcard?.status, RoomWorkStatus.running);
-      expect(open.last.prismRunId, 'run-workcard');
+  test('settlement removes only the workcard summon banner and retains speech summons', () {
+    final room = ClientConversation.fromJson({
+      'id': 'room',
+      'title': 'Prism',
+      'isGroup': true,
+    });
+    List<AgentConversationMessage> project(
+      List<ClientConversationEvent> events,
+    ) => canonicalGroupConversationSession(room, events, _strings).messages;
+    final summon = _event('workcard', summon: true);
+    final open = project([summon]);
+    expect(open.map((message) => message.cardType), [
+      'availability',
+      'dynamic-room.workcard',
+    ]);
+    expect(open.first.id, summon.id);
+    expect(open.last.workcard?.status, RoomWorkStatus.running);
+    expect(open.last.prismRunId, 'run-workcard');
 
-      final settled = project([summon, _event('workcard', summon: false)]);
-      expect(settled.single.cardType, 'dynamic-room.workcard');
-      expect(settled.single.id, open.last.id);
-      expect(settled.single.workcard?.status, RoomWorkStatus.completed);
-      expect(settled.single.text, contains('Done'));
+    final settled = project([summon, _event('workcard', summon: false)]);
+    expect(settled.single.cardType, 'dynamic-room.workcard');
+    expect(settled.single.id, open.last.id);
+    expect(settled.single.workcard?.status, RoomWorkStatus.completed);
+    expect(settled.single.text, contains('Done'));
 
-      final speech = _event('speech', summon: true);
-      final spoken = project([speech, _event('speech', summon: false)]);
-      expect(
-        spoken.singleWhere((message) => message.cardType == 'availability').id,
-        speech.id,
-      );
-      expect(spoken.last.role, 'assistant');
-      expect(spoken.last.text, 'Done');
-    },
-  );
+    final speech = _event('speech', summon: true);
+    final spoken = project([speech, _event('speech', summon: false)]);
+    expect(
+      spoken.singleWhere((message) => message.cardType == 'availability').id,
+      speech.id,
+    );
+    expect(spoken.last.role, 'assistant');
+    expect(spoken.last.text, 'Done');
+  });
 
   testWidgets(
     'wake-backed idle room performs zero waitRoom calls until store wakes it',

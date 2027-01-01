@@ -26,104 +26,99 @@ class UsageAgentService extends AgentService {
         args[3] == 'report') {
       reportCalls += 1;
       return jsonDecode(
-            jsonEncode({
-              'ok': true,
+        jsonEncode({
+          'ok': true,
+          'schemaVersion': AgentUsageReport.currentSchemaVersion,
+          'usageParserRevision': AgentUsageReport.currentUsageParserRevision,
+          'modelRegistryRevision': 'fixture-registry',
+          'mode': AgentUsageReport.currentMode,
+          'tokenSourceMode': AgentUsageReport.currentTokenSourceMode,
+          'reports': [
+            {
               'schemaVersion': AgentUsageReport.currentSchemaVersion,
               'usageParserRevision':
                   AgentUsageReport.currentUsageParserRevision,
               'modelRegistryRevision': 'fixture-registry',
               'mode': AgentUsageReport.currentMode,
               'tokenSourceMode': AgentUsageReport.currentTokenSourceMode,
-              'reports': [
+              'generatedAt': reportGeneratedAt,
+              'summary': {
+                'agentCount': 3,
+                'totalTokens': 240448446,
+                'confidence': '',
+              },
+              'agents': [
                 {
-                  'schemaVersion': AgentUsageReport.currentSchemaVersion,
-                  'usageParserRevision':
-                      AgentUsageReport.currentUsageParserRevision,
-                  'modelRegistryRevision': 'fixture-registry',
-                  'mode': AgentUsageReport.currentMode,
-                  'tokenSourceMode': AgentUsageReport.currentTokenSourceMode,
-                  'generatedAt': reportGeneratedAt,
-                  'summary': {
-                    'agentCount': 3,
-                    'totalTokens': 240448446,
-                    'confidence': '',
-                  },
-                  'agents': [
-                    {
-                      'agentId': 'claude-code',
-                      'label': 'Claude Code',
-                      'status': 'detected',
-                      'history': {
+                  'agentId': 'claude-code',
+                  'label': 'Claude Code',
+                  'status': 'detected',
+                  'history': {
+                    'totalTokens': 231917287,
+                    'dailyUsage': [
+                      {
+                        'date': _dayKey(),
                         'totalTokens': 231917287,
-                        'dailyUsage': [
-                          {
-                            'date': _dayKey(),
-                            'totalTokens': 231917287,
-                            'modelTokenUsage': {
-                              'claude-sonnet-4': {
-                                'displayName': 'Claude Sonnet 4',
-                                'totalTokens': 231917287,
-                              },
-                            },
-                          },
-                        ],
-                        'modelUsage': [
-                          {
-                            'model': 'claude-sonnet-4',
+                        'modelTokenUsage': {
+                          'claude-sonnet-4': {
+                            'displayName': 'Claude Sonnet 4',
                             'totalTokens': 231917287,
                           },
-                        ],
-                      },
-                    },
-                    {
-                      'agentId': 'codex',
-                      'label': 'Codex',
-                      'status': 'detected',
-                      'history': {
-                        'totalTokens': 7860433,
-                        'dailyUsage': [
-                          {
-                            'date': _dayKey(),
-                            'totalTokens': 7860433,
-                            'modelTokenUsage': {
-                              'gpt-5.4': {
-                                'displayName': 'GPT-5.4',
-                                'totalTokens': 7860433,
-                              },
-                            },
-                          },
-                        ],
-                        'modelUsage': {
-                          'gpt-5.4': {'totalTokens': 7860433},
                         },
                       },
-                    },
-                    {
-                      'agentId': 'opencode',
-                      'label': 'OpenCode',
-                      'status': 'detected',
-                      'history': {
-                        'totalTokens': 670726,
-                        'dailyUsage': [
-                          {
-                            'date': _dayKey(),
-                            'totalTokens': 670726,
-                            'modelTokenUsage': {
-                              'deepseek-v4-pro': {
-                                'displayName': 'DeepSeek V4 Pro',
-                                'totalTokens': 670726,
-                              },
-                            },
+                    ],
+                    'modelUsage': [
+                      {'model': 'claude-sonnet-4', 'totalTokens': 231917287},
+                    ],
+                  },
+                },
+                {
+                  'agentId': 'codex',
+                  'label': 'Codex',
+                  'status': 'detected',
+                  'history': {
+                    'totalTokens': 7860433,
+                    'dailyUsage': [
+                      {
+                        'date': _dayKey(),
+                        'totalTokens': 7860433,
+                        'modelTokenUsage': {
+                          'gpt-5.4': {
+                            'displayName': 'GPT-5.4',
+                            'totalTokens': 7860433,
                           },
-                        ],
+                        },
                       },
+                    ],
+                    'modelUsage': {
+                      'gpt-5.4': {'totalTokens': 7860433},
                     },
-                  ],
+                  },
+                },
+                {
+                  'agentId': 'opencode',
+                  'label': 'OpenCode',
+                  'status': 'detected',
+                  'history': {
+                    'totalTokens': 670726,
+                    'dailyUsage': [
+                      {
+                        'date': _dayKey(),
+                        'totalTokens': 670726,
+                        'modelTokenUsage': {
+                          'deepseek-v4-pro': {
+                            'displayName': 'DeepSeek V4 Pro',
+                            'totalTokens': 670726,
+                          },
+                        },
+                      },
+                    ],
+                  },
                 },
               ],
-            }),
-          )
-          as Map<String, dynamic>;
+            },
+          ],
+        }),
+      ) as Map<String, dynamic>;
     }
     if (args.length >= 4 &&
         args[0] == 'statistics' &&
@@ -155,48 +150,43 @@ class UsageAgentService extends AgentService {
               ),
             };
       return jsonDecode(
-            jsonEncode({
-              'ok': true,
-              'schemaVersion': AgentUsageReport.currentSchemaVersion,
-              'usageParserRevision':
-                  AgentUsageReport.currentUsageParserRevision,
-              'modelRegistryRevision': 'fixture-registry',
-              'mode': AgentUsageReport.currentMode,
-              'tokenSourceMode': AgentUsageReport.currentTokenSourceMode,
-              'generatedAt': DateTime.now().toUtc().toIso8601String(),
-              'summary': {
-                'agentCount': agents.length,
-                'totalTokens': agents.values.fold<int>(
-                  0,
-                  (sum, agent) => sum + agent.$2,
-                ),
-                'confidence': '',
-              },
-              'agents': [
-                for (final entry in agents.entries)
-                  {
-                    'agentId': entry.key,
-                    'label': entry.value.$1,
-                    'status': 'detected',
-                    'history': {
+        jsonEncode({
+          'ok': true,
+          'schemaVersion': AgentUsageReport.currentSchemaVersion,
+          'usageParserRevision': AgentUsageReport.currentUsageParserRevision,
+          'modelRegistryRevision': 'fixture-registry',
+          'mode': AgentUsageReport.currentMode,
+          'tokenSourceMode': AgentUsageReport.currentTokenSourceMode,
+          'generatedAt': DateTime.now().toUtc().toIso8601String(),
+          'summary': {
+            'agentCount': agents.length,
+            'totalTokens': agents.values.fold<int>(
+              0,
+              (sum, agent) => sum + agent.$2,
+            ),
+            'confidence': '',
+          },
+          'agents': [
+            for (final entry in agents.entries)
+              {
+                'agentId': entry.key,
+                'label': entry.value.$1,
+                'status': 'detected',
+                'history': {
+                  'totalTokens': entry.value.$2,
+                  'dailyUsage': [
+                    {
+                      'date': _dayKey(),
                       'totalTokens': entry.value.$2,
-                      'dailyUsage': [
-                        {
-                          'date': _dayKey(),
-                          'totalTokens': entry.value.$2,
-                          'modelTokenUsage': _modelUsage(
-                            entry.key,
-                            entry.value.$2,
-                          ),
-                        },
-                      ],
                       'modelTokenUsage': _modelUsage(entry.key, entry.value.$2),
                     },
-                  },
-              ],
-            }),
-          )
-          as Map<String, dynamic>;
+                  ],
+                  'modelTokenUsage': _modelUsage(entry.key, entry.value.$2),
+                },
+              },
+          ],
+        }),
+      ) as Map<String, dynamic>;
     }
     return {'ok': true};
   }
@@ -320,26 +310,24 @@ class DeltaUsageAgentService extends AgentService {
         args[3] == 'report') {
       reportCalls += 1;
       return jsonDecode(
-            jsonEncode({
-              'ok': true,
-              'schemaVersion': AgentUsageReport.currentSchemaVersion,
-              'usageParserRevision':
-                  AgentUsageReport.currentUsageParserRevision,
-              'modelRegistryRevision': 'fixture-registry',
-              'mode': AgentUsageReport.currentMode,
-              'tokenSourceMode': AgentUsageReport.currentTokenSourceMode,
-              'reports': [
-                _report(
-                  generatedAt: DateTime.now().toUtc().toIso8601String(),
-                  agents: {
-                    'claude-code': ('Claude Code', 100),
-                    'codex': ('Codex', 40),
-                  },
-                ),
-              ],
-            }),
-          )
-          as Map<String, dynamic>;
+        jsonEncode({
+          'ok': true,
+          'schemaVersion': AgentUsageReport.currentSchemaVersion,
+          'usageParserRevision': AgentUsageReport.currentUsageParserRevision,
+          'modelRegistryRevision': 'fixture-registry',
+          'mode': AgentUsageReport.currentMode,
+          'tokenSourceMode': AgentUsageReport.currentTokenSourceMode,
+          'reports': [
+            _report(
+              generatedAt: DateTime.now().toUtc().toIso8601String(),
+              agents: {
+                'claude-code': ('Claude Code', 100),
+                'codex': ('Codex', 40),
+              },
+            ),
+          ],
+        }),
+      ) as Map<String, dynamic>;
     }
     if (args.length >= 4 &&
         args[0] == 'statistics' &&
@@ -365,14 +353,13 @@ class DeltaUsageAgentService extends AgentService {
               ),
             };
       return jsonDecode(
-            jsonEncode(
-              _report(
-                generatedAt: DateTime.now().toUtc().toIso8601String(),
-                agents: agents,
-              ),
-            ),
-          )
-          as Map<String, dynamic>;
+        jsonEncode(
+          _report(
+            generatedAt: DateTime.now().toUtc().toIso8601String(),
+            agents: agents,
+          ),
+        ),
+      ) as Map<String, dynamic>;
     }
     return {'ok': true};
   }

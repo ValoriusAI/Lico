@@ -1,5 +1,6 @@
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

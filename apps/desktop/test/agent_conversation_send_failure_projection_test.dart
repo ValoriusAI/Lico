@@ -3,6 +3,7 @@ import 'package:licoup/src/backend/features/agents/services/agent_conversation_s
 import 'package:licoup/src/contracts/agent_conversation_attachment.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'fixtures/client_controller/support/fake_agent_service.dart';
 
 /// Bounded driver failures must close the live turn in the transcript and

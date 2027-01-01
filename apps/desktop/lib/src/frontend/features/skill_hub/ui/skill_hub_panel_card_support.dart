@@ -175,9 +175,8 @@ class SkillCardFooter extends StatelessWidget {
             if (skill.usageCount > 0) ...[
               Tooltip(
                 key: const Key('skill-card-invocations'),
-                message: LicoStrings.of(
-                  context,
-                ).skillInvocationsCount(skill.usageCount),
+                message: LicoStrings.of(context)
+                    .skillInvocationsCount(skill.usageCount),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

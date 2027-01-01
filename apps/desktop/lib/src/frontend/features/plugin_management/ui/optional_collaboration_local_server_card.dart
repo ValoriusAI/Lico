@@ -108,9 +108,7 @@ final class OptionalCollaborationLocalServerCard extends StatelessWidget {
           value: confirmed,
           onChanged: busy ? null : onConfirmed,
           title: Text(
-            isChinese
-                ? '我已核对状态、commit、runner 目标与契约、精确摘要和信任指纹，并单独直接批准下方一次动作。'
-                : 'I reviewed the state, commit, runner target and contracts, exact digests, and trust fingerprint and separately approve one action below.',
+            isChinese ? '我已核对状态、commit、runner 目标与契约、精确摘要和信任指纹，并单独直接批准下方一次动作。' : 'I reviewed the state, commit, runner target and contracts, exact digests, and trust fingerprint and separately approve one action below.',
           ),
         ),
         Wrap(

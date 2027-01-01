@@ -19,13 +19,12 @@ const int defaultAgentUsageHistoryDays = defaultAgentUsageDisplayHistoryDays;
 const int minAgentUsageHistoryDays = 1;
 const int maxAgentUsageHistoryDays = agentUsageDailyCacheMaxDays;
 
-typedef AgentUsageStatusSink =
-    void Function({
-      required String chinese,
-      required String english,
-      required String caption,
-      String errorCode,
-    });
+typedef AgentUsageStatusSink = void Function({
+  required String chinese,
+  required String english,
+  required String caption,
+  String errorCode,
+});
 
 /// Owns usage-report state, bounded history, polling, and all single-flight
 /// guards. The application composition root only projects this state.

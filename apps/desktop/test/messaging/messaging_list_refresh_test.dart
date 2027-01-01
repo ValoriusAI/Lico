@@ -247,9 +247,8 @@ Future<void> _pumpList(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
-      theme: buildLicoTheme(
-        platformBrightness: Brightness.dark,
-      ).copyWith(platform: TargetPlatform.macOS),
+      theme: buildLicoTheme(platformBrightness: Brightness.dark)
+          .copyWith(platform: TargetPlatform.macOS),
       home: Scaffold(
         body: SizedBox(
           width: 320,

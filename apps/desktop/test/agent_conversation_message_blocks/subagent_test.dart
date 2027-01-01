@@ -152,8 +152,7 @@ void main() {
             childMessages: [
               messageBlockTestMessage(
                 role: 'tool_call',
-                text:
-                    'Start\n\nDetails one\n\nDetails two\n\nComplete tool result',
+                text: 'Start\n\nDetails one\n\nDetails two\n\nComplete tool result',
                 cardType: 'tool_call',
               ),
             ],

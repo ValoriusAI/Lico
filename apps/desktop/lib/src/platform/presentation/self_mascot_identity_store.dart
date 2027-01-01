@@ -10,8 +10,8 @@ import 'package:licoup/src/platform/storage/client_json_document_store.dart';
 /// renderer-facing `SelfMascotStore` port.
 final class PlatformSelfMascotIdentityStore {
   const PlatformSelfMascotIdentityStore({
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _jsonStore = jsonStore;
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const _fileName = 'self-mascot-identity.json';
 

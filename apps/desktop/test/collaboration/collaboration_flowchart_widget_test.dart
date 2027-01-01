@@ -54,9 +54,8 @@ Future<_Harness> _pumpView(
       ],
       theme: buildLicoTheme(presetId: presetId, platformBrightness: brightness),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(disableAnimations: disableAnimations),
+        data: MediaQuery.of(context)
+            .copyWith(disableAnimations: disableAnimations),
         child: child!,
       ),
       home: Scaffold(body: CollaborationFlowchartView(binding: binding)),

@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 
 /// Cached Impeller fragment program for glass rim displacement.

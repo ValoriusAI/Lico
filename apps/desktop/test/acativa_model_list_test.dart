@@ -78,9 +78,8 @@ Future<void> _pumpAssistant(
       ],
       theme: buildLicoTheme(platformBrightness: Brightness.dark),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
       home: Scaffold(
@@ -270,8 +269,7 @@ void main() {
         _target([
           {
             'name': 'opaque/model-id',
-            'displayName':
-                'A Native Model Label With Several Words And A Long Context Window',
+            'displayName': 'A Native Model Label With Several Words And A Long Context Window',
             'provider': 'Synthetic Provider',
           },
           {'name': 'short', 'displayName': 'Short Model'},

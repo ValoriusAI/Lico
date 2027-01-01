@@ -38,13 +38,13 @@ final class CanonicalGroupBindingFixture {
   CanonicalGroupBindingFixture({
     required this.controller,
     required this.targets,
-    PersistentAgentConversationGateway? persistentGateway,
+    this._persistentGateway,
     this.onPickComposerImages,
     this.onClearComposerImages,
     this.onCopyText,
     this.assistantSupportsImageAttachments = false,
     this.composerAttachments = const <ConversationAttachment>[],
-  }) : _persistentGateway = persistentGateway {
+  }) {
     _controllerRendererState = _readControllerRendererState();
     _subscriptions = [
       controller.changes.listen(_handleControllerChange),
@@ -994,9 +994,8 @@ class _CanonicalGroupConversationPaneFixtureState
 
   @override
   Widget build(BuildContext context) => MediaQuery(
-    data: MediaQuery.of(
-      context,
-    ).copyWith(disableAnimations: widget.reduceMotion),
+    data: MediaQuery.of(context)
+        .copyWith(disableAnimations: widget.reduceMotion),
     child: CanonicalGroupConversationPane(
       conversation: _fixture.conversation,
       agents: _fixture.agents,

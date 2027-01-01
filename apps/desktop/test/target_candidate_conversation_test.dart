@@ -145,49 +145,46 @@ void main() {
     );
   });
 
-  test(
-    'non-chat IDE hosts (code/vscode) and unsupported drivers never enter conversations',
-    () {
-      final vscodeDetected = TargetCandidate(
-        target: 'code',
-        label: 'Visual Studio Code IDE',
-        kind: 'desktop-agent',
-        status: 'detected',
-        configured: true,
-        confidence: 1,
-        adapterStatus: 'implemented',
-      );
-      final vscodeSynthesized = TargetCandidate.synthesizedHistory('code');
-      final unsupportedDriver = TargetCandidate(
-        target: 'workbuddy',
-        label: 'WorkBuddy Desktop',
-        kind: 'desktop-agent',
-        status: 'detected',
-        configured: true,
-        confidence: 1,
-        adapterStatus: 'implemented',
-        adapterCapabilities: const {'conversationDriver': 'unsupported'},
-      );
-      final supportedGrok = TargetCandidate(
-        target: 'grok',
-        label: 'Grok Build',
-        kind: 'cli',
-        status: 'configured',
-        configured: true,
-        confidence: 1,
-        adapterStatus: 'implemented',
-        adapterCapabilities: const {'conversationDriver': 'implemented'},
-      );
+  test('non-chat IDE hosts (code/vscode) and unsupported drivers never enter conversations', () {
+    final vscodeDetected = TargetCandidate(
+      target: 'code',
+      label: 'Visual Studio Code IDE',
+      kind: 'desktop-agent',
+      status: 'detected',
+      configured: true,
+      confidence: 1,
+      adapterStatus: 'implemented',
+    );
+    final vscodeSynthesized = TargetCandidate.synthesizedHistory('code');
+    final unsupportedDriver = TargetCandidate(
+      target: 'workbuddy',
+      label: 'WorkBuddy Desktop',
+      kind: 'desktop-agent',
+      status: 'detected',
+      configured: true,
+      confidence: 1,
+      adapterStatus: 'implemented',
+      adapterCapabilities: const {'conversationDriver': 'unsupported'},
+    );
+    final supportedGrok = TargetCandidate(
+      target: 'grok',
+      label: 'Grok Build',
+      kind: 'cli',
+      status: 'configured',
+      configured: true,
+      confidence: 1,
+      adapterStatus: 'implemented',
+      adapterCapabilities: const {'conversationDriver': 'implemented'},
+    );
 
-      expect(vscodeDetected.visibleInClient, isFalse);
-      expect(vscodeDetected.isConversationAgent, isFalse);
-      expect(vscodeSynthesized.visibleInClient, isFalse);
-      expect(vscodeSynthesized.isConversationAgent, isFalse);
-      expect(unsupportedDriver.isConversationAgent, isFalse);
-      expect(supportedGrok.visibleInClient, isTrue);
-      expect(supportedGrok.isConversationAgent, isTrue);
-    },
-  );
+    expect(vscodeDetected.visibleInClient, isFalse);
+    expect(vscodeDetected.isConversationAgent, isFalse);
+    expect(vscodeSynthesized.visibleInClient, isFalse);
+    expect(vscodeSynthesized.isConversationAgent, isFalse);
+    expect(unsupportedDriver.isConversationAgent, isFalse);
+    expect(supportedGrok.visibleInClient, isTrue);
+    expect(supportedGrok.isConversationAgent, isTrue);
+  });
 }
 
 String _guestPath(List<String> segments) => ['', ...segments].join('/');

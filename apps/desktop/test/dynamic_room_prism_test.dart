@@ -949,9 +949,8 @@ Widget _app(
   bool motion = false,
   Brightness brightness = Brightness.dark,
 }) => MaterialApp(
-  theme: buildLicoTheme(
-    platformBrightness: brightness,
-  ).copyWith(platform: TargetPlatform.macOS),
+  theme: buildLicoTheme(platformBrightness: brightness)
+      .copyWith(platform: TargetPlatform.macOS),
   locale: Locale(chinese ? 'zh' : 'en'),
   supportedLocales: LicoStrings.supportedLocales,
   localizationsDelegates: GlobalMaterialLocalizations.delegates,

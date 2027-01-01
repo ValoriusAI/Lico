@@ -33,20 +33,15 @@ const agentHubTestIds = [
 ];
 
 const agentHubTestSummaries = {
-  'codex':
-      'Codex CLI is a coding agent from OpenAI that runs locally on your computer.',
+  'codex': 'Codex CLI is a coding agent from OpenAI that runs locally on your computer.',
   'copilot': 'GitHub Copilot helps developers write and review code.',
-  'opencode':
-      'OpenCode is an open source agent that helps you write code in your terminal, IDE, or desktop.',
-  'claude-code':
-      'Claude Code is an agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster by executing routine tasks, explaining complex code, and handling git workflows',
-  'pi':
-      'Pi is a minimal agent harness. Adapt Pi to your workflows, not the other way around.',
+  'opencode': 'OpenCode is an open source agent that helps you write code in your terminal, IDE, or desktop.',
+  'claude-code': 'Claude Code is an agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster by executing routine tasks, explaining complex code, and handling git workflows',
+  'pi': 'Pi is a minimal agent harness. Adapt Pi to your workflows, not the other way around.',
   'openclaw': 'The AI that really does things.',
   'hermes': 'The self-improving AI agent built by Nous Research.',
   'antigravity': 'Experience liftoff with the next-gen agent platform.',
-  'deepseek-harness':
-      'DeepSeek Harness is an open-source agent harness. Everything is a plugin.',
+  'deepseek-harness': 'DeepSeek Harness is an open-source agent harness. Everything is a plugin.',
 };
 
 const agentHubTestHomepages = {
@@ -388,11 +383,10 @@ final class FakeAgentHubEngine implements AgentHubEnginePort {
 }
 
 typedef AgentHubHarness = (Widget, AgentHubCatalogController);
-typedef AgentHubCatalogOrder =
-    List<AgentHubEntryProjection> Function(
-      List<AgentHubEntryProjection> entries, [
-      int? seed,
-    ]);
+typedef AgentHubCatalogOrder = List<AgentHubEntryProjection> Function(
+  List<AgentHubEntryProjection> entries, [
+  int? seed,
+]);
 
 AgentHubHarness buildAgentHubHarness(
   AgentHubEnginePort engine, {

@@ -6,16 +6,14 @@ import 'package:licoup/src/platform/native_client/agent_service_stdio_rpc.dart';
 import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 
 void main() {
-  test(
-    'execution transport preserves opaque cursor gaps and all same-cursor fragments',
-    () async {
-      if (Platform.isWindows) return;
-      final directory = await Directory.systemTemp.createTemp(
-        'lico-execution-transport-',
-      );
-      addTearDown(() => directory.delete(recursive: true));
-      final executable = File('${directory.path}/fixture');
-      await executable.writeAsString(r'''#!/bin/sh
+  test('execution transport preserves opaque cursor gaps and all same-cursor fragments', () async {
+    if (Platform.isWindows) return;
+    final directory = await Directory.systemTemp.createTemp(
+      'lico-execution-transport-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final executable = File('${directory.path}/fixture');
+    await executable.writeAsString(r'''#!/bin/sh
 while IFS= read -r line; do
   request_id=$(printf '%s' "$line" | sed -E 's/.*"id":([0-9]+).*/\1/')
   case "$line" in
@@ -32,22 +30,21 @@ while IFS= read -r line; do
   esac
 done
 ''');
-      expect((await Process.run('chmod', ['+x', executable.path])).exitCode, 0);
-      final client = NativeStdioRpcClient(processContext: _Context(executable));
-      addTearDown(client.dispose);
-      final events = await client.streamConversation(const {
-        '_rpcOperation': 'execution',
-        'turnHandle': 'dispatch-fixture',
-        'conversationId': 'conversation-fixture',
-        'membershipId': 'membership-fixture',
-        'afterCursor': 1,
-      }).toList();
-      expect(events, hasLength(4));
-      expect(events.take(2).map((event) => event['partIndex']), [0, 1]);
-      expect(events[2]['event'], 'agent.execution.ready');
-      expect(events.last['event'], 'done');
-    },
-  );
+    expect((await Process.run('chmod', ['+x', executable.path])).exitCode, 0);
+    final client = NativeStdioRpcClient(processContext: _Context(executable));
+    addTearDown(client.dispose);
+    final events = await client.streamConversation(const {
+      '_rpcOperation': 'execution',
+      'turnHandle': 'dispatch-fixture',
+      'conversationId': 'conversation-fixture',
+      'membershipId': 'membership-fixture',
+      'afterCursor': 1,
+    }).toList();
+    expect(events, hasLength(4));
+    expect(events.take(2).map((event) => event['partIndex']), [0, 1]);
+    expect(events[2]['event'], 'agent.execution.ready');
+    expect(events.last['event'], 'done');
+  });
 
   test(
     'execution observer EOF never changes the request to public attach',
@@ -85,16 +82,14 @@ printf '{"jsonrpc":"2.0","id":1,"result":{"ok":true}}\n'
     },
   );
 
-  test(
-    'closing and reopening execution observations releases slots and leaves another live stream intact',
-    () async {
-      if (Platform.isWindows) return;
-      final directory = await Directory.systemTemp.createTemp(
-        'lico-execution-detach-',
-      );
-      addTearDown(() => directory.delete(recursive: true));
-      final executable = File('${directory.path}/fixture');
-      await executable.writeAsString(r'''#!/bin/sh
+  test('closing and reopening execution observations releases slots and leaves another live stream intact', () async {
+    if (Platform.isWindows) return;
+    final directory = await Directory.systemTemp.createTemp(
+      'lico-execution-detach-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final executable = File('${directory.path}/fixture');
+    await executable.writeAsString(r'''#!/bin/sh
 live_id=
 live_sequence=0
 while IFS= read -r line; do
@@ -128,49 +123,48 @@ while IFS= read -r line; do
   esac
 done
 ''');
-      expect((await Process.run('chmod', ['+x', executable.path])).exitCode, 0);
-      final context = _Context(executable);
-      final client = NativeStdioRpcClient(processContext: context);
-      addTearDown(client.dispose);
-      final liveEvents = <Map<String, dynamic>>[];
-      final liveErrors = <Object>[];
-      final started = Completer<void>();
-      final live = client
+    expect((await Process.run('chmod', ['+x', executable.path])).exitCode, 0);
+    final context = _Context(executable);
+    final client = NativeStdioRpcClient(processContext: context);
+    addTearDown(client.dispose);
+    final liveEvents = <Map<String, dynamic>>[];
+    final liveErrors = <Object>[];
+    final started = Completer<void>();
+    final live = client
+        .streamConversation(const {
+          'agent': 'synthetic',
+          'text': 'synthetic request',
+        })
+        .listen((event) {
+          liveEvents.add(event);
+          if (!started.isCompleted) started.complete();
+        }, onError: liveErrors.add);
+    await started.future;
+    for (var index = 0; index < 70; index++) {
+      final ready = Completer<void>();
+      final observation = client
           .streamConversation(const {
-            'agent': 'synthetic',
-            'text': 'synthetic request',
+            '_rpcOperation': 'execution',
+            'turnHandle': 'dispatch-fixture',
+            'conversationId': 'conversation-fixture',
+            'membershipId': 'membership-fixture',
           })
           .listen((event) {
-            liveEvents.add(event);
-            if (!started.isCompleted) started.complete();
-          }, onError: liveErrors.add);
-      await started.future;
-      for (var index = 0; index < 70; index++) {
-        final ready = Completer<void>();
-        final observation = client
-            .streamConversation(const {
-              '_rpcOperation': 'execution',
-              'turnHandle': 'dispatch-fixture',
-              'conversationId': 'conversation-fixture',
-              'membershipId': 'membership-fixture',
-            })
-            .listen((event) {
-              if (!ready.isCompleted) ready.complete();
-            }, onError: (Object error) => ready.completeError(error));
-        await ready.future;
-        await observation.cancel();
-      }
-      await Future<void>.delayed(Duration.zero);
-      expect(context.starts, 1);
-      expect(liveErrors, isEmpty);
-      expect(liveEvents.length, greaterThanOrEqualTo(70));
-      await client.executeStructured('agent.conversation.steer', const {
-        'agent': 'synthetic',
-        'text': 'finish fixture',
-      });
-      await live.cancel();
-    },
-  );
+            if (!ready.isCompleted) ready.complete();
+          }, onError: (Object error) => ready.completeError(error));
+      await ready.future;
+      await observation.cancel();
+    }
+    await Future<void>.delayed(Duration.zero);
+    expect(context.starts, 1);
+    expect(liveErrors, isEmpty);
+    expect(liveEvents.length, greaterThanOrEqualTo(70));
+    await client.executeStructured('agent.conversation.steer', const {
+      'agent': 'synthetic',
+      'text': 'finish fixture',
+    });
+    await live.cancel();
+  });
 }
 
 final class _Context implements NativeCliProcessContext, NativeCliLaunchRoot {

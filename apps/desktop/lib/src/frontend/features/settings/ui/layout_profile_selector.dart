@@ -121,9 +121,9 @@ final class LayoutProfileSelector extends StatelessWidget {
                           .copyWith(top: 0, bottom: LicoContentSpacing.item);
                       final available =
                           constraints.maxWidth - gridPadding.horizontal;
-                      final columnCount = _layoutColumnCapacity(
-                        available,
-                      ).clamp(1, profiles.length).toInt();
+                      final columnCount = _layoutColumnCapacity(available)
+                          .clamp(1, profiles.length)
+                          .toInt();
                       final itemWidth =
                           (available - gap * (columnCount - 1)) / columnCount;
                       Widget optionAt(int index) => SizedBox(

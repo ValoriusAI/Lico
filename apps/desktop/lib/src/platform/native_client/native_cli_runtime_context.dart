@@ -17,14 +17,12 @@ class NativeCliRuntimeContext
     this.requireInstance,
     this.managedDataHome,
     Map<String, String>? environment,
-    Future<String> Function()? dataDirectory,
-    Future<DataHomeSelection> Function()? dataHomeSelection,
+    this._dataDirectory,
+    this._dataHomeSelection,
     NativeResolveCliBinary? resolveCliBinary,
     NativeStartCliExecutable? startCliExecutable,
     this.requestTimeout = const Duration(seconds: 150),
   }) : _environment = environment ?? Platform.environment,
-       _dataDirectory = dataDirectory,
-       _dataHomeSelection = dataHomeSelection,
        _resolveCliBinaryOverride = resolveCliBinary,
        _usesDefaultProcessLauncher = startCliExecutable == null,
        _startCliExecutable = startCliExecutable ?? _defaultStartCliExecutable;
@@ -235,9 +233,8 @@ class NativeCliRuntimeContext
     final managed =
         managedDataHome ??
         (_dataDirectory != null ||
-            PortableDataRoot(
-              environmentOverride: _environment,
-            ).managedDataHome ||
+            PortableDataRoot(environmentOverride: _environment)
+                .managedDataHome ||
             (await _dataHomeSelection?.call())?.managed == true);
     if (managed) {
       throw const LicoClientRpcException('data_home_environment_override');
@@ -378,9 +375,8 @@ String? resolveNativeCliTarget({
   required Map<String, String> environment,
   required String Function() uname,
 }) {
-  final suffix = RegExp(
-    r'on "([a-z0-9]+)_([a-z0-9_]+)"$',
-  ).firstMatch(version.trim());
+  final suffix = RegExp(r'on "([a-z0-9]+)_([a-z0-9_]+)"$')
+      .firstMatch(version.trim());
   String? arch(String? machine) => switch (machine?.trim().toLowerCase()) {
     'x64' || 'x86_64' || 'amd64' => 'x64',
     'arm64' || 'aarch64' => 'arm64',

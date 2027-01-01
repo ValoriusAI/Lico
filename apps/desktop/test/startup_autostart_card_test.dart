@@ -73,9 +73,8 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
-          theme: buildLicoTheme(
-            platformBrightness: Brightness.dark,
-          ).copyWith(platform: TargetPlatform.macOS),
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
           home: Scaffold(
             body: SingleChildScrollView(
               child: StartupAutostartCard(binding: binding),

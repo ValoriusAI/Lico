@@ -40,9 +40,8 @@ void main() {
         id: 'custom-preset',
         label: const {'en': 'Custom Preset', 'zh-CN': '自定义方案'},
       );
-      await File(
-        '${presetsDirectory.path}/a-custom.json',
-      ).writeAsString(jsonEncode(customConfig));
+      await File('${presetsDirectory.path}/a-custom.json')
+          .writeAsString(jsonEncode(customConfig));
       await File('${presetsDirectory.path}/b-invalid.json').writeAsString('{}');
 
       final result = await service.loadCatalog(portableData);

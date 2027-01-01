@@ -19,5 +19,6 @@ abstract interface class CatalogConvergenceGateway {
   Future<void> purge({String partitionKey = ''});
 }
 
-typedef CatalogAuthenticatedPull =
-    Future<CatalogFetchedSnapshot> Function(String opaquePartitionKey);
+typedef CatalogAuthenticatedPull = Future<CatalogFetchedSnapshot> Function(
+  String opaquePartitionKey,
+);

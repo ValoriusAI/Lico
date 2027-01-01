@@ -37,8 +37,7 @@ enum ProjectImportRecordKind { previewed, applied }
 /// else. It has no coordinate, no canvas position and no list order, so no view
 /// arrangement can be written through it: a drag has no method here to call.
 class ProjectController extends ApplicationStateOwner {
-  ProjectController({required ProjectManagementGateway gateway})
-    : _gateway = gateway;
+  ProjectController({required this._gateway});
 
   final ProjectManagementGateway _gateway;
 

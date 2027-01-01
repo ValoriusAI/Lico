@@ -123,96 +123,93 @@ void main() {
     },
   );
 
-  test(
-    'agent events keep assistant text when a user-role runtime frame is mixed in',
-    () {
-      final conversation = ClientConversation.fromJson({
-        'id': 'conversation:group',
-        'title': 'Lico',
-        'archived': false,
-        'isGroup': true,
-        'revision': 4,
-        'createdAtUnixMs': 1,
-        'updatedAtUnixMs': 20,
-        'eventCount': 2,
-        'assistantMembershipId': 'membership:claude',
-        'memberships': [
-          _membership(
-            id: 'membership:owner',
-            principalId: 'human:local',
-            kind: 'human',
-            label: 'Local User',
-            access: 'owner',
+  test('agent events keep assistant text when a user-role runtime frame is mixed in', () {
+    final conversation = ClientConversation.fromJson({
+      'id': 'conversation:group',
+      'title': 'Lico',
+      'archived': false,
+      'isGroup': true,
+      'revision': 4,
+      'createdAtUnixMs': 1,
+      'updatedAtUnixMs': 20,
+      'eventCount': 2,
+      'assistantMembershipId': 'membership:claude',
+      'memberships': [
+        _membership(
+          id: 'membership:owner',
+          principalId: 'human:local',
+          kind: 'human',
+          label: 'Local User',
+          access: 'owner',
+        ),
+        _membership(
+          id: 'membership:claude',
+          principalId: 'agent:claude-code',
+          kind: 'agent',
+          label: 'Claude Code',
+          agentId: 'claude-code',
+        ),
+      ],
+    });
+    final events = [
+      ClientConversationEvent.fromJson({
+        'id': 'event:user',
+        'conversationId': conversation.id,
+        'sequence': 1,
+        'authorMembershipId': 'membership:owner',
+        'kind': 'message',
+        'createdAtUnixMs': 10,
+        'finalized': true,
+        'parts': [_part('part:user', 0, 'text', 'follow up')],
+      }),
+      ClientConversationEvent.fromJson({
+        'id': 'event:agent',
+        'conversationId': conversation.id,
+        'sequence': 2,
+        'authorMembershipId': 'membership:claude',
+        'kind': 'message',
+        'createdAtUnixMs': 11,
+        'finalized': true,
+        'correlationId': 'dispatch:claude',
+        'parts': [
+          _part('part:text', 0, 'text', 'visible reply'),
+          _part(
+            'part:replay',
+            1,
+            'metadata',
+            '{"event":"agent.message.chunk","payload":{"text":"visible reply"}}',
           ),
-          _membership(
-            id: 'membership:claude',
-            principalId: 'agent:claude-code',
-            kind: 'agent',
-            label: 'Claude Code',
-            agentId: 'claude-code',
+          _part(
+            'part:user-delta',
+            2,
+            'metadata',
+            '{"event":"conversation.user.message","payload":{"text":"follow up","role":"user"}}',
           ),
         ],
-      });
-      final events = [
-        ClientConversationEvent.fromJson({
-          'id': 'event:user',
-          'conversationId': conversation.id,
-          'sequence': 1,
-          'authorMembershipId': 'membership:owner',
-          'kind': 'message',
-          'createdAtUnixMs': 10,
-          'finalized': true,
-          'parts': [_part('part:user', 0, 'text', 'follow up')],
-        }),
-        ClientConversationEvent.fromJson({
-          'id': 'event:agent',
-          'conversationId': conversation.id,
-          'sequence': 2,
-          'authorMembershipId': 'membership:claude',
-          'kind': 'message',
-          'createdAtUnixMs': 11,
-          'finalized': true,
-          'correlationId': 'dispatch:claude',
-          'parts': [
-            _part('part:text', 0, 'text', 'visible reply'),
-            _part(
-              'part:replay',
-              1,
-              'metadata',
-              '{"event":"agent.message.chunk","payload":{"text":"visible reply"}}',
-            ),
-            _part(
-              'part:user-delta',
-              2,
-              'metadata',
-              '{"event":"conversation.user.message","payload":{"text":"follow up","role":"user"}}',
-            ),
-          ],
-        }),
-      ];
+      }),
+    ];
 
-      final session = canonicalGroupConversationSession(
-        conversation,
-        events,
-        LicoStrings.forLocale(const Locale('en')),
-      );
-      final thread = session.messages
-          .where((message) => message.isDefaultThreadVisible)
-          .toList();
-      expect(thread, hasLength(2));
-      expect(thread[0].role, 'user');
-      expect(thread[0].text, 'follow up');
-      expect(thread[1].role, 'assistant');
-      expect(thread[1].text, 'visible reply');
-      expect(thread[1].participantAgentId, 'claude-code');
-      expect(
-        session.messages.any(
-          (message) => message.text.contains('conversation.user.message'),
-        ),
-        isFalse,
-      );
-    },
-  );
+    final session = canonicalGroupConversationSession(
+      conversation,
+      events,
+      LicoStrings.forLocale(const Locale('en')),
+    );
+    final thread = session.messages
+        .where((message) => message.isDefaultThreadVisible)
+        .toList();
+    expect(thread, hasLength(2));
+    expect(thread[0].role, 'user');
+    expect(thread[0].text, 'follow up');
+    expect(thread[1].role, 'assistant');
+    expect(thread[1].text, 'visible reply');
+    expect(thread[1].participantAgentId, 'claude-code');
+    expect(
+      session.messages.any(
+        (message) => message.text.contains('conversation.user.message'),
+      ),
+      isFalse,
+    );
+  });
 
   test('group live turns drop user-role deltas owned by Canonical Events', () {
     final live = canonicalGroupLiveTurnMessages([
@@ -785,69 +782,65 @@ void main() {
     );
   });
 
-  test(
-    'canonical finalized empty replies retain exact stored terminal state and execution identity',
-    () {
-      final conversation = ClientConversation.fromJson({
-        'id': 'conversation:group',
-        'title': 'Synthetic',
-        'memberships': [
-          _membership(
-            id: 'membership:codex',
-            principalId: 'agent:codex',
-            kind: 'agent',
-            label: 'Codex',
-            agentId: 'codex',
-          ),
-        ],
-      });
-      for (final entry in {
-        'completed': AgentConversationReplyTerminalState.completed,
-        'failed': AgentConversationReplyTerminalState.failed,
-        'cancelled': AgentConversationReplyTerminalState.cancelled,
-      }.entries) {
-        final session = canonicalGroupConversationSession(conversation, [
-          ClientConversationEvent.fromJson({
-            'id': 'event:${entry.key}',
-            'conversationId': conversation.id,
-            'authorMembershipId': 'membership:codex',
-            'correlationId': 'dispatch:${entry.key}',
-            'kind': 'message',
-            'finalized': true,
-            'parts': [
-              _part('empty-text', 0, 'text', ' '),
-              _part('terminal', 1, 'metadata', '{"lifecycle":"${entry.key}"}'),
-            ],
-          }),
-        ], LicoStrings.forLocale(const Locale('en')));
-        final visible = buildConversationTimelineItems(
-          session.messages,
-          conversation.id,
-        );
-        expect(visible, hasLength(1));
-        final reply =
-            (visible.single as ConversationMessageTimelineItem).message;
-        expect(reply.id, 'dispatch:${entry.key}-assistant');
-        expect(reply.stableIdentity, reply.id);
-        expect(reply.replyTerminalState, entry.value);
-        expect(reply.waitingForReply, isFalse);
-        expect(reply.executionReference?.conversationId, conversation.id);
-        expect(reply.executionReference?.membershipId, 'membership:codex');
-        expect(reply.executionReference?.turnHandle, 'dispatch:${entry.key}');
-      }
-      final unknown = canonicalGroupConversationSession(conversation, [
+  test('canonical finalized empty replies retain exact stored terminal state and execution identity', () {
+    final conversation = ClientConversation.fromJson({
+      'id': 'conversation:group',
+      'title': 'Synthetic',
+      'memberships': [
+        _membership(
+          id: 'membership:codex',
+          principalId: 'agent:codex',
+          kind: 'agent',
+          label: 'Codex',
+          agentId: 'codex',
+        ),
+      ],
+    });
+    for (final entry in {
+      'completed': AgentConversationReplyTerminalState.completed,
+      'failed': AgentConversationReplyTerminalState.failed,
+      'cancelled': AgentConversationReplyTerminalState.cancelled,
+    }.entries) {
+      final session = canonicalGroupConversationSession(conversation, [
         ClientConversationEvent.fromJson({
-          'id': 'event:unknown',
+          'id': 'event:${entry.key}',
           'conversationId': conversation.id,
           'authorMembershipId': 'membership:codex',
+          'correlationId': 'dispatch:${entry.key}',
           'kind': 'message',
           'finalized': true,
-          'parts': const <Map<String, Object?>>[],
+          'parts': [
+            _part('empty-text', 0, 'text', ' '),
+            _part('terminal', 1, 'metadata', '{"lifecycle":"${entry.key}"}'),
+          ],
         }),
       ], LicoStrings.forLocale(const Locale('en')));
-      expect(unknown.messages, isEmpty);
-    },
-  );
+      final visible = buildConversationTimelineItems(
+        session.messages,
+        conversation.id,
+      );
+      expect(visible, hasLength(1));
+      final reply = (visible.single as ConversationMessageTimelineItem).message;
+      expect(reply.id, 'dispatch:${entry.key}-assistant');
+      expect(reply.stableIdentity, reply.id);
+      expect(reply.replyTerminalState, entry.value);
+      expect(reply.waitingForReply, isFalse);
+      expect(reply.executionReference?.conversationId, conversation.id);
+      expect(reply.executionReference?.membershipId, 'membership:codex');
+      expect(reply.executionReference?.turnHandle, 'dispatch:${entry.key}');
+    }
+    final unknown = canonicalGroupConversationSession(conversation, [
+      ClientConversationEvent.fromJson({
+        'id': 'event:unknown',
+        'conversationId': conversation.id,
+        'authorMembershipId': 'membership:codex',
+        'kind': 'message',
+        'finalized': true,
+        'parts': const <Map<String, Object?>>[],
+      }),
+    ], LicoStrings.forLocale(const Locale('en')));
+    expect(unknown.messages, isEmpty);
+  });
 
   test('canonical group history explains every non-message event', () {
     final conversation = ClientConversation.fromJson({

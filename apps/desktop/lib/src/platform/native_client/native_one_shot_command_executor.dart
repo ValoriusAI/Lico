@@ -6,10 +6,9 @@ import 'package:licoup/src/platform/native_client/native_conversation_command_po
 
 class NativeOneShotCommandExecutor implements NativeCommandExecutor {
   NativeOneShotCommandExecutor({
-    required NativeCliProcessContext processContext,
+    required this._processContext,
     NativeRunCliExecutable? runCliExecutable,
-  }) : _processContext = processContext,
-       _runCliExecutable = runCliExecutable ?? _defaultRunCliExecutable;
+  }) : _runCliExecutable = runCliExecutable ?? _defaultRunCliExecutable;
 
   final NativeCliProcessContext _processContext;
   final NativeRunCliExecutable _runCliExecutable;

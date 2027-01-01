@@ -48,9 +48,8 @@ final class SearchProjectionProducer
     implements ProjectionSource<SearchProjection> {
   SearchProjectionProducer(
     ClientController controller, {
-    required SearchCatalogReader readCatalog,
-  }) : _readCatalog = readCatalog,
-       _controller = controller,
+    required this._readCatalog,
+  }) : _controller = controller,
        _current = SearchProjection(
          query: '',
          results: const <SearchResultProjection>[],

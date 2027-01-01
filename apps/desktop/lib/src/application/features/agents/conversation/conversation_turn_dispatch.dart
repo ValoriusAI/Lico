@@ -355,9 +355,8 @@ extension _ConversationTurnDispatch on AgentConversationMessageController {
               conversationMarkNativeSessionPending(agent.target, sessionId);
             }
           }
-          final localized = ClientApplicationStrings.forPreference(
-            'system',
-          ).conversationClientError(clientError);
+          final localized = ClientApplicationStrings.forPreference('system')
+              .conversationClientError(clientError);
           agentWorkspaceSetLocalizedStatusMessage(localized, localized);
           statusCaption = 'Agent chat';
           break;

@@ -59,41 +59,38 @@ void main() {
       }
     });
   }
-  test(
-    'adapter capability defaults and builtin-only snapshots are not scanned options',
-    () {
-      final target = TargetCandidate(
-        target: 'codex',
-        label: 'Codex',
-        kind: 'cli',
-        status: 'detected',
-        configured: true,
-        confidence: 1,
-        adapterStatus: 'implemented',
-        adapterCapabilities: const {
-          'models': ['synthetic-fallback'],
-        },
-        modelCatalog: const {
-          'sources': ['builtin-fallback'],
+  test('adapter capability defaults and builtin-only snapshots are not scanned options', () {
+    final target = TargetCandidate(
+      target: 'codex',
+      label: 'Codex',
+      kind: 'cli',
+      status: 'detected',
+      configured: true,
+      confidence: 1,
+      adapterStatus: 'implemented',
+      adapterCapabilities: const {
+        'models': ['synthetic-fallback'],
+      },
+      modelCatalog: const {
+        'sources': ['builtin-fallback'],
+        'models': [
+          {'name': 'stale'},
+        ],
+      },
+    );
+    expect(agentOrchestrationCommanderModels(target), isEmpty);
+    expect(
+      agentOrchestrationCommanderModels(
+        target.withModelCatalog({
           'models': [
-            {'name': 'stale'},
+            {'id': 'stale', 'source': 'builtin-fallback'},
+            {'id': 'scanned'},
           ],
-        },
-      );
-      expect(agentOrchestrationCommanderModels(target), isEmpty);
-      expect(
-        agentOrchestrationCommanderModels(
-          target.withModelCatalog({
-            'models': [
-              {'id': 'stale', 'source': 'builtin-fallback'},
-              {'id': 'scanned'},
-            ],
-          }),
-        ),
-        ['scanned'],
-      );
-    },
-  );
+        }),
+      ),
+      ['scanned'],
+    );
+  });
   test('Assistant catalog includes detected Codex and DeepSeek Harness', () {
     final targets = agentOrchestrationCommanderTargets([
       _target(id: 'codex', models: const []),

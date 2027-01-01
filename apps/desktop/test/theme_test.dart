@@ -654,11 +654,10 @@ void main() {
   test('every built-in light preset is directly selectable', () {
     // A light theme nobody can choose is not a light theme.
     expect(AppearancePresetIds.resolutionOnly, isEmpty);
-    expect(
-      _fixedPresets.map((preset) => preset.mode).toSet(),
-      {AppearancePresetMode.light, AppearancePresetMode.dark},
-      reason: 'both modes must be offered as first-class choices',
-    );
+    expect(_fixedPresets.map((preset) => preset.mode).toSet(), {
+      AppearancePresetMode.light,
+      AppearancePresetMode.dark,
+    }, reason: 'both modes must be offered as first-class choices');
   });
 
   test('day night brightness helpers map to fixed presets', () {

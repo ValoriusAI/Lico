@@ -505,10 +505,9 @@ final class SettingsValuePresentationSource<T>
     implements PresentationSource<T> {
   SettingsValuePresentationSource({
     required this.fieldGroup,
-    required ProjectionSource<T> source,
+    required this._source,
     required String epochId,
-  }) : _source = source,
-       _epoch = SourceEpoch(epochId);
+  }) : _epoch = SourceEpoch(epochId);
 
   @override
   final ResourceFieldGroup<T> fieldGroup;

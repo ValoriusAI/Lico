@@ -1,4 +1,5 @@
 import 'support/agents_workspace_test_harness.dart';
+
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_message_view.dart';
 
 void registerAgentsWorkspaceStateScenarios() {
@@ -52,9 +53,8 @@ void registerAgentsWorkspaceStateScenarios() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: FixtureLayoutPresentationScope(child: child!),
         ),
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 720,
@@ -127,9 +127,8 @@ void registerAgentsWorkspaceStateScenarios() {
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
             child: FixtureLayoutPresentationScope(child: child!),
           ),
-          theme: buildLicoTheme(
-            platformBrightness: Brightness.dark,
-          ).copyWith(platform: TargetPlatform.macOS),
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
           home: Scaffold(
             body: SizedBox(
               width: 720,
@@ -201,9 +200,8 @@ void registerAgentsWorkspaceStateScenarios() {
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 720,

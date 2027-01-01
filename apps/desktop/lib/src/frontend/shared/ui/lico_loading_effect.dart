@@ -4,19 +4,17 @@ import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/messaging/conversation_motion/conversation_motion_geometry.dart';
 import 'package:licoup/src/frontend/shared/ui/loading_effects/loading_loop.dart';
 
-typedef LicoLoadingIndicatorBuilder =
-    Widget Function(
-      BuildContext context,
-      double size,
-      double strokeWidth,
-      Color? color,
-    );
+typedef LicoLoadingIndicatorBuilder = Widget Function(
+  BuildContext context,
+  double size,
+  double strokeWidth,
+  Color? color,
+);
 
-typedef ConversationMotionBuilder =
-    Widget Function(
-      BuildContext context,
-      ConversationMotionPresentation presentation,
-    );
+typedef ConversationMotionBuilder = Widget Function(
+  BuildContext context,
+  ConversationMotionPresentation presentation,
+);
 
 /// One loading style. It is drawn only for a mounted loading indicator or an
 /// active conversation scene; data reads never depend on this contract.

@@ -47,8 +47,7 @@ void main() {
         'code': 'antigravity_cli_turn_failed',
         'stage': 'turn/execute',
         'recovery': 'review_terminal_result',
-        'message':
-            'This conversation cannot be resumed by Antigravity CLI (Desktop-only or missing CLI trajectory). Start a new Antigravity conversation instead.',
+        'message': 'This conversation cannot be resumed by Antigravity CLI (Desktop-only or missing CLI trajectory). Start a new Antigravity conversation instead.',
       });
       final message = AgentConversationMessage(
         id: 'diag-1',

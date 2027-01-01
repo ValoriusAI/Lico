@@ -162,9 +162,8 @@ void showLicoToast(
 }) {
   final host = LicoToastHost.maybeOf(context);
   if (host == null) {
-    ScaffoldMessenger.maybeOf(
-      context,
-    )?.showSnackBar(appleGlassSnackBar(context: context, message: message));
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(appleGlassSnackBar(context: context, message: message));
     return;
   }
   host.show(

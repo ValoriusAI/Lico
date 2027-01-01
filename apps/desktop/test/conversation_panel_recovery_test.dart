@@ -139,51 +139,48 @@ void main() {
     },
   );
 
-  test(
-    'first picker refresh shares an in-flight probe and retains disk rows until live replacement',
-    () async {
-      final composition = AgentsFeatureComposition(client);
-      addTearDown(composition.close);
-      final cached = agents.scanTargetsResult.single.withModelCatalog(const {
+  test('first picker refresh shares an in-flight probe and retains disk rows until live replacement', () async {
+    final composition = AgentsFeatureComposition(client);
+    addTearDown(composition.close);
+    final cached = agents.scanTargetsResult.single.withModelCatalog(const {
+      'sources': ['codex-app-server'],
+      'models': [
+        {'name': 'cached'},
+      ],
+    });
+    client.scannedTargets = [cached];
+    expect(cached.hasSelectedAgentModelCatalog, isTrue);
+    agents.scanTargetsResult = [
+      cached.withModelCatalog(const {
         'sources': ['codex-app-server'],
         'models': [
-          {'name': 'cached'},
+          {'name': 'live'},
         ],
-      });
-      client.scannedTargets = [cached];
-      expect(cached.hasSelectedAgentModelCatalog, isTrue);
-      agents.scanTargetsResult = [
-        cached.withModelCatalog(const {
-          'sources': ['codex-app-server'],
-          'models': [
-            {'name': 'live'},
-          ],
-        }),
-      ];
-      final release = agents.scanGate = Completer<void>();
-      addTearDown(() {
-        if (!release.isCompleted) release.complete();
-      });
-      void open() => composition.binding.intents.send(
-        RefreshAcativaModelCatalogs(agentIds: const ['codex']),
-      );
-      open();
-      open();
-      await agents.modelStarted.future.timeout(const Duration(seconds: 2));
-      expect(client.scannedTargets.single.modelCatalog, cached.modelCatalog);
-      expect(client.isRefreshingNativeModelCatalog('codex'), isTrue);
-      expect(agents.batches, 1);
-      release.complete();
-      await client.targetController.refreshAgentModelCatalogs([
-        'codex',
-      ], onlyIfNeeded: true);
-      expect(
-        client.scannedTargets.single.modelCatalog,
-        agents.scanTargetsResult.single.modelCatalog,
-      );
-      expect(agents.catalogLookups, [true]);
-    },
-  );
+      }),
+    ];
+    final release = agents.scanGate = Completer<void>();
+    addTearDown(() {
+      if (!release.isCompleted) release.complete();
+    });
+    void open() => composition.binding.intents.send(
+      RefreshAcativaModelCatalogs(agentIds: const ['codex']),
+    );
+    open();
+    open();
+    await agents.modelStarted.future.timeout(const Duration(seconds: 2));
+    expect(client.scannedTargets.single.modelCatalog, cached.modelCatalog);
+    expect(client.isRefreshingNativeModelCatalog('codex'), isTrue);
+    expect(agents.batches, 1);
+    release.complete();
+    await client.targetController.refreshAgentModelCatalogs([
+      'codex',
+    ], onlyIfNeeded: true);
+    expect(
+      client.scannedTargets.single.modelCatalog,
+      agents.scanTargetsResult.single.modelCatalog,
+    );
+    expect(agents.catalogLookups, [true]);
+  });
 
   test('discovery stays pending between Local and scan completion', () async {
     agents.scanTargetsResult = [];

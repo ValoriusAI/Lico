@@ -416,12 +416,12 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
           if (query.isEmpty) return true;
           final membershipLabel = widget.mentionLabels[target.target] ?? '';
           return membershipLabel.toLowerCase().contains(query) ||
-              agentConversationTargetDisplayName(
-                target,
-              ).toLowerCase().contains(query) ||
-              agentConversationTargetCompactDisplayName(
-                target,
-              ).toLowerCase().contains(query) ||
+              agentConversationTargetDisplayName(target)
+                  .toLowerCase()
+                  .contains(query) ||
+              agentConversationTargetCompactDisplayName(target)
+                  .toLowerCase()
+                  .contains(query) ||
               target.target.toLowerCase().contains(query);
         })
         .toList(growable: false);

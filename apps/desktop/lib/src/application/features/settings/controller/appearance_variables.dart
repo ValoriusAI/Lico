@@ -64,12 +64,9 @@ final class AppearanceVariables {
            },
            accepts: (value) => value == LoadingEffectIds.unchosen,
          ),
-         AppearanceVariable(
-           'reduceMotion',
-           'Whether to hold motion still.',
-           {for (final value in ReduceMotionPreference.values) value.name: ''},
-           accepts: (value) => value is bool,
-         ),
+         AppearanceVariable('reduceMotion', 'Whether to hold motion still.', {
+           for (final value in ReduceMotionPreference.values) value.name: '',
+         }, accepts: (value) => value is bool),
          AppearanceVariable('localePreference', 'The interface language.', {
            for (final value in LocalePreference.values) value: '',
          }),
@@ -196,8 +193,8 @@ final class AppearanceVariable {
     this.name,
     this.meaning,
     this.choices, {
-    bool Function(Object? value)? accepts,
-  }) : _accepts = accepts;
+    this._accepts,
+  });
 
   final String name;
   final String meaning;

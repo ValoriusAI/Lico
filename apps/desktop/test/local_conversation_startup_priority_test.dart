@@ -10,6 +10,7 @@ import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/client_memory_diagnostics.dart';
 import 'package:licoup/src/contracts/conversation_native_port.dart';
 import 'package:licoup/src/contracts/presentation/client_current_view.dart';
+
 import 'fixtures/client_controller/support/client_controller_scenario_dependencies.dart';
 import 'fixtures/client_controller/support/fake_agent_conversation_fixture.dart';
 import 'fixtures/client_controller/support/fake_agent_service.dart';
@@ -19,60 +20,57 @@ const _localId = ClientConversation.defaultLocalAgentGroupId;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'unreadable optional state preserves files and starts with no tool grants or relay',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'optional-startup-',
-      );
-      final portable = PortableDataRoot(dataDirectoryOverride: directory);
-      final state = await portable.clientDirectory();
-      const files = [
-        'appearance-preferences.json',
-        'agent-tab-order.json',
-        'agent-tool-allowlists.json',
-        'current-client-view.json',
-        'mobile-home-layout.json',
-        'skill-hub-preferences.json',
-        'mobile-relay/config.json',
-      ];
-      const raw = '{"schemaVersion":999,"retained":"synthetic"}';
-      for (final name in files) {
-        final file = File('${state.path}/$name');
-        await file.parent.create(recursive: true);
-        await file.writeAsString(raw);
-      }
-      final tracker = ClientCurrentViewTracker();
-      final controller = _StartupClient(
-        portableData: portable,
-        conversationNativePort: _StartupConversationNative(),
-        currentViewStore: const PlatformClientCurrentViewStore(),
-        currentViewTracker: tracker,
-        agentService: FakeAgentService(),
-      );
-      controller.scanGate.complete();
-      addTearDown(() async {
-        await controller.close();
-        await tracker.flush();
-        tracker.dispose();
-        await directory.delete(recursive: true);
-      });
-      controller.replaceConversationToolAllowlists({
-        'synthetic': ['permission'],
-      });
-      await controller.initializeWithOptions(runBackgroundSteps: false);
-      expect(controller.initialized, isTrue);
-      expect(controller.conversationToolAllowlistsByAgent, isEmpty);
+  test('unreadable optional state preserves files and starts with no tool grants or relay', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'optional-startup-',
+    );
+    final portable = PortableDataRoot(dataDirectoryOverride: directory);
+    final state = await portable.clientDirectory();
+    const files = [
+      'appearance-preferences.json',
+      'agent-tab-order.json',
+      'agent-tool-allowlists.json',
+      'current-client-view.json',
+      'mobile-home-layout.json',
+      'skill-hub-preferences.json',
+      'mobile-relay/config.json',
+    ];
+    const raw = '{"schemaVersion":999,"retained":"synthetic"}';
+    for (final name in files) {
+      final file = File('${state.path}/$name');
+      await file.parent.create(recursive: true);
+      await file.writeAsString(raw);
+    }
+    final tracker = ClientCurrentViewTracker();
+    final controller = _StartupClient(
+      portableData: portable,
+      conversationNativePort: _StartupConversationNative(),
+      currentViewStore: const PlatformClientCurrentViewStore(),
+      currentViewTracker: tracker,
+      agentService: FakeAgentService(),
+    );
+    controller.scanGate.complete();
+    addTearDown(() async {
+      await controller.close();
       await tracker.flush();
-      for (final name in files) {
-        expect(
-          await File('${state.path}/$name').readAsString(),
-          raw,
-          reason: name,
-        );
-      }
-    },
-  );
+      tracker.dispose();
+      await directory.delete(recursive: true);
+    });
+    controller.replaceConversationToolAllowlists({
+      'synthetic': ['permission'],
+    });
+    await controller.initializeWithOptions(runBackgroundSteps: false);
+    expect(controller.initialized, isTrue);
+    expect(controller.conversationToolAllowlistsByAgent, isEmpty);
+    await tracker.flush();
+    for (final name in files) {
+      expect(
+        await File('${state.path}/$name').readAsString(),
+        raw,
+        reason: name,
+      );
+    }
+  });
 
   testWidgets(
     'failed storage root preserves navigation without starting product services',
@@ -136,146 +134,136 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets(
-    'first frame navigates with permanently pending storage',
-    (tester) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final hang = Completer<void>();
-      final controller = ClientController(
-        portableData: _UnavailableSavedDataRoot(),
-        mobileClientRuntimePlatformOverride: false,
-        agentService: AgentService(
-          resolveCliBinary: () async =>
-              throw const ProcessException("licoup", []),
-        ),
-        conversationNativePort: _StartupConversationNative(),
-      );
-      var attempts = 0;
-      Future<void> blocked() => hang.future;
-      await tester.pumpWidget(
-        LicoApp(
-          compositionFactory: () =>
-              ClientAppComposition(controller: controller),
-          overrides: [
-            hydrationPortsProvider.overrideWithValue(
-              ClientHydrationPorts(
-                lifecycle: (_) {
-                  attempts++;
-                  return blocked();
-                },
-                conversations: blocked,
-                catalog: blocked,
-                gateway: blocked,
-              ),
+  testWidgets('first frame navigates with permanently pending storage', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final hang = Completer<void>();
+    final controller = ClientController(
+      portableData: _UnavailableSavedDataRoot(),
+      mobileClientRuntimePlatformOverride: false,
+      agentService: AgentService(
+        resolveCliBinary: () async =>
+            throw const ProcessException("licoup", []),
+      ),
+      conversationNativePort: _StartupConversationNative(),
+    );
+    var attempts = 0;
+    Future<void> blocked() => hang.future;
+    await tester.pumpWidget(
+      LicoApp(
+        compositionFactory: () => ClientAppComposition(controller: controller),
+        overrides: [
+          hydrationPortsProvider.overrideWithValue(
+            ClientHydrationPorts(
+              lifecycle: (_) {
+                attempts++;
+                return blocked();
+              },
+              conversations: blocked,
+              catalog: blocked,
+              gateway: blocked,
             ),
-          ],
-        ),
-      );
-      expect(attempts, 1);
-      expect(find.byType(ClientShell), findsOneWidget);
-      await _navigateWhileDegraded(tester, controller);
-      expect(hang.isCompleted, isFalse);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.runAsync(controller.close);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
-  );
+          ),
+        ],
+      ),
+    );
+    expect(attempts, 1);
+    expect(find.byType(ClientShell), findsOneWidget);
+    await _navigateWhileDegraded(tester, controller);
+    expect(hang.isCompleted, isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(controller.close);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  testWidgets(
-    'retry repairs each failed port without restarting the shell',
-    (tester) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      var healthy = false;
-      var admissionAttempts = 0;
-      final calls = <HydrationPanel, int>{};
-      Future<void> read(HydrationPanel panel) async {
-        calls.update(panel, (value) => value + 1, ifAbsent: () => 1);
-        if (!healthy) throw const ProcessException('licoup', []);
-      }
+  testWidgets('retry repairs each failed port without restarting the shell', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var healthy = false;
+    var admissionAttempts = 0;
+    final calls = <HydrationPanel, int>{};
+    Future<void> read(HydrationPanel panel) async {
+      calls.update(panel, (value) => value + 1, ifAbsent: () => 1);
+      if (!healthy) throw const ProcessException('licoup', []);
+    }
 
-      final controller = ClientController(
-        portableData: _UnavailableSavedDataRoot(),
-        mobileClientRuntimePlatformOverride: false,
-        agentService: AgentService(
-          resolveCliBinary: () async =>
-              throw const ProcessException("licoup", []),
-        ),
-        conversationNativePort: _StartupConversationNative(),
-      );
-      await tester.pumpWidget(
-        LicoApp(
-          compositionFactory: () =>
-              ClientAppComposition(controller: controller),
-          overrides: [
-            hydrationPortsProvider.overrideWithValue(
-              ClientHydrationPorts(
-                lifecycle: (admitted) async {
-                  admissionAttempts++;
-                  if (admissionAttempts == 1) {
-                    throw const FileSystemException('permission denied');
-                  }
-                  admitted();
-                },
-                conversations: () => read(HydrationPanel.conversations),
-                catalog: () => read(HydrationPanel.catalog),
-                gateway: () => read(HydrationPanel.gateway),
-              ),
+    final controller = ClientController(
+      portableData: _UnavailableSavedDataRoot(),
+      mobileClientRuntimePlatformOverride: false,
+      agentService: AgentService(
+        resolveCliBinary: () async =>
+            throw const ProcessException("licoup", []),
+      ),
+      conversationNativePort: _StartupConversationNative(),
+    );
+    await tester.pumpWidget(
+      LicoApp(
+        compositionFactory: () => ClientAppComposition(controller: controller),
+        overrides: [
+          hydrationPortsProvider.overrideWithValue(
+            ClientHydrationPorts(
+              lifecycle: (admitted) async {
+                admissionAttempts++;
+                if (admissionAttempts == 1) {
+                  throw const FileSystemException('permission denied');
+                }
+                admitted();
+              },
+              conversations: () => read(HydrationPanel.conversations),
+              catalog: () => read(HydrationPanel.catalog),
+              gateway: () => read(HydrationPanel.gateway),
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    final element = tester.element(find.byType(ClientShell));
+    final retry = find.byKey(const Key('hydration-retry'));
+    expect(retry, findsOneWidget);
+    await _navigateWhileDegraded(tester, controller);
+    await tester.tap(retry);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(admissionAttempts, 2);
+    expect(calls.values, everyElement(1));
+    expect(calls.keys, containsAll(HydrationPanel.values));
+    expect(retry, findsNothing, reason: 'panel failures do not cover Settings');
+    await tester.tap(find.byKey(const Key('dashboard-rail-messages')));
+    await tester.pump();
+    expect(retry, findsOneWidget);
+    healthy = true;
+    await tester.tap(retry);
+    await tester.pump();
+    await tester.pump();
+    expect(retry, findsNothing);
+    expect(calls[HydrationPanel.conversations], 2);
+    expect(calls[HydrationPanel.catalog], 1);
+    for (final (section, panel) in [
+      (ClientSection.agentHub, HydrationPanel.catalog),
+      (ClientSection.models, HydrationPanel.gateway),
+    ]) {
+      controller.selectSection(section);
       await tester.pump();
-      final element = tester.element(find.byType(ClientShell));
-      final retry = find.byKey(const Key('hydration-retry'));
       expect(retry, findsOneWidget);
-      await _navigateWhileDegraded(tester, controller);
-      await tester.tap(retry);
-      await tester.pump();
-      await tester.pump();
-      await tester.pump();
-      expect(admissionAttempts, 2);
-      expect(calls.values, everyElement(1));
-      expect(calls.keys, containsAll(HydrationPanel.values));
-      expect(
-        retry,
-        findsNothing,
-        reason: 'panel failures do not cover Settings',
-      );
-      await tester.tap(find.byKey(const Key('dashboard-rail-messages')));
-      await tester.pump();
-      expect(retry, findsOneWidget);
-      healthy = true;
       await tester.tap(retry);
       await tester.pump();
       await tester.pump();
       expect(retry, findsNothing);
-      expect(calls[HydrationPanel.conversations], 2);
-      expect(calls[HydrationPanel.catalog], 1);
-      for (final (section, panel) in [
-        (ClientSection.agentHub, HydrationPanel.catalog),
-        (ClientSection.models, HydrationPanel.gateway),
-      ]) {
-        controller.selectSection(section);
-        await tester.pump();
-        expect(retry, findsOneWidget);
-        await tester.tap(retry);
-        await tester.pump();
-        await tester.pump();
-        expect(retry, findsNothing);
-        expect(calls[panel], 2);
-      }
-      expect(admissionAttempts, 2);
-      expect(tester.element(find.byType(ClientShell)), same(element));
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.runAsync(controller.close);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
-  );
+      expect(calls[panel], 2);
+    }
+    expect(admissionAttempts, 2);
+    expect(tester.element(find.byType(ClientShell)), same(element));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(controller.close);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   for (final remainsMounted in [true, false]) {
     testWidgets(

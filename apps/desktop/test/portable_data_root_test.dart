@@ -302,9 +302,8 @@ void main() {
       addTearDown(() => savedRoot.delete(recursive: true));
       final locatorDirectory = _locatorDirectory(home.path);
       await locatorDirectory.create(recursive: true);
-      await File(
-        p.join(locatorDirectory.path, 'data-home'),
-      ).writeAsString('${savedRoot.path}\n', flush: true);
+      await File(p.join(locatorDirectory.path, 'data-home'))
+          .writeAsString('${savedRoot.path}\n', flush: true);
       final portableData = PortableDataRoot(
         environmentOverride: {'HOME': home.path},
       );
@@ -317,72 +316,60 @@ void main() {
     },
   );
 
-  test(
-    'desktop prefers Lico saved-root locator while preserving LicoUp locator fallback',
-    () async {
-      final home = await Directory.systemTemp.createTemp('lico-saved-home-');
-      final legacySaved = await Directory.systemTemp.createTemp(
-        'licoup-saved-root-',
-      );
-      final licoSaved = await Directory.systemTemp.createTemp(
-        'lico-saved-root-',
-      );
-      addTearDown(() => home.delete(recursive: true));
-      addTearDown(() => legacySaved.delete(recursive: true));
-      addTearDown(() => licoSaved.delete(recursive: true));
+  test('desktop prefers Lico saved-root locator while preserving LicoUp locator fallback', () async {
+    final home = await Directory.systemTemp.createTemp('lico-saved-home-');
+    final legacySaved = await Directory.systemTemp.createTemp(
+      'licoup-saved-root-',
+    );
+    final licoSaved = await Directory.systemTemp.createTemp('lico-saved-root-');
+    addTearDown(() => home.delete(recursive: true));
+    addTearDown(() => legacySaved.delete(recursive: true));
+    addTearDown(() => licoSaved.delete(recursive: true));
 
-      final legacyLocatorDir = _locatorDirectory(home.path);
-      await legacyLocatorDir.create(recursive: true);
-      await File(
-        p.join(legacyLocatorDir.path, 'data-home'),
-      ).writeAsString('${legacySaved.path}\n', flush: true);
+    final legacyLocatorDir = _locatorDirectory(home.path);
+    await legacyLocatorDir.create(recursive: true);
+    await File(p.join(legacyLocatorDir.path, 'data-home'))
+        .writeAsString('${legacySaved.path}\n', flush: true);
 
-      final fallbackRoot = PortableDataRoot(
-        environmentOverride: {'HOME': home.path},
-      );
-      expect((await fallbackRoot.dataHomeSelection()).path, legacySaved.path);
+    final fallbackRoot = PortableDataRoot(
+      environmentOverride: {'HOME': home.path},
+    );
+    expect((await fallbackRoot.dataHomeSelection()).path, legacySaved.path);
 
-      final primaryLocatorDir = _primaryLocatorDirectory(home.path);
-      await primaryLocatorDir.create(recursive: true);
-      await File(
-        p.join(primaryLocatorDir.path, 'data-home'),
-      ).writeAsString('${licoSaved.path}\n', flush: true);
+    final primaryLocatorDir = _primaryLocatorDirectory(home.path);
+    await primaryLocatorDir.create(recursive: true);
+    await File(p.join(primaryLocatorDir.path, 'data-home'))
+        .writeAsString('${licoSaved.path}\n', flush: true);
 
-      final primaryRoot = PortableDataRoot(
-        environmentOverride: {'HOME': home.path},
-      );
-      expect((await primaryRoot.dataHomeSelection()).path, licoSaved.path);
-    },
-  );
+    final primaryRoot = PortableDataRoot(
+      environmentOverride: {'HOME': home.path},
+    );
+    expect((await primaryRoot.dataHomeSelection()).path, licoSaved.path);
+  });
 
-  test(
-    'empty Windows APPDATA uses the home-based locator directory',
-    () async {
-      final home = await Directory.systemTemp.createTemp(
-        'licoup-appdata-fallback-home-',
-      );
-      final savedRoot = await Directory.systemTemp.createTemp(
-        'licoup-appdata-fallback-root-',
-      );
-      addTearDown(() => home.delete(recursive: true));
-      addTearDown(() => savedRoot.delete(recursive: true));
-      final locatorDirectory = Directory(
-        p.join(home.path, 'AppData', 'Roaming', 'LicoUp'),
-      );
-      await locatorDirectory.create(recursive: true);
-      await File(
-        p.join(locatorDirectory.path, 'data-home'),
-      ).writeAsString('${savedRoot.path}\n', flush: true);
+  test('empty Windows APPDATA uses the home-based locator directory', () async {
+    final home = await Directory.systemTemp.createTemp(
+      'licoup-appdata-fallback-home-',
+    );
+    final savedRoot = await Directory.systemTemp.createTemp(
+      'licoup-appdata-fallback-root-',
+    );
+    addTearDown(() => home.delete(recursive: true));
+    addTearDown(() => savedRoot.delete(recursive: true));
+    final locatorDirectory = Directory(
+      p.join(home.path, 'AppData', 'Roaming', 'LicoUp'),
+    );
+    await locatorDirectory.create(recursive: true);
+    await File(p.join(locatorDirectory.path, 'data-home'))
+        .writeAsString('${savedRoot.path}\n', flush: true);
 
-      final selection = await PortableDataRoot(
-        environmentOverride: {'HOME': home.path, 'APPDATA': '  '},
-      ).dataHomeSelection();
+    final selection = await PortableDataRoot(
+      environmentOverride: {'HOME': home.path, 'APPDATA': '  '},
+    ).dataHomeSelection();
 
-      expect(selection.path, savedRoot.path);
-      expect(selection.source, DataHomeSelectionSource.saved);
-    },
-    skip: !Platform.isWindows,
-  );
+    expect(selection.path, savedRoot.path);
+    expect(selection.source, DataHomeSelectionSource.saved);
+  }, skip: !Platform.isWindows);
 
   test('saved-root locator uses the native 32 KiB read bound', () async {
     final home = await Directory.systemTemp.createTemp('licoup-bounded-home-');
@@ -402,9 +389,8 @@ void main() {
 
     await locator.writeAsString('${atLimit}x', flush: true);
     await expectLater(
-      PortableDataRoot(
-        environmentOverride: {'HOME': home.path},
-      ).dataHomeSelection(),
+      PortableDataRoot(environmentOverride: {'HOME': home.path})
+          .dataHomeSelection(),
       throwsA(isA<FormatException>()),
     );
   });
@@ -439,9 +425,8 @@ void main() {
       addTearDown(() => home.delete(recursive: true));
       final locatorDirectory = _locatorDirectory(home.path);
       await locatorDirectory.create(recursive: true);
-      await File(
-        p.join(locatorDirectory.path, 'data-home'),
-      ).writeAsString(missingRoot);
+      await File(p.join(locatorDirectory.path, 'data-home'))
+          .writeAsString(missingRoot);
       final portableData = PortableDataRoot(
         environmentOverride: {'HOME': home.path},
       );
@@ -465,9 +450,8 @@ void main() {
       addTearDown(() => home.delete(recursive: true));
       final locatorDirectory = _locatorDirectory(home.path);
       await locatorDirectory.create(recursive: true);
-      await File(
-        p.join(locatorDirectory.path, 'data-home'),
-      ).writeAsString('$missingRoot\n', flush: true);
+      await File(p.join(locatorDirectory.path, 'data-home'))
+          .writeAsString('$missingRoot\n', flush: true);
       final portableData = PortableDataRoot(
         environmentOverride: {'HOME': home.path},
       );
@@ -480,35 +464,31 @@ void main() {
     },
   );
 
-  test(
-    'cached saved root disappearance is rejected before client state recreation',
-    () async {
-      final home = await Directory.systemTemp.createTemp(
-        'licoup-disappearing-home-boot-',
-      );
-      final savedRoot = await Directory.systemTemp.createTemp(
-        'licoup-disappearing-saved-root-',
-      );
-      addTearDown(() => home.delete(recursive: true));
-      final locatorDirectory = _locatorDirectory(home.path);
-      await locatorDirectory.create(recursive: true);
-      await File(
-        p.join(locatorDirectory.path, 'data-home'),
-      ).writeAsString('${savedRoot.path}\n', flush: true);
-      final portableData = PortableDataRoot(
-        environmentOverride: {'HOME': home.path},
-      );
+  test('cached saved root disappearance is rejected before client state recreation', () async {
+    final home = await Directory.systemTemp.createTemp(
+      'licoup-disappearing-home-boot-',
+    );
+    final savedRoot = await Directory.systemTemp.createTemp(
+      'licoup-disappearing-saved-root-',
+    );
+    addTearDown(() => home.delete(recursive: true));
+    final locatorDirectory = _locatorDirectory(home.path);
+    await locatorDirectory.create(recursive: true);
+    await File(p.join(locatorDirectory.path, 'data-home'))
+        .writeAsString('${savedRoot.path}\n', flush: true);
+    final portableData = PortableDataRoot(
+      environmentOverride: {'HOME': home.path},
+    );
 
-      expect((await portableData.dataDirectory()).path, savedRoot.path);
-      await savedRoot.delete(recursive: true);
+    expect((await portableData.dataDirectory()).path, savedRoot.path);
+    await savedRoot.delete(recursive: true);
 
-      await expectLater(
-        portableData.clientDirectory(),
-        throwsA(isA<MissingSavedDataHome>()),
-      );
-      expect(await savedRoot.exists(), isFalse);
-    },
-  );
+    await expectLater(
+      portableData.clientDirectory(),
+      throwsA(isA<MissingSavedDataHome>()),
+    );
+    expect(await savedRoot.exists(), isFalse);
+  });
 
   test('mobile app uses application support instead of its bundle', () async {
     final applicationSupport = await Directory.systemTemp.createTemp(
@@ -537,9 +517,8 @@ void main() {
       p.join(applicationSupport.path, 'Lico', 'portable-data'),
     );
     expect(
-      await Directory(
-        p.join(executableDirectory.path, 'portable-data'),
-      ).exists(),
+      await Directory(p.join(executableDirectory.path, 'portable-data'))
+          .exists(),
       isFalse,
     );
     expect(await Directory(envDirectory.path).list().isEmpty, isTrue);
@@ -624,76 +603,67 @@ void main() {
         expect(selection.path, p.join(home.path, '.lico'));
         expect(await legacy.exists(), isFalse);
         expect(
-          await File(
-            p.join(home.path, '.lico', 'client-state', 'prefs.json'),
-          ).readAsString(),
+          await File(p.join(home.path, '.lico', 'client-state', 'prefs.json'))
+              .readAsString(),
           '{"ok":true}\n',
         );
       },
     );
 
-    test(
-      'migrates legacy LicoUp/data-home locator to Lico/data-home and removes old locator',
-      () async {
-        final home = await Directory.systemTemp.createTemp('lico-migrate-loc-');
-        final savedRoot = await Directory.systemTemp.createTemp(
-          'lico-migrate-saved-',
-        );
-        addTearDown(() => home.delete(recursive: true));
-        addTearDown(() => savedRoot.delete(recursive: true));
-        final legacyLocatorDir = _locatorDirectory(home.path);
-        await legacyLocatorDir.create(recursive: true);
-        final legacyLocator = File(p.join(legacyLocatorDir.path, 'data-home'));
-        await legacyLocator.writeAsString('${savedRoot.path}\n', flush: true);
+    test('migrates legacy LicoUp/data-home locator to Lico/data-home and removes old locator', () async {
+      final home = await Directory.systemTemp.createTemp('lico-migrate-loc-');
+      final savedRoot = await Directory.systemTemp.createTemp(
+        'lico-migrate-saved-',
+      );
+      addTearDown(() => home.delete(recursive: true));
+      addTearDown(() => savedRoot.delete(recursive: true));
+      final legacyLocatorDir = _locatorDirectory(home.path);
+      await legacyLocatorDir.create(recursive: true);
+      final legacyLocator = File(p.join(legacyLocatorDir.path, 'data-home'));
+      await legacyLocator.writeAsString('${savedRoot.path}\n', flush: true);
 
-        final portableData = PortableDataRoot(
-          environmentOverride: {'HOME': home.path},
-        );
-        final selection = await portableData.dataHomeSelection();
+      final portableData = PortableDataRoot(
+        environmentOverride: {'HOME': home.path},
+      );
+      final selection = await portableData.dataHomeSelection();
 
-        expect(selection.source, DataHomeSelectionSource.saved);
-        expect(selection.path, savedRoot.path);
-        final primaryLocator = File(
-          p.join(_primaryLocatorDirectory(home.path).path, 'data-home'),
-        );
-        expect(await primaryLocator.exists(), isTrue);
-        expect(await primaryLocator.readAsString(), '${savedRoot.path}\n');
-        expect(await legacyLocator.exists(), isFalse);
-        expect(await legacyLocatorDir.exists(), isFalse);
-      },
-    );
+      expect(selection.source, DataHomeSelectionSource.saved);
+      expect(selection.path, savedRoot.path);
+      final primaryLocator = File(
+        p.join(_primaryLocatorDirectory(home.path).path, 'data-home'),
+      );
+      expect(await primaryLocator.exists(), isTrue);
+      expect(await primaryLocator.readAsString(), '${savedRoot.path}\n');
+      expect(await legacyLocator.exists(), isFalse);
+      expect(await legacyLocatorDir.exists(), isFalse);
+    });
 
-    test(
-      'does not overwrite existing ~/.lico when legacy ~/.lico-up is also present',
-      () async {
-        final home = await Directory.systemTemp.createTemp(
-          'lico-no-overwrite-',
-        );
-        addTearDown(() => home.delete(recursive: true));
-        final current = Directory(p.join(home.path, '.lico'));
-        final legacy = Directory(p.join(home.path, '.lico-up'));
-        await File(
-          p.join(current.path, 'marker.txt'),
-        ).create(recursive: true).then((f) => f.writeAsString('new'));
-        await File(
-          p.join(legacy.path, 'marker.txt'),
-        ).create(recursive: true).then((f) => f.writeAsString('old'));
+    test('does not overwrite existing ~/.lico when legacy ~/.lico-up is also present', () async {
+      final home = await Directory.systemTemp.createTemp('lico-no-overwrite-');
+      addTearDown(() => home.delete(recursive: true));
+      final current = Directory(p.join(home.path, '.lico'));
+      final legacy = Directory(p.join(home.path, '.lico-up'));
+      await File(p.join(current.path, 'marker.txt'))
+          .create(recursive: true)
+          .then((f) => f.writeAsString('new'));
+      await File(p.join(legacy.path, 'marker.txt'))
+          .create(recursive: true)
+          .then((f) => f.writeAsString('old'));
 
-        final selection = await PortableDataRoot(
-          environmentOverride: {'HOME': home.path},
-        ).dataHomeSelection();
+      final selection = await PortableDataRoot(
+        environmentOverride: {'HOME': home.path},
+      ).dataHomeSelection();
 
-        expect(selection.path, current.path);
-        expect(
-          await File(p.join(current.path, 'marker.txt')).readAsString(),
-          'new',
-        );
-        expect(
-          await File(p.join(legacy.path, 'marker.txt')).readAsString(),
-          'old',
-        );
-      },
-    );
+      expect(selection.path, current.path);
+      expect(
+        await File(p.join(current.path, 'marker.txt')).readAsString(),
+        'new',
+      );
+      expect(
+        await File(p.join(legacy.path, 'marker.txt')).readAsString(),
+        'old',
+      );
+    });
 
     test(
       'refuses migration when an active lock is held on legacy ~/.lico-up',
@@ -722,9 +692,8 @@ void main() {
         expect(fcntlReady, 'LOCKED');
 
         await expectLater(
-          PortableDataRoot(
-            environmentOverride: {'HOME': home.path},
-          ).dataHomeSelection(),
+          PortableDataRoot(environmentOverride: {'HOME': home.path})
+              .dataHomeSelection(),
           throwsA(
             isA<StateError>().having(
               (error) => error.message,
@@ -792,9 +761,8 @@ void main() {
           expect(ready, 'LOCKED');
 
           await expectLater(
-            PortableDataRoot(
-              environmentOverride: {'HOME': home.path},
-            ).dataHomeSelection(),
+            PortableDataRoot(environmentOverride: {'HOME': home.path})
+                .dataHomeSelection(),
             throwsA(
               isA<StateError>().having(
                 (error) => error.message,
@@ -844,9 +812,9 @@ void main() {
         final legacy = Directory(
           p.join(appSupport.path, 'LicoUp', 'portable-data'),
         );
-        await File(
-          p.join(legacy.path, 'state.json'),
-        ).create(recursive: true).then((f) => f.writeAsString('{"m":1}'));
+        await File(p.join(legacy.path, 'state.json'))
+            .create(recursive: true)
+            .then((f) => f.writeAsString('{"m":1}'));
 
         final resolved = await PortableDataRoot(
           mobileRuntimeOverride: true,

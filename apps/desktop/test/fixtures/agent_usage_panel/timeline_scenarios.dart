@@ -26,9 +26,8 @@ void registerAgentUsageTimelineScenarios() {
 
     await tester.pumpWidget(
       usageTestApp(
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: SizedBox(
           width: 980,
           height: 620,
@@ -77,9 +76,8 @@ void registerAgentUsageTimelineScenarios() {
 
     await tester.pumpWidget(
       usageTestApp(
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: SizedBox(
           width: 980,
           height: 620,
@@ -129,9 +127,8 @@ void registerAgentUsageTimelineScenarios() {
 
       await tester.pumpWidget(
         usageTestApp(
-          theme: buildLicoTheme(
-            platformBrightness: Brightness.dark,
-          ).copyWith(platform: TargetPlatform.macOS),
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
           home: SizedBox(
             width: 980,
             height: 720,

@@ -3,8 +3,8 @@ import 'package:licoup/src/platform/storage/client_json_document_store.dart';
 
 final class PlatformMessagingUnreadCursorStore {
   const PlatformMessagingUnreadCursorStore({
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _jsonStore = jsonStore;
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const _fileName = 'messaging-unread-cursors.json';
   static const _schemaVersion = 3;

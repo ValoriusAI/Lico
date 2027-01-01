@@ -82,10 +82,7 @@ final class _AgentsEffects implements EffectSource<AgentsEffect> {
 }
 
 final class _AgentsIntents implements IntentSink<AgentsIntent> {
-  _AgentsIntents.pending(
-    this._controller, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _beginRendererIntent = beginRendererIntent;
+  _AgentsIntents.pending(this._controller, {this._beginRendererIntent});
 
   final ClientController _controller;
   final RendererIntentTraceFactory? _beginRendererIntent;

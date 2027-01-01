@@ -34,8 +34,7 @@ typedef WorkControlStatusSink = void Function(WorkControlStatusUpdate update);
 /// when the caller passes `confirmed: true` with the exact token the preview
 /// returned. There is no timer, no default and no auto-confirmation here.
 final class WorkControlController extends ApplicationStateOwner {
-  WorkControlController({required WorkControlGateway gateway})
-    : _gateway = gateway;
+  WorkControlController({required this._gateway});
 
   final WorkControlGateway _gateway;
 

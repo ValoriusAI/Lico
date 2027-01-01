@@ -14,30 +14,27 @@ import 'support/interaction_measurement.dart';
 /// destination is selected on its own first, because the counted window opens
 /// after the shell already shows it.
 void main() {
-  testWidgets(
-    'navigation-reselect stays inside the registered budget',
-    (tester) async {
-      await measureInteraction(
-        tester,
-        'navigation-reselect',
-        arrange: (fixture) async =>
-            fixture.selectDestination(ClientSection.settings),
-        act: (fixture) async =>
-            fixture.selectDestination(ClientSection.settings),
-        verify: (tester, fixture) {
-          expect(
-            fixture.currentSection,
-            ClientSection.settings,
-            reason: 'reselecting the shown destination keeps the shell there',
-          );
-          expect(
-            find.byType(AgentsCanvas),
-            findsNothing,
-            reason: 'the shell still renders the destination it already showed',
-          );
-        },
-      );
-    },
-    timeout: const Timeout(Duration(minutes: 8)),
-  );
+  testWidgets('navigation-reselect stays inside the registered budget', (
+    tester,
+  ) async {
+    await measureInteraction(
+      tester,
+      'navigation-reselect',
+      arrange: (fixture) async =>
+          fixture.selectDestination(ClientSection.settings),
+      act: (fixture) async => fixture.selectDestination(ClientSection.settings),
+      verify: (tester, fixture) {
+        expect(
+          fixture.currentSection,
+          ClientSection.settings,
+          reason: 'reselecting the shown destination keeps the shell there',
+        );
+        expect(
+          find.byType(AgentsCanvas),
+          findsNothing,
+          reason: 'the shell still renders the destination it already showed',
+        );
+      },
+    );
+  }, timeout: const Timeout(Duration(minutes: 8)));
 }

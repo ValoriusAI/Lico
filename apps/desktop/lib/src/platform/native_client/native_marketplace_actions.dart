@@ -15,9 +15,7 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 /// - `extensions rollback <plugin-id>`
 /// - `extensions uninstall <plugin-id> [--purge-data true]`
 final class NativeMarketplaceActions {
-  const NativeMarketplaceActions({
-    required NativeCommandExecutor commandExecutor,
-  }) : _commandExecutor = commandExecutor;
+  const NativeMarketplaceActions({required this._commandExecutor});
 
   final NativeCommandExecutor _commandExecutor;
 

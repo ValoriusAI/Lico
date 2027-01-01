@@ -10,19 +10,19 @@ import 'package:licoup/src/contracts/presentation/layout_style.dart';
 import 'package:licoup/src/contracts/presentation/presentation_preferences.dart';
 import 'package:licoup/src/platform/storage/portable_data_root.dart';
 
-typedef PresentationPreferencesBeforeReplace =
-    Future<void> Function(File temporary, File destination);
+typedef PresentationPreferencesBeforeReplace = Future<void> Function(
+  File temporary,
+  File destination,
+);
 
 /// File-backed preferences with a single in-process mutation tail and lock.
 final class FilePresentationPreferencesRepository
     implements PresentationPreferencesRepository {
   FilePresentationPreferencesRepository({
-    required PortableDataRoot portableData,
-    required PresentationPreferences fallback,
-    PresentationPreferencesBeforeReplace? beforeReplace,
-  }) : _portableData = portableData,
-       _fallback = fallback,
-       _beforeReplace = beforeReplace;
+    required this._portableData,
+    required this._fallback,
+    this._beforeReplace,
+  });
 
   static const fileName = 'appearance-preferences.json';
   static int _temporarySequence = 0;
@@ -82,20 +82,16 @@ final class FilePresentationPreferencesRepository
   ) => _portableData.withAppManagedWriter(
     () => _enqueue(() async {
       final destination = await _preferencesFile();
-      return _withFileLock(
-        destination,
-        () async {
-          final document = await _readDocument(destination);
-          final next = mutate(_parse(document));
-          await _writeAtomically(destination, {
-            for (final MapEntry(:key, :value) in (document ?? const {}).entries)
-              if (!PresentationPreferences.fields.contains(key)) key: value,
-            ...next.toJson(),
-          });
-          return next;
-        },
-        errorCode: PresentationPreferencesRepositoryErrorCode.writeFailed,
-      );
+      return _withFileLock(destination, () async {
+        final document = await _readDocument(destination);
+        final next = mutate(_parse(document));
+        await _writeAtomically(destination, {
+          for (final MapEntry(:key, :value) in (document ?? const {}).entries)
+            if (!PresentationPreferences.fields.contains(key)) key: value,
+          ...next.toJson(),
+        });
+        return next;
+      }, errorCode: PresentationPreferencesRepositoryErrorCode.writeFailed);
     }),
   );
 

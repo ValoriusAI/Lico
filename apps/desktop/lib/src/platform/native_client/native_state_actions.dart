@@ -3,8 +3,7 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 
 /// Typed client-state gateway over the private structured RPC transport.
 final class NativeStateActions {
-  const NativeStateActions({required NativeStdioRpcTransport stdioRpcTransport})
-    : _stdioRpcTransport = stdioRpcTransport;
+  const NativeStateActions({required this._stdioRpcTransport});
 
   final NativeStdioRpcTransport _stdioRpcTransport;
 

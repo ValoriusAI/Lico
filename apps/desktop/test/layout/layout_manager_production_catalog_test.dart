@@ -51,63 +51,60 @@ void main() {
     },
   );
 
-  test(
-    'production wiring: a stored dashboard layout is kept and switches to desktop and back',
-    () async {
-      final composition = BuiltInLayoutComposition();
-      final catalog = composition.catalog;
-      expect(
-        catalog.containsProfile(LayoutProfileId.parse('desktop')),
-        isTrue,
-        reason: 'desktop profile must be registered in the built-in catalog',
-      );
+  test('production wiring: a stored dashboard layout is kept and switches to desktop and back', () async {
+    final composition = BuiltInLayoutComposition();
+    final catalog = composition.catalog;
+    expect(
+      catalog.containsProfile(LayoutProfileId.parse('desktop')),
+      isTrue,
+      reason: 'desktop profile must be registered in the built-in catalog',
+    );
 
-      final fallback = PresentationPreferences(
-        layoutProfileId: catalog.defaultProfile.id,
-        appearancePresetId: 'default-system',
-        localePreference: 'system',
-      );
-      final repository = FilePresentationPreferencesRepository(
-        portableData: PortableDataRoot(dataDirectoryOverride: temporaryRoot),
-        fallback: fallback,
-      );
-      // Seed the user's real on-disk state: dashboard persisted.
-      await repository.setLayoutProfile(LayoutProfileId.parse('dashboard'));
+    final fallback = PresentationPreferences(
+      layoutProfileId: catalog.defaultProfile.id,
+      appearancePresetId: 'default-system',
+      localePreference: 'system',
+    );
+    final repository = FilePresentationPreferencesRepository(
+      portableData: PortableDataRoot(dataDirectoryOverride: temporaryRoot),
+      fallback: fallback,
+    );
+    // Seed the user's real on-disk state: dashboard persisted.
+    await repository.setLayoutProfile(LayoutProfileId.parse('dashboard'));
 
-      final manager = LayoutManager(
-        catalog: catalog,
-        preferencesRepository: repository,
-        canonicalFallback: fallback,
-      );
-      final transitions = <LayoutSelectionStatus>[];
-      manager.changes.listen((_) => transitions.add(manager.state.status));
+    final manager = LayoutManager(
+      catalog: catalog,
+      preferencesRepository: repository,
+      canonicalFallback: fallback,
+    );
+    final transitions = <LayoutSelectionStatus>[];
+    manager.changes.listen((_) => transitions.add(manager.state.status));
 
-      await manager.initialize();
-      expect(manager.state.status, LayoutSelectionStatus.stable);
-      expect(manager.state.committedId, LayoutProfileId.parse('dashboard'));
+    await manager.initialize();
+    expect(manager.state.status, LayoutSelectionStatus.stable);
+    expect(manager.state.committedId, LayoutProfileId.parse('dashboard'));
 
-      expect(
-        await manager.selectLayout(LayoutProfileId.parse('desktop')),
-        isTrue,
-        reason: 'first switch must commit, got ${manager.state}',
-      );
-      expect(manager.state.status, LayoutSelectionStatus.stable);
-      expect(manager.state.committedId, LayoutProfileId.parse('desktop'));
+    expect(
+      await manager.selectLayout(LayoutProfileId.parse('desktop')),
+      isTrue,
+      reason: 'first switch must commit, got ${manager.state}',
+    );
+    expect(manager.state.status, LayoutSelectionStatus.stable);
+    expect(manager.state.committedId, LayoutProfileId.parse('desktop'));
 
-      expect(
-        await manager.selectLayout(LayoutProfileId.parse('dashboard')),
-        isTrue,
-        reason: 'switching back must commit, got ${manager.state}',
-      );
-      expect(manager.state.status, LayoutSelectionStatus.stable);
-      expect(manager.state.committedId, LayoutProfileId.parse('dashboard'));
+    expect(
+      await manager.selectLayout(LayoutProfileId.parse('dashboard')),
+      isTrue,
+      reason: 'switching back must commit, got ${manager.state}',
+    );
+    expect(manager.state.status, LayoutSelectionStatus.stable);
+    expect(manager.state.committedId, LayoutProfileId.parse('dashboard'));
 
-      final loaded = await repository.load();
-      expect(
-        loaded.preferences.layoutProfileId,
-        LayoutProfileId.parse('dashboard'),
-      );
-      manager.dispose();
-    },
-  );
+    final loaded = await repository.load();
+    expect(
+      loaded.preferences.layoutProfileId,
+      LayoutProfileId.parse('dashboard'),
+    );
+    manager.dispose();
+  });
 }

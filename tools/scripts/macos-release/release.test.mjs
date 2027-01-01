@@ -12,11 +12,19 @@ import { pathToFileURL } from "node:url";
 import { preparePortableManifest } from "../../../apps/desktop/scripts/package-client/portable-manifest.mjs";
 import { clientProductIdentity } from "../../../apps/desktop/scripts/package-client/product-identity.mjs";
 import { cliPrefix, createDesktopTestHomes } from "../../../apps/desktop/scripts/desktop-test-environment.mjs";
-import { verifyMacosCustodyHelper } from "../../../apps/desktop/scripts/verify-macos-client-bundle.mjs";
+import { usesMacosImpeller, verifyMacosCustodyHelper } from "../../../apps/desktop/scripts/verify-macos-client-bundle.mjs";
 import { canonicalJson } from "../lib/client-release-artifact-digest/helpers.mjs";
 import { packageArtifacts } from "./package-artifacts.mjs";
 import { profileForBranch, releaseProfile, workspace } from "./profile.mjs";
 import { writeUpdateManifest } from "./write-update-manifest.mjs";
+
+test("macOS bundles allow default Impeller but reject opt-outs and malformed overrides", () => {
+  assert.equal(usesMacosImpeller({}), true);
+  assert.equal(usesMacosImpeller({ FLTEnableImpeller: true }), true);
+  for (const value of [false, 0, "false", "true", null]) {
+    assert.equal(usesMacosImpeller({ FLTEnableImpeller: value }), false);
+  }
+});
 
 function sandbox(t) {
   const root = mkdtempSync(path.join(os.tmpdir(), "client-release-"));

@@ -69,10 +69,10 @@ final class ConversationTurnProcessState {
   ConversationTurnProcessState({
     required this.turnId,
     required this.userText,
-    required String createdAt,
+    required this._createdAt,
     this.scopeKey = '',
     this.executionReference,
-  }) : _createdAt = createdAt;
+  });
 
   final String turnId;
   final String userText;

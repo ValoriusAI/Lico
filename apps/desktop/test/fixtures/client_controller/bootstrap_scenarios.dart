@@ -147,36 +147,33 @@ void registerClientBootstrapScenarios() {
     );
   });
 
-  test(
-    'invalid local appearance preset falls back to the system default',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'lico-appearance-invalid-',
-      );
-      addTearDown(() => directory.delete(recursive: true));
-      final portableData = PortableDataRoot(dataDirectoryOverride: directory);
-      final preferencesFile = File(
-        '${(await portableData.clientDirectory()).path}/appearance-preferences.json',
-      );
-      await preferencesFile.writeAsString(
-        '{"schemaVersion":1,"appearancePresetId":"unknown"}',
-        flush: true,
-      );
+  test('invalid local appearance preset falls back to the system default', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'lico-appearance-invalid-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final portableData = PortableDataRoot(dataDirectoryOverride: directory);
+    final preferencesFile = File(
+      '${(await portableData.clientDirectory()).path}/appearance-preferences.json',
+    );
+    await preferencesFile.writeAsString(
+      '{"schemaVersion":1,"appearancePresetId":"unknown"}',
+      flush: true,
+    );
 
-      final controller = ClientController(
-        portableData: portableData,
-        agentService: FakeAgentService(),
-      );
-      addTearDown(controller.dispose);
+    final controller = ClientController(
+      portableData: portableData,
+      agentService: FakeAgentService(),
+    );
+    addTearDown(controller.dispose);
 
-      await controller.initialize();
-      expect(controller.appearancePresetId, AppearancePresetIds.defaultSystem);
-      expect(
-        await preferencesFile.readAsString(),
-        contains('"appearancePresetId": "default-system"'),
-      );
-    },
-  );
+    await controller.initialize();
+    expect(controller.appearancePresetId, AppearancePresetIds.defaultSystem);
+    expect(
+      await preferencesFile.readAsString(),
+      contains('"appearancePresetId": "default-system"'),
+    );
+  });
 
   test('exports client logs from the portable activity file', () async {
     final directory = await Directory.systemTemp.createTemp(
@@ -357,12 +354,11 @@ void registerClientBootstrapScenarios() {
   }
 }
 ''', flush: true);
-    await File(
-      '${clientDirectory.path}/appearance-preferences.json',
-    ).writeAsString(
-      '{"schemaVersion":1,"appearancePresetId":"agent-preview"}',
-      flush: true,
-    );
+    await File('${clientDirectory.path}/appearance-preferences.json')
+        .writeAsString(
+          '{"schemaVersion":1,"appearancePresetId":"agent-preview"}',
+          flush: true,
+        );
 
     final controller = ClientController(
       portableData: portableData,
@@ -389,9 +385,8 @@ void registerClientBootstrapScenarios() {
       isTrue,
     );
 
-    await File(
-      '${presetsDirectory.path}/broken.json',
-    ).writeAsString('{"schemaVersion": 1, "id": "broken"}', flush: true);
+    await File('${presetsDirectory.path}/broken.json')
+        .writeAsString('{"schemaVersion": 1, "id": "broken"}', flush: true);
 
     // The preset catalog loads at startup; external file changes are picked
     // up on the next launch.
@@ -427,46 +422,43 @@ void registerClientBootstrapScenarios() {
     },
   );
 
-  test(
-    'selecting same section keeps state and re-entry scans only unresolved targets',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'lico-section-target-scan-',
-      );
-      addTearDown(() => deleteTempDirectory(directory));
-      final service = FakeAgentService();
-      final controller = ClientController(
-        portableData: PortableDataRoot(dataDirectoryOverride: directory),
-        agentService: service,
-      );
-      addTearDown(controller.dispose);
+  test('selecting same section keeps state and re-entry scans only unresolved targets', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'lico-section-target-scan-',
+    );
+    addTearDown(() => deleteTempDirectory(directory));
+    final service = FakeAgentService();
+    final controller = ClientController(
+      portableData: PortableDataRoot(dataDirectoryOverride: directory),
+      agentService: service,
+    );
+    addTearDown(controller.dispose);
 
-      controller.selectSection(ClientSection.settings);
-      controller.selectSection(ClientSection.settings);
-      expect(controller.currentSection, ClientSection.settings);
+    controller.selectSection(ClientSection.settings);
+    controller.selectSection(ClientSection.settings);
+    expect(controller.currentSection, ClientSection.settings);
 
-      controller.selectSection(ClientSection.agents);
-      await controller.interfaceEntryHookController.awaitEntry(
-        ClientSection.agents,
-      );
-      expect(
-        probes(service, live: false),
-        unorderedEquals(AgentService.packagedScanTargetIds),
-      );
+    controller.selectSection(ClientSection.agents);
+    await controller.interfaceEntryHookController.awaitEntry(
+      ClientSection.agents,
+    );
+    expect(
+      probes(service, live: false),
+      unorderedEquals(AgentService.packagedScanTargetIds),
+    );
 
-      controller.selectSection(ClientSection.agents);
-      await controller.interfaceEntryHookController.awaitEntry(
-        ClientSection.agents,
-      );
+    controller.selectSection(ClientSection.agents);
+    await controller.interfaceEntryHookController.awaitEntry(
+      ClientSection.agents,
+    );
 
-      expect(controller.currentSection, ClientSection.agents);
-      final discovery = probes(service, live: false);
-      expect(discovery.where((id) => id == 'codex'), hasLength(1));
-      expect(
-        discovery.length,
-        lessThan(AgentService.packagedScanTargetIds.length * 2),
-      );
-      expect(probes(service, live: true), ['codex']);
-    },
-  );
+    expect(controller.currentSection, ClientSection.agents);
+    final discovery = probes(service, live: false);
+    expect(discovery.where((id) => id == 'codex'), hasLength(1));
+    expect(
+      discovery.length,
+      lessThan(AgentService.packagedScanTargetIds.length * 2),
+    );
+    expect(probes(service, live: true), ['codex']);
+  });
 }

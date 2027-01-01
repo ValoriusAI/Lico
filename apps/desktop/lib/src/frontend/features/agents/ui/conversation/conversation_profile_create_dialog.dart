@@ -371,9 +371,8 @@ class _ConversationProfileCreateDialogState
                     setState(() {
                       _failureCode = '';
                       final modes =
-                          _targetFor(
-                            draft.agentId,
-                          )?.conversationPermissionModes ??
+                          _targetFor(draft.agentId)
+                              ?.conversationPermissionModes ??
                           const <String>[];
                       // Mirror the assistant dialog: the draft always
                       // carries an executable selection — the first
@@ -396,9 +395,8 @@ class _ConversationProfileCreateDialogState
                   },
                 ),
               Theme(
-                data: Theme.of(
-                  context,
-                ).copyWith(dividerColor: Colors.transparent),
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   key: const Key('agent-profile-advanced-toggle'),
                   title: Text(

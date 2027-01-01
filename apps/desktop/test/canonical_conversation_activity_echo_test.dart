@@ -66,24 +66,21 @@ void main() {
     },
   );
 
-  test(
-    'Prism normalizes legacy titles and the catalog sees external groups without a selection',
-    () async {
-      final runner = _ActivityRunner();
-      final controller = ClientConversationController(native: runner);
-      addTearDown(controller.dispose);
-      await controller.initialize();
-      expect(controller.groupConversations.single.title, 'Prism');
-      runner.externalGroup = true;
-      await controller.pollSelectedConversationActivity();
-      expect(controller.groupConversations.map((row) => row.title), [
-        'Prism',
-        'Local',
-      ]);
-      await controller.selectConversation('lico-group-default');
-      expect(controller.selectedConversation?.title, 'Prism');
-    },
-  );
+  test('Prism normalizes legacy titles and the catalog sees external groups without a selection', () async {
+    final runner = _ActivityRunner();
+    final controller = ClientConversationController(native: runner);
+    addTearDown(controller.dispose);
+    await controller.initialize();
+    expect(controller.groupConversations.single.title, 'Prism');
+    runner.externalGroup = true;
+    await controller.pollSelectedConversationActivity();
+    expect(controller.groupConversations.map((row) => row.title), [
+      'Prism',
+      'Local',
+    ]);
+    await controller.selectConversation('lico-group-default');
+    expect(controller.selectedConversation?.title, 'Prism');
+  });
   test(
     'an append made by another actor reaches the selected surface',
     () async {

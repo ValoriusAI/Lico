@@ -43,36 +43,33 @@ void main() {
     }).toList();
   }
 
-  test(
-    'new chat warms once per local target and bound directory without waiting for open',
-    () async {
-      peer.open = Completer<void>();
-      client.startNewConversationSession();
-      client.startNewConversationSession();
-      final project = await root.createTemp('private-project-');
-      client.selectNewConversationWorkingDirectory(project.path);
-      client.selectNewConversationWorkingDirectory(project.path);
-      expect(client.selectedConversationWorkingDirectory, project.path);
-      await peer.projectOpened.future;
-      client.selectedConversationAgentId = 'claude-code';
-      client.startNewConversationSession();
-      client.updateConversationComposerDraft('private-draft');
-      peer.open!.completeError(StateError('private-unsupported'));
-      await Future<void>.delayed(Duration.zero);
-      expect(peer.opens, [
-        {'agent': 'codex', 'standby': true},
-        {'agent': 'codex', 'standby': true, 'workingDirectory': project.path},
-        {'agent': 'claude-code', 'standby': true},
-      ]);
-      expect(peer.runtimeMessageCalls, 0);
-      expect(client.conversationComposerDraft, 'private-draft');
-      expect(client.lastError, isEmpty);
-      expect(
-        (await diagnostics()).where((event) => event == 'standby_requested'),
-        hasLength(3),
-      );
-    },
-  );
+  test('new chat warms once per local target and bound directory without waiting for open', () async {
+    peer.open = Completer<void>();
+    client.startNewConversationSession();
+    client.startNewConversationSession();
+    final project = await root.createTemp('private-project-');
+    client.selectNewConversationWorkingDirectory(project.path);
+    client.selectNewConversationWorkingDirectory(project.path);
+    expect(client.selectedConversationWorkingDirectory, project.path);
+    await peer.projectOpened.future;
+    client.selectedConversationAgentId = 'claude-code';
+    client.startNewConversationSession();
+    client.updateConversationComposerDraft('private-draft');
+    peer.open!.completeError(StateError('private-unsupported'));
+    await Future<void>.delayed(Duration.zero);
+    expect(peer.opens, [
+      {'agent': 'codex', 'standby': true},
+      {'agent': 'codex', 'standby': true, 'workingDirectory': project.path},
+      {'agent': 'claude-code', 'standby': true},
+    ]);
+    expect(peer.runtimeMessageCalls, 0);
+    expect(client.conversationComposerDraft, 'private-draft');
+    expect(client.lastError, isEmpty);
+    expect(
+      (await diagnostics()).where((event) => event == 'standby_requested'),
+      hasLength(3),
+    );
+  });
 
   for (final (sessionId, expectedId) in const [
     ('', 'catalog-id'),
@@ -117,85 +114,76 @@ void main() {
     });
   }
 
-  test(
-    'history intent, selected sessions, mobile, remote and unsupported targets stay cold',
-    () async {
-      client.conversationSessionsByAgent = {
-        'codex': [_session],
-      };
-      await client.selectConversationAgent('codex', prepareStandby: false);
-      client.selectedConversationSessionId = _session.id;
-      client.selectNewConversationWorkingDirectory(root.path);
-      client.warmNewConversationStandby();
-      for (final target in [
-        _target('codex', connection: {'kind': 'ssh', 'host': 'private-host'}),
-        _target('claude-code', location: 'virtual-machine'),
-        _target('gemini'),
-      ]) {
-        client.scannedTargets = [target];
-        client.selectedConversationAgentId = target.target;
-        client.startNewConversationSession();
-      }
-      final mobile =
-          ClientController(
-              agentService: peer,
-              mobileClientRuntimePlatformOverride: true,
-            )
-            ..scannedTargets = [_target('codex')]
-            ..selectedConversationAgentId = 'codex';
-      addTearDown(mobile.dispose);
-      mobile.startNewConversationSession();
-      await Future<void>.delayed(Duration.zero);
-      expect(peer.opens, isEmpty);
-    },
-  );
+  test('history intent, selected sessions, mobile, remote and unsupported targets stay cold', () async {
+    client.conversationSessionsByAgent = {
+      'codex': [_session],
+    };
+    await client.selectConversationAgent('codex', prepareStandby: false);
+    client.selectedConversationSessionId = _session.id;
+    client.selectNewConversationWorkingDirectory(root.path);
+    client.warmNewConversationStandby();
+    for (final target in [
+      _target('codex', connection: {'kind': 'ssh', 'host': 'private-host'}),
+      _target('claude-code', location: 'virtual-machine'),
+      _target('gemini'),
+    ]) {
+      client.scannedTargets = [target];
+      client.selectedConversationAgentId = target.target;
+      client.startNewConversationSession();
+    }
+    final mobile =
+        ClientController(
+            agentService: peer,
+            mobileClientRuntimePlatformOverride: true,
+          )
+          ..scannedTargets = [_target('codex')]
+          ..selectedConversationAgentId = 'codex';
+    addTearDown(mobile.dispose);
+    mobile.startNewConversationSession();
+    await Future<void>.delayed(Duration.zero);
+    expect(peer.opens, isEmpty);
+  });
 
-  test(
-    'confirmed rotation retains the transcript, composer scope and next-turn binding',
-    () async {
-      client.conversationSessionsByAgent = {
-        'codex': [_session],
-      };
-      client.selectedConversationSessionId = _session.id;
-      final scope = client.conversationComposerScopeKey;
-      peer.runtimeMessageResultQueue = [
-        {
-          'nativeSessionId': 'private-replacement',
-          'conversationId': 'private-room',
-          'membershipId': 'private-member',
-        },
-      ];
-      final sent = client.sendConversationMessage('private-prompt');
-      client.updateConversationComposerDraft('private-next');
-      expect(await sent, isTrue);
-      await Future<void>.delayed(Duration.zero);
-      expect(client.lastError, isEmpty);
-      expect(client.conversationComposerScopeKey, scope);
-      expect(client.conversationComposerDraft, 'private-next');
-      expect(
-        client.selectedConversationSession?.nativeSessionId,
-        'private-replacement',
-      );
-      expect(
-        client.selectedConversationSession!.messages.map((m) => m.text),
-        containsAllInOrder([
-          'private-history',
-          'private-prompt',
-          'Agent reply 1',
-        ]),
-      );
-      expect(await client.sendConversationMessage('private-followup'), isTrue);
-      expect(
-        peer.lastRuntimeMessageRequest['sessionId'],
-        'private-replacement',
-      );
-      expect(client.conversationComposerScopeKey, scope);
-      expect(
-        await diagnostics(),
-        containsAll(['session_rotated', 'cache_hit', 'pre_compacted']),
-      );
-    },
-  );
+  test('confirmed rotation retains the transcript, composer scope and next-turn binding', () async {
+    client.conversationSessionsByAgent = {
+      'codex': [_session],
+    };
+    client.selectedConversationSessionId = _session.id;
+    final scope = client.conversationComposerScopeKey;
+    peer.runtimeMessageResultQueue = [
+      {
+        'nativeSessionId': 'private-replacement',
+        'conversationId': 'private-room',
+        'membershipId': 'private-member',
+      },
+    ];
+    final sent = client.sendConversationMessage('private-prompt');
+    client.updateConversationComposerDraft('private-next');
+    expect(await sent, isTrue);
+    await Future<void>.delayed(Duration.zero);
+    expect(client.lastError, isEmpty);
+    expect(client.conversationComposerScopeKey, scope);
+    expect(client.conversationComposerDraft, 'private-next');
+    expect(
+      client.selectedConversationSession?.nativeSessionId,
+      'private-replacement',
+    );
+    expect(
+      client.selectedConversationSession!.messages.map((m) => m.text),
+      containsAllInOrder([
+        'private-history',
+        'private-prompt',
+        'Agent reply 1',
+      ]),
+    );
+    expect(await client.sendConversationMessage('private-followup'), isTrue);
+    expect(peer.lastRuntimeMessageRequest['sessionId'], 'private-replacement');
+    expect(client.conversationComposerScopeKey, scope);
+    expect(
+      await diagnostics(),
+      containsAll(['session_rotated', 'cache_hit', 'pre_compacted']),
+    );
+  });
 
   test(
     'queued follow-ups use the rotated native ID without moving the composer',

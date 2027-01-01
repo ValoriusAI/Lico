@@ -11,36 +11,76 @@ import 'package:licoup/src/platform/native_client/native_marketplace_actions.dar
 import 'package:licoup/src/platform/native_client/native_one_shot_command_executor.dart';
 
 void main() {
-  test(
-    'catalog parsing matches lico.marketplace.list.v1 and rejects trusted-local',
-    () {
-      final validSha = 'a' * 64;
-      final catalog = MarketplaceCatalog.fromJson({
+  test('catalog parsing matches lico.marketplace.list.v1 and rejects trusted-local', () {
+    final validSha = 'a' * 64;
+    final catalog = MarketplaceCatalog.fromJson({
+      'schemaVersion': marketplaceListSchema,
+      'isError': false,
+      'plugins': [
+        {
+          'catalogId': 'org.licoland.official',
+          'plugin': {
+            'id': 'io.example.entry',
+            'displayName': 'Example Entry',
+            'publisher': 'Example',
+            'description': 'External Example entry plugin',
+            'tags': ['example'],
+            'releases': [
+              {
+                'version': '1.0.0',
+                'publishedAtUnixMs': 1700000000000,
+                'minContractVersion': '0.1.0',
+                'maxContractVersion': '1.9.9',
+                'requestedCapabilities': ['host.ui.publish'],
+                'sandboxMode': 'restricted',
+                'artifacts': [
+                  {
+                    'platform': 'macos-aarch64',
+                    'url': 'https://plugins.lico.land/example-1.0.0.licopkg',
+                    'sha256': validSha,
+                    'sizeBytes': 1024,
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    expect(catalog.plugins, hasLength(1));
+    expect(
+      catalog.byId('io.example.entry')?.catalogId,
+      'org.licoland.official',
+    );
+    expect(
+      catalog.byId('io.example.entry')?.latestRelease.requestedCapabilities,
+      ['host.ui.publish'],
+    );
+
+    expect(
+      () => MarketplaceCatalog.fromJson({
         'schemaVersion': marketplaceListSchema,
         'isError': false,
         'plugins': [
           {
             'catalogId': 'org.licoland.official',
             'plugin': {
-              'id': 'io.example.entry',
-              'displayName': 'Example Entry',
-              'publisher': 'Example',
-              'description': 'External Example entry plugin',
-              'tags': ['example'],
+              'id': 'io.unsafe.plugin',
+              'displayName': 'Unsafe',
+              'publisher': 'Unsafe',
               'releases': [
                 {
                   'version': '1.0.0',
                   'publishedAtUnixMs': 1700000000000,
                   'minContractVersion': '0.1.0',
                   'maxContractVersion': '1.9.9',
-                  'requestedCapabilities': ['host.ui.publish'],
-                  'sandboxMode': 'restricted',
+                  'sandboxMode': 'trusted-local',
                   'artifacts': [
                     {
-                      'platform': 'macos-aarch64',
-                      'url': 'https://plugins.lico.land/example-1.0.0.licopkg',
+                      'platform': 'any',
+                      'url': 'https://plugins.lico.land/unsafe.licopkg',
                       'sha256': validSha,
-                      'sizeBytes': 1024,
+                      'sizeBytes': 64,
                     },
                   ],
                 },
@@ -48,59 +88,16 @@ void main() {
             },
           },
         ],
-      });
-      expect(catalog.plugins, hasLength(1));
-      expect(
-        catalog.byId('io.example.entry')?.catalogId,
-        'org.licoland.official',
-      );
-      expect(
-        catalog.byId('io.example.entry')?.latestRelease.requestedCapabilities,
-        ['host.ui.publish'],
-      );
-
-      expect(
-        () => MarketplaceCatalog.fromJson({
-          'schemaVersion': marketplaceListSchema,
-          'isError': false,
-          'plugins': [
-            {
-              'catalogId': 'org.licoland.official',
-              'plugin': {
-                'id': 'io.unsafe.plugin',
-                'displayName': 'Unsafe',
-                'publisher': 'Unsafe',
-                'releases': [
-                  {
-                    'version': '1.0.0',
-                    'publishedAtUnixMs': 1700000000000,
-                    'minContractVersion': '0.1.0',
-                    'maxContractVersion': '1.9.9',
-                    'sandboxMode': 'trusted-local',
-                    'artifacts': [
-                      {
-                        'platform': 'any',
-                        'url': 'https://plugins.lico.land/unsafe.licopkg',
-                        'sha256': validSha,
-                        'sizeBytes': 64,
-                      },
-                    ],
-                  },
-                ],
-              },
-            },
-          ],
-        }),
-        throwsA(
-          isA<FormatException>().having(
-            (e) => e.message,
-            'message',
-            'marketplace_sandbox_mode_rejected',
-          ),
+      }),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          'marketplace_sandbox_mode_rejected',
         ),
-      );
-    },
-  );
+      ),
+    );
+  });
 
   test(
     'marketplace actions emit exact plugin-market routes and flags',
@@ -162,45 +159,42 @@ void main() {
     },
   );
 
-  test(
-    'update pauses on C14 CapabilityDeltaReport and retries only after explicit approval',
-    () async {
-      final executor = _EscalatingUpdateExecutor();
-      final controller = PluginMarketplaceController(
-        actions: NativeMarketplaceActions(commandExecutor: executor),
-      );
+  test('update pauses on C14 CapabilityDeltaReport and retries only after explicit approval', () async {
+    final executor = _EscalatingUpdateExecutor();
+    final controller = PluginMarketplaceController(
+      actions: NativeMarketplaceActions(commandExecutor: executor),
+    );
 
-      final first = await controller.update('io.example.entry');
-      expect(first.requiresConsent, isTrue);
-      expect(controller.pendingConsent?.delta.addedHighRiskCapabilities, [
-        'custody.access',
-      ]);
-      expect(controller.lastErrorCode, 'marketplace_consent_required');
+    final first = await controller.update('io.example.entry');
+    expect(first.requiresConsent, isTrue);
+    expect(controller.pendingConsent?.delta.addedHighRiskCapabilities, [
+      'custody.access',
+    ]);
+    expect(controller.lastErrorCode, 'marketplace_consent_required');
 
-      final denied = await controller.resolvePendingConsent(approved: false);
-      expect(denied.succeeded, isFalse);
-      expect(denied.errorCode, 'marketplace_consent_denied');
-      expect(controller.pendingConsent, isNull);
-      expect(executor.commands, hasLength(1));
+    final denied = await controller.resolvePendingConsent(approved: false);
+    expect(denied.succeeded, isFalse);
+    expect(denied.errorCode, 'marketplace_consent_denied');
+    expect(controller.pendingConsent, isNull);
+    expect(executor.commands, hasLength(1));
 
-      await controller.update('io.example.entry');
-      final approved = await controller.resolvePendingConsent(approved: true);
-      expect(approved.succeeded, isTrue);
-      expect(approved.status, 'updated');
-      expect(approved.targetVersion, '2.0.0');
-      expect(executor.commands.last, [
-        'extensions',
-        'market',
-        'update',
-        '--plugin-id',
-        'io.example.entry',
-        '--approve-capabilities',
-        'custody.access',
-        '--expected-digest',
-        'b' * 64,
-      ]);
-    },
-  );
+    await controller.update('io.example.entry');
+    final approved = await controller.resolvePendingConsent(approved: true);
+    expect(approved.succeeded, isTrue);
+    expect(approved.status, 'updated');
+    expect(approved.targetVersion, '2.0.0');
+    expect(executor.commands.last, [
+      'extensions',
+      'market',
+      'update',
+      '--plugin-id',
+      'io.example.entry',
+      '--approve-capabilities',
+      'custody.access',
+      '--expected-digest',
+      'b' * 64,
+    ]);
+  });
   test(
     'live lico marketplace source, refresh, list, search, info, and update smoke',
     () async {

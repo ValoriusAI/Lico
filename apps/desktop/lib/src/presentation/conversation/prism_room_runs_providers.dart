@@ -7,11 +7,10 @@ import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_pre
 import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/conversation_reconnect.dart';
 
-typedef PrismWorkspaceUndo =
-    Future<Map<String, dynamic>> Function(
-      String conversationId, {
-      required String opId,
-    });
+typedef PrismWorkspaceUndo = Future<Map<String, dynamic>> Function(
+  String conversationId, {
+  required String opId,
+});
 
 final prismWorkspaceUndoProvider = Provider<PrismWorkspaceUndo?>((ref) => null);
 
@@ -269,9 +268,8 @@ final prismLiveRunProvider = Provider.autoDispose
     .family<PrismLiveRun?, ({String conversationId, String runId})>((ref, key) {
       if (key.conversationId.isEmpty || key.runId.isEmpty) return null;
       return ref.watch(
-        prismRoomRunsProvider(
-          key.conversationId,
-        ).select((value) => value.runsById[key.runId]),
+        prismRoomRunsProvider(key.conversationId)
+            .select((value) => value.runsById[key.runId]),
       );
     });
 

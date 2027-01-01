@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:licoup/src/contracts/appearance/design_parameter.dart';
+
 import 'catalog.dart';
 import 'validation.dart';
 
@@ -21,7 +22,7 @@ String format(String content) {
     final file = File('${temp.path}/design.dart')..writeAsStringSync(content);
     final result = Process.runSync(Platform.resolvedExecutable, [
       'format',
-      '--language-version=3.11',
+      '--language-version=3.14',
       file.path,
     ]);
     if (result.exitCode != 0) throw FormatException(result.stderr.toString());

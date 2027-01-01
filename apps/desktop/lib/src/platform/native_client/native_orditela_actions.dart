@@ -11,11 +11,13 @@ final class NativeOrditelaActions {
   final NativeStdioRpcTransport _transport;
 
   Future<OrditelaStatus> status({String? orditelaHome}) async {
-    final result = await _transport
-        .executeStructured('orditela.status', <String, dynamic>{
-          if (orditelaHome != null && orditelaHome.isNotEmpty)
-            'orditelaHome': orditelaHome,
-        });
+    final result = await _transport.executeStructured(
+      'orditela.status',
+      <String, dynamic>{
+        if (orditelaHome != null && orditelaHome.isNotEmpty)
+          'orditelaHome': orditelaHome,
+      },
+    );
     return OrditelaStatus.fromJson(result);
   }
 
@@ -33,12 +35,14 @@ final class NativeOrditelaActions {
     required String conversationId,
     required Map<String, dynamic> taskParams,
   }) async {
-    final envelope = await _transport
-        .executeStructured('client.conversation.execute', <String, dynamic>{
-          'action': 'conversation.room.orditela.dispatch',
-          'conversationId': conversationId,
-          ...taskParams,
-        });
+    final envelope = await _transport.executeStructured(
+      'client.conversation.execute',
+      <String, dynamic>{
+        'action': 'conversation.room.orditela.dispatch',
+        'conversationId': conversationId,
+        ...taskParams,
+      },
+    );
     final inner = envelope['result'];
     if (envelope['ok'] != true || inner is! Map) {
       throw const FormatException('orditela_room_dispatch_invalid');
@@ -52,12 +56,14 @@ final class NativeOrditelaActions {
     String taskId, {
     String? orditelaHome,
   }) async {
-    final result = await _transport
-        .executeStructured('orditela.task.status', <String, dynamic>{
-          'taskId': taskId,
-          if (orditelaHome != null && orditelaHome.isNotEmpty)
-            'orditelaHome': orditelaHome,
-        });
+    final result = await _transport.executeStructured(
+      'orditela.task.status',
+      <String, dynamic>{
+        'taskId': taskId,
+        if (orditelaHome != null && orditelaHome.isNotEmpty)
+          'orditelaHome': orditelaHome,
+      },
+    );
     final task = result['task'];
     if (result['ok'] != true || task is! Map) {
       throw const FormatException('orditela_task_status_invalid');

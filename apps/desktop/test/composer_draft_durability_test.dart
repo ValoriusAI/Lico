@@ -64,41 +64,38 @@ void main() {
     return controller;
   }
 
-  test(
-    'unsent composer text typed through the composer intent survives a relaunch',
-    () async {
-      const scope = 'conversation:lico-group-default';
-      final first = newController();
-      await first.initialize();
-      final composition = ConversationFeatureComposition(first);
-      compositions.add(composition);
+  test('unsent composer text typed through the composer intent survives a relaunch', () async {
+    const scope = 'conversation:lico-group-default';
+    final first = newController();
+    await first.initialize();
+    final composition = ConversationFeatureComposition(first);
+    compositions.add(composition);
 
-      composition.binding.intents.send(
-        const UpdateConversationDraft(scope, 'unsent synthetic text'),
-      );
-      await first.conversationPresentationSignals.flushComposerDrafts();
+    composition.binding.intents.send(
+      const UpdateConversationDraft(scope, 'unsent synthetic text'),
+    );
+    await first.conversationPresentationSignals.flushComposerDrafts();
 
-      expect(
-        first.conversationPresentationSignals.composerDraftFor(scope),
-        'unsent synthetic text',
-      );
-      expect(
-        await composerDraftDocument(portableData),
-        contains('unsent synthetic text'),
-        reason: 'the draft must reach the client data root, not only memory',
-      );
+    expect(
+      first.conversationPresentationSignals.composerDraftFor(scope),
+      'unsent synthetic text',
+    );
+    expect(
+      await composerDraftDocument(portableData),
+      contains('unsent synthetic text'),
+      reason: 'the draft must reach the client data root, not only memory',
+    );
 
-      // A relaunch builds a new controller and a new signals object over the
-      // same data root; nothing from the first process is reused.
-      final second = newController();
-      await second.initialize();
+    // A relaunch builds a new controller and a new signals object over the
+    // same data root; nothing from the first process is reused.
+    final second = newController();
+    await second.initialize();
 
-      expect(
-        second.conversationPresentationSignals.composerDraftFor(scope),
-        'unsent synthetic text',
-      );
-    },
-  );
+    expect(
+      second.conversationPresentationSignals.composerDraftFor(scope),
+      'unsent synthetic text',
+    );
+  });
 
   test('each conversation keeps its own restored draft', () async {
     final first = newController();

@@ -102,8 +102,10 @@ final class ClientFeatureSurface {
 /// A factory answers null when it cannot build its surface at all: the mount's
 /// own binding is not installed, or the destination is not this feature's to
 /// serve. Null is never another feature's surface.
-typedef ClientFeatureSurfaceFactory =
-    Widget? Function(BuildContext context, ClientFeatureSurface surface);
+typedef ClientFeatureSurfaceFactory = Widget? Function(
+  BuildContext context,
+  ClientFeatureSurface surface,
+);
 
 /// One feature's entry in the client's mount catalogue.
 ///

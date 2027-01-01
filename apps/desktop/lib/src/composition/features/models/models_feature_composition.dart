@@ -17,9 +17,8 @@ import 'package:licoup/src/projections/models/models_projection_producer.dart';
 final class ModelsFeatureComposition {
   ModelsFeatureComposition(
     ClientController controller, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _beginRendererIntent = beginRendererIntent,
-       _owner = ModelsSemanticController(
+    this._beginRendererIntent,
+  }) : _owner = ModelsSemanticController(
          runner: controller.agentService,
          authorization: controller.llmVaultAuthorization,
          lifecycle: controller.llmGatewayLifecycleController,

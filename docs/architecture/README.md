@@ -290,7 +290,7 @@ Lico is a desktop-class agent conversation client with streaming content, real-t
 | **DevTools Widget Rebuild Tracker** | Identify widgets rebuilding unnecessarily | Enable "Track Widget Rebuilds" in DevTools |
 | **DevTools Memory View** | Heap profiling, leak detection, snapshot comparison | Monitor during long conversation sessions |
 | **`flutter test --profile`** | Performance regression in CI | Gate PR merges on frame budget compliance |
-| **Impeller** (default since Flutter 3.x) | Hardware-accelerated rendering engine | Enabled by default; profile with `--enable-impeller` flag if needed |
+| **Impeller** | Hardware-accelerated rendering engine | Default on macOS, Windows and Linux since Flutter 3.47. The desktop client uses the SDK default; profile the target device without a renderer override. |
 
 #### Performance Budget
 

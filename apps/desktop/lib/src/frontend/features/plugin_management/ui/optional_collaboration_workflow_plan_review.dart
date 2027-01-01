@@ -176,9 +176,7 @@ final class OptionalCollaborationWorkflowPlanReview extends StatelessWidget {
               value: confirmed,
               onChanged: busy ? null : onConfirmed,
               title: Text(
-                isChinese
-                    ? '我已核对当前精确选择、目标、计划摘要、包摘要和全部文件；应用或取消都会一次性消耗此计划。'
-                    : 'I reviewed the exact selection, destinations, plan digest, package digest, and every file; applying or cancelling consumes this plan once.',
+                isChinese ? '我已核对当前精确选择、目标、计划摘要、包摘要和全部文件；应用或取消都会一次性消耗此计划。' : 'I reviewed the exact selection, destinations, plan digest, package digest, and every file; applying or cancelling consumes this plan once.',
               ),
             ),
             Wrap(

@@ -4,8 +4,8 @@ import 'package:licoup/src/platform/storage/client_json_document_store.dart';
 /// Persists per-agent tool allowlists ("allow and remember").
 final class AgentToolAllowlistStore implements AgentToolAllowlistRepository {
   const AgentToolAllowlistStore({
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _jsonStore = jsonStore;
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const _fileName = 'agent-tool-allowlists.json';
   static const _schemaVersion = 1;

@@ -232,15 +232,18 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
           topMost = math.min(topMost, layer.topY[index]);
           bottomMost = math.max(bottomMost, layer.bottomY[index]);
         }
-        fillPaint.shader =
-            ui.Gradient.linear(Offset(0, topMost), Offset(0, bottomMost), [
-              layer.fill.withValues(
-                alpha: DsAgentUsageWaveChartPainter.paintStackedAreasAlpha4,
-              ),
-              layer.fill.withValues(
-                alpha: DsAgentUsageWaveChartPainter.paintStackedAreasAlpha3,
-              ),
-            ]);
+        fillPaint.shader = ui.Gradient.linear(
+          Offset(0, topMost),
+          Offset(0, bottomMost),
+          [
+            layer.fill.withValues(
+              alpha: DsAgentUsageWaveChartPainter.paintStackedAreasAlpha4,
+            ),
+            layer.fill.withValues(
+              alpha: DsAgentUsageWaveChartPainter.paintStackedAreasAlpha3,
+            ),
+          ],
+        );
         canvas.drawPath(area..close(), fillPaint);
       }
     }

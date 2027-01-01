@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation_execution_binding_viewer.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -48,6 +49,7 @@ import 'prism_approvals.dart';
 import 'prism_parallel_overview_pane.dart';
 import 'prism_live_seat_activity.dart';
 import 'room_blackboard.dart';
+
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_header_bar.dart';
 
 /// Canonical Conversation renderer. Durable Events and Parts stay distinct

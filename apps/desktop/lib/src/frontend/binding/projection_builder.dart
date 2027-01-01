@@ -9,8 +9,10 @@ import 'package:licoup/src/frontend/binding/projection_telemetry_scope.dart';
 export 'package:licoup/src/frontend/binding/projection_binding.dart'
     show ProjectionSelector, ProjectionCommit, ShellRegionClass;
 
-typedef SelectedProjectionWidgetBuilder<S> =
-    Widget Function(BuildContext context, S selected);
+typedef SelectedProjectionWidgetBuilder<S> = Widget Function(
+  BuildContext context,
+  S selected,
+);
 
 /// Binds one shell region to one projection source.
 ///

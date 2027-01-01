@@ -95,9 +95,8 @@ final class LicoPaneTitleBar extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: DsLicoPaneTitleBar.headingFontWeight,
-          ),
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: DsLicoPaneTitleBar.headingFontWeight),
         ),
       ),
     ];

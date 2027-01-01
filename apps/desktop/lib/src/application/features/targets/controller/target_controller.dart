@@ -30,26 +30,18 @@ class TargetStatusUpdate {
 class TargetController extends ApplicationStateOwner {
   TargetController({
     required TargetManagementGateway gateway,
-    required TargetSnapshotRepository snapshotRepository,
-    required TargetTabOrderRepository tabOrderRepository,
-    required Object portableData,
+    required this._snapshotRepository,
+    required this._tabOrderRepository,
+    required this._portableData,
     required Iterable<String> packagedTargetIds,
-    required bool Function() isMobileRuntime,
-    required void Function() onTargetsSettled,
-    required Future<void> Function() loadSelectedConversation,
-    required bool Function() shouldLoadSelectedConversation,
-    required TargetStatusSink onStatus,
+    required this._isMobileRuntime,
+    required this._onTargetsSettled,
+    required this._loadSelectedConversation,
+    required this._shouldLoadSelectedConversation,
+    required this._onStatus,
   }) : _gateway = gateway,
        _scanCoordinator = TargetScanCoordinator(gateway),
-       _snapshotRepository = snapshotRepository,
-       _tabOrderRepository = tabOrderRepository,
-       _portableData = portableData,
-       _packagedTargetIds = List.unmodifiable(packagedTargetIds),
-       _isMobileRuntime = isMobileRuntime,
-       _onTargetsSettled = onTargetsSettled,
-       _loadSelectedConversation = loadSelectedConversation,
-       _shouldLoadSelectedConversation = shouldLoadSelectedConversation,
-       _onStatus = onStatus;
+       _packagedTargetIds = List.unmodifiable(packagedTargetIds);
 
   final TargetManagementGateway _gateway;
   final TargetScanCoordinator _scanCoordinator;

@@ -10,10 +10,9 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 /// Production [CollaborationRunPort] backed by `licoup extension-host`.
 final class NativeCollaborationRunPort implements CollaborationRunPort {
   const NativeCollaborationRunPort({
-    required NativeCommandExecutor executor,
-    required Future<String> Function() dataRoot,
-  }) : _executor = executor,
-       _dataRoot = dataRoot;
+    required this._executor,
+    required this._dataRoot,
+  });
 
   factory NativeCollaborationRunPort.fromAgentService({
     required AgentService agentService,

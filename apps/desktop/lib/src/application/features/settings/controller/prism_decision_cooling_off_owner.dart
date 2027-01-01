@@ -5,9 +5,8 @@ import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_pre
 /// both Settings and mounted Prism decision cards.
 final class PrismDecisionCoolingOffOwner extends ApplicationStateOwner {
   PrismDecisionCoolingOffOwner({
-    PrismDecisionCoolingOffPreference preference =
-        PrismDecisionCoolingOffPreference.defaults,
-  }) : _preference = preference;
+    this._preference = PrismDecisionCoolingOffPreference.defaults,
+  });
 
   PrismDecisionCoolingOffPreference _preference;
 

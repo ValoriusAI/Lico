@@ -76,9 +76,9 @@ final class BindingShellRenderer implements ShellRendererPort {
     required AgentHubBinding? agentHub,
     required SearchBinding? search,
     required TargetsBinding targets,
-    required PluginWindowBinding pluginWindow,
-    required CollaborationBindingFor collaborationFor,
-    required CollaborationBindingRelease releaseCollaboration,
+    required this._pluginWindow,
+    required this._collaborationFor,
+    required this._releaseCollaboration,
     required ExternalUriOpener openExternalUri,
     required String workspaceHomeDirectory,
     required this.workControl,
@@ -89,9 +89,6 @@ final class BindingShellRenderer implements ShellRendererPort {
        _agents = agents,
        _chromeBinding = chrome,
        _conversation = conversation,
-       _pluginWindow = pluginWindow,
-       _collaborationFor = collaborationFor,
-       _releaseCollaboration = releaseCollaboration,
        _destinations = ShellDestinations(
          composition: composition,
          layout: layout,
@@ -391,8 +388,8 @@ final class _BindingLayoutChrome implements LayoutChromePort {
   _BindingLayoutChrome({
     required ProjectionSource<StatusProjection> status,
     required ProjectionSource<LocaleProjection> locale,
-    required SearchBinding? search,
-  }) : _search = search {
+    required this._search,
+  }) {
     _status = status.current;
     _locale = locale.current;
     _value = _snapshot(_status, _locale);

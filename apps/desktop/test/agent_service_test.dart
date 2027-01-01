@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'support/native_launch.dart';
+
 import 'dart:typed_data';
 
 import 'package:licoup/src/platform/native_client/agent_service.dart';
@@ -240,25 +241,22 @@ exec sleep 5
     );
   });
 
-  test(
-    'fails typed when no bundled binary is discovered, never falling back to PATH',
-    () async {
-      final captured = <String>[];
-      final agentService = AgentService(
-        resolveCliBinary: () async => null,
-        runCliExecutable: (executable, args, env) {
-          captured.add(executable);
-          return Future.value(ProcessResult(1, 0, '{"ok":true}', ''));
-        },
-      );
+  test('fails typed when no bundled binary is discovered, never falling back to PATH', () async {
+    final captured = <String>[];
+    final agentService = AgentService(
+      resolveCliBinary: () async => null,
+      runCliExecutable: (executable, args, env) {
+        captured.add(executable);
+        return Future.value(ProcessResult(1, 0, '{"ok":true}', ''));
+      },
+    );
 
-      await expectLater(
-        agentService.restoreSnapshot('snapshot-codex-1'),
-        throwsA(anything),
-      );
-      expect(captured, isEmpty);
-    },
-  );
+    await expectLater(
+      agentService.restoreSnapshot('snapshot-codex-1'),
+      throwsA(anything),
+    );
+    expect(captured, isEmpty);
+  });
 
   test('addTarget passes optional manual history root', () async {
     final captured = <List<String>>[];

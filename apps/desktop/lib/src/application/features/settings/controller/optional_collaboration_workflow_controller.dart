@@ -9,12 +9,11 @@ import 'package:licoup/src/contracts/optional_collaboration_local_server_models.
 import 'package:licoup/src/contracts/optional_collaboration_models.dart';
 import 'package:licoup/src/contracts/optional_collaboration_workflow_models.dart';
 
-typedef OptionalCollaborationWorkflowStatusSink =
-    void Function({
-      required String chinese,
-      required String english,
-      String errorCode,
-    });
+typedef OptionalCollaborationWorkflowStatusSink = void Function({
+  required String chinese,
+  required String english,
+  String errorCode,
+});
 
 /// Inert façade over local assembly, signed-runner deployment, and MCP action
 /// controllers. Construction never issues a command.
@@ -22,10 +21,9 @@ final class OptionalCollaborationWorkflowController
     extends ApplicationStateOwner
     implements OptionalCollaborationWorkflowActionContext {
   OptionalCollaborationWorkflowController({
-    required OptionalCollaborationGateway gateway,
-    OptionalCollaborationWorkflowStatusSink? onStatus,
-  }) : _gateway = gateway,
-       _onStatus = onStatus {
+    required this._gateway,
+    this._onStatus,
+  }) {
     _localAssembly = OptionalCollaborationLocalAssemblyActions(this);
     _serverRuntime = OptionalCollaborationServerRuntimeActions(this);
     _mcp = OptionalCollaborationMcpActions(this);

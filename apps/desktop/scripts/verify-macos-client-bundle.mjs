@@ -53,6 +53,10 @@ function appExecutablePath(root, appName, executableName = "Lico") {
   return path.join(root, appName, "Contents", "MacOS", executableName);
 }
 
+export function usesMacosImpeller(plist) {
+  return !Object.hasOwn(plist, "FLTEnableImpeller") || plist.FLTEnableImpeller === true;
+}
+
 function matchesProductIdentity(plist, identity) {
   return plist.CFBundleShortVersionString === identity.productVersion &&
     plist.CFBundleVersion === String(identity.buildNumber) && plist.LicoReleaseTrack === identity.releaseTrack;
@@ -122,6 +126,7 @@ async function main() {
       missing.push(`${appPath} missing Info.plist`);
     } else {
       const plist = readPlist(plistPath);
+      if (!usesMacosImpeller(plist)) missing.push(`${kind}: FLTEnableImpeller must be absent or true`);
       if (!matchesProductIdentity(plist, identity)) missing.push(`${kind}: app product identity mismatch`);
       if (plist.CFBundleName !== "Lico") {
         missing.push(`${appPath} CFBundleName must be Lico`);

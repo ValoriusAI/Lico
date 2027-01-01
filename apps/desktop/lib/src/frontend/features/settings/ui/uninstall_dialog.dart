@@ -168,15 +168,11 @@ class _ChecklistState extends State<_Checklist> {
                       ),
                     if (plan.uninstall != null)
                       Text(
-                        zh
-                            ? '整机卸载会清理前三类项目。对话和凭据可单独选择。'
-                            : 'Uninstall removes the first three groups. Conversations and credentials are optional.',
+                        zh ? '整机卸载会清理前三类项目。对话和凭据可单独选择。' : 'Uninstall removes the first three groups. Conversations and credentials are optional.',
                       ),
                     if (plan.localScan)
                       Text(
-                        zh
-                            ? '本地扫描仅显示可识别的文件。整机卸载需要更新 Lico 命令行工具。'
-                            : 'Local scan shows recognized files only. Update the Lico CLI for machine uninstall.',
+                        zh ? '本地扫描仅显示可识别的文件。整机卸载需要更新 Lico 命令行工具。' : 'Local scan shows recognized files only. Update the Lico CLI for machine uninstall.',
                       ),
                     if (!plan.machine)
                       Text(
@@ -282,9 +278,8 @@ class _ChecklistState extends State<_Checklist> {
           Padding(
             padding: DsChecklist.groupPadding,
             child: DefaultTextStyle(
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall!.copyWith(color: colors.textMuted),
+              style: Theme.of(context).textTheme.bodySmall!
+                  .copyWith(color: colors.textMuted),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

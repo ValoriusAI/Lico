@@ -34,12 +34,11 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 ///   bound, and never propagates into the transport this backend observes.
 final class StreamObservationJournal implements StreamObservationBackend {
   StreamObservationJournal({
-    required PortableDataRoot portableData,
+    required this._portableData,
     this.maxBytes = defaultMaxBytes,
     this.maxPendingRecords = defaultMaxPendingRecords,
     DateTime Function()? clock,
-  }) : _portableData = portableData,
-       _clock = clock ?? DateTime.now {
+  }) : _clock = clock ?? DateTime.now {
     if (maxBytes <= 0) {
       throw ArgumentError.value(maxBytes, 'maxBytes', 'must be positive');
     }

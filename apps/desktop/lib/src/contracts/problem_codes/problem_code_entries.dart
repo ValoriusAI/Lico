@@ -1,5 +1,6 @@
 import 'client_feature_codes.dart';
 import 'native_agent_codes.dart';
+
 import 'package:licoup/src/contracts/problem_codes/problem_code.dart';
 import 'package:licoup/src/contracts/problem_codes/problem_code_domain.dart';
 

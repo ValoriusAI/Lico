@@ -233,39 +233,36 @@ void main() {
     },
   );
 
-  test(
-    'stale full cache refreshes the native window on ensureLoaded; chip switch never scans',
-    () async {
-      final gateway = _FakeUsageGateway(
-        report: _reportWithDailyUsage(windowDays: 90),
-      );
-      final controller = _controller(gateway);
-      addTearDown(controller.dispose);
+  test('stale full cache refreshes the native window on ensureLoaded; chip switch never scans', () async {
+    final gateway = _FakeUsageGateway(
+      report: _reportWithDailyUsage(windowDays: 90),
+    );
+    final controller = _controller(gateway);
+    addTearDown(controller.dispose);
 
-      final stale = _reportWithDailyUsage(
-        windowDays: 90,
-        generatedAt: DateTime.now()
-            .toUtc()
-            .subtract(const Duration(hours: 2))
-            .toIso8601String(),
-      );
-      controller.replaceReports([stale]);
+    final stale = _reportWithDailyUsage(
+      windowDays: 90,
+      generatedAt: DateTime.now()
+          .toUtc()
+          .subtract(const Duration(hours: 2))
+          .toIso8601String(),
+    );
+    controller.replaceReports([stale]);
 
-      await controller.setHistoryDays(7);
-      expect(gateway.scanCalls, 0);
-      expect(controller.report?.windowDays, 7);
+    await controller.setHistoryDays(7);
+    expect(gateway.scanCalls, 0);
+    expect(controller.report?.windowDays, 7);
 
-      await controller.ensureLoadedAndFresh();
-      expect(gateway.scanCalls, 1);
-      expect(gateway.lastHistoryDays, defaultAgentUsageScanHistoryDays);
-      expect(controller.hasFreshScanCoverage, isTrue);
-      expect(controller.report?.windowDays, 7);
+    await controller.ensureLoadedAndFresh();
+    expect(gateway.scanCalls, 1);
+    expect(gateway.lastHistoryDays, defaultAgentUsageScanHistoryDays);
+    expect(controller.hasFreshScanCoverage, isTrue);
+    expect(controller.report?.windowDays, 7);
 
-      await controller.setHistoryDays(30);
-      expect(gateway.scanCalls, 1);
-      expect(controller.report?.windowDays, 30);
-    },
-  );
+    await controller.setHistoryDays(30);
+    expect(gateway.scanCalls, 1);
+    expect(controller.report?.windowDays, 30);
+  });
 
   test(
     'loadReports keeps the newest native projection instead of merging maps',
@@ -396,13 +393,12 @@ AgentUsageController _controller(_FakeUsageGateway gateway) {
   return AgentUsageController(
     gateway: gateway,
     selectedAgentId: () => 'codex',
-    onStatus:
-        ({
-          required chinese,
-          required english,
-          required caption,
-          errorCode = '',
-        }) {},
+    onStatus: ({
+      required chinese,
+      required english,
+      required caption,
+      errorCode = '',
+    }) {},
   );
 }
 

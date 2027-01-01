@@ -24,17 +24,13 @@ typedef ClientUpdateStatusSink = void Function(ClientUpdateStatusUpdate update);
 /// process working directory.
 final class ClientUpdateController extends ApplicationStateOwner {
   ClientUpdateController({
-    required ClientUpdateGateway gateway,
-    required AgentCommandRunner agentService,
-    required ClientUpdateStatusSink onStatus,
-    Future<String> Function()? dataDirectory,
-    ClientUpdateTrackPreference? trackPreference,
+    required this._gateway,
+    required this._agentService,
+    required this._onStatus,
+    this._dataDirectory,
+    this._trackPreference,
     this.beforeExit,
-  }) : _gateway = gateway,
-       _agentService = agentService,
-       _onStatus = onStatus,
-       _dataDirectory = dataDirectory,
-       _trackPreference = trackPreference;
+  });
 
   /// Flush the selected view after confirmed apply, leaving the host running.
   final Future<void> Function()? beforeExit;

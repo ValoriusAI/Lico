@@ -13,8 +13,8 @@ final class LayoutScopedState {
     required this.profileId,
     required this.surface,
     required this.destination,
-    required LayoutStatePort store,
-  }) : _store = store;
+    required this._store,
+  });
 
   final LayoutProfileId profileId;
   final LayoutRuntimeSurface surface;

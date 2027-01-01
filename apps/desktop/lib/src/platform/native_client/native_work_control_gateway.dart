@@ -21,10 +21,9 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 /// the preview returned.
 final class NativeWorkControlGateway implements WorkControlGateway {
   const NativeWorkControlGateway({
-    required NativeStdioRpcTransport transport,
-    required bool desktopRuntime,
-  }) : _transport = transport,
-       _desktopRuntime = desktopRuntime;
+    required this._transport,
+    required this._desktopRuntime,
+  });
 
   /// A host without the local owned runtime keeps the fail-closed answer.
   ///

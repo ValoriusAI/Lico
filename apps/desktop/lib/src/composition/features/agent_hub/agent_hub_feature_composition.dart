@@ -16,9 +16,8 @@ import 'package:licoup/src/projections/agent_hub/agent_hub_projection_producer.d
 final class AgentHubFeatureComposition {
   AgentHubFeatureComposition(
     ClientController controller, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _controller = controller,
-       _beginRendererIntent = beginRendererIntent {
+    this._beginRendererIntent,
+  }) : _controller = controller {
     _projection = AgentHubProjectionProducer(
       controller.agentHubCatalogController,
     );

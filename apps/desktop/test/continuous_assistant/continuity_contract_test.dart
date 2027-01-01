@@ -12,9 +12,8 @@ Directory _fixturesRoot() =>
 
 Map<String, Object?> _readFixture(String relative) {
   return jsonDecode(
-        File('${_fixturesRoot().path}/$relative').readAsStringSync(),
-      )
-      as Map<String, Object?>;
+    File('${_fixturesRoot().path}/$relative').readAsStringSync(),
+  ) as Map<String, Object?>;
 }
 
 Object? _parse(String typeName, Object? payload) {

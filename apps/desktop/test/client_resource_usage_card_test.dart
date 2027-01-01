@@ -53,9 +53,8 @@ void main() {
       ProviderScope(
         overrides: presentation.overrides,
         child: usageTestApp(
-          theme: buildLicoTheme(
-            platformBrightness: Brightness.dark,
-          ).copyWith(platform: TargetPlatform.macOS),
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
           home: SizedBox(
             width: 700,
             height: 420,

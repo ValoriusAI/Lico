@@ -7,61 +7,55 @@ import 'support/fake_agent_service.dart';
 void registerClientConversationDispatchScenarios() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'in-flight follow-ups use bounded FIFO and continue the returned native session',
-    () async {
-      final gate = Completer<void>();
-      final service = FakeAgentService()..runtimeMessageGate = gate;
-      final controller = ClientController(agentService: service);
-      addTearDown(controller.dispose);
+  test('in-flight follow-ups use bounded FIFO and continue the returned native session', () async {
+    final gate = Completer<void>();
+    final service = FakeAgentService()..runtimeMessageGate = gate;
+    final controller = ClientController(agentService: service);
+    addTearDown(controller.dispose);
 
-      await controller.scanTargets();
-      await controller.selectConversationAgent('codex');
-      final first = controller.sendConversationMessage('First turn');
-      for (
-        var attempt = 0;
-        attempt < 20 && service.runtimeMessageCalls == 0;
-        attempt += 1
-      ) {
-        await Future<void>.delayed(Duration.zero);
-      }
+    await controller.scanTargets();
+    await controller.selectConversationAgent('codex');
+    final first = controller.sendConversationMessage('First turn');
+    for (
+      var attempt = 0;
+      attempt < 20 && service.runtimeMessageCalls == 0;
+      attempt += 1
+    ) {
+      await Future<void>.delayed(Duration.zero);
+    }
 
-      await controller.sendConversationMessage('Second turn');
-      expect(
-        service.runtimeMessageCalls,
-        1,
-        reason:
-            'selected=${controller.selectedConversationAgentId} '
-            'targets=${controller.scannedTargets.map((target) => target.target).join(',')} '
-            'relay=${controller.selectedConversationAgent?.canRelayRuntime} '
-            'sending=${controller.isSendingConversationMessage} '
-            'error=${controller.lastError}',
-      );
-      expect(controller.queuedConversationTurnCount, 1);
+    await controller.sendConversationMessage('Second turn');
+    expect(
+      service.runtimeMessageCalls,
+      1,
+      reason:
+          'selected=${controller.selectedConversationAgentId} '
+          'targets=${controller.scannedTargets.map((target) => target.target).join(',')} '
+          'relay=${controller.selectedConversationAgent?.canRelayRuntime} '
+          'sending=${controller.isSendingConversationMessage} '
+          'error=${controller.lastError}',
+    );
+    expect(controller.queuedConversationTurnCount, 1);
 
-      gate.complete();
-      await first;
-      for (
-        var attempt = 0;
-        attempt < 40 &&
-            (service.runtimeMessageCalls < 2 ||
-                controller.isSendingConversationMessage);
-        attempt += 1
-      ) {
-        await Future<void>.delayed(Duration.zero);
-      }
+    gate.complete();
+    await first;
+    for (
+      var attempt = 0;
+      attempt < 40 &&
+          (service.runtimeMessageCalls < 2 ||
+              controller.isSendingConversationMessage);
+      attempt += 1
+    ) {
+      await Future<void>.delayed(Duration.zero);
+    }
 
-      expect(service.runtimeMessageRequests.map((request) => request['text']), [
-        'First turn',
-        'Second turn',
-      ]);
-      expect(
-        service.runtimeMessageRequests.last['sessionId'],
-        'native-codex-1',
-      );
-      expect(controller.queuedConversationTurnCount, 0);
-    },
-  );
+    expect(service.runtimeMessageRequests.map((request) => request['text']), [
+      'First turn',
+      'Second turn',
+    ]);
+    expect(service.runtimeMessageRequests.last['sessionId'], 'native-codex-1');
+    expect(controller.queuedConversationTurnCount, 0);
+  });
 
   test(
     'native steer consumes an in-flight follow-up without queueing',
@@ -412,38 +406,35 @@ void registerClientConversationDispatchScenarios() {
     },
   );
 
-  test(
-    'native effort hint is not sent when starting or resuming without an override',
-    () async {
-      final service = FakeAgentService();
-      service.scanTargetsResult = [
-        service.scanTargetsResult.single.withModelCatalog(const {
-          'defaultModel': 'model-canary',
-          'models': [
-            {
-              'name': 'model-canary',
-              'reasoningEfforts': ['low', 'medium', 'high'],
-              'defaultReasoningEffort': 'medium',
-            },
-          ],
-        }),
-      ];
-      final controller = ClientController(agentService: service);
-      addTearDown(controller.dispose);
-      await controller.scanTargets();
-      await controller.selectConversationAgent('codex');
-      controller.startNewConversationSession();
-      expect(controller.selectedConversationDefaultReasoningEffort, 'medium');
-      expect(controller.selectedConversationReasoningEffort, isEmpty);
-      await controller.sendConversationMessage('start');
-      await controller.sendConversationMessage('resume');
-      expect(service.runtimeMessageRequests, hasLength(2));
-      expect(service.runtimeMessageRequests.last['sessionId'], isNotEmpty);
-      for (final request in service.runtimeMessageRequests) {
-        expect(request.containsKey('reasoningEffort'), isFalse);
-      }
-    },
-  );
+  test('native effort hint is not sent when starting or resuming without an override', () async {
+    final service = FakeAgentService();
+    service.scanTargetsResult = [
+      service.scanTargetsResult.single.withModelCatalog(const {
+        'defaultModel': 'model-canary',
+        'models': [
+          {
+            'name': 'model-canary',
+            'reasoningEfforts': ['low', 'medium', 'high'],
+            'defaultReasoningEffort': 'medium',
+          },
+        ],
+      }),
+    ];
+    final controller = ClientController(agentService: service);
+    addTearDown(controller.dispose);
+    await controller.scanTargets();
+    await controller.selectConversationAgent('codex');
+    controller.startNewConversationSession();
+    expect(controller.selectedConversationDefaultReasoningEffort, 'medium');
+    expect(controller.selectedConversationReasoningEffort, isEmpty);
+    await controller.sendConversationMessage('start');
+    await controller.sendConversationMessage('resume');
+    expect(service.runtimeMessageRequests, hasLength(2));
+    expect(service.runtimeMessageRequests.last['sessionId'], isNotEmpty);
+    for (final request in service.runtimeMessageRequests) {
+      expect(request.containsKey('reasoningEffort'), isFalse);
+    }
+  });
 
   test(
     'conversation composer forwards selected native model settings',
@@ -488,54 +479,51 @@ void registerClientConversationDispatchScenarios() {
     },
   );
 
-  test(
-    'reasoning-effort catalog resolves while the model stays on the agent default',
-    () async {
-      final service = FakeAgentService()
-        ..scanTargetsResult = [
-          TargetCandidate(
-            target: 'codex',
-            label: 'Codex',
-            kind: 'cli',
-            status: 'detected',
-            configured: true,
-            confidence: 0.9,
-            binaryPath: '/test-bin/codex',
-            adapterStatus: 'implemented',
-            modelCatalog: const {
-              'status': 'available',
-              'defaultModel': 'model-canary',
-              'models': [
-                {
-                  'name': 'model-canary',
-                  'reasoningEfforts': ['low', 'high'],
-                },
-                {'name': 'model-plain'},
-              ],
-            },
-            adapterCapabilities: parityReadyAdapterCapabilities,
-            supportedActions: const ['runtime.message.send'],
-          ),
-        ];
-      final controller = ClientController(agentService: service);
-      addTearDown(controller.dispose);
+  test('reasoning-effort catalog resolves while the model stays on the agent default', () async {
+    final service = FakeAgentService()
+      ..scanTargetsResult = [
+        TargetCandidate(
+          target: 'codex',
+          label: 'Codex',
+          kind: 'cli',
+          status: 'detected',
+          configured: true,
+          confidence: 0.9,
+          binaryPath: '/test-bin/codex',
+          adapterStatus: 'implemented',
+          modelCatalog: const {
+            'status': 'available',
+            'defaultModel': 'model-canary',
+            'models': [
+              {
+                'name': 'model-canary',
+                'reasoningEfforts': ['low', 'high'],
+              },
+              {'name': 'model-plain'},
+            ],
+          },
+          adapterCapabilities: parityReadyAdapterCapabilities,
+          supportedActions: const ['runtime.message.send'],
+        ),
+      ];
+    final controller = ClientController(agentService: service);
+    addTearDown(controller.dispose);
 
-      await controller.scanTargets();
-      await controller.selectConversationAgent('codex');
+    await controller.scanTargets();
+    await controller.selectConversationAgent('codex');
 
-      // Model left on Auto: the composer must still offer the efforts the
-      // agent's own default model would run with.
-      expect(controller.selectedConversationModel, isEmpty);
-      expect(controller.selectedConversationReasoningEffortOptions, [
-        'low',
-        'high',
-      ]);
+    // Model left on Auto: the composer must still offer the efforts the
+    // agent's own default model would run with.
+    expect(controller.selectedConversationModel, isEmpty);
+    expect(controller.selectedConversationReasoningEffortOptions, [
+      'low',
+      'high',
+    ]);
 
-      controller.selectConversationReasoningEffort('high');
-      expect(controller.selectedConversationReasoningEffort, 'high');
-      expect(controller.lastError, isEmpty);
-    },
-  );
+    controller.selectConversationReasoningEffort('high');
+    expect(controller.selectedConversationReasoningEffort, 'high');
+    expect(controller.lastError, isEmpty);
+  });
 
   for (final target in const ['kilo-code', 'opencode']) {
     test(
@@ -737,51 +725,48 @@ void registerClientConversationDispatchScenarios() {
     },
   );
 
-  test(
-    'selecting a newly discovered running conversation keeps its live projection',
-    () async {
-      final gate = Completer<void>();
-      final service = FakeAgentService()..runtimeMessageGate = gate;
-      final controller = ClientController(agentService: service);
-      addTearDown(controller.dispose);
+  test('selecting a newly discovered running conversation keeps its live projection', () async {
+    final gate = Completer<void>();
+    final service = FakeAgentService()..runtimeMessageGate = gate;
+    final controller = ClientController(agentService: service);
+    addTearDown(controller.dispose);
 
-      await controller.scanTargets();
-      await controller.selectConversationAgent('codex');
-      final sending = controller.sendConversationMessage('Running turn');
-      for (
-        var attempt = 0;
-        attempt < 20 && controller.sendingConversationNativeSessionId.isEmpty;
-        attempt += 1
-      ) {
-        await Future<void>.delayed(Duration.zero);
-      }
+    await controller.scanTargets();
+    await controller.selectConversationAgent('codex');
+    final sending = controller.sendConversationMessage('Running turn');
+    for (
+      var attempt = 0;
+      attempt < 20 && controller.sendingConversationNativeSessionId.isEmpty;
+      attempt += 1
+    ) {
+      await Future<void>.delayed(Duration.zero);
+    }
 
-      expect(controller.sendingConversationNativeSessionId, isNotEmpty);
-      await controller.refreshConversationSessions('codex');
-      expect(controller.selectedConversationSessions, hasLength(1));
-      expect(controller.selectedLiveConversationMessages, isNotEmpty);
-      final runningSession = controller.selectedConversationSessions.single;
-      final liveScope = controller.conversationComposerScopeKey;
+    expect(controller.sendingConversationNativeSessionId, isNotEmpty);
+    await controller.refreshConversationSessions('codex');
+    expect(controller.selectedConversationSessions, hasLength(1));
+    expect(controller.selectedLiveConversationMessages, isNotEmpty);
+    final runningSession = controller.selectedConversationSessions.single;
+    final liveScope = controller.conversationComposerScopeKey;
 
-      controller.selectConversationSession(runningSession.id);
+    controller.selectConversationSession(runningSession.id);
 
-      expect(controller.selectedConversationSessions, hasLength(1));
-      expect(controller.selectedConversationSession?.id, runningSession.id);
-      expect(controller.conversationComposerScopeKey, liveScope);
-      expect(controller.selectedLiveConversationMessages, isNotEmpty);
+    expect(controller.selectedConversationSessions, hasLength(1));
+    expect(controller.selectedConversationSession?.id, runningSession.id);
+    expect(controller.conversationComposerScopeKey, liveScope);
+    expect(controller.selectedLiveConversationMessages, isNotEmpty);
 
-      gate.complete();
-      await sending;
-      expect(controller.preparingNewConversation, isFalse);
-      expect(controller.selectedConversationSession?.id, runningSession.id);
-      expect(
-        controller.selectedConversationSession?.messages
-            .where((message) => message.role == 'user')
-            .map((message) => message.text),
-        contains('Running turn'),
-      );
-    },
-  );
+    gate.complete();
+    await sending;
+    expect(controller.preparingNewConversation, isFalse);
+    expect(controller.selectedConversationSession?.id, runningSession.id);
+    expect(
+      controller.selectedConversationSession?.messages
+          .where((message) => message.role == 'user')
+          .map((message) => message.text),
+      contains('Running turn'),
+    );
+  });
 
   test(
     'local conversation defaults to the client-owned agent workspace',
@@ -1233,32 +1218,27 @@ void registerClientConversationDispatchScenarios() {
     },
   );
 
-  test(
-    'sendConversationMessage never resumes the newest session for a stale selection',
-    () async {
-      final service = FakeAgentService()
-        ..conversationSessions['codex'] = [
-          conversationSessionJson(
-            id: 'newer-concurrent-session',
-            agentId: 'codex',
-            text: 'A different native conversation',
-          ),
-        ];
-      final controller = ClientController(agentService: service);
-      addTearDown(controller.dispose);
+  test('sendConversationMessage never resumes the newest session for a stale selection', () async {
+    final service = FakeAgentService()
+      ..conversationSessions['codex'] = [
+        conversationSessionJson(
+          id: 'newer-concurrent-session',
+          agentId: 'codex',
+          text: 'A different native conversation',
+        ),
+      ];
+    final controller = ClientController(agentService: service);
+    addTearDown(controller.dispose);
 
-      await controller.scanTargets();
-      await controller.selectConversationAgent('codex');
-      controller.selectConversationSession('stale-deleted-session');
+    await controller.scanTargets();
+    await controller.selectConversationAgent('codex');
+    controller.selectConversationSession('stale-deleted-session');
 
-      await controller.sendConversationMessage(
-        'must not resume another thread',
-      );
+    await controller.sendConversationMessage('must not resume another thread');
 
-      expect(service.runtimeMessageCalls, 0);
-      expect(controller.lastError, 'native_session_unresolved');
-    },
-  );
+    expect(service.runtimeMessageCalls, 0);
+    expect(controller.lastError, 'native_session_unresolved');
+  });
 
   test(
     'send readback never falls back to the newest unrelated session',

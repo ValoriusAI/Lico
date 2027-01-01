@@ -16,13 +16,12 @@ const double projectsCanvasNodeHeight =
     DsProjectsCanvasView.projectsCanvasNodeHeight;
 
 /// Places one card at a local canvas position.
-typedef ProjectCardMover =
-    void Function({
-      required String projectId,
-      required String workItemId,
-      required double x,
-      required double y,
-    });
+typedef ProjectCardMover = void Function({
+  required String projectId,
+  required String workItemId,
+  required double x,
+  required double y,
+});
 
 /// The graph view of one project's work items.
 ///

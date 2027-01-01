@@ -1,4 +1,5 @@
 import 'package:licoup/src/frontend/shared/ui/apple_popup_select.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -15,6 +16,7 @@ import 'package:licoup/src/presentation/models/models_intent.dart';
 import 'package:licoup/src/presentation/models/models_projection.dart';
 
 import 'fixtures/models_renderer_binding_fixture.dart';
+
 import 'package:licoup/src/contracts/gateway_runtime_defaults.g.dart';
 
 var _synthSeq = 0;
@@ -266,9 +268,7 @@ void main() {
 
         expect(
           find.text(
-            chinese
-                ? '旧密钥需要钥匙串访问权限。请点击“迁移旧密钥”，按 macOS 提示完成迁移。'
-                : 'Legacy keys need keychain access. Select “Migrate legacy keys” and follow the macOS prompts.',
+            chinese ? '旧密钥需要钥匙串访问权限。请点击“迁移旧密钥”，按 macOS 提示完成迁移。' : 'Legacy keys need keychain access. Select “Migrate legacy keys” and follow the macOS prompts.',
           ),
           findsOneWidget,
         );
@@ -327,9 +327,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           find.text(
-            chinese
-                ? '本次迁移可能需要在 macOS 提示中输入旧钥匙串密码。无需重新输入 API Key。'
-                : 'macOS may ask for the old keychain password during this one-time migration. You do not need to enter your API keys again.',
+            chinese ? '本次迁移可能需要在 macOS 提示中输入旧钥匙串密码。无需重新输入 API Key。' : 'macOS may ask for the old keychain password during this one-time migration. You do not need to enter your API keys again.',
           ),
           findsOneWidget,
         );
@@ -345,9 +343,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           find.text(
-            chinese
-                ? '迁移未完成，请重试并按 macOS 提示操作。'
-                : 'Migration did not complete. Try again and follow the macOS prompts.',
+            chinese ? '迁移未完成，请重试并按 macOS 提示操作。' : 'Migration did not complete. Try again and follow the macOS prompts.',
           ),
           findsOneWidget,
         );

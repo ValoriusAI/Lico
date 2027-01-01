@@ -68,9 +68,8 @@ final class MessagingHeaderCollapseControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final collapse = LayoutAgentsDirectiveScope.maybeOf(
-      context,
-    )?.onCollapseSidebar;
+    final collapse = LayoutAgentsDirectiveScope.maybeOf(context)
+        ?.onCollapseSidebar;
     if (collapse == null) return const SizedBox.shrink();
     final strings = LicoStrings.of(context);
     return Padding(

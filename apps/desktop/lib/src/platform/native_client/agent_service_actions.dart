@@ -8,12 +8,10 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 /// Stateless native command builder. It has no process or service lifecycle.
 class NativeCommandActions {
   const NativeCommandActions({
-    required NativeCommandExecutor commandExecutor,
-    required NativeCommandExecutor concurrentCommandExecutor,
-    AgentCommandRunner? privateRunner,
-  }) : _commandExecutor = commandExecutor,
-       _concurrentCommandExecutor = concurrentCommandExecutor,
-       _privateRunner = privateRunner;
+    required this._commandExecutor,
+    required this._concurrentCommandExecutor,
+    this._privateRunner,
+  });
 
   final NativeCommandExecutor _commandExecutor;
   final NativeCommandExecutor _concurrentCommandExecutor;

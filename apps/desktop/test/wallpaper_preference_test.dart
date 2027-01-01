@@ -70,9 +70,9 @@ void main() {
       ..._fallback.toJson(),
       'wallpaperId': 'dev.example/aurora',
     }, fallback: _fallback);
-    final rewritten =
-        jsonDecode(jsonEncode(stored.copyWith(localePreference: 'zh')))
-            as Map<String, Object?>;
+    final rewritten = jsonDecode(
+      jsonEncode(stored.copyWith(localePreference: 'zh')),
+    ) as Map<String, Object?>;
     expect(rewritten['wallpaperId'], 'dev.example/aurora');
   });
 

@@ -44,93 +44,84 @@ void registerClientHistoryRefreshScenarios() {
     },
   );
 
-  test(
-    'loadConversationSessions deduplicates same native session with different ids',
-    () async {
-      final service = FakeAgentService()
-        ..conversationSessions['codex'] = [
-          conversationSessionJson(
-            id: 'codex-projection-old',
-            nativeSessionId: 'codex-native-1',
-            agentId: 'codex',
-            text: 'Older title',
-            updatedAt: '2026-06-12T00:00:01Z',
-          ),
-          conversationSessionJson(
-            id: 'codex-projection-new',
-            nativeSessionId: 'codex-native-1',
-            agentId: 'codex',
-            text: 'Newer title',
-            updatedAt: '2026-06-13T00:00:01Z',
-          ),
-        ];
-      final controller = ClientController(agentService: service);
-      addTearDown(controller.dispose);
-
-      controller.selectedConversationAgentId = 'codex';
-      await controller.loadConversationSessions('codex');
-
-      expect(controller.selectedConversationSessions, hasLength(1));
-      expect(
-        controller.selectedConversationSessions.single.id,
-        'codex-projection-new',
-      );
-      expect(
-        controller.selectedConversationSessions.single.title,
-        'Newer title',
-      );
-    },
-  );
-
-  test(
-    'provider readback rebinds stale opencode projection ids without losing selection',
-    () async {
-      final service = FakeAgentService()
-        ..conversationSessions['opencode'] = [
-          conversationSessionJson(
-            id: 'opencode-projection-v1',
-            nativeSessionId: 'session-uuid-1',
-            agentId: 'opencode',
-            text: 'OpenCode first turn',
-            updatedAt: '2026-07-10T00:00:01Z',
-          ),
-        ];
-      final controller = ClientController(agentService: service);
-      addTearDown(controller.dispose);
-
-      controller.selectedConversationAgentId = 'opencode';
-      await controller.loadConversationSessions('opencode');
-      controller.selectConversationSession('opencode-projection-v1');
-
-      expect(
-        controller.selectedConversationSession?.id,
-        'opencode-projection-v1',
-      );
-      expect(controller.preparingNewConversation, isFalse);
-
-      service.conversationSessions['opencode'] = [
+  test('loadConversationSessions deduplicates same native session with different ids', () async {
+    final service = FakeAgentService()
+      ..conversationSessions['codex'] = [
         conversationSessionJson(
-          id: 'opencode-projection-v2',
-          nativeSessionId: 'session-uuid-1',
-          agentId: 'opencode',
-          text: 'OpenCode first turn updated',
-          updatedAt: '2026-07-10T00:00:02Z',
+          id: 'codex-projection-old',
+          nativeSessionId: 'codex-native-1',
+          agentId: 'codex',
+          text: 'Older title',
+          updatedAt: '2026-06-12T00:00:01Z',
+        ),
+        conversationSessionJson(
+          id: 'codex-projection-new',
+          nativeSessionId: 'codex-native-1',
+          agentId: 'codex',
+          text: 'Newer title',
+          updatedAt: '2026-06-13T00:00:01Z',
         ),
       ];
+    final controller = ClientController(agentService: service);
+    addTearDown(controller.dispose);
 
-      await controller.refreshConversationSessions('opencode');
+    controller.selectedConversationAgentId = 'codex';
+    await controller.loadConversationSessions('codex');
 
-      expect(
-        controller.selectedConversationSession?.id,
-        'opencode-projection-v2',
-      );
-      expect(
-        controller.selectedConversationSession?.messages.first.text,
-        'OpenCode first turn updated',
-      );
-      expect(controller.preparingNewConversation, isFalse);
-    },
-  );
+    expect(controller.selectedConversationSessions, hasLength(1));
+    expect(
+      controller.selectedConversationSessions.single.id,
+      'codex-projection-new',
+    );
+    expect(controller.selectedConversationSessions.single.title, 'Newer title');
+  });
+
+  test('provider readback rebinds stale opencode projection ids without losing selection', () async {
+    final service = FakeAgentService()
+      ..conversationSessions['opencode'] = [
+        conversationSessionJson(
+          id: 'opencode-projection-v1',
+          nativeSessionId: 'session-uuid-1',
+          agentId: 'opencode',
+          text: 'OpenCode first turn',
+          updatedAt: '2026-07-10T00:00:01Z',
+        ),
+      ];
+    final controller = ClientController(agentService: service);
+    addTearDown(controller.dispose);
+
+    controller.selectedConversationAgentId = 'opencode';
+    await controller.loadConversationSessions('opencode');
+    controller.selectConversationSession('opencode-projection-v1');
+
+    expect(
+      controller.selectedConversationSession?.id,
+      'opencode-projection-v1',
+    );
+    expect(controller.preparingNewConversation, isFalse);
+
+    service.conversationSessions['opencode'] = [
+      conversationSessionJson(
+        id: 'opencode-projection-v2',
+        nativeSessionId: 'session-uuid-1',
+        agentId: 'opencode',
+        text: 'OpenCode first turn updated',
+        updatedAt: '2026-07-10T00:00:02Z',
+      ),
+    ];
+
+    await controller.refreshConversationSessions('opencode');
+
+    expect(
+      controller.selectedConversationSession?.id,
+      'opencode-projection-v2',
+    );
+    expect(
+      controller.selectedConversationSession?.messages.first.text,
+      'OpenCode first turn updated',
+    );
+    expect(controller.preparingNewConversation, isFalse);
+  });
 
   test(
     'loadConversationSessions grows pages by 10 on every reach to the end',

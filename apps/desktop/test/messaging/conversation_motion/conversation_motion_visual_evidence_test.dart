@@ -107,8 +107,8 @@ void main() {
         File(
           '${directory.path}/performance.json',
         ).writeAsStringSync(const JsonEncoder.withIndent('  ').convert(report));
-        File('${directory.path}/index.html').writeAsStringSync(
-          '''<!doctype html>
+        File('${directory.path}/index.html')
+            .writeAsStringSync('''<!doctype html>
 <html lang="en"><meta charset="utf-8"><title>Curling shell · Flutter 2x</title>
 <style>body{margin:0;background:#090b0d;color:#dde2e7;font:14px system-ui;display:grid;place-items:center}img{width:min(100%,1040px)}nav{display:flex;gap:16px;align-items:center;padding:18px}input{width:520px}button{padding:8px 18px}output{width:80px}</style>
 <img id="frame" src="globe-000.png" alt="Two themes of the same continuously curling sphere">
@@ -120,8 +120,7 @@ function show(){frame.src='globe-'+String(i).padStart(3,'0')+'.png';time.value=i
 time.oninput=()=>{i=+time.value;playing=false;play.textContent='Play';show()};
 play.onclick=()=>{playing=!playing;play.textContent=playing?'Pause':'Play'};
 setInterval(()=>{if(playing){i=(i+1)%361;show()}},1000/30);
-</script></html>''',
-        );
+</script></html>''');
         clock.dispose();
       });
     },
@@ -301,8 +300,7 @@ setInterval(()=>{if(playing){i=(i+1)%361;show()}},1000/30);
         if (frame >= 120) cpu.add(stopwatch.elapsedMicroseconds);
       }
       final report = {
-        'scope':
-            'Synthetic headless Flutter debug evidence; not production GPU performance.',
+        'scope': 'Synthetic headless Flutter debug evidence; not production GPU performance.',
         'particles': geometry.count,
         'fps': 24,
         'frames': 97,

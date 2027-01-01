@@ -12,9 +12,9 @@ final class ClientConversationServiceFailure implements Exception {
 
 final class ClientConversationService {
   const ClientConversationService({
-    required ClientConversationNativePort native,
+    required this._native,
     this.onStartupStatus,
-  }) : _native = native;
+  });
 
   final ClientConversationNativePort _native;
   final void Function(Map<String, dynamic>)? onStartupStatus;

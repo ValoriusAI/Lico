@@ -334,32 +334,26 @@ void main() {
     },
   );
 
-  test(
-    'an unreadable notice record is preserved and the dismissal stays in memory',
-    () async {
-      notice.unreadable = true;
-      cli.legacyPairingsDetected = true;
-      await controller.loadNoticeAcknowledgement();
-      await controller.refresh();
-      expect(controller.showLegacyPairingNotice, isTrue);
-      await controller.acknowledgeLegacyPairingNotice();
-      expect(controller.showLegacyPairingNotice, isFalse);
-      expect(notice.writes, 0);
-    },
-  );
+  test('an unreadable notice record is preserved and the dismissal stays in memory', () async {
+    notice.unreadable = true;
+    cli.legacyPairingsDetected = true;
+    await controller.loadNoticeAcknowledgement();
+    await controller.refresh();
+    expect(controller.showLegacyPairingNotice, isTrue);
+    await controller.acknowledgeLegacyPairingNotice();
+    expect(controller.showLegacyPairingNotice, isFalse);
+    expect(notice.writes, 0);
+  });
 
-  test(
-    'normalizeStationInput cleans trailing slash and extracts embedded btm1 invite',
-    () {
-      final parsed = normalizeStationInput(
-        'https://station.example.test/#btm1.embedded_token',
-      );
-      expect(parsed, isNotNull);
-      expect(parsed!.stationUrl, 'https://station.example.test');
-      expect(parsed.invitation, 'btm1.embedded_token');
-      expect(normalizeStationInput('http://plain.example'), isNull);
-    },
-  );
+  test('normalizeStationInput cleans trailing slash and extracts embedded btm1 invite', () {
+    final parsed = normalizeStationInput(
+      'https://station.example.test/#btm1.embedded_token',
+    );
+    expect(parsed, isNotNull);
+    expect(parsed!.stationUrl, 'https://station.example.test');
+    expect(parsed.invitation, 'btm1.embedded_token');
+    expect(normalizeStationInput('http://plain.example'), isNull);
+  });
 
   test('device models parse the C2 status shape', () {
     final status = DevicesStatus.fromJson({

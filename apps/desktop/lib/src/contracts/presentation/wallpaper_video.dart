@@ -9,5 +9,6 @@ abstract interface class WallpaperVideoSession {
 
 /// Opens the video at [path] for looping playback, or returns null where the
 /// host cannot play it. The caller then keeps the wallpaper's still picture.
-typedef WallpaperVideoOpener =
-    Future<WallpaperVideoSession?> Function(String path);
+typedef WallpaperVideoOpener = Future<WallpaperVideoSession?> Function(
+  String path,
+);

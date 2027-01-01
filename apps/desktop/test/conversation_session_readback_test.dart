@@ -4,78 +4,75 @@ import 'package:licoup/src/application/features/agents/conversation/conversation
 import 'agents_workspace/support/agents_workspace_test_harness.dart';
 
 void main() {
-  test(
-    'native readback only clears a live turn when the ordered history tail matches',
-    () {
-      final controller = ClientController();
-      addTearDown(controller.dispose);
-      const liveTurn = [
-        AgentConversationMessage(
-          id: 'live-user',
-          role: 'user',
-          text: 'Repeat this request',
-          createdAt: '2026-06-15T00:00:00Z',
-        ),
-        AgentConversationMessage(
-          id: 'live-assistant',
-          role: 'assistant',
-          text: 'Repeated response',
-          createdAt: '2026-06-15T00:00:01Z',
-        ),
-      ];
-      controller.liveConversationMessagesByScope = {
-        'session:codex:session-1': liveTurn,
-      };
-
-      AgentConversationSession sessionWith(
-        List<AgentConversationMessage> messages,
-      ) => AgentConversationSession(
-        id: 'session-1',
-        agentId: 'codex',
-        title: 'Repeated conversation',
+  test('native readback only clears a live turn when the ordered history tail matches', () {
+    final controller = ClientController();
+    addTearDown(controller.dispose);
+    const liveTurn = [
+      AgentConversationMessage(
+        id: 'live-user',
+        role: 'user',
+        text: 'Repeat this request',
         createdAt: '2026-06-15T00:00:00Z',
-        updatedAt: '2026-06-15T00:00:03Z',
-        nativeSessionId: 'native-session-1',
-        messages: messages,
-      );
+      ),
+      AgentConversationMessage(
+        id: 'live-assistant',
+        role: 'assistant',
+        text: 'Repeated response',
+        createdAt: '2026-06-15T00:00:01Z',
+      ),
+    ];
+    controller.liveConversationMessagesByScope = {
+      'session:codex:session-1': liveTurn,
+    };
 
-      controller.conversationClearLiveProjectionWhenReadBack(
-        'codex',
-        providerReadback: sessionWith([
-          ...liveTurn,
-          const AgentConversationMessage(
-            id: 'newer-user',
-            role: 'user',
-            text: 'A different request',
-            createdAt: '2026-06-15T00:00:02Z',
-          ),
-        ]),
-      );
-      expect(
-        controller.liveConversationMessagesByScope['session:codex:session-1'],
-        liveTurn,
-      );
+    AgentConversationSession sessionWith(
+      List<AgentConversationMessage> messages,
+    ) => AgentConversationSession(
+      id: 'session-1',
+      agentId: 'codex',
+      title: 'Repeated conversation',
+      createdAt: '2026-06-15T00:00:00Z',
+      updatedAt: '2026-06-15T00:00:03Z',
+      nativeSessionId: 'native-session-1',
+      messages: messages,
+    );
 
-      controller.conversationClearLiveProjectionWhenReadBack(
-        'codex',
-        providerReadback: sessionWith([
-          const AgentConversationMessage(
-            id: 'older-user',
-            role: 'user',
-            text: 'A different request',
-            createdAt: '2026-06-15T00:00:02Z',
-          ),
-          ...liveTurn,
-        ]),
-      );
-      expect(
-        controller.liveConversationMessagesByScope.containsKey(
-          'session:codex:session-1',
+    controller.conversationClearLiveProjectionWhenReadBack(
+      'codex',
+      providerReadback: sessionWith([
+        ...liveTurn,
+        const AgentConversationMessage(
+          id: 'newer-user',
+          role: 'user',
+          text: 'A different request',
+          createdAt: '2026-06-15T00:00:02Z',
         ),
-        isFalse,
-      );
-    },
-  );
+      ]),
+    );
+    expect(
+      controller.liveConversationMessagesByScope['session:codex:session-1'],
+      liveTurn,
+    );
+
+    controller.conversationClearLiveProjectionWhenReadBack(
+      'codex',
+      providerReadback: sessionWith([
+        const AgentConversationMessage(
+          id: 'older-user',
+          role: 'user',
+          text: 'A different request',
+          createdAt: '2026-06-15T00:00:02Z',
+        ),
+        ...liveTurn,
+      ]),
+    );
+    expect(
+      controller.liveConversationMessagesByScope.containsKey(
+        'session:codex:session-1',
+      ),
+      isFalse,
+    );
+  });
 
   test('multi-block assistant readback still clears the live turn', () {
     final controller = ClientController();
@@ -146,55 +143,52 @@ void main() {
     );
   });
 
-  test(
-    'readback must not clear a live projection while its turn is still streaming',
-    () {
-      final controller = ClientController();
-      addTearDown(controller.dispose);
-      const scopeKey = 'session:codex:session-1';
-      const liveTurn = [
-        AgentConversationMessage(
-          id: 'live-user',
-          role: 'user',
-          text: 'Repeat this request',
-          createdAt: '2026-06-15T00:00:00Z',
-        ),
-      ];
-      controller.liveConversationMessagesByScope = {scopeKey: liveTurn};
-      controller.conversationTurnProcessStateByScope = {
-        scopeKey: ConversationTurnProcessState(
-          turnId: 'live-turn-1',
-          userText: 'Repeat this request',
-          createdAt: '2026-06-15T00:00:00Z',
-          scopeKey: scopeKey,
-        ),
-      };
+  test('readback must not clear a live projection while its turn is still streaming', () {
+    final controller = ClientController();
+    addTearDown(controller.dispose);
+    const scopeKey = 'session:codex:session-1';
+    const liveTurn = [
+      AgentConversationMessage(
+        id: 'live-user',
+        role: 'user',
+        text: 'Repeat this request',
+        createdAt: '2026-06-15T00:00:00Z',
+      ),
+    ];
+    controller.liveConversationMessagesByScope = {scopeKey: liveTurn};
+    controller.conversationTurnProcessStateByScope = {
+      scopeKey: ConversationTurnProcessState(
+        turnId: 'live-turn-1',
+        userText: 'Repeat this request',
+        createdAt: '2026-06-15T00:00:00Z',
+        scopeKey: scopeKey,
+      ),
+    };
 
-      // The pending user message trivially matches the native readback, but
-      // the turn blackboard has not reached a terminal stage: the projection
-      // must survive so the streamed reply and evidence keep landing.
-      controller.conversationClearLiveProjectionWhenReadBack(
-        'codex',
-        providerReadback: AgentConversationSession(
-          id: 'session-1',
-          agentId: 'codex',
-          title: 'Repeated conversation',
-          createdAt: '2026-06-15T00:00:00Z',
-          updatedAt: '2026-06-15T00:00:01Z',
-          nativeSessionId: 'native-session-1',
-          messages: liveTurn,
-        ),
-      );
-      expect(
-        controller.liveConversationMessagesByScope.containsKey(scopeKey),
-        isTrue,
-      );
-      expect(
-        controller.conversationTurnProcessStateByScope.containsKey(scopeKey),
-        isTrue,
-      );
-    },
-  );
+    // The pending user message trivially matches the native readback, but
+    // the turn blackboard has not reached a terminal stage: the projection
+    // must survive so the streamed reply and evidence keep landing.
+    controller.conversationClearLiveProjectionWhenReadBack(
+      'codex',
+      providerReadback: AgentConversationSession(
+        id: 'session-1',
+        agentId: 'codex',
+        title: 'Repeated conversation',
+        createdAt: '2026-06-15T00:00:00Z',
+        updatedAt: '2026-06-15T00:00:01Z',
+        nativeSessionId: 'native-session-1',
+        messages: liveTurn,
+      ),
+    );
+    expect(
+      controller.liveConversationMessagesByScope.containsKey(scopeKey),
+      isTrue,
+    );
+    expect(
+      controller.conversationTurnProcessStateByScope.containsKey(scopeKey),
+      isTrue,
+    );
+  });
 
   test(
     'a refresh catalog commit keeps the turn projection while the turn streams',

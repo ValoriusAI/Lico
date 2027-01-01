@@ -5,6 +5,7 @@ import 'package:licoup/src/frontend/shared/ui/lico_list_typography.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_toast.dart';
 import 'package:licoup/src/presentation/settings/settings_effect.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_selection_highlight.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -797,9 +798,7 @@ class _GeneralSettings extends StatelessWidget {
           ),
           SettingsControlRow(
             title: strings.isChinese ? '决策冷静期' : 'Decision cooling-off',
-            caption: strings.isChinese
-                ? '启用后需长按 Prism 决策选项卡右上角圆环确认选择，防止误触'
-                : 'Hold the option ring on Prism decision cards to confirm and prevent accidental taps',
+            caption: strings.isChinese ? '启用后需长按 Prism 决策选项卡右上角圆环确认选择，防止误触' : 'Hold the option ring on Prism decision cards to confirm and prevent accidental taps',
             control: SettingsSegmentedControl<bool>(
               key: const Key('settings-decision-cooling-off-toggle'),
               segments: [
@@ -846,9 +845,9 @@ class _DecisionCoolingOffDurationRowState
   FocusNode? _focusNode;
   bool _editing = false;
 
-  String get _formatted => PrismDecisionCoolingOffPreference(
-    durationMs: widget.durationMs,
-  ).formattedSeconds;
+  String get _formatted =>
+      PrismDecisionCoolingOffPreference(durationMs: widget.durationMs)
+          .formattedSeconds;
 
   @override
   void didUpdateWidget(covariant _DecisionCoolingOffDurationRow oldWidget) {
@@ -896,9 +895,8 @@ class _DecisionCoolingOffDurationRowState
       _controller?.text = _formatted;
       return;
     }
-    _controller?.text = PrismDecisionCoolingOffPreference(
-      durationMs: parsed,
-    ).formattedSeconds;
+    _controller?.text = PrismDecisionCoolingOffPreference(durationMs: parsed)
+        .formattedSeconds;
     if (parsed != widget.durationMs) {
       widget.onChangedMs(parsed);
     }
@@ -908,9 +906,8 @@ class _DecisionCoolingOffDurationRowState
     final next = PrismDecisionCoolingOffPreference.clampDurationMs(
       widget.durationMs + deltaMs,
     );
-    _controller?.text = PrismDecisionCoolingOffPreference(
-      durationMs: next,
-    ).formattedSeconds;
+    _controller?.text = PrismDecisionCoolingOffPreference(durationMs: next)
+        .formattedSeconds;
     if (_editing) {
       setState(() => _editing = false);
     }
@@ -1227,9 +1224,8 @@ class _AppearanceSettings extends StatelessWidget {
               strings.appearanceFileProblems(
                 projection.appearanceFileProblemCount,
               ),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.error),
             ),
           ),
         _MountedPlanContributions(

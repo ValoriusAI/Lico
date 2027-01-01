@@ -545,11 +545,10 @@ class _UsageModelSources extends StatelessWidget {
                       Text(
                         source.usage.totalTokens > 0
                             ? '${formatAgentUsageNumber(source.usage.totalTokens)} · ${formatAgentUsagePercent(source.usage.totalTokens, total)}'
-                            : LicoStrings.of(
-                                context,
-                              ).agentUsageIncludedRequests(
-                                source.usage.requestCount,
-                              ),
+                            : LicoStrings.of(context)
+                                  .agentUsageIncludedRequests(
+                                    source.usage.requestCount,
+                                  ),
                         style: TextStyle(
                           color: colors.text,
                           fontSize: DsUsageModelSources.fontSize,

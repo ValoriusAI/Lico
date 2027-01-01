@@ -28,8 +28,7 @@ final class AppearancePresetCatalogLoadResult {
 /// Loads appearance preset definitions only. Presentation preferences are
 /// owned by the typed presentation-preferences repository.
 final class AppearancePresetCatalogService {
-  const AppearancePresetCatalogService({AssetBundle? assetBundle})
-    : _assetBundle = assetBundle;
+  const AppearancePresetCatalogService({this._assetBundle});
 
   static const String presetsDirectoryName = 'appearance-presets';
 

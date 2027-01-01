@@ -2,6 +2,7 @@ import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -71,10 +72,9 @@ const double _hubTileMinWidth = DsAgentHubPanel.hubTileMinWidth;
 const double _hubFooterActionFontSize = DsAgentHubPanel.hubFooterActionFontSize;
 const double _hubChipIconSize = DsAgentHubPanel.hubChipIconSize;
 
-typedef AgentHubCatalogOrder =
-    List<AgentHubEntryProjection> Function(
-      List<AgentHubEntryProjection> entries,
-    );
+typedef AgentHubCatalogOrder = List<AgentHubEntryProjection> Function(
+  List<AgentHubEntryProjection> entries,
+);
 
 typedef AgentHubExternalOpener = Future<void> Function(Uri uri);
 typedef AgentHubOpenAgent = ValueChanged<String>;

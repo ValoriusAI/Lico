@@ -2,6 +2,7 @@ import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_wallpaper_scope.dart';
 
 import 'support/agents_workspace_test_harness.dart';
+
 import 'package:licoup/src/frontend/layout/layout_agents_directive.dart';
 
 import '../support/bundled_font_loader.dart';
@@ -60,9 +61,8 @@ void main() {
             child: FixtureLayoutPresentationScope(child: child!),
           ),
         ),
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 1000,

@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'agent_usage_formatters.dart';
 import 'agent_usage_hover_card.dart';
 import 'agent_usage_timeline_data.dart';
+
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -80,8 +82,7 @@ class AgentUsageSourceTooltip extends AgentUsageHoverCard {
   @override
   String? footerLabel(BuildContext context) =>
       source.usage.tokenUnavailableRequests > 0
-      ? LicoStrings.of(
-          context,
-        ).agentUsageIncludedRequests(source.usage.tokenUnavailableRequests)
+      ? LicoStrings.of(context)
+            .agentUsageIncludedRequests(source.usage.tokenUnavailableRequests)
       : null;
 }

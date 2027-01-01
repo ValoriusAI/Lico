@@ -343,9 +343,8 @@ final class CollaborationFlowchartBanner extends StatelessWidget {
             ),
             child: Text(
               _text(strings, projection),
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: colors.text),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.text),
             ),
           ),
           ..._actions(context, strings),
@@ -766,10 +765,8 @@ final class _ApprovalBadge extends StatelessWidget {
       child: Text(
         strings.collaborationRevisionApproval(approval),
         maxLines: 1,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: ink,
-          fontWeight: DsApprovalBadge.fontWeight,
-        ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: ink, fontWeight: DsApprovalBadge.fontWeight),
       ),
     );
   }

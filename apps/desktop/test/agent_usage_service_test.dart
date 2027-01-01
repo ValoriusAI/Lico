@@ -305,36 +305,33 @@ void main() {
     );
   });
 
-  test(
-    'retained-report service rejects an invalid workflow envelope before caching',
-    () async {
-      final agentService = AgentService(
-        runCliExecutable: (executable, args, env) async => ProcessResult(
-          0,
-          0,
-          jsonEncode({
-            'ok': true,
-            'schemaVersion': AgentUsageReport.currentSchemaVersion,
-            'mode': AgentUsageReport.currentMode,
-            'tokenSourceMode': AgentUsageReport.currentTokenSourceMode,
-            'workflow': {
-              'schemaVersion': 'unsupported-schema',
-              'ledgerSchemaVersion': agentUsageWorkflowLedgerSchemaVersion,
-              'resultKind': agentUsageWorkflowResultKind,
-              'summary': const <String, Object?>{},
-              'runs': const <Map<String, Object?>>[],
-            },
-            'reports': const <Map<String, Object?>>[],
-          }),
-          '',
-        ),
-      );
-      expect(
-        () => const AgentUsageService().reports(agentService: agentService),
-        throwsA(isA<FormatException>()),
-      );
-    },
-  );
+  test('retained-report service rejects an invalid workflow envelope before caching', () async {
+    final agentService = AgentService(
+      runCliExecutable: (executable, args, env) async => ProcessResult(
+        0,
+        0,
+        jsonEncode({
+          'ok': true,
+          'schemaVersion': AgentUsageReport.currentSchemaVersion,
+          'mode': AgentUsageReport.currentMode,
+          'tokenSourceMode': AgentUsageReport.currentTokenSourceMode,
+          'workflow': {
+            'schemaVersion': 'unsupported-schema',
+            'ledgerSchemaVersion': agentUsageWorkflowLedgerSchemaVersion,
+            'resultKind': agentUsageWorkflowResultKind,
+            'summary': const <String, Object?>{},
+            'runs': const <Map<String, Object?>>[],
+          },
+          'reports': const <Map<String, Object?>>[],
+        }),
+        '',
+      ),
+    );
+    expect(
+      () => const AgentUsageService().reports(agentService: agentService),
+      throwsA(isA<FormatException>()),
+    );
+  });
 
   test('requires schemaVersion to be the exact integer 7', () {
     for (final schemaVersion in <Object>[7.0, 7.9, '7']) {

@@ -99,8 +99,7 @@ void main() {
               'sourceEvidence': {
                 'kind': 'jsonl',
                 'pathRef': 'fixture://codex/semantic-ui.jsonl',
-                'contentHash':
-                    'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+                'contentHash': 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
               },
               'parseWarnings': <String>[],
               'redactionStatus': 'applied',
@@ -113,8 +112,7 @@ void main() {
                 {
                   'kind': 'jsonl',
                   'pathRef': 'fixture://codex/semantic-ui.jsonl',
-                  'contentHash':
-                      'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+                  'contentHash': 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
                 },
               ],
             },
@@ -129,9 +127,8 @@ void main() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: FixtureLayoutPresentationScope(child: child!),
         ),
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 820,

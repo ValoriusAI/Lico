@@ -16,9 +16,7 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 /// know, so validating it here would be a second, weaker reading of the same
 /// contract.
 final class NativeSelectionActions {
-  const NativeSelectionActions({
-    required NativeStdioRpcTransport stdioRpcTransport,
-  }) : _stdioRpcTransport = stdioRpcTransport;
+  const NativeSelectionActions({required this._stdioRpcTransport});
 
   final NativeStdioRpcTransport _stdioRpcTransport;
 

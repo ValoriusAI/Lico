@@ -162,7 +162,7 @@ class ClientController extends AgentConversationController
     ClientProcessLifecycle? clientProcessLifecycle,
     RuntimePlatformBridge? runtimePlatformBridge,
     this.conversationRefreshPolicy = const ConversationRefreshPolicy(),
-    bool? mobileClientRuntimePlatformOverride,
+    this._mobileClientRuntimePlatformOverride,
     CatalogConvergenceGateway? catalogConvergenceGateway,
     Duration llmGatewayMonitorInterval = const Duration(seconds: 30),
     Duration llmGatewayRecoveryRetryDelay = const Duration(milliseconds: 500),
@@ -213,8 +213,6 @@ class ClientController extends AgentConversationController
            clientProcessLifecycle ?? const NativeClientProcessLifecycle(),
        runtimePlatformBridge =
            runtimePlatformBridge ?? const RuntimePlatformBridge(),
-       _mobileClientRuntimePlatformOverride =
-           mobileClientRuntimePlatformOverride,
        diagnosticSink = applicationDiagnosticSink ?? _discardDiagnostic,
        _ownsClientClipboardService = clientClipboardService == null,
        _ownsAgentService = agentService == null {

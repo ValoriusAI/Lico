@@ -78,9 +78,9 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
     this._controller,
     this._projection,
     this._effects, {
-    RendererIntentTraceFactory? beginRendererIntent,
+    this._beginRendererIntent,
     this.workControl,
-  }) : _beginRendererIntent = beginRendererIntent;
+  });
 
   final ClientController _controller;
   final ConversationProjectionProducer _projection;

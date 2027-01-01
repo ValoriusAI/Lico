@@ -9,13 +9,12 @@ import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 /// Presentation command supplied by the owning native or canonical pane.
 /// The scope carries no history and never resolves another authority's IDs.
-typedef OpenConversationExecution =
-    void Function(
-      BuildContext context,
-      AgentConversationMessage message,
-      TargetCandidate target,
-      FocusNode returnFocusNode,
-    );
+typedef OpenConversationExecution = void Function(
+  BuildContext context,
+  AgentConversationMessage message,
+  TargetCandidate target,
+  FocusNode returnFocusNode,
+);
 
 class ConversationExecutionScope extends InheritedWidget {
   const ConversationExecutionScope({

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:licoup/src/platform/native_client/native_plugin_window_host_port.dart';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -194,72 +195,66 @@ void main() {
     ]);
   });
 
-  test(
-    'ClientConversationController reacts immediately to conversation.store_changed push without idle polling',
-    () async {
-      final port = _FakeConversationPort();
-      final push = StreamController<Map<String, dynamic>>();
-      final controller = ClientConversationController(
-        native: port,
-        observeStoreChanges: () => push.stream,
-      );
+  test('ClientConversationController reacts immediately to conversation.store_changed push without idle polling', () async {
+    final port = _FakeConversationPort();
+    final push = StreamController<Map<String, dynamic>>();
+    final controller = ClientConversationController(
+      native: port,
+      observeStoreChanges: () => push.stream,
+    );
 
-      await controller.initialize();
-      await controller.selectConversation('lico-group-default');
-      expect(controller.selectedConversation?.revision, 1);
-      final callsAfterInit = port.getCalls;
+    await controller.initialize();
+    await controller.selectConversation('lico-group-default');
+    expect(controller.selectedConversation?.revision, 1);
+    final callsAfterInit = port.getCalls;
 
-      // Baseline ready frame does not trigger redundant fetches.
-      push.add({'ready': true, 'changedIds': const <String>[]});
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(port.getCalls, callsAfterInit);
+    // Baseline ready frame does not trigger redundant fetches.
+    push.add({'ready': true, 'changedIds': const <String>[]});
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(port.getCalls, callsAfterInit);
 
-      // External CLI commit bumps revision -> immediate refresh!
-      port.revision = 2;
-      push.add({
-        'conversationId': 'lico-group-default',
-        'revision': 2,
-        'changedIds': const ['lico-group-default'],
-      });
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(controller.selectedConversation?.revision, 2);
+    // External CLI commit bumps revision -> immediate refresh!
+    port.revision = 2;
+    push.add({
+      'conversationId': 'lico-group-default',
+      'revision': 2,
+      'changedIds': const ['lico-group-default'],
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(controller.selectedConversation?.revision, 2);
 
-      controller.dispose();
-      await push.close();
-    },
-  );
+    controller.dispose();
+    await push.close();
+  });
 
-  test(
-    'NativeOrditelaActions streams live events and NativeBlindRoomActions wires A1/A2',
-    () async {
-      final transport = _FakeStreamTransport();
-      final orditela = NativeOrditelaActions(stdioRpcTransport: transport);
-      final blind = NativeBlindRoomActions(stdioRpcTransport: transport);
+  test('NativeOrditelaActions streams live events and NativeBlindRoomActions wires A1/A2', () async {
+    final transport = _FakeStreamTransport();
+    final orditela = NativeOrditelaActions(stdioRpcTransport: transport);
+    final blind = NativeBlindRoomActions(stdioRpcTransport: transport);
 
-      final frames = await orditela
-          .streamDispatchInConversationRoom(
-            conversationId: 'lico-group-default',
-            taskParams: const {'program': '/bin/echo'},
-          )
-          .toList();
-      expect(frames.length, 2);
-      expect(frames.first['task_id'], 'task-live-1');
+    final frames = await orditela
+        .streamDispatchInConversationRoom(
+          conversationId: 'lico-group-default',
+          taskParams: const {'program': '/bin/echo'},
+        )
+        .toList();
+    expect(frames.length, 2);
+    expect(frames.first['task_id'], 'task-live-1');
 
-      await blind.promoteConversationRoom(
-        conversationId: 'lico-group-default',
-        stationUrl: 'wss://station.badtower.com/room',
-        offline: true,
-      );
-      await blind.invitePeer(
-        conversationId: 'lico-group-default',
-        principal: 'agent:chatgpt-bot',
-      );
-      await blind.joinPeer(
-        inviteToken: 'licoroom1.abc',
-        principal: 'agent:chatgpt-bot',
-        offline: true,
-      );
-      expect(transport.calls, isNotEmpty);
-    },
-  );
+    await blind.promoteConversationRoom(
+      conversationId: 'lico-group-default',
+      stationUrl: 'wss://station.badtower.com/room',
+      offline: true,
+    );
+    await blind.invitePeer(
+      conversationId: 'lico-group-default',
+      principal: 'agent:chatgpt-bot',
+    );
+    await blind.joinPeer(
+      inviteToken: 'licoroom1.abc',
+      principal: 'agent:chatgpt-bot',
+      offline: true,
+    );
+    expect(transport.calls, isNotEmpty);
+  });
 }

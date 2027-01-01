@@ -5,10 +5,9 @@ import 'package:licoup/src/platform/storage/client_json_document_store.dart';
 /// (`devices-notice.json` under the client state directory).
 final class PlatformDevicesNoticeStore implements DevicesNoticeRepository {
   const PlatformDevicesNoticeStore({
-    required Object portableData,
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _portableData = portableData,
-       _jsonStore = jsonStore;
+    required this._portableData,
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const _fileName = 'devices-notice.json';
 

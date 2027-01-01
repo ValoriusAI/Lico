@@ -1,112 +1,104 @@
 import 'fixtures/client_controller/support/client_controller_scenario_dependencies.dart';
 import 'fixtures/client_controller/support/client_controller_scenario_json.dart';
 import 'fixtures/client_controller/support/fake_agent_service.dart';
+
 import 'package:licoup/src/projections/conversation/conversation_projection_producer.dart';
 import 'package:licoup/src/application/features/agents/policy/conversation_session_index.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'same-count native child revision refreshes the latest body and retains opened history',
-    () async {
-      final service = _PagedHistoryService()
-        ..messageCounts['child'] = 25
-        ..sourceRevisions['child'] = 'native-revision-1';
-      Map<String, dynamic> root(String revision) => {
-        ...conversationSessionJson(
-          id: 'parent',
-          agentId: 'codex',
-          text: 'Parent',
-        ),
-        'messages': [
-          {
-            'id': 'child-card',
-            'role': 'subagent',
-            'childSessionId': 'child',
-            'childMessageCount': 25,
-            'childSourceRevision': revision,
-          },
-        ],
-      };
-      final controller = _controller(service, root('native-revision-1'));
-      addTearDown(controller.dispose);
-      await controller.loadChildConversationMessages('child');
-      await controller.loadChildConversationMessages('child', earlier: true);
-      final oldRoot = controller.selectedConversationSession!;
-      final updatedRoot = AgentConversationSession.fromJson(
-        root('native-revision-2'),
-      );
-      expect(conversationSessionsEquivalent(oldRoot, updatedRoot), isFalse);
-      controller.conversationSessionsByAgent = {
-        'codex': [updatedRoot],
-      };
-      service.sourceRevisions['child'] = 'native-revision-2';
-      service.lastMessageText['child'] =
-          'Revised live response at the same count';
-      await controller.loadChildConversationMessages('child');
-      final child = controller.conversationChildSessions['child']!;
-      expect(child.messages, hasLength(25));
-      expect(
-        child.messages.last.text,
-        'Revised live response at the same count',
-      );
-      expect(child.sourceRevision, 'native-revision-2');
-      expect(child.toJson()['sourceRevision'], 'native-revision-2');
-      expect(service.conversationStdinRequests, hasLength(3));
-      await controller.loadChildConversationMessages('child');
-      expect(service.conversationStdinRequests, hasLength(3));
-    },
-  );
+  test('same-count native child revision refreshes the latest body and retains opened history', () async {
+    final service = _PagedHistoryService()
+      ..messageCounts['child'] = 25
+      ..sourceRevisions['child'] = 'native-revision-1';
+    Map<String, dynamic> root(String revision) => {
+      ...conversationSessionJson(
+        id: 'parent',
+        agentId: 'codex',
+        text: 'Parent',
+      ),
+      'messages': [
+        {
+          'id': 'child-card',
+          'role': 'subagent',
+          'childSessionId': 'child',
+          'childMessageCount': 25,
+          'childSourceRevision': revision,
+        },
+      ],
+    };
+    final controller = _controller(service, root('native-revision-1'));
+    addTearDown(controller.dispose);
+    await controller.loadChildConversationMessages('child');
+    await controller.loadChildConversationMessages('child', earlier: true);
+    final oldRoot = controller.selectedConversationSession!;
+    final updatedRoot = AgentConversationSession.fromJson(
+      root('native-revision-2'),
+    );
+    expect(conversationSessionsEquivalent(oldRoot, updatedRoot), isFalse);
+    controller.conversationSessionsByAgent = {
+      'codex': [updatedRoot],
+    };
+    service.sourceRevisions['child'] = 'native-revision-2';
+    service.lastMessageText['child'] =
+        'Revised live response at the same count';
+    await controller.loadChildConversationMessages('child');
+    final child = controller.conversationChildSessions['child']!;
+    expect(child.messages, hasLength(25));
+    expect(child.messages.last.text, 'Revised live response at the same count');
+    expect(child.sourceRevision, 'native-revision-2');
+    expect(child.toJson()['sourceRevision'], 'native-revision-2');
+    expect(service.conversationStdinRequests, hasLength(3));
+    await controller.loadChildConversationMessages('child');
+    expect(service.conversationStdinRequests, hasLength(3));
+  });
 
-  test(
-    'root reads latest 20 and every earlier page stays 20 while refresh retains history',
-    () async {
-      final service = _PagedHistoryService()..messageCounts['parent'] = 65;
-      final controller = _controller(service, _page('parent', 65, 45, 65));
-      addTearDown(controller.dispose);
+  test('root reads latest 20 and every earlier page stays 20 while refresh retains history', () async {
+    final service = _PagedHistoryService()..messageCounts['parent'] = 65;
+    final controller = _controller(service, _page('parent', 65, 45, 65));
+    addTearDown(controller.dispose);
 
-      controller.selectConversationSession('parent');
-      await _finishPage(controller);
-      expect(controller.selectedConversationSession!.messages, hasLength(20));
-      expect(service.conversationStdinRequests.single['messageLimit'], 20);
-      for (final length in [40, 60, 65]) {
-        await controller.loadEarlierConversationMessages();
-        expect(
-          controller.selectedConversationSession!.messages,
-          hasLength(length),
-        );
-      }
+    controller.selectConversationSession('parent');
+    await _finishPage(controller);
+    expect(controller.selectedConversationSession!.messages, hasLength(20));
+    expect(service.conversationStdinRequests.single['messageLimit'], 20);
+    for (final length in [40, 60, 65]) {
+      await controller.loadEarlierConversationMessages();
       expect(
-        service.conversationStdinRequests.map(
-          (request) => request['messageLimit'],
-        ),
-        everyElement(20),
+        controller.selectedConversationSession!.messages,
+        hasLength(length),
       );
-      expect(
-        service.conversationStdinRequests.map(
-          (request) => request['messageBefore'] ?? '',
-        ),
-        ['', 'message-45', 'message-25', 'message-5'],
-      );
-      service.messageCounts['parent'] = 112;
-      await controller.refreshActiveConversationSessionInternal(
-        'codex',
-        'parent',
-      );
-      final messages = controller.selectedConversationSession!.messages;
-      expect(messages, hasLength(112));
-      expect(messages.first.id, 'message-0');
-      expect(messages.last.id, 'message-111');
-      expect(messages.map((message) => message.id).toSet(), hasLength(112));
-      expect(
-        service.conversationStdinRequests
-            .skip(4)
-            .map((request) => request['messageLimit']),
-        everyElement(20),
-      );
-    },
-  );
+    }
+    expect(
+      service.conversationStdinRequests.map(
+        (request) => request['messageLimit'],
+      ),
+      everyElement(20),
+    );
+    expect(
+      service.conversationStdinRequests.map(
+        (request) => request['messageBefore'] ?? '',
+      ),
+      ['', 'message-45', 'message-25', 'message-5'],
+    );
+    service.messageCounts['parent'] = 112;
+    await controller.refreshActiveConversationSessionInternal(
+      'codex',
+      'parent',
+    );
+    final messages = controller.selectedConversationSession!.messages;
+    expect(messages, hasLength(112));
+    expect(messages.first.id, 'message-0');
+    expect(messages.last.id, 'message-111');
+    expect(messages.map((message) => message.id).toSet(), hasLength(112));
+    expect(
+      service.conversationStdinRequests
+          .skip(4)
+          .map((request) => request['messageLimit']),
+      everyElement(20),
+    );
+  });
 
   test(
     'child pages stay cached beneath the selected root and keep every message',
@@ -176,46 +168,43 @@ void main() {
     },
   );
 
-  test(
-    'duplicate child expansion shares the request and late result cannot replace a new root',
-    () async {
-      final gate = Completer<void>();
-      final service = _PagedHistoryService()
-        ..messageCounts['child'] = 30
-        ..conversationStreamGates['codex'] = gate;
-      final controller = _controller(service, {
-        ...conversationSessionJson(
-          id: 'parent',
-          agentId: 'codex',
-          text: 'Parent',
-        ),
-        'messages': [
-          {
-            'id': 'child-card',
-            'role': 'subagent',
-            'text': '',
-            'childSessionId': 'child',
-            'childMessageCount': 30,
-          },
-        ],
-      });
-      addTearDown(controller.dispose);
-      final pending = controller.loadChildConversationMessages('child');
-      await controller.loadChildConversationMessages('child');
-      await Future<void>.delayed(Duration.zero);
-      expect(service.conversationStdinRequests, hasLength(1));
-      controller.conversationSessionsByAgent = {
-        'codex': [
-          AgentConversationSession.fromJson(_page('another-root', 1, 0, 1)),
-        ],
-      };
-      controller.selectedConversationSessionId = 'another-root';
-      gate.complete();
-      await pending;
-      expect(controller.conversationChildSessions, isEmpty);
-      expect(controller.selectedConversationSessionId, 'another-root');
-    },
-  );
+  test('duplicate child expansion shares the request and late result cannot replace a new root', () async {
+    final gate = Completer<void>();
+    final service = _PagedHistoryService()
+      ..messageCounts['child'] = 30
+      ..conversationStreamGates['codex'] = gate;
+    final controller = _controller(service, {
+      ...conversationSessionJson(
+        id: 'parent',
+        agentId: 'codex',
+        text: 'Parent',
+      ),
+      'messages': [
+        {
+          'id': 'child-card',
+          'role': 'subagent',
+          'text': '',
+          'childSessionId': 'child',
+          'childMessageCount': 30,
+        },
+      ],
+    });
+    addTearDown(controller.dispose);
+    final pending = controller.loadChildConversationMessages('child');
+    await controller.loadChildConversationMessages('child');
+    await Future<void>.delayed(Duration.zero);
+    expect(service.conversationStdinRequests, hasLength(1));
+    controller.conversationSessionsByAgent = {
+      'codex': [
+        AgentConversationSession.fromJson(_page('another-root', 1, 0, 1)),
+      ],
+    };
+    controller.selectedConversationSessionId = 'another-root';
+    gate.complete();
+    await pending;
+    expect(controller.conversationChildSessions, isEmpty);
+    expect(controller.selectedConversationSessionId, 'another-root');
+  });
 
   test(
     'native live child facts remain addressable before root readback',

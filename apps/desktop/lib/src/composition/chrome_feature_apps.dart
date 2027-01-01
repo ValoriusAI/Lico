@@ -16,10 +16,12 @@ import 'package:licoup/src/presentation/conversation/conversation_binding.dart';
 import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 import 'package:licoup/src/presentation/plugin_window/plugin_window_projection.dart';
 
-typedef CollaborationBindingFor =
-    CollaborationBinding Function(String conversationId);
-typedef CollaborationBindingRelease =
-    Future<void> Function(String conversationId);
+typedef CollaborationBindingFor = CollaborationBinding Function(
+  String conversationId,
+);
+typedef CollaborationBindingRelease = Future<void> Function(
+  String conversationId,
+);
 
 /// Follows the selected group conversation for the Collaboration app.
 ///
@@ -30,12 +32,10 @@ typedef CollaborationBindingRelease =
 final class CollaborationAppFollower
     implements ValueListenable<LayoutCollaborationAppState> {
   CollaborationAppFollower({
-    required ConversationBinding conversation,
-    required CollaborationBindingFor bindingFor,
-    required CollaborationBindingRelease release,
-  }) : _conversation = conversation,
-       _bindingFor = bindingFor,
-       _release = release;
+    required this._conversation,
+    required this._bindingFor,
+    required this._release,
+  });
 
   final ConversationBinding _conversation;
   final CollaborationBindingFor _bindingFor;

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'support/bundled_font_loader.dart';
+
 import 'package:presentation_contract/presentation_contract.dart';
 import 'package:licoup/src/composition/features/semantic_feature_channel.dart';
 import 'package:licoup/src/presentation/plugin_management/plugin_management_binding.dart';
@@ -12,6 +14,7 @@ import 'package:licoup/src/presentation/plugin_management/plugin_management_inte
 import 'package:licoup/src/presentation/plugin_management/plugin_management_projection.dart';
 import 'package:licoup/src/presentation/skill_hub/skill_hub_projection.dart';
 import 'package:licoup/src/presentation/presentation_semantics.dart';
+
 import 'fixtures/skill_hub_binding_fixture.dart';
 
 import 'package:licoup/src/application/features/agent_hub/agent_hub_engine.dart';
@@ -61,9 +64,9 @@ List<String> _cardOrder(WidgetTester tester) {
 
 AgentHubCatalogSnapshot _recipeSnapshot(String id, {bool present = false}) {
   return AgentHubCatalogSnapshot(
-    recipes: _recipes(
-      presentIds: {if (present) id},
-    ).where((recipe) => recipe.id == id).toList(),
+    recipes: _recipes(presentIds: {if (present) id})
+        .where((recipe) => recipe.id == id)
+        .toList(),
   );
 }
 

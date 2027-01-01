@@ -4,6 +4,7 @@ import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_popup_select.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -204,9 +205,7 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
               Padding(
                 padding: DsLlmGatewayCredentialsCard.padding,
                 child: Text(
-                  chinese
-                      ? '当前构建未获得钥匙串保护授权，密钥管理不可用。'
-                      : 'This build lacks keychain-protection authorization; key management is unavailable.',
+                  chinese ? '当前构建未获得钥匙串保护授权，密钥管理不可用。' : 'This build lacks keychain-protection authorization; key management is unavailable.',
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
@@ -236,9 +235,7 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
         key: const Key('migrate-credentials-dialog'),
         title: Text(chinese ? '迁移旧密钥' : 'Migrate legacy keys'),
         content: Text(
-          chinese
-              ? '本次迁移可能需要在 macOS 提示中输入旧钥匙串密码。无需重新输入 API Key。'
-              : 'macOS may ask for the old keychain password during this one-time migration. You do not need to enter your API keys again.',
+          chinese ? '本次迁移可能需要在 macOS 提示中输入旧钥匙串密码。无需重新输入 API Key。' : 'macOS may ask for the old keychain password during this one-time migration. You do not need to enter your API keys again.',
         ),
         actions: [
           TextButton(
@@ -309,13 +306,9 @@ String? _credentialMessage(String? code, bool chinese) => switch (code) {
         ? '系统授权未完成，请重试。'
         : 'System authorization did not complete. Try again.',
   'llm_api_key_inventory_inconsistent' =>
-    chinese
-        ? '密钥数据在当前构建下不可读取。删除该条目后重新添加即可恢复。'
-        : 'The stored key material is unreadable on this build. Delete the entry and add it again to recover.',
+    chinese ? '密钥数据在当前构建下不可读取。删除该条目后重新添加即可恢复。' : 'The stored key material is unreadable on this build. Delete the entry and add it again to recover.',
   'credential_keychain_action_required' =>
-    chinese
-        ? '旧密钥需要钥匙串访问权限。请点击“迁移旧密钥”，按 macOS 提示完成迁移。'
-        : 'Legacy keys need keychain access. Select “Migrate legacy keys” and follow the macOS prompts.',
+    chinese ? '旧密钥需要钥匙串访问权限。请点击“迁移旧密钥”，按 macOS 提示完成迁移。' : 'Legacy keys need keychain access. Select “Migrate legacy keys” and follow the macOS prompts.',
   'credential_migrated' =>
     chinese
         ? '旧密钥已迁移。可点击“授权”启用。'
@@ -329,8 +322,10 @@ String? _credentialMessage(String? code, bool chinese) => switch (code) {
   _ => null,
 };
 
-typedef _CredentialAuthorizeChanged =
-    void Function(String credentialId, bool enabled);
+typedef _CredentialAuthorizeChanged = void Function(
+  String credentialId,
+  bool enabled,
+);
 
 final class _CredentialsTable extends StatelessWidget {
   const _CredentialsTable({

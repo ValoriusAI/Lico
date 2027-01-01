@@ -31,9 +31,7 @@ final class _OptionalCollaborationEnableSectionState
     return OptionalCollaborationSettingsActionCard(
       key: const Key('collaboration-enable-action'),
       title: widget.isChinese ? '启用可选协作' : 'Enable optional collaboration',
-      confirmation: widget.isChinese
-          ? '我确认仅启用能力；此操作不会安装或加载插件。'
-          : 'I confirm this only enables the capability; it does not install or load a plugin.',
+      confirmation: widget.isChinese ? '我确认仅启用能力；此操作不会安装或加载插件。' : 'I confirm this only enables the capability; it does not install or load a plugin.',
       buttonLabel: widget.isChinese ? '启用' : 'Enable',
       value: _confirmed,
       busy: widget.busy,
@@ -83,9 +81,7 @@ final class _OptionalCollaborationTeardownSectionState
             title: widget.isChinese ? '卸载插件' : 'Uninstall plugin',
             detail:
                 '${widget.isChinese ? '已安装摘要' : 'Installed digest'}: ${widget.state.plugin?.packageDigestSha256 ?? ''}',
-            confirmation: widget.isChinese
-                ? '我确认卸载上方精确摘要对应的插件，并停用可选协作。'
-                : 'I confirm uninstalling the plugin bound to the exact digest above and disabling optional collaboration.',
+            confirmation: widget.isChinese ? '我确认卸载上方精确摘要对应的插件，并停用可选协作。' : 'I confirm uninstalling the plugin bound to the exact digest above and disabling optional collaboration.',
             buttonLabel: widget.isChinese ? '卸载' : 'Uninstall',
             value: _uninstallConfirmed,
             busy: widget.busy,
@@ -102,9 +98,7 @@ final class _OptionalCollaborationTeardownSectionState
             title: widget.isChinese
                 ? '停用可选协作'
                 : 'Disable optional collaboration',
-            confirmation: widget.isChinese
-                ? '我确认停用该能力；已安装插件不会在后台加载。'
-                : 'I confirm disabling the capability; an installed plugin will not load in the background.',
+            confirmation: widget.isChinese ? '我确认停用该能力；已安装插件不会在后台加载。' : 'I confirm disabling the capability; an installed plugin will not load in the background.',
             buttonLabel: widget.isChinese ? '停用' : 'Disable',
             value: _disableConfirmed,
             busy: widget.busy,

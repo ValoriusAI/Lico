@@ -60,9 +60,9 @@ void main() {
         await composition.dispose();
       });
 
-      final port =
-          container.read(conversationMarkdownPortProvider)
-              as ConversationMarkdownPreparation;
+      final port = container.read(
+        conversationMarkdownPortProvider,
+      ) as ConversationMarkdownPreparation;
       const text = '# Title\n\nbody **bold**\n\nsecond paragraph\n\n';
       port.publish(
         identity: 'measured-body',
@@ -73,9 +73,9 @@ void main() {
       final preparedAttempts = port.preparationsFor('measured-body');
       expect(
         installed.blocks.map((block) => block.value.contentHash).toList(),
-        parseMessageMarkdownBlocks(
-          text,
-        ).map((block) => block.contentHash).toList(),
+        parseMessageMarkdownBlocks(text)
+            .map((block) => block.contentHash)
+            .toList(),
         reason:
             'the prepared body carries exactly the parsed blocks of its text',
       );

@@ -138,9 +138,8 @@ void main() {
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           final directory = Directory(evidenceDirectory);
           directory.createSync(recursive: true);
-          File(
-            '${directory.path}/${scene.name}.png',
-          ).writeAsBytesSync(bytes!.buffer.asUint8List());
+          File('${directory.path}/${scene.name}.png')
+              .writeAsBytesSync(bytes!.buffer.asUint8List());
           image.dispose();
         });
         await tester.pump();

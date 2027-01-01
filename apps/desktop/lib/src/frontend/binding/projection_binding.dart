@@ -53,8 +53,8 @@ final class ProjectionBinding<T, S> {
   ProjectionBinding({
     required ProjectionSource<T> source,
     required ProjectionSelector<T, S> select,
-    required ProjectionCommit<S> onValue,
-    void Function()? onRevoked,
+    required this._onValue,
+    this._onRevoked,
     this.region = ShellRegionClass.business,
   }) : assert(
          region != ShellRegionClass.renderingExtension,
@@ -63,8 +63,6 @@ final class ProjectionBinding<T, S> {
        ),
        _source = source,
        _select = select,
-       _onValue = onValue,
-       _onRevoked = onRevoked,
        _value = select(source.current);
 
   ProjectionSource<T> _source;

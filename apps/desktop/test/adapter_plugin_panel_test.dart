@@ -517,9 +517,8 @@ Widget _panelApp(
       GlobalCupertinoLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
     ],
-    theme: buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).copyWith(platform: TargetPlatform.macOS),
+    theme: buildLicoTheme(platformBrightness: Brightness.dark)
+        .copyWith(platform: TargetPlatform.macOS),
     home: withToastHost ? LicoToastHost(child: panel) : panel,
   );
 }

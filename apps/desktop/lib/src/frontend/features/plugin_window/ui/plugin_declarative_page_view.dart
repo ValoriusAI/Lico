@@ -11,12 +11,11 @@ import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
 
-typedef PluginPageActionCallback =
-    void Function(
-      String actionId, {
-      String? targetId,
-      Map<String, Object?> values,
-    });
+typedef PluginPageActionCallback = void Function(
+  String actionId, {
+  String? targetId,
+  Map<String, Object?> values,
+});
 
 /// Native Lico-styled declarative renderer for `licoup.ui.page-resource.v1`.
 final class PluginDeclarativePageView extends StatelessWidget {
@@ -56,16 +55,14 @@ final class PluginDeclarativePageView extends StatelessWidget {
                   const SizedBox(height: DsPluginDeclarativePageView.height5),
                   Text(
                     strings.pluginWindowErrorTitle,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleSmall?.copyWith(color: colors.text),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(color: colors.text),
                   ),
                   const SizedBox(height: DsPluginDeclarativePageView.height4),
                   Text(
                     pluginPageInvalidPayload,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.textMuted),
                   ),
                 ],
               ),
@@ -852,10 +849,8 @@ final class _ToneBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: palette.ink,
-          fontWeight: DsToneBadge.fontWeight,
-        ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: palette.ink, fontWeight: DsToneBadge.fontWeight),
       ),
     );
   }

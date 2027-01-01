@@ -1,4 +1,5 @@
 import 'conversation_execution.dart';
+
 import 'package:licoup/src/contracts/agent_conversation_attachment.dart';
 import 'package:licoup/src/contracts/agent_dispatch_lane.dart';
 

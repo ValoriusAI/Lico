@@ -5,7 +5,9 @@ import 'package:licoup/src/frontend/features/agents/ui/agent_usage_formatters.da
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_segmented_control.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_timeline_data.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
+
 import 'agent_usage_hover_card.dart';
+
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 final class AgentUsageChartTooltip extends AgentUsageHoverCard {
@@ -13,8 +15,8 @@ final class AgentUsageChartTooltip extends AgentUsageHoverCard {
     super.key,
     required this.timeline,
     required this.snapshot,
-    String? semanticLabel,
-  }) : _semanticLabel = semanticLabel;
+    this._semanticLabel,
+  });
 
   final AgentUsageTimelineData timeline;
   final AgentUsageSnapshot snapshot;

@@ -2,8 +2,7 @@ import 'package:licoup/src/contracts/skill_hub_preferences.dart';
 import 'package:licoup/src/contracts/skill_hub.dart';
 
 class SkillHubPreferencesService implements SkillHubPreferencesRepository {
-  const SkillHubPreferencesService({required SkillHubPreferencesStore store})
-    : _store = store;
+  const SkillHubPreferencesService({required this._store});
 
   final SkillHubPreferencesStore _store;
 

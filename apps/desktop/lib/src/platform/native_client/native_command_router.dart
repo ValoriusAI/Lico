@@ -5,12 +5,10 @@ import 'package:licoup/src/platform/native_client/native_conversation_command_po
 /// command builders or the public service facade.
 class NativeCommandRouter implements NativeCommandExecutor {
   const NativeCommandRouter({
-    required NativeCommandExecutor oneShotExecutor,
-    required NativeStdioRpcTransport stdioRpcTransport,
-    required bool persistentStdioRpcEnabled,
-  }) : _oneShotExecutor = oneShotExecutor,
-       _stdioRpcTransport = stdioRpcTransport,
-       _persistentStdioRpcEnabled = persistentStdioRpcEnabled;
+    required this._oneShotExecutor,
+    required this._stdioRpcTransport,
+    required this._persistentStdioRpcEnabled,
+  });
 
   final NativeCommandExecutor _oneShotExecutor;
   final NativeStdioRpcTransport _stdioRpcTransport;

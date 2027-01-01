@@ -106,16 +106,12 @@ final class CausalFrameTelemetry implements PresentationObservation {
   CausalFrameTelemetry({
     required int pendingLimit,
     required int sampleLimit,
-    required TelemetryClock clock,
-    required TraceIdFactory traceIdFactory,
-    CausalTelemetrySink? sink,
-    bool timelineEnabled = false,
+    required this._clock,
+    required this._traceIdFactory,
+    this._sink,
+    this._timelineEnabled = false,
   }) : _pendingLimit = _positive(pendingLimit, 'pendingLimit'),
-       _sampleLimit = _positive(sampleLimit, 'sampleLimit'),
-       _clock = clock,
-       _traceIdFactory = traceIdFactory,
-       _sink = sink,
-       _timelineEnabled = timelineEnabled;
+       _sampleLimit = _positive(sampleLimit, 'sampleLimit');
 
   final int _pendingLimit;
   final int _sampleLimit;

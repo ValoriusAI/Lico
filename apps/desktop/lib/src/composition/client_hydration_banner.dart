@@ -113,15 +113,11 @@ class ClientHydrationBanner extends ConsumerWidget {
         final advisory = switch (notice) {
           StartupNotice.migration => strings.localized(
             'migrationDegraded',
-            strings.isChinese
-                ? '旧数据迁移未完成。你仍可新建对话并发送消息。'
-                : 'Previous data migration is incomplete. You can still start a chat and send messages.',
+            strings.isChinese ? '旧数据迁移未完成。你仍可新建对话并发送消息。' : 'Previous data migration is incomplete. You can still start a chat and send messages.',
           ),
           StartupNotice.coldStart => strings.localized(
             'coldStart',
-            strings.isChinese
-                ? '首次启动正在准备后台服务。你可以继续聊天。'
-                : 'Background services are starting. You can continue chatting.',
+            strings.isChinese ? '首次启动正在准备后台服务。你可以继续聊天。' : 'Background services are starting. You can continue chatting.',
           ),
           null => null,
         };

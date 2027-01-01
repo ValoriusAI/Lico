@@ -215,9 +215,9 @@ class AgentService
   Future<Map<String, dynamic>> relocateDataHome(
     String destinationParent, {
     DataHomePhaseHandler? onPhase,
-  }) => DataHomeExecutor(
-    _processContext,
-  ).relocate(destinationParent, onPhase: onPhase);
+  }) =>
+      DataHomeExecutor(_processContext)
+          .relocate(destinationParent, onPhase: onPhase);
 
   Future<Map<String, dynamic>> dataHomeStatus() =>
       DataHomeExecutor(_processContext).status(transport: _stdioRpcTransport);
@@ -230,9 +230,9 @@ class AgentService
   Future<Map<String, dynamic>> cleanupPreviousDataHome(
     String expectedPreviousRootPath, {
     DataHomePhaseHandler? onPhase,
-  }) => DataHomeExecutor(
-    _processContext,
-  ).cleanupPrevious(expectedPreviousRootPath, onPhase: onPhase);
+  }) =>
+      DataHomeExecutor(_processContext)
+          .cleanupPrevious(expectedPreviousRootPath, onPhase: onPhase);
 
   Future<Map<String, dynamic>> subagentMcpStatus({
     required String agentId,

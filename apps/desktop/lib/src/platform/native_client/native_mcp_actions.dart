@@ -7,8 +7,7 @@ import 'package:licoup/src/contracts/mcp_adapter.dart';
 /// No endpoint, purpose, session handle, or JSON-RPC body is placed in process
 /// arguments.
 final class NativeMcpActions implements McpAdapterGateway {
-  const NativeMcpActions({required AgentCommandRunner privateRunner})
-    : _privateRunner = privateRunner;
+  const NativeMcpActions({required this._privateRunner});
 
   final AgentCommandRunner _privateRunner;
 

@@ -61,11 +61,10 @@ final class _EntryHookLane {
 final class ClientInterfaceEntryHookController {
   ClientInterfaceEntryHookController({
     required Map<ClientSection, ClientInterfaceEntryHookTask> tasks,
-    required ClientLifecycleReportSink onReport,
+    required this._onReport,
   }) : _lanes = {
          for (final task in tasks.values) task.section: _EntryHookLane(task),
-       },
-       _onReport = onReport;
+       };
 
   final Map<ClientSection, _EntryHookLane> _lanes;
   final ClientLifecycleReportSink _onReport;

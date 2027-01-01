@@ -6,7 +6,7 @@ import 'dart:async';
 /// while the task is still in flight boosts the remainder of its queued
 /// commands to foreground.
 final class RpcPriorityToken {
-  RpcPriorityToken({required bool background}) : _background = background;
+  RpcPriorityToken({required this._background});
 
   bool _background;
 

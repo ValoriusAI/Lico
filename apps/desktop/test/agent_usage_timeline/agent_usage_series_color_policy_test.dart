@@ -144,36 +144,33 @@ void main() {
     );
   });
 
-  test(
-    'native display facts select brand color while canonical IDs keep unknown colors stable',
-    () {
-      expect(
-        agentUsageSeriesColor(
-          colors,
-          'moonshotai/kimi-k3',
-          grouping: AgentUsageChartGrouping.model,
-          displayName: 'Kimi K3',
-        ),
-        agentUsageSeriesColor(
-          colors,
-          'Kimi K3',
-          grouping: AgentUsageChartGrouping.model,
-        ),
-      );
-      expect(
-        agentUsageSeriesColor(
-          colors,
-          'custom/model-id',
-          grouping: AgentUsageChartGrouping.model,
-          displayName: 'Research Model',
-        ),
-        agentUsageSeriesColor(
-          colors,
-          'custom/model-id',
-          grouping: AgentUsageChartGrouping.model,
-          displayName: 'Research Renamed',
-        ),
-      );
-    },
-  );
+  test('native display facts select brand color while canonical IDs keep unknown colors stable', () {
+    expect(
+      agentUsageSeriesColor(
+        colors,
+        'moonshotai/kimi-k3',
+        grouping: AgentUsageChartGrouping.model,
+        displayName: 'Kimi K3',
+      ),
+      agentUsageSeriesColor(
+        colors,
+        'Kimi K3',
+        grouping: AgentUsageChartGrouping.model,
+      ),
+    );
+    expect(
+      agentUsageSeriesColor(
+        colors,
+        'custom/model-id',
+        grouping: AgentUsageChartGrouping.model,
+        displayName: 'Research Model',
+      ),
+      agentUsageSeriesColor(
+        colors,
+        'custom/model-id',
+        grouping: AgentUsageChartGrouping.model,
+        displayName: 'Research Renamed',
+      ),
+    );
+  });
 }

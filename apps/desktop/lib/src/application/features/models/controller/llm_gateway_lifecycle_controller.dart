@@ -22,19 +22,13 @@ enum LlmGatewayNoticeKind { recovering, recoveryFailed }
 /// automatically before a terminal notification is shown.
 final class LlmGatewayLifecycleController extends ApplicationStateOwner {
   LlmGatewayLifecycleController({
-    required AgentCommandRunner agentService,
-    required Future<Map<String, Object?>> Function() readSettings,
-    Duration monitorInterval = const Duration(seconds: 30),
-    Duration recoveryRetryDelay = const Duration(milliseconds: 500),
-    LlmGatewayDiagnosticSink diagnosticSink =
-        const NoopLlmGatewayDiagnosticSink(),
-    Future<bool> Function(int port)? healthProbe,
-  }) : _agentService = agentService,
-       _readSettings = readSettings,
-       _monitorInterval = monitorInterval,
-       _recoveryRetryDelay = recoveryRetryDelay,
-       _diagnosticSink = diagnosticSink,
-       _healthProbe = healthProbe;
+    required this._agentService,
+    required this._readSettings,
+    this._monitorInterval = const Duration(seconds: 30),
+    this._recoveryRetryDelay = const Duration(milliseconds: 500),
+    this._diagnosticSink = const NoopLlmGatewayDiagnosticSink(),
+    this._healthProbe,
+  });
 
   static const int maxRecoveryAttempts = 3;
   static final RegExp _stableErrorCode = RegExp(r'^[a-z][a-z0-9_-]{0,63}$');
@@ -229,9 +223,8 @@ final class LlmGatewayLifecycleController extends ApplicationStateOwner {
     if (probe != null &&
         _expectedRunning &&
         _state == LlmGatewayRuntimeState.running) {
-      final healthy = await probe(
-        _port,
-      ).timeout(const Duration(seconds: 3), onTimeout: () => false);
+      final healthy = await probe(_port)
+          .timeout(const Duration(seconds: 3), onTimeout: () => false);
       if (_disposed || _busy) return;
       if (healthy) {
         _consecutiveMonitorFailures = 0;

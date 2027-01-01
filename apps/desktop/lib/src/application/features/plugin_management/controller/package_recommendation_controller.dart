@@ -128,10 +128,9 @@ final class PackageBootstrapOutcome {
 ///    next recommendation still runs.
 final class PackageRecommendationController extends ApplicationStateOwner {
   PackageRecommendationController({
-    required PackageRecommendationInstallPort installer,
-    required PackageFirstLaunchStore store,
-  }) : _installer = installer,
-       _store = store;
+    required this._installer,
+    required this._store,
+  });
 
   final PackageRecommendationInstallPort _installer;
   final PackageFirstLaunchStore _store;

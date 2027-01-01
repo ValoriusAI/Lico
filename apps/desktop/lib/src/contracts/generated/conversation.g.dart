@@ -1097,9 +1097,9 @@ final class ContinuityWriteEnvelope {
     });
     return ContinuityWriteEnvelope(
       conversationId: _continuityString(json["conversationId"]),
-      sourceEventRefs: _continuityList(
-        json["sourceEventRefs"],
-      ).map((item) => ContinuitySourceRef.parse(item)).toList(growable: false),
+      sourceEventRefs: _continuityList(json["sourceEventRefs"])
+          .map((item) => ContinuitySourceRef.parse(item))
+          .toList(growable: false),
       observedRevision: _continuityInt(json["observedRevision"]),
       designationEpoch: _continuityInt(json["designationEpoch"]),
       requestId: _continuityString(json["requestId"]),
@@ -1207,9 +1207,9 @@ final class ContinuityMatter {
       conversationId: _continuityString(json["conversationId"]),
       revision: _continuityInt(json["revision"]),
       label: _continuityString(json["label"]),
-      associationRefs: _continuityList(
-        json["associationRefs"],
-      ).map((item) => ContinuitySourceRef.parse(item)).toList(growable: false),
+      associationRefs: _continuityList(json["associationRefs"])
+          .map((item) => ContinuitySourceRef.parse(item))
+          .toList(growable: false),
       createdEvent: ContinuitySourceRef.parse(json["createdEvent"]),
       status: (() {
         final parsed = ContinuityMatterStatus.fromWire(json["status"]);
@@ -1502,17 +1502,17 @@ final class ContinuityGoalContract {
     return ContinuityGoalContract(
       id: _continuityString(json["id"]),
       matterId: _continuityString(json["matterId"]),
-      sourceIntentRefs: _continuityList(
-        json["sourceIntentRefs"],
-      ).map((item) => ContinuitySourceRef.parse(item)).toList(growable: false),
+      sourceIntentRefs: _continuityList(json["sourceIntentRefs"])
+          .map((item) => ContinuitySourceRef.parse(item))
+          .toList(growable: false),
       contractRevision: _continuityInt(json["contractRevision"]),
       expectedResult: _continuityString(json["expectedResult"]),
-      criteria: _continuityList(
-        json["criteria"],
-      ).map((item) => ContinuityCriterion.parse(item)).toList(growable: false),
-      scopeRefs: _continuityList(
-        json["scopeRefs"],
-      ).map((item) => ContinuitySourceRef.parse(item)).toList(growable: false),
+      criteria: _continuityList(json["criteria"])
+          .map((item) => ContinuityCriterion.parse(item))
+          .toList(growable: false),
+      scopeRefs: _continuityList(json["scopeRefs"])
+          .map((item) => ContinuitySourceRef.parse(item))
+          .toList(growable: false),
       responsibleRoleRef: _continuityString(json["responsibleRoleRef"]),
       resourceEnvelopeRef: _continuityString(json["resourceEnvelopeRef"]),
       acceptanceMethod: _continuityString(json["acceptanceMethod"]),
@@ -1713,12 +1713,12 @@ final class ContinuityGoalProgress {
       criterionEvidenceRefs: _continuityList(json["criterionEvidenceRefs"])
           .map((item) => ContinuityEvidenceRef.parse(item))
           .toList(growable: false),
-      activeExecutionRefs: _continuityList(
-        json["activeExecutionRefs"],
-      ).map((item) => _continuityString(item)).toList(growable: false),
-      blockers: _continuityList(
-        json["blockers"],
-      ).map((item) => _continuityString(item)).toList(growable: false),
+      activeExecutionRefs: _continuityList(json["activeExecutionRefs"])
+          .map((item) => _continuityString(item))
+          .toList(growable: false),
+      blockers: _continuityList(json["blockers"])
+          .map((item) => _continuityString(item))
+          .toList(growable: false),
       nextAttention:
           json.containsKey("nextAttention") && json["nextAttention"] != null
           ? ContinuityNextAttention.parse(json["nextAttention"])
@@ -1886,9 +1886,9 @@ final class ContinuityCommitmentProposal {
         return parsed;
       })(),
       expectedResult: _continuityString(json["expectedResult"]),
-      criteria: _continuityList(
-        json["criteria"],
-      ).map((item) => ContinuityCriterion.parse(item)).toList(growable: false),
+      criteria: _continuityList(json["criteria"])
+          .map((item) => ContinuityCriterion.parse(item))
+          .toList(growable: false),
       createGoal: _continuityBool(json["createGoal"]),
     );
   }
@@ -2020,15 +2020,15 @@ final class ContinuityInterpretationProposal {
       agreementProposals: _continuityList(json["agreementProposals"])
           .map((item) => ContinuityAgreementProposal.parse(item))
           .toList(growable: false),
-      capabilityNeeds: _continuityList(
-        json["capabilityNeeds"],
-      ).map((item) => _continuityString(item)).toList(growable: false),
-      uncertaintyReasons: _continuityList(
-        json["uncertaintyReasons"],
-      ).map((item) => _continuityString(item)).toList(growable: false),
-      requestedReads: _continuityList(
-        json["requestedReads"],
-      ).map((item) => ContinuitySourceRef.parse(item)).toList(growable: false),
+      capabilityNeeds: _continuityList(json["capabilityNeeds"])
+          .map((item) => _continuityString(item))
+          .toList(growable: false),
+      uncertaintyReasons: _continuityList(json["uncertaintyReasons"])
+          .map((item) => _continuityString(item))
+          .toList(growable: false),
+      requestedReads: _continuityList(json["requestedReads"])
+          .map((item) => ContinuitySourceRef.parse(item))
+          .toList(growable: false),
       taskChildAdmission:
           json.containsKey("taskChildAdmission") &&
               json["taskChildAdmission"] != null
@@ -2145,19 +2145,19 @@ final class ContinuityContextManifest {
     });
     return ContinuityContextManifest(
       invocationId: _continuityString(json["invocationId"]),
-      sources: _continuityList(
-        json["sources"],
-      ).map((item) => ContinuitySourceRef.parse(item)).toList(growable: false),
-      agreementRevisions: _continuityList(
-        json["agreementRevisions"],
-      ).map((item) => _continuityInt(item)).toList(growable: false),
+      sources: _continuityList(json["sources"])
+          .map((item) => ContinuitySourceRef.parse(item))
+          .toList(growable: false),
+      agreementRevisions: _continuityList(json["agreementRevisions"])
+          .map((item) => _continuityInt(item))
+          .toList(growable: false),
       aclGeneration: _continuityInt(json["aclGeneration"]),
       revocationGeneration: _continuityInt(json["revocationGeneration"]),
       recipientBinding: _continuityString(json["recipientBinding"]),
       tokenEstimate: _continuityInt(json["tokenEstimate"]),
-      selectionReasonCodes: _continuityList(
-        json["selectionReasonCodes"],
-      ).map((item) => _continuityString(item)).toList(growable: false),
+      selectionReasonCodes: _continuityList(json["selectionReasonCodes"])
+          .map((item) => _continuityString(item))
+          .toList(growable: false),
       contextTransition: (() {
         final parsed = ContinuityContextTransition.fromWire(
           json["contextTransition"],
@@ -2239,9 +2239,9 @@ final class ContinuityWake {
     return ContinuityWake(
       logicalWakeId: _continuityString(json["logicalWakeId"]),
       goalId: _continuityString(json["goalId"]),
-      causeRefs: _continuityList(
-        json["causeRefs"],
-      ).map((item) => ContinuitySourceRef.parse(item)).toList(growable: false),
+      causeRefs: _continuityList(json["causeRefs"])
+          .map((item) => ContinuitySourceRef.parse(item))
+          .toList(growable: false),
       dueAt: json.containsKey("dueAt") && json["dueAt"] != null
           ? _continuityInt(json["dueAt"])
           : null,
@@ -2651,9 +2651,9 @@ final class ContinuityParentContextGrant {
         json["recipientConversationId"],
       ),
       recipientMembershipId: _continuityString(json["recipientMembershipId"]),
-      sourceRefs: _continuityList(
-        json["sourceRefs"],
-      ).map((item) => ContinuitySourceRef.parse(item)).toList(growable: false),
+      sourceRefs: _continuityList(json["sourceRefs"])
+          .map((item) => ContinuitySourceRef.parse(item))
+          .toList(growable: false),
       authorizedScopes: _continuityList(json["authorizedScopes"])
           .map(
             (item) => (() {

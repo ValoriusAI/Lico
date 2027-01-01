@@ -10,6 +10,7 @@ import 'package:licoup/src/frontend/layout/profiles/dashboard/desktop/shell/dash
 import 'package:licoup/src/frontend/layout/profiles/dashboard/desktop/tokens/dashboard_desktop_tokens.dart';
 
 import 'dashboard_desktop_test_harness.dart';
+
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_window_ground.dart';
 

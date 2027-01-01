@@ -8,12 +8,11 @@ import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.d
 
 typedef PrismTreeKey = ({String conversationId, String runId});
 
-typedef PrismTreeReader =
-    Future<PrismTreePage> Function(
-      String conversationId,
-      String runId, {
-      String? cursor,
-    });
+typedef PrismTreeReader = Future<PrismTreePage> Function(
+  String conversationId,
+  String runId, {
+  String? cursor,
+});
 
 Future<PrismTreePage> _readUnavailablePrismTree(
   String conversationId,

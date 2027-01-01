@@ -6,8 +6,9 @@ import 'package:licoup/src/platform/native_client/native_marketplace_actions.dar
 
 /// Prompts the user when a plugin install or update requests new high-risk C14
 /// capabilities. Returns `true` only when the user explicitly consents.
-typedef MarketplaceConsentPrompt =
-    Future<bool> Function(MarketplacePendingConsent request);
+typedef MarketplaceConsentPrompt = Future<bool> Function(
+  MarketplacePendingConsent request,
+);
 
 /// Pending Marketplace operation paused waiting for C14 capability re-consent.
 final class MarketplacePendingConsent {
@@ -44,10 +45,9 @@ final class _PausedConsentAction {
 /// plugin update that escalates requested host capabilities.
 final class PluginMarketplaceController extends ApplicationStateOwner {
   PluginMarketplaceController({
-    required NativeMarketplaceActions actions,
-    MarketplaceConsentPrompt? onConsentRequired,
-  }) : _actions = actions,
-       _onConsentRequired = onConsentRequired;
+    required this._actions,
+    this._onConsentRequired,
+  });
 
   final NativeMarketplaceActions _actions;
   final MarketplaceConsentPrompt? _onConsentRequired;

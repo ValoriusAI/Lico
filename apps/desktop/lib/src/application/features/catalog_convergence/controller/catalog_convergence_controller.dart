@@ -20,8 +20,7 @@ enum CatalogConvergencePhase {
 /// adapter. This controller retains only opaque partition identifiers and
 /// bounded, privacy-safe status counts.
 final class CatalogConvergenceController extends ApplicationStateOwner {
-  CatalogConvergenceController({required CatalogConvergenceGateway gateway})
-    : _gateway = gateway;
+  CatalogConvergenceController({required this._gateway});
 
   final CatalogConvergenceGateway _gateway;
   final Map<String, Future<void>> _inFlight = {};

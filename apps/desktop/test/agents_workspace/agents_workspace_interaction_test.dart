@@ -104,9 +104,8 @@ void registerAgentsWorkspaceInteractionScenarios() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: FixtureLayoutPresentationScope(child: child!),
         ),
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 900,
@@ -173,9 +172,8 @@ void registerAgentsWorkspaceInteractionScenarios() {
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
-          theme: buildLicoTheme(
-            platformBrightness: Brightness.dark,
-          ).copyWith(platform: TargetPlatform.macOS),
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
           home: Scaffold(
             body: SizedBox(
               width: 900,

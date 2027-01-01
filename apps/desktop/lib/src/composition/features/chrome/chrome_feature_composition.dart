@@ -55,10 +55,7 @@ final class _ChromeEffects implements EffectSource<ChromeEffect> {
 }
 
 final class _ChromeIntents implements IntentSink<ChromeIntent> {
-  _ChromeIntents(
-    this._controller, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _beginRendererIntent = beginRendererIntent;
+  _ChromeIntents(this._controller, {this._beginRendererIntent});
 
   final ClientController _controller;
   final RendererIntentTraceFactory? _beginRendererIntent;

@@ -22,8 +22,7 @@ final class PluginWindowPresentationSource
         ProjectionSource<PluginWindowProjection>,
         IntentSink<PluginWindowIntent>,
         EffectSource<PluginWindowEffect> {
-  PluginWindowPresentationSource({required PluginWindowHostPort port})
-    : _port = port {
+  PluginWindowPresentationSource({required this._port}) {
     _catalogSubscription = _port.watchCatalog().listen(
       _acceptCatalog,
       onError: _acceptCatalogError,

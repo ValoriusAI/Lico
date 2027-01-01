@@ -15,9 +15,8 @@ import 'package:licoup/src/projections/skill_hub/skill_hub_projection_producer.d
 final class SkillHubFeatureComposition {
   SkillHubFeatureComposition(
     ClientController controller, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _controller = controller,
-       _beginRendererIntent = beginRendererIntent {
+    this._beginRendererIntent,
+  }) : _controller = controller {
     _projection = SkillHubProjectionProducer(
       skillHub: controller.skillHubController,
       deletion: controller.skillDeleteController,

@@ -61,40 +61,43 @@ void main() {
     },
   );
 
-  test('a transition sends exactly the revision the caller was given', () async {
-    final transport = _SelectionTransport()
-      ..binding = const <String, dynamic>{
-        'revisionId': 'policy:r2',
-        'revisionName': 'policy:r2',
-      };
-    final actions = NativeSelectionActions(stdioRpcTransport: transport);
-    const revision = SelectionPolicyRevision(
-      revisionId: 'policy:r2',
-      parentRevisionId: 'policy:r1',
-      provenance: 'feedback:outcome/policy:r2',
-      preferences: SelectionPolicyPreferences(
-        preferredModel: 'model-b',
-        preferredSkills: <String>['skill-b'],
-      ),
-    );
+  test(
+    'a transition sends exactly the revision the caller was given',
+    () async {
+      final transport = _SelectionTransport()
+        ..binding = const <String, dynamic>{
+          'revisionId': 'policy:r2',
+          'revisionName': 'policy:r2',
+        };
+      final actions = NativeSelectionActions(stdioRpcTransport: transport);
+      const revision = SelectionPolicyRevision(
+        revisionId: 'policy:r2',
+        parentRevisionId: 'policy:r1',
+        provenance: 'feedback:outcome/policy:r2',
+        preferences: SelectionPolicyPreferences(
+          preferredModel: 'model-b',
+          preferredSkills: <String>['skill-b'],
+        ),
+      );
 
-    final superseded = await actions.supersede(revision);
-    expect(transport.methods, <String>['selection.policy.supersede']);
-    expect(transport.params.single, <String, dynamic>{
-      'revision': <String, dynamic>{
-        'revisionId': 'policy:r2',
-        'parentRevisionId': 'policy:r1',
-        'provenance': 'feedback:outcome/policy:r2',
-        'preferences': <String, dynamic>{
-          'preferredModel': 'model-b',
-          'preferredSkills': <String>['skill-b'],
+      final superseded = await actions.supersede(revision);
+      expect(transport.methods, <String>['selection.policy.supersede']);
+      expect(transport.params.single, <String, dynamic>{
+        'revision': <String, dynamic>{
+          'revisionId': 'policy:r2',
+          'parentRevisionId': 'policy:r1',
+          'provenance': 'feedback:outcome/policy:r2',
+          'preferences': <String, dynamic>{
+            'preferredModel': 'model-b',
+            'preferredSkills': <String>['skill-b'],
+          },
         },
-      },
-    });
-    // The owner's answer is what the caller receives; the gateway adopts nothing
-    // of its own.
-    expect(superseded.revisionId, 'policy:r2');
-  });
+      });
+      // The owner's answer is what the caller receives; the gateway adopts nothing
+      // of its own.
+      expect(superseded.revisionId, 'policy:r2');
+    },
+  );
 
   test('a first adoption states no predecessor', () async {
     final transport = _SelectionTransport()

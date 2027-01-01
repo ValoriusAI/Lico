@@ -35,89 +35,80 @@ void main() {
     expect(calls, 3);
   });
 
-  test(
-    'semantic conversations always use structured RPC with an injected CLI executor',
-    () async {
+  test('semantic conversations always use structured RPC with an injected CLI executor', () async {
+    final executor = _CountingExecutor();
+    final peer = FakeConversationTransport(
+      command: (_, _) async => {'ok': true},
+      events: (_, _) async* {
+        yield {'event': 'done', 'ok': true};
+      },
+    );
+    final service = AgentService(
+      oneShotCommandExecutor: executor,
+      stdioRpcTransport: peer,
+      persistentStdioRpcEnabled: false,
+    );
+    addTearDown(service.dispose);
+    final native = service.conversationNativePort;
+    const session = AgentConversationSessionScope(
+      agentId: 'synthetic',
+      sessionId: 'native-session',
+    );
+    await native.open(session);
+    await native.send(session, text: 'synthetic content').toList();
+    await native.executeClientConversation(
+      ClientConversationCommand({
+        'action': 'conversation.message.post',
+        'conversationId': 'canonical-session',
+        'text': 'content',
+      }),
+    );
+    expect(peer.requests.map((request) => request.method), [
+      ConversationProtocolMethod.agentConversationOpen,
+      ConversationProtocolMethod.agentConversationSend,
+      ConversationProtocolMethod.clientConversationExecute,
+    ]);
+    expect(executor.calls, 0);
+  });
+
+  test('generic CLI entry points reject stateful namespaces before starting a process', () async {
+    for (final persistent in [false, true]) {
       final executor = _CountingExecutor();
-      final peer = FakeConversationTransport(
-        command: (_, _) async => {'ok': true},
-        events: (_, _) async* {
-          yield {'event': 'done', 'ok': true};
-        },
-      );
+      final context = _RejectProcessContext();
+      final peer = FakeConversationTransport();
       final service = AgentService(
+        processContext: context,
         oneShotCommandExecutor: executor,
         stdioRpcTransport: peer,
-        persistentStdioRpcEnabled: false,
+        persistentStdioRpcEnabled: persistent,
       );
       addTearDown(service.dispose);
-      final native = service.conversationNativePort;
-      const session = AgentConversationSessionScope(
-        agentId: 'synthetic',
-        sessionId: 'native-session',
-      );
-      await native.open(session);
-      await native.send(session, text: 'synthetic content').toList();
-      await native.executeClientConversation(
-        ClientConversationCommand({
-          'action': 'conversation.message.post',
-          'conversationId': 'canonical-session',
-          'text': 'content',
-        }),
-      );
-      expect(peer.requests.map((request) => request.method), [
-        ConversationProtocolMethod.agentConversationOpen,
-        ConversationProtocolMethod.agentConversationSend,
-        ConversationProtocolMethod.clientConversationExecute,
-      ]);
-      expect(executor.calls, 0);
-    },
-  );
-
-  test(
-    'generic CLI entry points reject stateful namespaces before starting a process',
-    () async {
-      for (final persistent in [false, true]) {
-        final executor = _CountingExecutor();
-        final context = _RejectProcessContext();
-        final peer = FakeConversationTransport();
-        final service = AgentService(
-          processContext: context,
-          oneShotCommandExecutor: executor,
-          stdioRpcTransport: peer,
-          persistentStdioRpcEnabled: persistent,
+      for (final args in [
+        ['agent', 'conversation', 'send'],
+        ['agent', 'conversation', 'unregistered'],
+        ['conversation', 'execute'],
+      ]) {
+        final rejected = throwsA(
+          isA<LicoClientRpcException>().having(
+            (error) => error.code,
+            'code',
+            'conversation_port_required',
+          ),
         );
-        addTearDown(service.dispose);
-        for (final args in [
-          ['agent', 'conversation', 'send'],
-          ['agent', 'conversation', 'unregistered'],
-          ['conversation', 'execute'],
-        ]) {
-          final rejected = throwsA(
-            isA<LicoClientRpcException>().having(
-              (error) => error.code,
-              'code',
-              'conversation_port_required',
-            ),
-          );
-          await expectLater(service.runCli(args), rejected);
-          await expectLater(service.runCliWithStdin(args, '{}'), rejected);
-          await expectLater(
-            service.streamCliJsonLines(args).toList(),
-            rejected,
-          );
-          await expectLater(
-            service.streamCliJsonLinesWithStdin(args, '{}').toList(),
-            rejected,
-          );
-        }
-        expect(context.startCount, 0);
-        expect(executor.calls, 0);
-        expect(peer.requests, isEmpty);
-        if (!persistent) expect(await service.runCli(['status']), {'ok': true});
+        await expectLater(service.runCli(args), rejected);
+        await expectLater(service.runCliWithStdin(args, '{}'), rejected);
+        await expectLater(service.streamCliJsonLines(args).toList(), rejected);
+        await expectLater(
+          service.streamCliJsonLinesWithStdin(args, '{}').toList(),
+          rejected,
+        );
       }
-    },
-  );
+      expect(context.startCount, 0);
+      expect(executor.calls, 0);
+      expect(peer.requests, isEmpty);
+      if (!persistent) expect(await service.runCli(['status']), {'ok': true});
+    }
+  });
 
   test('local mobile dispatch cannot open a desktop sidecar', () async {
     final peer = FakeConversationTransport();

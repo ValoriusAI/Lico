@@ -30,75 +30,69 @@ import '../support/fake_conversation_transport.dart';
 
 void main() {
   for (final warning in ['migration_degraded', 'cold_start']) {
-    testWidgets(
-      '$warning allows sending and starting a new chat',
-      (tester) async {
-        tester.view.physicalSize = const Size(1180, 820);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final service = _GroupNavigationAgentService()
-          ..acceptPosts = true
-          ..warning = warning;
-        final controller = _GroupNavigationController(
-          agentService: service,
-          conversationNativePort: service,
-          llmGatewayMonitorInterval: Duration.zero,
-        )..scannedTargets = [_groupTarget];
-        final composition = ClientAppComposition(controller: controller);
-        final panel = controller.clientConversationController;
-        await tester.pumpWidget(
-          LicoApp(
-            compositionFactory: () => composition,
-            overrides: [
-              hydrationPortsProvider.overrideWithValue(
-                ClientHydrationPorts(
-                  lifecycle: (admit) async => admit(),
-                  conversations: () async {
-                    await panel.initialize();
-                    await panel.selectConversation('conversation:local');
-                  },
-                  catalog: () async {},
-                  gateway: () async {},
-                ),
+    testWidgets('$warning allows sending and starting a new chat', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1180, 820);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final service = _GroupNavigationAgentService()
+        ..acceptPosts = true
+        ..warning = warning;
+      final controller = _GroupNavigationController(
+        agentService: service,
+        conversationNativePort: service,
+        llmGatewayMonitorInterval: Duration.zero,
+      )..scannedTargets = [_groupTarget];
+      final composition = ClientAppComposition(controller: controller);
+      final panel = controller.clientConversationController;
+      await tester.pumpWidget(
+        LicoApp(
+          compositionFactory: () => composition,
+          overrides: [
+            hydrationPortsProvider.overrideWithValue(
+              ClientHydrationPorts(
+                lifecycle: (admit) async => admit(),
+                conversations: () async {
+                  await panel.initialize();
+                  await panel.selectConversation('conversation:local');
+                },
+                catalog: () async {},
+                gateway: () async {},
               ),
-            ],
-          ),
-        );
+            ),
+          ],
+        ),
+      );
 
-        await tester.pumpAndSettle();
-        final banner = find.byKey(const Key('startup-advisory'));
-        expect(banner, findsOneWidget);
-        expect(find.byKey(const Key('hydration-retry')), findsNothing);
-        final input = find.byKey(
-          const Key('agent-conversation-composer-input'),
-        );
-        await tester.enterText(input, 'Still available');
-        await tester.pump();
-        await tester.tap(
-          find.byKey(const Key('agent-conversation-composer-send')),
-        );
-        await tester.pumpAndSettle();
-        expect(service.posts, 1);
-        await tester.tap(
-          find.byKey(const Key('messaging-create-conversation')),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('New Chat'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('quick-switcher-agent:codex')));
-        await tester.pumpAndSettle();
-        expect(controller.selectedNewConversationDraftToken, isNotEmpty);
-        expect(banner, findsOneWidget);
-        await tester.tap(
-          find.descendant(of: banner, matching: find.byType(IconButton)),
-        );
-        await tester.pump();
-        expect(banner, findsNothing);
-        await tester.runAsync(composition.dispose);
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
-    );
+      await tester.pumpAndSettle();
+      final banner = find.byKey(const Key('startup-advisory'));
+      expect(banner, findsOneWidget);
+      expect(find.byKey(const Key('hydration-retry')), findsNothing);
+      final input = find.byKey(const Key('agent-conversation-composer-input'));
+      await tester.enterText(input, 'Still available');
+      await tester.pump();
+      await tester.tap(
+        find.byKey(const Key('agent-conversation-composer-send')),
+      );
+      await tester.pumpAndSettle();
+      expect(service.posts, 1);
+      await tester.tap(find.byKey(const Key('messaging-create-conversation')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New Chat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-switcher-agent:codex')));
+      await tester.pumpAndSettle();
+      expect(controller.selectedNewConversationDraftToken, isNotEmpty);
+      expect(banner, findsOneWidget);
+      await tester.tap(
+        find.descendant(of: banner, matching: find.byType(IconButton)),
+      );
+      await tester.pump();
+      expect(banner, findsNothing);
+      await tester.runAsync(composition.dispose);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 
   for (final hasTarget in [false, true]) {
@@ -122,9 +116,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             locale: const Locale('en'),
-            theme: buildLicoTheme(
-              platformBrightness: Brightness.light,
-            ).copyWith(platform: TargetPlatform.macOS),
+            theme: buildLicoTheme(platformBrightness: Brightness.light)
+                .copyWith(platform: TargetPlatform.macOS),
             home: FixtureLayoutPresentationScope(
               child: LayoutAgentsStrategyScope(
                 strategy: const AgentsPresentationStrategy.messaging(),
@@ -348,9 +341,8 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Builder(
           builder: (context) => FixtureLayoutPresentationScope(
             child: LayoutAgentsStrategyScope(
@@ -487,9 +479,8 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Builder(
           builder: (context) => FixtureLayoutPresentationScope(
             child: LayoutAgentsStrategyScope(

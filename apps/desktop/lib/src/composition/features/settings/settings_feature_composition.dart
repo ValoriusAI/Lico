@@ -150,22 +150,15 @@ final class _SettingsEffects implements EffectSource<SettingsEffect> {
 
 final class _SettingsIntents implements IntentSink<SettingsIntent> {
   _SettingsIntents({
-    required ClientController controller,
-    required SettingsProjectionProducer projection,
-    required SettingsPresentationHub presentationHub,
-    required SettingsResourceUsageProjectionSource resourceUsage,
-    required SettingsAutostartProjectionSource autostart,
-    required SettingsTerminalCommandProjectionSource terminalCommand,
-    required _SettingsEffects effects,
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _controller = controller,
-       _projection = projection,
-       _presentationHub = presentationHub,
-       _resourceUsage = resourceUsage,
-       _autostart = autostart,
-       _terminalCommand = terminalCommand,
-       _effects = effects,
-       _beginRendererIntent = beginRendererIntent;
+    required this._controller,
+    required this._projection,
+    required this._presentationHub,
+    required this._resourceUsage,
+    required this._autostart,
+    required this._terminalCommand,
+    required this._effects,
+    this._beginRendererIntent,
+  });
 
   final ClientController _controller;
   final SettingsProjectionProducer _projection;

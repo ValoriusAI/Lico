@@ -7,8 +7,9 @@ import 'package:licoup/src/contracts/agent_command_runner.dart';
 import 'package:licoup/src/contracts/llm_vault_authorization.dart';
 
 typedef ModelsSettingsReader = Future<Map<String, Object?>> Function();
-typedef ModelsSettingsWriter =
-    Future<void> Function(Map<String, Object?> content);
+typedef ModelsSettingsWriter = Future<void> Function(
+  Map<String, Object?> content,
+);
 
 /// Owns model-gateway commands and their non-sensitive application state.
 ///
@@ -16,17 +17,13 @@ typedef ModelsSettingsWriter =
 /// are never copied into fields, projections, notices, or diagnostics.
 final class ModelsSemanticController extends ApplicationStateOwner {
   ModelsSemanticController({
-    required AgentCommandRunner runner,
-    required LlmVaultAuthorization authorization,
-    required LlmGatewayLifecycleController lifecycle,
-    required ModelsSettingsReader readSettings,
-    required ModelsSettingsWriter writeSettings,
+    required this._runner,
+    required this._authorization,
+    required this._lifecycle,
+    required this._readSettings,
+    required this._writeSettings,
     this.useRecoveryAwareLifecycle = true,
-  }) : _runner = runner,
-       _authorization = authorization,
-       _lifecycle = lifecycle,
-       _readSettings = readSettings,
-       _writeSettings = writeSettings {
+  }) {
     _lifecycleSubscription = _lifecycle.changes.listen(
       (_) => _dependencyChanged(),
     );

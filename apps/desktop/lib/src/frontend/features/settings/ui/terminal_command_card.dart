@@ -125,9 +125,8 @@ final class _TerminalCommandCardState extends State<TerminalCommandCard> {
           subtitle: Text(
             '$statusText · $shownPath',
             key: const Key('terminal-command-status'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: occupied ? colors.error : colors.textMuted,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: occupied ? colors.error : colors.textMuted),
           ),
           trailing: occupied
               ? null

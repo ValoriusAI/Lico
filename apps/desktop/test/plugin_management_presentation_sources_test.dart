@@ -143,61 +143,58 @@ void main() {
     expect(rig.collaborationChanges, isEmpty);
   });
 
-  test(
-    'regions keep isolated snapshots, ordered versions, and release the producer',
-    () async {
-      final rig = _RegionRig(countUpstream: true);
-      addTearDown(rig.dispose);
-      rig.runner.catalog = _catalog([
-        _adapter(
-          agentId: 'antigravity',
-          managementKind: 'managed-bridge',
-          actions: const ['install'],
-          capabilities: [
-            {'kind': 'cli', 'detected': true, 'running': false},
-          ],
-        ),
-      ]);
-      await rig.open();
+  test('regions keep isolated snapshots, ordered versions, and release the producer', () async {
+    final rig = _RegionRig(countUpstream: true);
+    addTearDown(rig.dispose);
+    rig.runner.catalog = _catalog([
+      _adapter(
+        agentId: 'antigravity',
+        managementKind: 'managed-bridge',
+        actions: const ['install'],
+        capabilities: [
+          {'kind': 'cli', 'detected': true, 'running': false},
+        ],
+      ),
+    ]);
+    await rig.open();
 
-      expect(rig.counter.listens, 2);
-      expect(rig.counter.cancels, 0);
+    expect(rig.counter.listens, 2);
+    expect(rig.counter.cancels, 0);
 
-      await rig.plugins.refresh();
-      expect(rig.catalogChanges, isNotEmpty);
-      expect(rig.collaborationChanges, isEmpty);
-      _expectOrderedChain(rig.catalogInitial, rig.catalogChanges);
+    await rig.plugins.refresh();
+    expect(rig.catalogChanges, isNotEmpty);
+    expect(rig.collaborationChanges, isEmpty);
+    _expectOrderedChain(rig.catalogInitial, rig.catalogChanges);
 
-      // A collaboration-only publish reaches the collaboration region and
-      // leaves the installed catalog snapshot untouched.
-      final catalogCount = rig.catalogChanges.length;
-      final catalogPosition = rig.catalogChanges.last.position;
-      await rig.collaboration.loadStatus();
-      expect(rig.collaborationChanges, isNotEmpty);
-      expect(rig.catalogChanges, hasLength(catalogCount));
-      expect(rig.catalogChanges.last.position, catalogPosition);
-      _expectOrderedChain(rig.catalogInitial, rig.catalogChanges);
+    // A collaboration-only publish reaches the collaboration region and
+    // leaves the installed catalog snapshot untouched.
+    final catalogCount = rig.catalogChanges.length;
+    final catalogPosition = rig.catalogChanges.last.position;
+    await rig.collaboration.loadStatus();
+    expect(rig.collaborationChanges, isNotEmpty);
+    expect(rig.catalogChanges, hasLength(catalogCount));
+    expect(rig.catalogChanges.last.position, catalogPosition);
+    _expectOrderedChain(rig.catalogInitial, rig.catalogChanges);
 
-      final lastVersion = catalogPosition.version.value;
-      await rig.cancelObservations();
-      expect(rig.counter.cancels, 2);
+    final lastVersion = catalogPosition.version.value;
+    await rig.cancelObservations();
+    expect(rig.counter.cancels, 2);
 
-      await rig.open();
-      expect(rig.counter.listens, 4);
-      expect(rig.catalogInitial.version.value, greaterThan(lastVersion));
+    await rig.open();
+    expect(rig.counter.listens, 4);
+    expect(rig.catalogInitial.version.value, greaterThan(lastVersion));
 
-      rig.runner.catalog = _catalog([
-        _adapter(
-          agentId: 'antigravity',
-          managementKind: 'managed-bridge',
-          actions: const ['uninstall'],
-        ),
-      ]);
-      await rig.plugins.refresh();
-      expect(rig.catalogChanges, isNotEmpty);
-      _expectOrderedChain(rig.catalogInitial, rig.catalogChanges);
-    },
-  );
+    rig.runner.catalog = _catalog([
+      _adapter(
+        agentId: 'antigravity',
+        managementKind: 'managed-bridge',
+        actions: const ['uninstall'],
+      ),
+    ]);
+    await rig.plugins.refresh();
+    expect(rig.catalogChanges, isNotEmpty);
+    _expectOrderedChain(rig.catalogInitial, rig.catalogChanges);
+  });
 }
 
 void _expectOrderedChain(

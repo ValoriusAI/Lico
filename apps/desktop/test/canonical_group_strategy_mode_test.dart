@@ -339,8 +339,7 @@ void main() {
           (request) => request['action'] == 'conversation.dispatch.after-post',
         ),
         hasLength(1),
-        reason:
-            'Paused assistant still routes an explicit mention through native dispatch',
+        reason: 'Paused assistant still routes an explicit mention through native dispatch',
       );
       final pausedDispatch = runner.requests.singleWhere(
         (request) => request['action'] == 'conversation.dispatch.after-post',
@@ -1434,9 +1433,8 @@ Widget _groupApp(Widget child) {
       GlobalCupertinoLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
     ],
-    theme: buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).copyWith(platform: TargetPlatform.macOS),
+    theme: buildLicoTheme(platformBrightness: Brightness.dark)
+        .copyWith(platform: TargetPlatform.macOS),
     home: Builder(
       builder: (context) => LayoutPaletteScope(
         palette: layoutPaletteFromColors(context.licoColors),

@@ -35,9 +35,8 @@ void main() {
       p.join(dataRoot.path, 'client-state', 'locale-resources'),
     );
     await directory.create(recursive: true);
-    await File(
-      p.join(directory.path, fileName),
-    ).writeAsString(const JsonEncoder.withIndent('  ').convert(document));
+    await File(p.join(directory.path, fileName))
+        .writeAsString(const JsonEncoder.withIndent('  ').convert(document));
   }
 
   testWidgets('an installed language resource is what the app renders', (

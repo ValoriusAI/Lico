@@ -17,17 +17,14 @@ final class AdapterPluginStatusUpdate {
   final String errorCode;
 }
 
-typedef AdapterPluginStatusSink =
-    void Function(AdapterPluginStatusUpdate update);
+typedef AdapterPluginStatusSink = void Function(
+  AdapterPluginStatusUpdate update,
+);
 
 /// Serializes catalog refreshes and lifecycle mutations through one command
 /// lane so the UI never renders a result older than a preceding mutation.
 final class AdapterPluginController extends ApplicationStateOwner {
-  AdapterPluginController({
-    required AgentCommandRunner runner,
-    required AdapterPluginStatusSink onStatus,
-  }) : _runner = runner,
-       _onStatus = onStatus;
+  AdapterPluginController({required this._runner, required this._onStatus});
 
   final AgentCommandRunner _runner;
   final AdapterPluginStatusSink _onStatus;
@@ -65,57 +62,57 @@ final class AdapterPluginController extends ApplicationStateOwner {
   Future<void> uninstall(String agentId) =>
       _mutate(agentId, AdapterPluginLifecycleAction.uninstall);
 
-  Future<void> _mutate(
-    String agentId,
-    AdapterPluginLifecycleAction action,
-  ) => _enqueue(() async {
-    final adapter = _catalog?.adapter(agentId);
-    if (adapter == null) {
-      _report(
-        '找不到指定的适配器。',
-        'The requested adapter is not in the catalog.',
-        errorCode: 'adapter_plugin_missing',
-      );
-      return;
-    }
-    if (!adapter.supports(action)) {
-      _report(
-        '该适配器未声明此操作。',
-        'The catalog does not declare this adapter action.',
-        errorCode: 'adapter_plugin_action_not_declared',
-      );
-      return;
-    }
-    final actionName = action.name;
-    try {
-      final output = await _runner.runCli([
-        'targets',
-        'adapter',
-        agentId,
-        actionName,
-      ]);
-      if (output['ok'] != true) {
-        _reportActionFailure(action, _wireErrorCode(output));
-        return;
-      }
-      if (!await _loadCatalog(reportFailure: false)) {
-        _report(
-          '操作成功，但无法刷新插件目录。',
-          'The action succeeded, but the plugin catalog could not be refreshed.',
-          errorCode: 'adapter_plugin_catalog_refresh_failed',
-        );
-        return;
-      }
-      _report(
-        action == AdapterPluginLifecycleAction.install ? '适配器已安装。' : '适配器已卸载。',
-        action == AdapterPluginLifecycleAction.install
-            ? 'Adapter installed.'
-            : 'Adapter uninstalled.',
-      );
-    } catch (_) {
-      _reportActionFailure(action, null);
-    }
-  });
+  Future<void> _mutate(String agentId, AdapterPluginLifecycleAction action) =>
+      _enqueue(() async {
+        final adapter = _catalog?.adapter(agentId);
+        if (adapter == null) {
+          _report(
+            '找不到指定的适配器。',
+            'The requested adapter is not in the catalog.',
+            errorCode: 'adapter_plugin_missing',
+          );
+          return;
+        }
+        if (!adapter.supports(action)) {
+          _report(
+            '该适配器未声明此操作。',
+            'The catalog does not declare this adapter action.',
+            errorCode: 'adapter_plugin_action_not_declared',
+          );
+          return;
+        }
+        final actionName = action.name;
+        try {
+          final output = await _runner.runCli([
+            'targets',
+            'adapter',
+            agentId,
+            actionName,
+          ]);
+          if (output['ok'] != true) {
+            _reportActionFailure(action, _wireErrorCode(output));
+            return;
+          }
+          if (!await _loadCatalog(reportFailure: false)) {
+            _report(
+              '操作成功，但无法刷新插件目录。',
+              'The action succeeded, but the plugin catalog could not be refreshed.',
+              errorCode: 'adapter_plugin_catalog_refresh_failed',
+            );
+            return;
+          }
+          _report(
+            action == AdapterPluginLifecycleAction.install
+                ? '适配器已安装。'
+                : '适配器已卸载。',
+            action == AdapterPluginLifecycleAction.install
+                ? 'Adapter installed.'
+                : 'Adapter uninstalled.',
+          );
+        } catch (_) {
+          _reportActionFailure(action, null);
+        }
+      });
 
   Future<bool> _loadCatalog({bool reportFailure = true}) async {
     try {

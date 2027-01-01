@@ -276,64 +276,60 @@ void main() {
     expect(target.hasSelectedAgentModelCatalog, isTrue);
   });
 
-  test(
-    'DeepSeek installed catalog settles once while explicit refresh still probes',
-    () async {
-      final incomplete = _deepSeek(modelCatalog: const {});
-      final complete = _deepSeek(
-        modelCatalog: {
-          'sources': ['deepseek-harness-installed-adapter'],
-          'models': [
-            {
-              'name': 'deepseek-flash',
-              'providerId': 'deepseek-official',
-              'reasoningEfforts': ['off', 'low', 'high', 'max'],
-            },
-          ],
-        },
-      );
-      final gateway = _Gateway(
-        probes: {'deepseek-harness': incomplete},
-        selectedProbes: {'deepseek-harness': complete},
-      );
-      final controller = TargetController(
-        gateway: gateway,
-        snapshotRepository: _SnapshotRepository(),
-        tabOrderRepository: _TabOrderRepository(),
-        portableData: Object(),
-        packagedTargetIds: const ['deepseek-harness'],
-        isMobileRuntime: () => false,
-        onTargetsSettled: () {},
-        loadSelectedConversation: () async {},
-        shouldLoadSelectedConversation: () => false,
-        onStatus: (_) {},
-      );
-      addTearDown(controller.dispose);
-      controller.replaceTargets([incomplete]);
+  test('DeepSeek installed catalog settles once while explicit refresh still probes', () async {
+    final incomplete = _deepSeek(modelCatalog: const {});
+    final complete = _deepSeek(
+      modelCatalog: {
+        'sources': ['deepseek-harness-installed-adapter'],
+        'models': [
+          {
+            'name': 'deepseek-flash',
+            'providerId': 'deepseek-official',
+            'reasoningEfforts': ['off', 'low', 'high', 'max'],
+          },
+        ],
+      },
+    );
+    final gateway = _Gateway(
+      probes: {'deepseek-harness': incomplete},
+      selectedProbes: {'deepseek-harness': complete},
+    );
+    final controller = TargetController(
+      gateway: gateway,
+      snapshotRepository: _SnapshotRepository(),
+      tabOrderRepository: _TabOrderRepository(),
+      portableData: Object(),
+      packagedTargetIds: const ['deepseek-harness'],
+      isMobileRuntime: () => false,
+      onTargetsSettled: () {},
+      loadSelectedConversation: () async {},
+      shouldLoadSelectedConversation: () => false,
+      onStatus: (_) {},
+    );
+    addTearDown(controller.dispose);
+    controller.replaceTargets([incomplete]);
 
-      expect(
-        await controller.ensureConversationRuntimeBinding('deepseek-harness'),
-        isTrue,
-      );
-      await _waitForCatalog(controller, 'deepseek-harness');
-      expect(gateway.catalogLookups, [true]);
-      expect(controller.targets.single.hasSelectedAgentModelCatalog, isTrue);
-      expect(
-        (controller.targets.single.modelCatalog['models'] as List)
-            .single['name'],
-        'deepseek-flash',
-      );
+    expect(
+      await controller.ensureConversationRuntimeBinding('deepseek-harness'),
+      isTrue,
+    );
+    await _waitForCatalog(controller, 'deepseek-harness');
+    expect(gateway.catalogLookups, [true]);
+    expect(controller.targets.single.hasSelectedAgentModelCatalog, isTrue);
+    expect(
+      (controller.targets.single.modelCatalog['models'] as List).single['name'],
+      'deepseek-flash',
+    );
 
-      expect(
-        await controller.ensureConversationRuntimeBinding('deepseek-harness'),
-        isTrue,
-      );
-      expect(gateway.catalogLookups, [true]);
+    expect(
+      await controller.ensureConversationRuntimeBinding('deepseek-harness'),
+      isTrue,
+    );
+    expect(gateway.catalogLookups, [true]);
 
-      await controller.refreshAgentModelCatalogs(const ['deepseek-harness']);
-      expect(gateway.catalogLookups, [true, true]);
-    },
-  );
+    await controller.refreshAgentModelCatalogs(const ['deepseek-harness']);
+    expect(gateway.catalogLookups, [true, true]);
+  });
 
   test(
     'a persisted native catalog is refreshed once in each process',
@@ -393,68 +389,65 @@ void main() {
     },
   );
 
-  test(
-    'opening a bound agent conversation interface refreshes its native model catalog once',
-    () async {
-      final incomplete = _openCode(
-        modelCatalog: {
-          'status': 'available',
-          'sources': ['config'],
-          'models': [
-            {'name': 'cached-model'},
-          ],
-        },
-      );
-      final complete = _openCode(
-        modelCatalog: {
-          'sources': ['opencode-cli:models'],
-          'models': [
-            {'name': 'provider/model-b'},
-            {'name': 'provider/model-a'},
-          ],
-        },
-      );
-      final gateway = _Gateway(
-        probes: {'opencode': incomplete},
-        selectedProbes: {'opencode': complete},
-      );
-      final controller = TargetController(
-        gateway: gateway,
-        snapshotRepository: _SnapshotRepository(),
-        tabOrderRepository: _TabOrderRepository(),
-        portableData: Object(),
-        packagedTargetIds: const ['opencode'],
-        isMobileRuntime: () => false,
-        onTargetsSettled: () {},
-        loadSelectedConversation: () async {},
-        shouldLoadSelectedConversation: () => false,
-        onStatus: (_) {},
-      );
-      addTearDown(controller.dispose);
-      controller.replaceTargets([incomplete]);
+  test('opening a bound agent conversation interface refreshes its native model catalog once', () async {
+    final incomplete = _openCode(
+      modelCatalog: {
+        'status': 'available',
+        'sources': ['config'],
+        'models': [
+          {'name': 'cached-model'},
+        ],
+      },
+    );
+    final complete = _openCode(
+      modelCatalog: {
+        'sources': ['opencode-cli:models'],
+        'models': [
+          {'name': 'provider/model-b'},
+          {'name': 'provider/model-a'},
+        ],
+      },
+    );
+    final gateway = _Gateway(
+      probes: {'opencode': incomplete},
+      selectedProbes: {'opencode': complete},
+    );
+    final controller = TargetController(
+      gateway: gateway,
+      snapshotRepository: _SnapshotRepository(),
+      tabOrderRepository: _TabOrderRepository(),
+      portableData: Object(),
+      packagedTargetIds: const ['opencode'],
+      isMobileRuntime: () => false,
+      onTargetsSettled: () {},
+      loadSelectedConversation: () async {},
+      shouldLoadSelectedConversation: () => false,
+      onStatus: (_) {},
+    );
+    addTearDown(controller.dispose);
+    controller.replaceTargets([incomplete]);
 
-      expect(
-        await controller.ensureConversationRuntimeBinding('opencode'),
-        isTrue,
-      );
-      await _waitForCatalog(controller, 'opencode');
-      expect(gateway.catalogLookups, [true]);
-      expect(
-        controller.targets.single.modelCatalog['sources'],
-        contains('opencode-cli:models'),
-      );
-      expect(
-        (controller.targets.single.modelCatalog['models'] as List).length,
-        2,
-      );
+    expect(
+      await controller.ensureConversationRuntimeBinding('opencode'),
+      isTrue,
+    );
+    await _waitForCatalog(controller, 'opencode');
+    expect(gateway.catalogLookups, [true]);
+    expect(
+      controller.targets.single.modelCatalog['sources'],
+      contains('opencode-cli:models'),
+    );
+    expect(
+      (controller.targets.single.modelCatalog['models'] as List).length,
+      2,
+    );
 
-      expect(
-        await controller.ensureConversationRuntimeBinding('opencode'),
-        isTrue,
-      );
-      expect(gateway.catalogLookups, [true]);
-    },
-  );
+    expect(
+      await controller.ensureConversationRuntimeBinding('opencode'),
+      isTrue,
+    );
+    expect(gateway.catalogLookups, [true]);
+  });
 
   test('conversation order keeps host installs and drops automatic VMs', () {
     final workingDirectory = ['', 'srv', 'project'].join('/');

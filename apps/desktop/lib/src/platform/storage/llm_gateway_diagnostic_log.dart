@@ -7,8 +7,7 @@ import 'package:path/path.dart' as p;
 
 /// Stores only bounded, redacted Gateway recovery codes for local diagnosis.
 final class LlmGatewayDiagnosticLog implements LlmGatewayDiagnosticSink {
-  LlmGatewayDiagnosticLog({required PortableDataRoot portableData})
-    : _portableData = portableData;
+  LlmGatewayDiagnosticLog({required this._portableData});
 
   static const int _maxBytes = 256 * 1024;
   static const String _schema = 'licoup.llm-gateway-diagnostic.v1';

@@ -57,9 +57,8 @@ class MessagingUserBubbleGlass extends StatelessWidget {
           : [colors.userBubble, colors.userBubble],
     );
     final restingBorder = isDark
-        ? _violetRim(
-            colors.accent,
-          ).withAlpha(DsMessagingUserBubbleGlass.restingBorderAlphaByte)
+        ? _violetRim(colors.accent)
+              .withAlpha(DsMessagingUserBubbleGlass.restingBorderAlphaByte)
         : Colors.transparent;
     final content = AnimatedContainer(
       duration: context.motion(LicoMotion.micro),

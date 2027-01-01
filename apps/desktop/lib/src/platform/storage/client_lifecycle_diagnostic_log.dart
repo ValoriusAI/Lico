@@ -10,8 +10,7 @@ import 'package:path/path.dart' as p;
 /// type, and sanitized text heads. Never credentials, paths, or content.
 final class ClientLifecycleDiagnosticLog
     implements ClientLifecycleDiagnosticSink {
-  ClientLifecycleDiagnosticLog({required PortableDataRoot portableData})
-    : _portableData = portableData;
+  ClientLifecycleDiagnosticLog({required this._portableData});
 
   static const int maxBytes = 64 * 1024;
   static const String fileName = 'client-lifecycle.jsonl';

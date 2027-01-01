@@ -22,53 +22,50 @@ import '../tool/design/catalog.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'the catalog rejects duplicate names, cycles, unit mistakes and unsafe overrides',
-    () {
+  test('the catalog rejects duplicate names, cycles, unit mistakes and unsafe overrides', () {
+    expect(
+      () => decodeObject('{"x": 1, "x": 2}', 'example.json'),
+      throwsFormatException,
+    );
+    void reject(Map<String, dynamic> fields) {
       expect(
-        () => decodeObject('{"x": 1, "x": 2}', 'example.json'),
+        () => Catalog(
+          {'version': 1},
+          {
+            'layout.json': {'slot': fields},
+          },
+        ),
         throwsFormatException,
       );
-      void reject(Map<String, dynamic> fields) {
-        expect(
-          () => Catalog(
-            {'version': 1},
-            {
-              'layout.json': {'slot': fields},
-            },
-          ),
-          throwsFormatException,
-        );
-      }
+    }
 
-      reject({
-        'x': {'type': 'px', 'ref': 'slot.missing'},
-      });
-      reject({
-        'x': {'type': 'px', 'ref': 'slot.y'},
-        'y': {'type': 'px', 'ref': 'slot.x'},
-      });
-      reject({
-        'x': {'type': 'sp', 'ref': 'slot.y'},
-        'y': {'type': 'px', 'value': 2},
-      });
-      reject({
-        'x': {'type': 'blur', 'value': 1, 'token': 'glass-geometry'},
-      });
-      reject({
-        'x': {'type': 'alpha', 'value': 1.1},
-      });
-      reject({
-        'x': {'type': 'color', 'value': '#ffffff'},
-      });
-      reject({
-        'x': {'type': 'px', 'value': double.nan},
-      });
-      reject({
-        'x': {'type': 'px', 'value': 1, 'onTap': 'toggle'},
-      });
-    },
-  );
+    reject({
+      'x': {'type': 'px', 'ref': 'slot.missing'},
+    });
+    reject({
+      'x': {'type': 'px', 'ref': 'slot.y'},
+      'y': {'type': 'px', 'ref': 'slot.x'},
+    });
+    reject({
+      'x': {'type': 'sp', 'ref': 'slot.y'},
+      'y': {'type': 'px', 'value': 2},
+    });
+    reject({
+      'x': {'type': 'blur', 'value': 1, 'token': 'glass-geometry'},
+    });
+    reject({
+      'x': {'type': 'alpha', 'value': 1.1},
+    });
+    reject({
+      'x': {'type': 'color', 'value': '#ffffff'},
+    });
+    reject({
+      'x': {'type': 'px', 'value': double.nan},
+    });
+    reject({
+      'x': {'type': 'px', 'value': 1, 'onTap': 'toggle'},
+    });
+  });
 
   test(
     'variants inherit missing slots and a replacement ends the inherited path',
@@ -156,44 +153,41 @@ void main() {
     });
   });
 
-  test(
-    'theme override follows the prompt variants without changing the primitive or overlays',
-    () {
-      final config = AppearancePresetConfig.fromJson(
-        extendAppearancePresetDocument({
-          'id': 'preview',
-          'extends': AppearancePresetIds.starlitGold,
-          'tokens': {'glass-prompt-fill': '#BE214384'},
-        }, bundledAppearancePresets),
-      ).withSource('external');
-      final styles = buildLicoTheme(
-        presetId: 'preview',
-        presets: [...bundledAppearancePresets, config],
-      ).extension<DesignStyles>()!;
-      final initial = buildLicoTheme().extension<DesignStyles>()!;
-      expect(styles.promptGlass.fill, const Color(0xBE214384));
-      expect(styles.promptContrast.fill, styles.promptGlass.fill);
-      expect(styles.promptContrast.sheenEnabled, isFalse);
-      expect(styles.promptGlass.sheenEnabled, isTrue);
-      expect(styles.promptGlass.ambientFill, initial.promptGlass.ambientFill);
-      expect(styles.overlayStandardFill, initial.overlayStandardFill);
-      expect(
-        styles.trace('promptBase.smoke')['value'],
-        initial.trace('promptBase.smoke')['value'],
-      );
-      expect(styles.trace('glass-prompt-fill')['source'], 'external:preview');
-      final trace = styles.trace('promptContrast.fill');
-      expect(trace['chain'], [
-        'promptContrast.fill',
-        'promptGlass.fill',
-        'prompt.darkFill',
-        'glass.promptFill',
-        'promptBase.smoke',
-      ]);
-      expect(trace['definition'], 'design/primitives.json#promptBase.smoke');
-      expect(trace['source'], 'external:preview');
-    },
-  );
+  test('theme override follows the prompt variants without changing the primitive or overlays', () {
+    final config = AppearancePresetConfig.fromJson(
+      extendAppearancePresetDocument({
+        'id': 'preview',
+        'extends': AppearancePresetIds.starlitGold,
+        'tokens': {'glass-prompt-fill': '#BE214384'},
+      }, bundledAppearancePresets),
+    ).withSource('external');
+    final styles = buildLicoTheme(
+      presetId: 'preview',
+      presets: [...bundledAppearancePresets, config],
+    ).extension<DesignStyles>()!;
+    final initial = buildLicoTheme().extension<DesignStyles>()!;
+    expect(styles.promptGlass.fill, const Color(0xBE214384));
+    expect(styles.promptContrast.fill, styles.promptGlass.fill);
+    expect(styles.promptContrast.sheenEnabled, isFalse);
+    expect(styles.promptGlass.sheenEnabled, isTrue);
+    expect(styles.promptGlass.ambientFill, initial.promptGlass.ambientFill);
+    expect(styles.overlayStandardFill, initial.overlayStandardFill);
+    expect(
+      styles.trace('promptBase.smoke')['value'],
+      initial.trace('promptBase.smoke')['value'],
+    );
+    expect(styles.trace('glass-prompt-fill')['source'], 'external:preview');
+    final trace = styles.trace('promptContrast.fill');
+    expect(trace['chain'], [
+      'promptContrast.fill',
+      'promptGlass.fill',
+      'prompt.darkFill',
+      'glass.promptFill',
+      'promptBase.smoke',
+    ]);
+    expect(trace['definition'], 'design/primitives.json#promptBase.smoke');
+    expect(trace['source'], 'external:preview');
+  });
 
   test(
     'system selects a fixed palette before a resource supplies materials',

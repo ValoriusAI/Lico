@@ -17,9 +17,8 @@ Widget buildQuotaTestApp(Key boundaryKey, Widget child) {
       GlobalCupertinoLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
     ],
-    theme: buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).copyWith(platform: TargetPlatform.macOS),
+    theme: buildLicoTheme(platformBrightness: Brightness.dark)
+        .copyWith(platform: TargetPlatform.macOS),
     // The golden boundary wraps the Scaffold so the dark canvas is captured
     // behind the glass chrome instead of alpha-flattening to white.
     home: RepaintBoundary(

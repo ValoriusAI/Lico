@@ -35,276 +35,262 @@ import 'support/canonical_group/canonical_group_binding_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'TargetCandidate.matchesDiscoveredModel and ClientController accept Fusion pairs',
-    () {
-      expect(
-        TargetCandidate.matchesDiscoveredModel(
-          TargetCandidate.composeFusionModelId('model-a', 'model-b'),
-          const ['model-a', 'model-b'],
-        ),
-        isTrue,
-      );
-      expect(
-        TargetCandidate.matchesDiscoveredModel(
-          TargetCandidate.composeFusionModelId('model-a', 'model-a'),
-          const ['model-a', 'model-b'],
-        ),
-        isFalse,
-      );
-      expect(
-        TargetCandidate.matchesDiscoveredModel(
-          TargetCandidate.composeFusionModelId('model-a', 'missing'),
-          const ['model-a', 'model-b'],
-        ),
-        isFalse,
-      );
+  test('TargetCandidate.matchesDiscoveredModel and ClientController accept Fusion pairs', () {
+    expect(
+      TargetCandidate.matchesDiscoveredModel(
+        TargetCandidate.composeFusionModelId('model-a', 'model-b'),
+        const ['model-a', 'model-b'],
+      ),
+      isTrue,
+    );
+    expect(
+      TargetCandidate.matchesDiscoveredModel(
+        TargetCandidate.composeFusionModelId('model-a', 'model-a'),
+        const ['model-a', 'model-b'],
+      ),
+      isFalse,
+    );
+    expect(
+      TargetCandidate.matchesDiscoveredModel(
+        TargetCandidate.composeFusionModelId('model-a', 'missing'),
+        const ['model-a', 'model-b'],
+      ),
+      isFalse,
+    );
 
-      final target = _agentTarget(
-        'codex',
-        'Codex',
-        models: const [
-          {
-            'name': 'model-a',
-            'reasoningEfforts': ['medium', 'high'],
-          },
-          {'name': 'model-b'},
-        ],
-      );
-      final controller = ClientController(agentService: FakeAgentService())
-        ..scannedTargets = [target]
-        ..selectedConversationAgentId = 'codex';
-      addTearDown(controller.dispose);
+    final target = _agentTarget(
+      'codex',
+      'Codex',
+      models: const [
+        {
+          'name': 'model-a',
+          'reasoningEfforts': ['medium', 'high'],
+        },
+        {'name': 'model-b'},
+      ],
+    );
+    final controller = ClientController(agentService: FakeAgentService())
+      ..scannedTargets = [target]
+      ..selectedConversationAgentId = 'codex';
+    addTearDown(controller.dispose);
 
-      final fusion = TargetCandidate.composeFusionModelId('model-a', 'model-b');
-      controller.selectConversationModel(fusion);
-      expect(controller.lastError, isEmpty);
-      expect(controller.selectedConversationModel, fusion);
-      expect(controller.selectedConversationReasoningEffortOptions, [
-        'medium',
-        'high',
-      ]);
+    final fusion = TargetCandidate.composeFusionModelId('model-a', 'model-b');
+    controller.selectConversationModel(fusion);
+    expect(controller.lastError, isEmpty);
+    expect(controller.selectedConversationModel, fusion);
+    expect(controller.selectedConversationReasoningEffortOptions, [
+      'medium',
+      'high',
+    ]);
 
-      controller.selectConversationModel(
-        TargetCandidate.composeFusionModelId('model-a', 'unknown'),
-      );
-      expect(controller.lastError, 'native_agent_model_not_discovered');
-    },
-  );
+    controller.selectConversationModel(
+      TargetCandidate.composeFusionModelId('model-a', 'unknown'),
+    );
+    expect(controller.lastError, 'native_agent_model_not_discovered');
+  });
 
-  test(
-    'PasteConversationAttachment completes consumed=false for text and consumed=true for image',
-    () async {
-      final clipboard = _ToggleClipboardService();
-      final target = _agentTarget('codex', 'Codex', multimodal: true);
-      final controller =
-          ClientController(
-              agentService: FakeAgentService(),
-              clientClipboardService: clipboard,
-            )
-            ..scannedTargets = [target]
-            ..selectedConversationAgentId = 'codex';
-      addTearDown(controller.dispose);
-      final composition = ConversationFeatureComposition(controller);
-      addTearDown(composition.close);
+  test('PasteConversationAttachment completes consumed=false for text and consumed=true for image', () async {
+    final clipboard = _ToggleClipboardService();
+    final target = _agentTarget('codex', 'Codex', multimodal: true);
+    final controller =
+        ClientController(
+            agentService: FakeAgentService(),
+            clientClipboardService: clipboard,
+          )
+          ..scannedTargets = [target]
+          ..selectedConversationAgentId = 'codex';
+    addTearDown(controller.dispose);
+    final composition = ConversationFeatureComposition(controller);
+    addTearDown(composition.close);
 
-      final scope = controller.conversationComposerScopeKey;
-      final textConsumed = Completer<bool>();
-      composition.binding.intents.send(
-        PasteConversationAttachment(scope, consumed: textConsumed),
-      );
-      expect(await textConsumed.future, isFalse);
-      expect(
-        controller.conversationPresentationSignals.composerAttachmentsFor(
-          scope,
-        ),
-        isEmpty,
-      );
+    final scope = controller.conversationComposerScopeKey;
+    final textConsumed = Completer<bool>();
+    composition.binding.intents.send(
+      PasteConversationAttachment(scope, consumed: textConsumed),
+    );
+    expect(await textConsumed.future, isFalse);
+    expect(
+      controller.conversationPresentationSignals.composerAttachmentsFor(scope),
+      isEmpty,
+    );
 
-      final tempDir = await Directory.systemTemp.createTemp(
-        'licoup-paste-test-',
-      );
-      addTearDown(() => tempDir.delete(recursive: true));
-      final pngFile = File('${tempDir.path}/clip.png');
-      await pngFile.writeAsBytes(const <int>[
-        0x89,
-        0x50,
-        0x4E,
-        0x47,
-        0x0D,
-        0x0A,
-        0x1A,
-        0x0A,
-        0x00,
-        0x00,
-        0x00,
-        0x0D,
-        0x49,
-        0x48,
-        0x44,
-        0x52,
-        0x00,
-        0x00,
-        0x00,
-        0x01,
-        0x00,
-        0x00,
-        0x00,
-        0x01,
-        0x08,
-        0x06,
-        0x00,
-        0x00,
-        0x00,
-        0x1F,
-        0x15,
-        0xC4,
-        0x89,
-        0x00,
-        0x00,
-        0x00,
-        0x0A,
-        0x49,
-        0x44,
-        0x41,
-        0x54,
-        0x78,
-        0x9C,
-        0x63,
-        0x00,
-        0x01,
-        0x00,
-        0x00,
-        0x05,
-        0x00,
-        0x01,
-        0x0D,
-        0x0A,
-        0x2D,
-        0xB4,
-        0x00,
-        0x00,
-        0x00,
-        0x00,
-        0x49,
-        0x45,
-        0x4E,
-        0x44,
-        0xAE,
-        0x42,
-        0x60,
-        0x82,
-      ]);
-      clipboard.nextResult = ClientClipboardAttachmentResult.success(
-        ConversationAttachment(
-          id: 'clip-1',
-          name: 'clip.png',
-          mediaType: 'image/png',
-          path: pngFile.path,
-        ),
-      );
-      final imageConsumed = Completer<bool>();
-      composition.binding.intents.send(
-        PasteConversationAttachment(scope, consumed: imageConsumed),
-      );
-      expect(await imageConsumed.future, isTrue);
-      for (var i = 0; i < 20; i++) {
-        if (controller.conversationPresentationSignals
-            .composerAttachmentsFor(scope)
-            .isNotEmpty) {
-          break;
-        }
-        await Future<void>.delayed(const Duration(milliseconds: 5));
+    final tempDir = await Directory.systemTemp.createTemp('licoup-paste-test-');
+    addTearDown(() => tempDir.delete(recursive: true));
+    final pngFile = File('${tempDir.path}/clip.png');
+    await pngFile.writeAsBytes(const <int>[
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      0x00,
+      0x00,
+      0x00,
+      0x01,
+      0x00,
+      0x00,
+      0x00,
+      0x01,
+      0x08,
+      0x06,
+      0x00,
+      0x00,
+      0x00,
+      0x1F,
+      0x15,
+      0xC4,
+      0x89,
+      0x00,
+      0x00,
+      0x00,
+      0x0A,
+      0x49,
+      0x44,
+      0x41,
+      0x54,
+      0x78,
+      0x9C,
+      0x63,
+      0x00,
+      0x01,
+      0x00,
+      0x00,
+      0x05,
+      0x00,
+      0x01,
+      0x0D,
+      0x0A,
+      0x2D,
+      0xB4,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x49,
+      0x45,
+      0x4E,
+      0x44,
+      0xAE,
+      0x42,
+      0x60,
+      0x82,
+    ]);
+    clipboard.nextResult = ClientClipboardAttachmentResult.success(
+      ConversationAttachment(
+        id: 'clip-1',
+        name: 'clip.png',
+        mediaType: 'image/png',
+        path: pngFile.path,
+      ),
+    );
+    final imageConsumed = Completer<bool>();
+    composition.binding.intents.send(
+      PasteConversationAttachment(scope, consumed: imageConsumed),
+    );
+    expect(await imageConsumed.future, isTrue);
+    for (var i = 0; i < 20; i++) {
+      if (controller.conversationPresentationSignals
+          .composerAttachmentsFor(scope)
+          .isNotEmpty) {
+        break;
       }
-      expect(
-        controller.conversationPresentationSignals
-            .composerAttachmentsFor(scope)
-            .map((a) => a.id),
-        ['clip-1'],
-      );
-    },
-  );
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect(
+      controller.conversationPresentationSignals
+          .composerAttachmentsFor(scope)
+          .map((a) => a.id),
+      ['clip-1'],
+    );
+  });
 
-  test(
-    'in-group member native session routes composer & PostConversationMessage to native instead of silent group post',
-    () async {
-      final nativePort = _RecordingGroupNativePort();
-      final runtimeAgent = FakeAgentService();
-      final target = _agentTarget('codex', 'Codex');
-      final controller =
-          ClientController(
-              agentService: runtimeAgent,
-              conversationNativePort: nativePort,
-            )
-            ..scannedTargets = [target]
-            ..selectedConversationAgentId = 'codex';
-      addTearDown(controller.dispose);
-      await controller.clientConversationController.initialize();
-      await controller.clientConversationController.selectConversation(
-        'conversation:group',
-      );
-      final group =
-          controller.clientConversationController.selectedConversation!;
-      controller.groupNativeSessions.synchronize(group);
-      controller.groupNativeSessions.put(
-        controller.groupNativeSessions.generation,
-        controller.groupNativeSessions.identities.single,
-        AgentConversationSession(
-          id: 'catalog:codex:native-member-1',
-          agentId: 'codex',
-          nativeSessionId: 'native-member-1',
-          title: 'Member session',
-          createdAt: '2026-09-13T00:00:00Z',
-          updatedAt: '2026-09-13T00:00:00Z',
-          workingDirectory: '',
-          messages: const [],
-        ),
-      );
-      final composition = ConversationFeatureComposition(controller);
-      addTearDown(composition.close);
+  test('in-group member native session routes composer & PostConversationMessage to native instead of silent group post', () async {
+    final nativePort = _RecordingGroupNativePort();
+    final runtimeAgent = FakeAgentService();
+    final target = _agentTarget('codex', 'Codex');
+    final controller =
+        ClientController(
+            agentService: runtimeAgent,
+            conversationNativePort: nativePort,
+          )
+          ..scannedTargets = [target]
+          ..selectedConversationAgentId = 'codex';
+    addTearDown(controller.dispose);
+    await controller.clientConversationController.initialize();
+    await controller.clientConversationController.selectConversation(
+      'conversation:group',
+    );
+    final group = controller.clientConversationController.selectedConversation!;
+    controller.groupNativeSessions.synchronize(group);
+    controller.groupNativeSessions.put(
+      controller.groupNativeSessions.generation,
+      controller.groupNativeSessions.identities.single,
+      AgentConversationSession(
+        id: 'catalog:codex:native-member-1',
+        agentId: 'codex',
+        nativeSessionId: 'native-member-1',
+        title: 'Member session',
+        createdAt: '2026-09-13T00:00:00Z',
+        updatedAt: '2026-09-13T00:00:00Z',
+        workingDirectory: '',
+        messages: const [],
+      ),
+    );
+    final composition = ConversationFeatureComposition(controller);
+    addTearDown(composition.close);
 
-      controller.selectGroupConversationSession(
-        'conversation:group',
-        'codex',
-        'catalog:codex:native-member-1',
-      );
-      await Future<void>.delayed(Duration.zero);
+    controller.selectGroupConversationSession(
+      'conversation:group',
+      'codex',
+      'catalog:codex:native-member-1',
+    );
+    await Future<void>.delayed(Duration.zero);
 
-      expect(controller.viewingGroupMemberNativeSession, isTrue);
-      expect(
-        composition.binding.composer.current.conversationId,
-        'session:codex:catalog:codex:native-member-1',
-      );
+    expect(controller.viewingGroupMemberNativeSession, isTrue);
+    expect(
+      composition.binding.composer.current.conversationId,
+      'session:codex:catalog:codex:native-member-1',
+    );
 
-      final nativeScope = composition.binding.composer.current.conversationId;
-      composition.binding.intents.send(
-        PostConversationMessage(
-          conversationId: nativeScope,
-          content: 'follow up inside member session',
-          addressedMembershipIds: const [],
-          dispatchCanonical: false,
-        ),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+    final nativeScope = composition.binding.composer.current.conversationId;
+    composition.binding.intents.send(
+      PostConversationMessage(
+        conversationId: nativeScope,
+        content: 'follow up inside member session',
+        addressedMembershipIds: const [],
+        dispatchCanonical: false,
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      expect(runtimeAgent.runtimeMessageCalls, 1);
-      expect(
-        runtimeAgent.lastRuntimeMessageRequest['text'],
-        'follow up inside member session',
-      );
-      expect(nativePort.postedMessages, isEmpty);
+    expect(runtimeAgent.runtimeMessageCalls, 1);
+    expect(
+      runtimeAgent.lastRuntimeMessageRequest['text'],
+      'follow up inside member session',
+    );
+    expect(nativePort.postedMessages, isEmpty);
 
-      composition.binding.intents.send(
-        const SelectCanonicalConversation('conversation:group'),
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(controller.viewingGroupMemberNativeSession, isFalse);
-      expect(
-        composition.binding.composer.current.conversationId,
-        'group:conversation:group',
-      );
-    },
-  );
+    composition.binding.intents.send(
+      const SelectCanonicalConversation('conversation:group'),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.viewingGroupMemberNativeSession, isFalse);
+    expect(
+      composition.binding.composer.current.conversationId,
+      'group:conversation:group',
+    );
+  });
 
   testWidgets(
     'CanonicalGroupConversationPane handles assistantMembership with empty targets and cancels all active turns',
@@ -480,9 +466,8 @@ Widget _harness(Widget child) => MaterialApp(
     GlobalCupertinoLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,
   ],
-  theme: buildLicoTheme(
-    platformBrightness: Brightness.light,
-  ).copyWith(platform: TargetPlatform.macOS),
+  theme: buildLicoTheme(platformBrightness: Brightness.light)
+      .copyWith(platform: TargetPlatform.macOS),
   home: Builder(
     builder: (context) => LayoutPaletteScope(
       palette: layoutPaletteFromColors(context.licoColors),

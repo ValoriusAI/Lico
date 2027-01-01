@@ -273,9 +273,9 @@ final class ClientConversation {
         revision: _integer(json['revision']),
         createdAtUnixMs: _integer(json['createdAtUnixMs']),
         updatedAtUnixMs: _integer(json['updatedAtUnixMs']),
-        memberships: _maps(
-          json['memberships'],
-        ).map(ClientConversationMembership.fromJson).toList(growable: false),
+        memberships: _maps(json['memberships'])
+            .map(ClientConversationMembership.fromJson)
+            .toList(growable: false),
         eventCount: _integer(json['eventCount']),
         nativeSessionReferences: _maps(json['nativeSessionReferences'])
             .map(ClientConversationNativeSessionReference.fromJson)
@@ -477,9 +477,9 @@ final class ClientConversationEvent {
         runtimePermissionMode: (json['runtimePermissionMode'] ?? '')
             .toString()
             .trim(),
-        parts: _maps(
-          json['parts'],
-        ).map(ClientConversationEventPart.fromJson).toList(growable: false),
+        parts: _maps(json['parts'])
+            .map(ClientConversationEventPart.fromJson)
+            .toList(growable: false),
       );
 
   final String id;
@@ -508,9 +508,9 @@ final class ClientConversationEventPage {
 
   factory ClientConversationEventPage.fromJson(Map<String, dynamic> json) =>
       ClientConversationEventPage(
-        events: _maps(
-          json['events'],
-        ).map(ClientConversationEvent.fromJson).toList(growable: false),
+        events: _maps(json['events'])
+            .map(ClientConversationEvent.fromJson)
+            .toList(growable: false),
         nextCursor: (json['nextCursor'] ?? '').toString(),
         totalCount: _integer(json['totalCount']),
         hasEarlier: json['hasEarlier'] == true,

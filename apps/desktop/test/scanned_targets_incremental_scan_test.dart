@@ -67,59 +67,54 @@ void main() {
     expect(loaded.single.target, 'codex');
   });
 
-  test(
-    'scanned targets cache persists compact modelCatalogSummary instead of full models',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'lico-scanned-targets-summary-',
-      );
-      addTearDown(() async {
-        if (await directory.exists()) {
-          await directory.delete(recursive: true);
-        }
-      });
-      final portable = PortableDataRoot(dataDirectoryOverride: directory);
-      const store = PlatformScannedTargetsCacheStore();
-      await store.save(portable, [
-        TargetCandidate(
-          target: 'kilo-code',
-          label: 'Kilo Code',
-          kind: 'cli',
-          status: 'detected',
-          configured: true,
-          confidence: 1,
-          adapterStatus: 'implemented',
-          modelCatalog: {
-            'status': 'available',
-            'defaultModel': 'claude-sonnet',
-            'sources': ['kilo-cli'],
-            'models': [
-              {'name': 'claude-sonnet', 'provider': 'anthropic'},
-              {'name': 'gpt-5', 'provider': 'openai'},
-            ],
-          },
-        ),
-      ]);
+  test('scanned targets cache persists compact modelCatalogSummary instead of full models', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'lico-scanned-targets-summary-',
+    );
+    addTearDown(() async {
+      if (await directory.exists()) {
+        await directory.delete(recursive: true);
+      }
+    });
+    final portable = PortableDataRoot(dataDirectoryOverride: directory);
+    const store = PlatformScannedTargetsCacheStore();
+    await store.save(portable, [
+      TargetCandidate(
+        target: 'kilo-code',
+        label: 'Kilo Code',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+        modelCatalog: {
+          'status': 'available',
+          'defaultModel': 'claude-sonnet',
+          'sources': ['kilo-cli'],
+          'models': [
+            {'name': 'claude-sonnet', 'provider': 'anthropic'},
+            {'name': 'gpt-5', 'provider': 'openai'},
+          ],
+        },
+      ),
+    ]);
 
-      final raw =
-          await const ClientJsonDocumentStore().read(
-                portable,
-                'scanned-targets-cache.json',
-              )
-              as Map;
-      final savedCandidate = (raw['candidates'] as List).single as Map;
-      expect(savedCandidate.containsKey('modelCatalog'), isFalse);
-      final summary = savedCandidate['modelCatalogSummary'] as Map;
-      expect(summary['modelCount'], 2);
-      expect(summary['status'], 'available');
-      expect((summary['revision'] as String).length, 16);
+    final raw = await const ClientJsonDocumentStore().read(
+      portable,
+      'scanned-targets-cache.json',
+    ) as Map;
+    final savedCandidate = (raw['candidates'] as List).single as Map;
+    expect(savedCandidate.containsKey('modelCatalog'), isFalse);
+    final summary = savedCandidate['modelCatalogSummary'] as Map;
+    expect(summary['modelCount'], 2);
+    expect(summary['status'], 'available');
+    expect((summary['revision'] as String).length, 16);
 
-      final loaded = await store.load(portable);
-      expect(loaded, hasLength(1));
-      expect(loaded.single.modelCatalog['modelCount'], 2);
-      expect(loaded.single.modelCatalog.containsKey('models'), isFalse);
-    },
-  );
+    final loaded = await store.load(portable);
+    expect(loaded, hasLength(1));
+    expect(loaded.single.modelCatalog['modelCount'], 2);
+    expect(loaded.single.modelCatalog.containsKey('models'), isFalse);
+  });
 
   test(
     'scanned targets cache rejects persisted VM connection metadata',

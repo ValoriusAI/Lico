@@ -412,8 +412,7 @@ void main() {
       expect(
         overflows,
         isEmpty,
-        reason:
-            'narrow 280x720 overflowed the mounted sidebar/pane/card composition',
+        reason: 'narrow 280x720 overflowed the mounted sidebar/pane/card composition',
       );
       _assertZeroForcedBurden(narrow.bridge);
       await narrow.close(tester);

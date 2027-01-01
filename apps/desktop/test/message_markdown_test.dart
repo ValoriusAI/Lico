@@ -78,14 +78,14 @@ void main() {
         accent: accent,
         codeBackground: codeBackground,
       );
-      final link =
-          spans.firstWhere((span) => (span as TextSpan).text == 'label')
-              as TextSpan;
+      final link = spans.firstWhere(
+        (span) => (span as TextSpan).text == 'label',
+      ) as TextSpan;
       expect(link.style?.color, accent);
       expect(link.style?.decoration, TextDecoration.underline);
-      final emphasis =
-          spans.firstWhere((span) => (span as TextSpan).text == 'slanted')
-              as TextSpan;
+      final emphasis = spans.firstWhere(
+        (span) => (span as TextSpan).text == 'slanted',
+      ) as TextSpan;
       expect(emphasis.style?.fontStyle, FontStyle.italic);
     });
 
@@ -452,8 +452,7 @@ The response above may be incomplete.
       await tester.pumpWidget(
         markdown(
           identity: 'md-structured',
-          data:
-              '# Title\n\nUse **bold**, `code`, and [link](https://example.com).\n\n1. step\n\n```sh\necho ok\n```',
+          data: '# Title\n\nUse **bold**, `code`, and [link](https://example.com).\n\n1. step\n\n```sh\necho ok\n```',
         ),
       );
       await prepare(tester, 'md-structured');
@@ -698,57 +697,54 @@ The response above may be incomplete.
         },
       );
 
-      testWidgets(
-        'unclosed code fence shows the code frame immediately and never flashes '
-        'to plain text',
-        (tester) async {
-          // The frame appears from the opening fence, before any content.
-          await tester.pumpWidget(
-            markdown(
-              data: '```dart\n',
-              identity: 'md-stream-code',
-              isStreaming: true,
-            ),
-          );
-          await prepare(tester, 'md-stream-code');
-          expect(_hasCodeFrame(tester), isTrue);
-          expect(find.text('dart'), findsOneWidget);
+      testWidgets('unclosed code fence shows the code frame immediately and never flashes '
+          'to plain text', (tester) async {
+        // The frame appears from the opening fence, before any content.
+        await tester.pumpWidget(
+          markdown(
+            data: '```dart\n',
+            identity: 'md-stream-code',
+            isStreaming: true,
+          ),
+        );
+        await prepare(tester, 'md-stream-code');
+        expect(_hasCodeFrame(tester), isTrue);
+        expect(find.text('dart'), findsOneWidget);
 
-          // Content streams inside the frame.
-          await tester.pumpWidget(
-            markdown(
-              data: '```dart\nint a = 1;',
-              identity: 'md-stream-code',
-              isStreaming: true,
-            ),
-          );
-          await waitForStreamRevision(tester, preparation, 'md-stream-code');
-          expect(_codeTextStyle(tester, 'int a = 1;')?.fontFamily, 'SF Mono');
+        // Content streams inside the frame.
+        await tester.pumpWidget(
+          markdown(
+            data: '```dart\nint a = 1;',
+            identity: 'md-stream-code',
+            isStreaming: true,
+          ),
+        );
+        await waitForStreamRevision(tester, preparation, 'md-stream-code');
+        expect(_codeTextStyle(tester, 'int a = 1;')?.fontFamily, 'SF Mono');
 
-          // The closing fence keeps the same code frame; no plain-text phase.
-          await tester.pumpWidget(
-            markdown(
-              data: '```dart\nint a = 1;\n```',
-              identity: 'md-stream-code',
-              isStreaming: true,
-            ),
-          );
-          await waitForStreamRevision(tester, preparation, 'md-stream-code');
-          expect(_codeTextStyle(tester, 'int a = 1;')?.fontFamily, 'SF Mono');
+        // The closing fence keeps the same code frame; no plain-text phase.
+        await tester.pumpWidget(
+          markdown(
+            data: '```dart\nint a = 1;\n```',
+            identity: 'md-stream-code',
+            isStreaming: true,
+          ),
+        );
+        await waitForStreamRevision(tester, preparation, 'md-stream-code');
+        expect(_codeTextStyle(tester, 'int a = 1;')?.fontFamily, 'SF Mono');
 
-          await tester.pumpWidget(
-            markdown(
-              data: '```dart\nint a = 1;\n```\n\nafter',
-              identity: 'md-stream-code',
-              isStreaming: true,
-            ),
-          );
-          await waitForStreamRevision(tester, preparation, 'md-stream-code');
-          expect(_codeTextStyle(tester, 'int a = 1;')?.fontFamily, 'SF Mono');
-          expect(_spanStyleForText(tester, 'after')?.fontSize, 14);
-          await finish(tester);
-        },
-      );
+        await tester.pumpWidget(
+          markdown(
+            data: '```dart\nint a = 1;\n```\n\nafter',
+            identity: 'md-stream-code',
+            isStreaming: true,
+          ),
+        );
+        await waitForStreamRevision(tester, preparation, 'md-stream-code');
+        expect(_codeTextStyle(tester, 'int a = 1;')?.fontFamily, 'SF Mono');
+        expect(_spanStyleForText(tester, 'after')?.fontSize, 14);
+        await finish(tester);
+      });
 
       testWidgets(
         'a half-typed list stays calm until its run terminates, then renders '

@@ -365,8 +365,7 @@ void main() {
               HistorySessionPanelItem(
                 id: 'session-1',
                 title: 'codex spark 和标准模型的使用场景有什么区别',
-                meta:
-                    'codex · codex-prompt-history · 019d952a-5e16-78e0-a627-b887',
+                meta: 'codex · codex-prompt-history · 019d952a-5e16-78e0-a627-b887',
                 preview: '这里是一段很长的历史预览，应当在行内截断而不是撑出底部 overflow。',
                 deleteLabel: 'Delete native agent history',
               ),

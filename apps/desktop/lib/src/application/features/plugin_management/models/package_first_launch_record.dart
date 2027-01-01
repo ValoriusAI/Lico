@@ -15,8 +15,8 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 final class PackageFirstLaunchRecord {
   const PackageFirstLaunchRecord({
     this.firstLaunchCompleted = false,
-    Map<String, String> declines = const {},
-  }) : _declines = declines;
+    this._declines = const {},
+  });
 
   factory PackageFirstLaunchRecord.fromJson(Map<String, dynamic> json) {
     final rawDeclines = json['declinedPackages'];

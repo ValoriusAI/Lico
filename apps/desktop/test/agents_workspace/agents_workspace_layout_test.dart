@@ -72,8 +72,7 @@ void registerAgentsWorkspaceLayoutScenarios() {
             AgentConversationMessage(
               id: 'message-1',
               role: 'assistant',
-              text:
-                  'A long native agent history preview should wrap inside the available message column instead of pushing adjacent controls outside the window.',
+              text: 'A long native agent history preview should wrap inside the available message column instead of pushing adjacent controls outside the window.',
               createdAt: '2026-06-15T00:00:00Z',
             ),
           ],
@@ -104,9 +103,8 @@ void registerAgentsWorkspaceLayoutScenarios() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: FixtureLayoutPresentationScope(child: child!),
         ),
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 540,
@@ -240,9 +238,8 @@ void registerAgentsWorkspaceLayoutScenarios() {
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
             child: FixtureLayoutPresentationScope(child: child!),
           ),
-          theme: buildLicoTheme(
-            platformBrightness: Brightness.dark,
-          ).copyWith(platform: TargetPlatform.macOS),
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
           home: Scaffold(
             body: SizedBox(
               width: 500,
@@ -315,9 +312,8 @@ void registerAgentsWorkspaceLayoutScenarios() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: FixtureLayoutPresentationScope(child: child!),
         ),
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 1000,
@@ -388,9 +384,8 @@ void registerAgentsWorkspaceLayoutScenarios() {
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.android),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.android),
         home: Scaffold(
           body: SizedBox(
             width: 390,
@@ -447,9 +442,8 @@ void registerAgentsWorkspaceLayoutScenarios() {
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 390,

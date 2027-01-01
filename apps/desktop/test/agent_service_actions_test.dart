@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'support/native_launch.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/platform/native_client/agent_service.dart';
 

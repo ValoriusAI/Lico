@@ -7,7 +7,9 @@ final class MacosReduceMotionChannel {
 
   static const channelName = 'licoup/accessibility/reduce_motion';
 
-  Stream<bool> get changes => const EventChannel(
-    channelName,
-  ).receiveBroadcastStream().cast<bool>().distinct();
+  Stream<bool> get changes =>
+      const EventChannel(channelName)
+          .receiveBroadcastStream()
+          .cast<bool>()
+          .distinct();
 }

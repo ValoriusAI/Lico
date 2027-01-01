@@ -44,9 +44,8 @@ void main() {
                 FixtureLayoutPresentationScope(child: child!),
             supportedLocales: LicoStrings.supportedLocales,
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            theme: buildLicoTheme(
-              platformBrightness: Brightness.dark,
-            ).copyWith(platform: TargetPlatform.macOS),
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
             home: Scaffold(
               body: LayoutAgentsStrategyScope(
                 strategy: const AgentsPresentationStrategy.messaging(),
@@ -114,9 +113,8 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
-          theme: buildLicoTheme(
-            platformBrightness: Brightness.dark,
-          ).copyWith(platform: TargetPlatform.macOS),
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
           home: Scaffold(
             body: SizedBox(
               width: 1200,

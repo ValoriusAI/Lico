@@ -15,8 +15,7 @@ const String windowChromeChannelName = 'licoup/window_chrome';
 /// the call site.
 
 final class WindowChromeChannel {
-  const WindowChromeChannel({required MethodChannel channel})
-    : _channel = channel;
+  const WindowChromeChannel({required this._channel});
 
   static const WindowChromeChannel instance = WindowChromeChannel(
     channel: MethodChannel(windowChromeChannelName),

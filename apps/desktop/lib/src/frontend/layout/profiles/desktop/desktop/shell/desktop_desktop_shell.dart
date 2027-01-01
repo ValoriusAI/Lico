@@ -1086,9 +1086,8 @@ final class _WorkAreaTitleRow extends StatelessWidget {
                 ? Text(
                     name.trim().isEmpty
                         ? '?'
-                        : String.fromCharCode(
-                            name.trim().runes.first,
-                          ).toUpperCase(),
+                        : String.fromCharCode(name.trim().runes.first)
+                              .toUpperCase(),
                     style: TextStyle(
                       color: colors.primaryStrong,
                       fontSize: DsWorkAreaTitleRow.fontSize2,

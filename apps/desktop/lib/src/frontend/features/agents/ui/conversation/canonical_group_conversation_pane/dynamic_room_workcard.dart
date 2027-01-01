@@ -116,9 +116,8 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
   String _resolvedConversationIdInBuild(BuildContext context) {
     final explicit = widget.conversationId.trim();
     if (explicit.isNotEmpty) return explicit;
-    return ContinuousAssistantHostScope.maybeOf(
-          context,
-        )?.conversationId.trim() ??
+    return ContinuousAssistantHostScope.maybeOf(context)?.conversationId
+            .trim() ??
         '';
   }
 

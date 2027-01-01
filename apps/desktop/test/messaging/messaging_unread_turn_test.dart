@@ -37,58 +37,52 @@ class _DelayedAgent extends FakeAgentService {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test(
-    'a first reply stays read in the active dialog and follows the durable catalog identity',
-    () async {
-      final service = _DelayedAgent();
-      final controller = ClientController(agentService: service)
-        ..scannedTargets = service.scanTargetsResult
-        ..selectedConversationAgentId = 'codex';
-      addTearDown(controller.dispose);
-      controller.startNewConversationSession();
-      final unread = controller.conversationPresentationSignals.unread;
-      final send = controller.sendConversationMessage('first');
-      await service.entered.future;
-      service.release.complete();
-      expect(await send, isTrue);
-      final active = controller.conversationSessionsByAgent['codex']!.single;
-      expect(unread.seen(active.id), 2);
-      final catalog = AgentConversationSession.fromJson(
-        conversationSessionJson(
-          id: 'stable-id',
-          nativeSessionId: active.nativeSessionId,
-          agentId: 'codex',
-          text: 'first',
-        ),
-      );
-      unread.reconcileSessions([active], [catalog]);
-      expect(unread.seen(active.id), isNull);
-      expect(unread.seen(catalog.id), 2);
-    },
-  );
+  test('a first reply stays read in the active dialog and follows the durable catalog identity', () async {
+    final service = _DelayedAgent();
+    final controller = ClientController(agentService: service)
+      ..scannedTargets = service.scanTargetsResult
+      ..selectedConversationAgentId = 'codex';
+    addTearDown(controller.dispose);
+    controller.startNewConversationSession();
+    final unread = controller.conversationPresentationSignals.unread;
+    final send = controller.sendConversationMessage('first');
+    await service.entered.future;
+    service.release.complete();
+    expect(await send, isTrue);
+    final active = controller.conversationSessionsByAgent['codex']!.single;
+    expect(unread.seen(active.id), 2);
+    final catalog = AgentConversationSession.fromJson(
+      conversationSessionJson(
+        id: 'stable-id',
+        nativeSessionId: active.nativeSessionId,
+        agentId: 'codex',
+        text: 'first',
+      ),
+    );
+    unread.reconcileSessions([active], [catalog]);
+    expect(unread.seen(active.id), isNull);
+    expect(unread.seen(catalog.id), 2);
+  });
 
-  test(
-    'leaving a fresh direct session for Prism before an ID arrives leaves exactly one unread reply',
-    () async {
-      final service = _DelayedAgent();
-      final room = _Canonical(true);
-      final controller =
-          ClientController(agentService: service, conversationNativePort: room)
-            ..scannedTargets = service.scanTargetsResult
-            ..selectedConversationAgentId = 'codex';
-      addTearDown(controller.dispose);
-      controller.startNewConversationSession();
-      final send = controller.sendConversationMessage('first');
-      await service.entered.future;
-      await controller.clientConversationController.selectConversation(room.id);
-      service.release.complete();
-      expect(await send, isTrue);
-      final session = controller.conversationSessionsByAgent['codex']!.single;
-      final unread = controller.conversationPresentationSignals.unread;
-      expect(unread.seen(room.id), isNull);
-      expect(session.unreadMessageTotal - unread.seen(session.id)!, 1);
-    },
-  );
+  test('leaving a fresh direct session for Prism before an ID arrives leaves exactly one unread reply', () async {
+    final service = _DelayedAgent();
+    final room = _Canonical(true);
+    final controller =
+        ClientController(agentService: service, conversationNativePort: room)
+          ..scannedTargets = service.scanTargetsResult
+          ..selectedConversationAgentId = 'codex';
+    addTearDown(controller.dispose);
+    controller.startNewConversationSession();
+    final send = controller.sendConversationMessage('first');
+    await service.entered.future;
+    await controller.clientConversationController.selectConversation(room.id);
+    service.release.complete();
+    expect(await send, isTrue);
+    final session = controller.conversationSessionsByAgent['codex']!.single;
+    final unread = controller.conversationPresentationSignals.unread;
+    expect(unread.seen(room.id), isNull);
+    expect(session.unreadMessageTotal - unread.seen(session.id)!, 1);
+  });
 
   for (final stay in [false, true]) {
     test(
@@ -213,9 +207,8 @@ void main() {
                 FixtureLayoutPresentationScope(child: child!),
             supportedLocales: LicoStrings.supportedLocales,
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            theme: buildLicoTheme(
-              platformBrightness: Brightness.dark,
-            ).copyWith(platform: TargetPlatform.macOS),
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
             home: Scaffold(
               body: LayoutAgentsStrategyScope(
                 strategy: const AgentsPresentationStrategy.messaging(),

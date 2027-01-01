@@ -74,9 +74,8 @@ class _AgentConversationWorkspaceFixtureState
   Widget build(BuildContext context) {
     final conversation = _conversation.binding;
     return MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(disableAnimations: widget.disableAnimations),
+      data: MediaQuery.of(context)
+          .copyWith(disableAnimations: widget.disableAnimations),
       child: AgentConversationWorkspace(
         agents: AgentsBinding(
           projection: _FixtureAgentsProjectionSource(
@@ -118,10 +117,9 @@ class _AgentConversationWorkspaceFixtureState
 final class _FixturePersistentTurnsProjectionSource
     implements ProjectionSource<PersistentTurnProjection> {
   const _FixturePersistentTurnsProjectionSource({
-    required ProjectionSource<PersistentTurnProjection> delegate,
-    required ClientController controller,
-  }) : _delegate = delegate,
-       _controller = controller;
+    required this._delegate,
+    required this._controller,
+  });
 
   final ProjectionSource<PersistentTurnProjection> _delegate;
   final ClientController _controller;
@@ -168,14 +166,11 @@ final class _FixturePersistentTurnsProjectionSource
 final class _FixtureAgentsProjectionSource
     implements ProjectionSource<AgentsProjection> {
   const _FixtureAgentsProjectionSource({
-    required ProjectionSource<AgentsProjection> delegate,
-    required List<TargetCandidate> targets,
-    required bool scanning,
-    required bool adding,
-  }) : _delegate = delegate,
-       _targets = targets,
-       _scanning = scanning,
-       _adding = adding;
+    required this._delegate,
+    required this._targets,
+    required this._scanning,
+    required this._adding,
+  });
 
   final ProjectionSource<AgentsProjection> _delegate;
   final List<TargetCandidate> _targets;

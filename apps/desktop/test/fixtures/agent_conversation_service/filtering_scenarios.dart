@@ -6,16 +6,14 @@ void registerAgentConversationFilteringScenarios() {
     final session = AgentConversationSession.fromJson({
       'id': 'session-context',
       'agentId': 'codex',
-      'title':
-          '<apps_instructions>\n# Apps (Connectors)\nDo not show this.\n</appsinstructions>',
+      'title': '<apps_instructions>\n# Apps (Connectors)\nDo not show this.\n</appsinstructions>',
       'createdAt': '2026-06-12T00:00:00Z',
       'updatedAt': '2026-06-12T00:00:01Z',
       'messages': [
         {
           'id': 'msg-context',
           'role': 'user',
-          'text':
-              '<apps_instructions>\n# Apps (Connectors)\nConnector instructions.\n</appsinstructions>',
+          'text': '<apps_instructions>\n# Apps (Connectors)\nConnector instructions.\n</appsinstructions>',
           'createdAt': '2026-06-12T00:00:00Z',
         },
         {
@@ -81,8 +79,7 @@ Hidden Antigravity runtime context.
         {
           'id': 'msg-system-boilerplate',
           'role': 'agent',
-          'text':
-              'The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.',
+          'text': 'The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.',
           'createdAt': '2026-06-12T00:00:01Z',
         },
         {
@@ -138,8 +135,7 @@ Hidden Antigravity runtime context.
     final session = AgentConversationSession.fromJson({
       'id': 'session-classifier-notice',
       'agentId': 'codex',
-      'title':
-          'deepseek-v4-pro[1m] is temporarily unavailable, so auto mode cannot determine the safety of Bash right now.',
+      'title': 'deepseek-v4-pro[1m] is temporarily unavailable, so auto mode cannot determine the safety of Bash right now.',
       'createdAt': '2026-06-12T00:00:00Z',
       'updatedAt': '2026-06-12T00:00:03Z',
       'messages': [
@@ -285,8 +281,7 @@ deepseek-v4-pro[1m] is temporarily unavailable, so auto mode cannot determine th
         {
           'id': 'msg-worker-prompt',
           'role': 'subagent_prompt',
-          'text':
-              'You are discovery worker round-05/worker-03 for a Codex Security Deep Security Scan.',
+          'text': 'You are discovery worker round-05/worker-03 for a Codex Security Deep Security Scan.',
           'createdAt': '2026-06-12T00:00:01Z',
         },
       ],

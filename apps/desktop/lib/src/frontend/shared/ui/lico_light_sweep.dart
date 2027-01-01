@@ -52,11 +52,8 @@ final class _LightSweep extends SingleChildRenderObjectWidget {
 }
 
 final class _RenderLightSweep extends RenderShaderMask {
-  _RenderLightSweep({
-    required Animation<double> light,
-    required super.shaderCallback,
-  }) : _light = light,
-       super(blendMode: BlendMode.srcIn);
+  _RenderLightSweep({required this._light, required super.shaderCallback})
+    : super(blendMode: BlendMode.srcIn);
 
   Animation<double> _light;
   set light(Animation<double> value) {

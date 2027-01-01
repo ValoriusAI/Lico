@@ -40,9 +40,8 @@ const _manualTargetOptions = <ManualTargetOptionProjection>[
 final class TargetsFeatureComposition {
   TargetsFeatureComposition(
     ClientController controller, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _controller = controller,
-       _beginRendererIntent = beginRendererIntent {
+    this._beginRendererIntent,
+  }) : _controller = controller {
     _projection = TargetsProjectionProducer(
       controller: controller.targetController,
       readSelectedTargetId: () => controller.selectedConversationAgentId,

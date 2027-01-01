@@ -47,59 +47,23 @@ void registerClientHistoryRuntimeSessionSelectionScenarios() {
     expect(controller.selectedConversationSession, isNull);
   });
 
-  test(
-    'new conversation stays unselected across refresh and sends without session id',
-    () async {
-      final service = FakeAgentService()
-        ..scanTargetsResult = [
-          TargetCandidate(
-            target: 'codex',
-            label: 'Codex',
-            kind: 'cli',
-            status: 'detected',
-            configured: false,
-            confidence: 0.82,
-            binaryPath: '/synthetic/bin/codex',
-            adapterStatus: 'implemented',
-            adapterCapabilities: parityReadyAdapterCapabilities,
-            supportedActions: const ['runtime.message.send'],
-          ),
-        ]
-        ..conversationSessions['codex'] = [
-          conversationSessionJson(
-            id: 'native-codex-old',
-            agentId: 'codex',
-            text: 'Older native Codex history',
-            updatedAt: '2026-06-12T00:00:01Z',
-          ),
-        ];
-      final controller = ClientController(agentService: service);
-      addTearDown(controller.dispose);
-
-      controller.scannedTargets = service.scanTargetsResult;
-      controller.selectedConversationAgentId = 'codex';
-      await controller.loadConversationSessions('codex');
-
-      expect(controller.selectedConversationSession?.id, 'native-codex-old');
-
-      controller.startNewConversationSession();
-
-      expect(controller.selectedConversationSessionId, isEmpty);
-      expect(controller.selectedConversationSession, isNull);
-
-      service.conversationSessions['codex'] = [
-        conversationSessionJson(
-          id: 'native-codex-concurrent',
-          agentId: 'codex',
-          text: 'Concurrent native Codex history',
-          updatedAt: '2026-06-15T00:00:01Z',
+  test('new conversation stays unselected across refresh and sends without session id', () async {
+    final service = FakeAgentService()
+      ..scanTargetsResult = [
+        TargetCandidate(
+          target: 'codex',
+          label: 'Codex',
+          kind: 'cli',
+          status: 'detected',
+          configured: false,
+          confidence: 0.82,
+          binaryPath: '/synthetic/bin/codex',
+          adapterStatus: 'implemented',
+          adapterCapabilities: parityReadyAdapterCapabilities,
+          supportedActions: const ['runtime.message.send'],
         ),
-        conversationSessionJson(
-          id: 'native-codex-new',
-          agentId: 'codex',
-          text: 'Newer native Codex history',
-          updatedAt: '2026-06-14T00:00:01Z',
-        ),
+      ]
+      ..conversationSessions['codex'] = [
         conversationSessionJson(
           id: 'native-codex-old',
           agentId: 'codex',
@@ -107,25 +71,58 @@ void registerClientHistoryRuntimeSessionSelectionScenarios() {
           updatedAt: '2026-06-12T00:00:01Z',
         ),
       ];
+    final controller = ClientController(agentService: service);
+    addTearDown(controller.dispose);
 
-      await controller.refreshConversationSessions('codex');
+    controller.scannedTargets = service.scanTargetsResult;
+    controller.selectedConversationAgentId = 'codex';
+    await controller.loadConversationSessions('codex');
 
-      expect(controller.selectedConversationSession, isNull);
+    expect(controller.selectedConversationSession?.id, 'native-codex-old');
 
-      service.runtimeSessionIdResult = 'native-codex-new';
-      await controller.sendConversationMessage('Fresh prompt');
+    controller.startNewConversationSession();
 
-      expect(service.lastRuntimeMessageRequest, {
-        'agent': 'codex',
-        'text': 'Fresh prompt',
-        'streamEvents': true,
-        'timeoutMs': 0,
-        'workingDirectory': localConversationWorkingDirectoryFallback(
-          agentId: 'codex',
-        ),
-        'binaryPath': '/synthetic/bin/codex',
-      });
-      expect(controller.selectedConversationSession?.id, 'native-codex-new');
-    },
-  );
+    expect(controller.selectedConversationSessionId, isEmpty);
+    expect(controller.selectedConversationSession, isNull);
+
+    service.conversationSessions['codex'] = [
+      conversationSessionJson(
+        id: 'native-codex-concurrent',
+        agentId: 'codex',
+        text: 'Concurrent native Codex history',
+        updatedAt: '2026-06-15T00:00:01Z',
+      ),
+      conversationSessionJson(
+        id: 'native-codex-new',
+        agentId: 'codex',
+        text: 'Newer native Codex history',
+        updatedAt: '2026-06-14T00:00:01Z',
+      ),
+      conversationSessionJson(
+        id: 'native-codex-old',
+        agentId: 'codex',
+        text: 'Older native Codex history',
+        updatedAt: '2026-06-12T00:00:01Z',
+      ),
+    ];
+
+    await controller.refreshConversationSessions('codex');
+
+    expect(controller.selectedConversationSession, isNull);
+
+    service.runtimeSessionIdResult = 'native-codex-new';
+    await controller.sendConversationMessage('Fresh prompt');
+
+    expect(service.lastRuntimeMessageRequest, {
+      'agent': 'codex',
+      'text': 'Fresh prompt',
+      'streamEvents': true,
+      'timeoutMs': 0,
+      'workingDirectory': localConversationWorkingDirectoryFallback(
+        agentId: 'codex',
+      ),
+      'binaryPath': '/synthetic/bin/codex',
+    });
+    expect(controller.selectedConversationSession?.id, 'native-codex-new');
+  });
 }

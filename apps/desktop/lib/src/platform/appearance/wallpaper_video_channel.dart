@@ -9,8 +9,8 @@ const String wallpaperVideoChannelName = 'licoup/wallpaper_video';
 /// native handler is registered.
 final class WallpaperVideoChannel {
   const WallpaperVideoChannel({
-    MethodChannel channel = const MethodChannel(wallpaperVideoChannelName),
-  }) : _channel = channel;
+    this._channel = const MethodChannel(wallpaperVideoChannelName),
+  });
 
   static const WallpaperVideoChannel instance = WallpaperVideoChannel();
 

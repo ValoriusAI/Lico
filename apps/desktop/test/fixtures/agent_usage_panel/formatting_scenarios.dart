@@ -27,9 +27,8 @@ void registerAgentUsageFormattingScenarios() {
 
     await tester.pumpWidget(
       usageTestApp(
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: SizedBox(
           width: 980,
           height: 620,
@@ -124,9 +123,8 @@ void registerAgentUsageFormattingScenarios() {
     await tester.pump();
     await tester.pumpWidget(
       usageTestApp(
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: SizedBox(
           width: 980,
           height: 620,

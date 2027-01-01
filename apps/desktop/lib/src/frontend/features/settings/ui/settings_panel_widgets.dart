@@ -219,9 +219,8 @@ class SettingsControlRow extends StatelessWidget {
                 padding: const EdgeInsets.only(top: LicoContentSpacing.inline),
                 child: Text(
                   caption,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: context.licoColors.textMuted,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.licoColors.textMuted),
                 ),
               ),
           ],

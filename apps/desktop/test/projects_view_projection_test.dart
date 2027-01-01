@@ -376,9 +376,8 @@ void main() {
           .map((row) => row.key)
           .toList();
 
-      ProjectLayoutActions.fromMutations(
-        surface.layout,
-      ).moveCard(projectId: 'alpha', workItemId: 'docs', x: 512, y: 128);
+      ProjectLayoutActions.fromMutations(surface.layout)
+          .moveCard(projectId: 'alpha', workItemId: 'docs', x: 512, y: 128);
 
       expect(surface.layout.layout.placementOf('alpha/docs')?.x, 512);
       expect(surface.layout.layout.placementOf('alpha/docs')?.y, 128);
@@ -423,9 +422,8 @@ void main() {
           .toList();
       expect(orderBefore, <String>['alpha/spec', 'alpha/docs', 'alpha/legacy']);
 
-      ProjectLayoutActions.fromMutations(
-        surface.layout,
-      ).reorder(<String>['alpha/docs', 'alpha/spec']);
+      ProjectLayoutActions.fromMutations(surface.layout)
+          .reorder(<String>['alpha/docs', 'alpha/spec']);
 
       expect(
         surface.viewFor('alpha').rows.map((row) => row.key).toList(),
@@ -446,9 +444,8 @@ void main() {
       final surface = _ProjectSurface(gateway: _gateway());
       addTearDown(surface.dispose);
       await surface.load();
-      ProjectLayoutActions.fromMutations(
-        surface.layout,
-      ).moveCard(projectId: 'alpha', workItemId: 'docs', x: 512, y: 128);
+      ProjectLayoutActions.fromMutations(surface.layout)
+          .moveCard(projectId: 'alpha', workItemId: 'docs', x: 512, y: 128);
       final before = surface.projection;
       final specBefore = _factsOf(surface.viewFor('alpha').facts, 'spec');
       final docsBefore = _factsOf(surface.viewFor('alpha').facts, 'docs');
@@ -488,9 +485,8 @@ void main() {
         final surface = _ProjectSurface(gateway: gateway);
         addTearDown(surface.dispose);
         await surface.load();
-        ProjectLayoutActions.fromMutations(
-          surface.layout,
-        ).moveCard(projectId: 'alpha', workItemId: 'docs', x: 512, y: 128);
+        ProjectLayoutActions.fromMutations(surface.layout)
+            .moveCard(projectId: 'alpha', workItemId: 'docs', x: 512, y: 128);
         final before = surface.projection;
         expect(
           _factsOf(surface.viewFor('alpha').facts, 'docs').blockingReason,
@@ -676,12 +672,10 @@ void main() {
       final facts = surface.viewFor('alpha').facts;
 
       final graph = surface.graphFor('alpha');
-      ProjectLayoutActions.fromMutations(
-        surface.layout,
-      ).moveCard(projectId: 'alpha', workItemId: 'spec', x: 40, y: 40);
-      ProjectLayoutActions.fromMutations(
-        surface.layout,
-      ).reorder(<String>['alpha/legacy']);
+      ProjectLayoutActions.fromMutations(surface.layout)
+          .moveCard(projectId: 'alpha', workItemId: 'spec', x: 40, y: 40);
+      ProjectLayoutActions.fromMutations(surface.layout)
+          .reorder(<String>['alpha/legacy']);
 
       expect(surface.viewFor('alpha').facts, facts);
       expect(graph.facts, facts);

@@ -61,8 +61,8 @@ import 'package:licoup/src/contracts/devices/station_probe_models.dart';
 final class HttpStationProbeService implements StationProbeGateway {
   const HttpStationProbeService({
     this.timeout = const Duration(seconds: 6),
-    HttpClient Function(SecurityContext? context)? httpClientFactory,
-  }) : _httpClientFactory = httpClientFactory;
+    this._httpClientFactory,
+  });
 
   static const int _maxCaBytes = 64 * 1024;
   static const int _maxProbeBodyBytes = 16 * 1024;

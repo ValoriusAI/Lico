@@ -92,26 +92,23 @@ void main() {
     controller.dispose();
   });
 
-  test(
-    'card event beyond newest-20 is recovered by sequence without tail reinsert',
-    () async {
-      final runner = _WindowedBridgeRunner();
-      final controller = ClientConversationController(
-        native: runner,
-        pendingNoticePollInterval: const Duration(hours: 1),
-      );
-      await controller.initialize();
-      await controller.selectConversation('conversation:wide');
-      expect(controller.events.map((event) => event.sequence), [
-        3,
-        ...List.generate(20, (index) => index + 41),
-      ]);
-      expect(controller.events.last.sequence, 60);
-      expect(controller.events.first.sequence, 3);
-      expect(controller.events.first.id, 'event:card-3');
-      controller.dispose();
-    },
-  );
+  test('card event beyond newest-20 is recovered by sequence without tail reinsert', () async {
+    final runner = _WindowedBridgeRunner();
+    final controller = ClientConversationController(
+      native: runner,
+      pendingNoticePollInterval: const Duration(hours: 1),
+    );
+    await controller.initialize();
+    await controller.selectConversation('conversation:wide');
+    expect(controller.events.map((event) => event.sequence), [
+      3,
+      ...List.generate(20, (index) => index + 41),
+    ]);
+    expect(controller.events.last.sequence, 60);
+    expect(controller.events.first.sequence, 3);
+    expect(controller.events.first.id, 'event:card-3');
+    controller.dispose();
+  });
 
   test(
     'get while B is selected cannot deliver or consume A notice fields',

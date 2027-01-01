@@ -412,9 +412,8 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
     final messageTime = _messageTime;
     final timestampLabel = messageTime == null
         ? null
-        : MaterialLocalizations.of(
-            context,
-          ).formatTimeOfDay(TimeOfDay.fromDateTime(messageTime));
+        : MaterialLocalizations.of(context)
+              .formatTimeOfDay(TimeOfDay.fromDateTime(messageTime));
     final rawConversationId = widget.conversationId.trim();
     final displayConversationId = formatMessagingHoverConversationId(
       rawConversationId,

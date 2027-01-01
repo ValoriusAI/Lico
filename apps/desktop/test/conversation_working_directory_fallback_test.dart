@@ -138,31 +138,34 @@ void main() {
     );
   });
 
-  test('a recorded project directory that no longer exists is not bindable', () {
-    // Agent stores keep whatever directory a turn ran in, including temporary
-    // workspaces and projects that have since been deleted or moved. Binding one
-    // of those looks bound while the local agent resolves something else.
-    expect(
-      isUsableLocalConversationWorkingDirectory(
-        '/synthetic/workspaces/deleted-project',
-        directoryExists: (_) => false,
-      ),
-      isFalse,
-    );
-    expect(
-      isBoundableConversationWorkingDirectory(
-        '/synthetic/workspaces/deleted-project',
-      ),
-      isTrue,
-    );
-    expect(
-      isUsableLocalConversationWorkingDirectory(
-        '/synthetic/workspaces/live-project',
-        directoryExists: syntheticProjectExists,
-      ),
-      isTrue,
-    );
-  });
+  test(
+    'a recorded project directory that no longer exists is not bindable',
+    () {
+      // Agent stores keep whatever directory a turn ran in, including temporary
+      // workspaces and projects that have since been deleted or moved. Binding one
+      // of those looks bound while the local agent resolves something else.
+      expect(
+        isUsableLocalConversationWorkingDirectory(
+          '/synthetic/workspaces/deleted-project',
+          directoryExists: (_) => false,
+        ),
+        isFalse,
+      );
+      expect(
+        isBoundableConversationWorkingDirectory(
+          '/synthetic/workspaces/deleted-project',
+        ),
+        isTrue,
+      );
+      expect(
+        isUsableLocalConversationWorkingDirectory(
+          '/synthetic/workspaces/live-project',
+          directoryExists: syntheticProjectExists,
+        ),
+        isTrue,
+      );
+    },
+  );
 
   test('automatic fallback does not stat personal or network locations', () {
     const home = '/synthetic-home';

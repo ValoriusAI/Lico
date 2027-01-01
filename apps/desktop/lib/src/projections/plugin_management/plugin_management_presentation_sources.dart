@@ -81,12 +81,10 @@ final class PluginManagementRegionPresentationSource<T>
     implements PresentationSource<T> {
   PluginManagementRegionPresentationSource({
     required this.fieldGroup,
-    required ProjectionSource<PluginManagementProjection> source,
-    required T Function(PluginManagementProjection projection) select,
+    required this._source,
+    required this._select,
     required String epochId,
-  }) : _source = source,
-       _select = select,
-       _epoch = SourceEpoch(epochId);
+  }) : _epoch = SourceEpoch(epochId);
 
   @override
   final ResourceFieldGroup<T> fieldGroup;

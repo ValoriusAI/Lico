@@ -13,11 +13,10 @@ import 'package:licoup/src/contracts/presentation/presentation_preferences.dart'
 final class LayoutManager {
   LayoutManager({
     required LayoutCatalog catalog,
-    required PresentationPreferencesRepository preferencesRepository,
+    required this._preferencesRepository,
     required PresentationPreferences canonicalFallback,
     this.persistenceTimeout = const Duration(seconds: 5),
   }) : _catalog = catalog,
-       _preferencesRepository = preferencesRepository,
        _defaultId = catalog.defaultProfile.id,
        _canonicalFallback = canonicalFallback.copyWith(
          layoutProfileId: catalog.defaultProfile.id,

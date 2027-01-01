@@ -273,33 +273,27 @@ void main() {
     },
   );
 
-  test(
-    'a cache retire reports its own reason and allows a fresh read',
-    () async {
-      preparation.publish(identity: 'cache', text: 'cached body\n\n');
-      await _waitForValue(preparation, 'cache');
+  test('a cache retire reports its own reason and allows a fresh read', () async {
+    preparation.publish(identity: 'cache', text: 'cached body\n\n');
+    await _waitForValue(preparation, 'cache');
 
-      preparation.retire('cache');
-      expect(
-        preparation.stateFor('cache'),
-        isA<ConversationMarkdownWithdrawn>().having(
-          (state) => state.reason,
-          'reason',
-          ConversationMarkdownWithdrawal.retired,
-        ),
-      );
+    preparation.retire('cache');
+    expect(
+      preparation.stateFor('cache'),
+      isA<ConversationMarkdownWithdrawn>().having(
+        (state) => state.reason,
+        'reason',
+        ConversationMarkdownWithdrawal.retired,
+      ),
+    );
 
-      // A retired body is a bounded-cache decision, not withdrawn authority: the
-      // same text is a legitimate fresh read.
-      preparation.publish(identity: 'cache', text: 'cached body\n\n');
-      final value = await _waitForValue(preparation, 'cache');
-      expect(
-        preparation.stateFor('cache'),
-        isA<ConversationMarkdownInstalled>(),
-      );
-      expect(value.blocks.single.value.text, 'cached body');
-    },
-  );
+    // A retired body is a bounded-cache decision, not withdrawn authority: the
+    // same text is a legitimate fresh read.
+    preparation.publish(identity: 'cache', text: 'cached body\n\n');
+    final value = await _waitForValue(preparation, 'cache');
+    expect(preparation.stateFor('cache'), isA<ConversationMarkdownInstalled>());
+    expect(value.blocks.single.value.text, 'cached body');
+  });
 
   test('a release stops the pipeline and its workers', () async {
     preparation.publish(identity: 'm7', text: 'body\n\n');
@@ -310,75 +304,72 @@ void main() {
     expect(preparation.publish(identity: 'm8', text: 'later\n\n'), isNull);
   });
 
-  test(
-    'a reconnect catches the surface up and reuses unchanged blocks',
-    () async {
-      const first = '# Title\n\nintro text\n\nalpha\n\n';
-      preparation.publish(identity: 'rc', text: first);
-      final firstValue = await _waitForValue(preparation, 'rc');
-      final attempts = preparation.preparationsFor('rc');
+  test('a reconnect catches the surface up and reuses unchanged blocks', () async {
+    const first = '# Title\n\nintro text\n\nalpha\n\n';
+    preparation.publish(identity: 'rc', text: first);
+    final firstValue = await _waitForValue(preparation, 'rc');
+    final attempts = preparation.preparationsFor('rc');
 
-      // The source session stops and is re-read; a revision published across that
-      // window has no subscribed listener to reach, so the surface has to catch
-      // up from the authoritative text instead of staying on the old revision.
-      runtime.recompute();
-      const grown = '# Title\n\nintro text\n\nalpha\n\nbeta\n\n';
-      final position = preparation.publish(identity: 'rc', text: grown);
-      expect(
-        position,
-        registrySource(preparation, 'rc')?.position,
-        reason: 'the published position is the authoritative revision',
-      );
+    // The source session stops and is re-read; a revision published across that
+    // window has no subscribed listener to reach, so the surface has to catch
+    // up from the authoritative text instead of staying on the old revision.
+    runtime.recompute();
+    const grown = '# Title\n\nintro text\n\nalpha\n\nbeta\n\n';
+    final position = preparation.publish(identity: 'rc', text: grown);
+    expect(
+      position,
+      registrySource(preparation, 'rc')?.position,
+      reason: 'the published position is the authoritative revision',
+    );
 
-      final grownValue = await _waitForValue(
-        preparation,
-        'rc',
-        differentFrom: firstValue,
-      );
-      expect(grownValue.position, position);
-      expect(
-        grownValue.position.compare(firstValue.position),
-        VersionRelation.newer,
-        reason: 'the caught-up revision is newer, never a rollback',
-      );
-      expect(
-        grownValue.position.epoch,
-        firstValue.position.epoch,
-        reason:
-            'a reconnect keeps the incarnation, so block identity carries over',
-      );
-      expect(
-        grownValue.blocks.map((block) => block.value.contentHash).toList(),
-        parseMessageMarkdownBlocks(
-          grown,
-        ).map((block) => block.contentHash).toList(),
-        reason: 'the prepared surface holds the authoritative text',
-      );
-      expect(
-        identical(firstValue.blocks.first.value, grownValue.blocks.first.value),
-        isTrue,
-        reason: 'an unchanged sealed block is reused, not re-parsed',
-      );
-      final plan = preparation.planFor('rc');
-      expect(plan, isNotNull);
-      expect(plan!.reusableBlocks, isNotEmpty);
-      expect(
-        plan.blocksToParse,
-        contains(grownValue.blocks.last.id),
-        reason: 'only the appended block needs a parse',
-      );
-      expect(
-        plan.blocksToParse.length,
-        lessThan(grownValue.blocks.length),
-        reason: 'the catch-up does not re-parse the whole body',
-      );
-      expect(
-        preparation.preparationsFor('rc'),
-        attempts + 1,
-        reason: 'one attempt for the caught-up revision',
-      );
-    },
-  );
+    final grownValue = await _waitForValue(
+      preparation,
+      'rc',
+      differentFrom: firstValue,
+    );
+    expect(grownValue.position, position);
+    expect(
+      grownValue.position.compare(firstValue.position),
+      VersionRelation.newer,
+      reason: 'the caught-up revision is newer, never a rollback',
+    );
+    expect(
+      grownValue.position.epoch,
+      firstValue.position.epoch,
+      reason:
+          'a reconnect keeps the incarnation, so block identity carries over',
+    );
+    expect(
+      grownValue.blocks.map((block) => block.value.contentHash).toList(),
+      parseMessageMarkdownBlocks(grown)
+          .map((block) => block.contentHash)
+          .toList(),
+      reason: 'the prepared surface holds the authoritative text',
+    );
+    expect(
+      identical(firstValue.blocks.first.value, grownValue.blocks.first.value),
+      isTrue,
+      reason: 'an unchanged sealed block is reused, not re-parsed',
+    );
+    final plan = preparation.planFor('rc');
+    expect(plan, isNotNull);
+    expect(plan!.reusableBlocks, isNotEmpty);
+    expect(
+      plan.blocksToParse,
+      contains(grownValue.blocks.last.id),
+      reason: 'only the appended block needs a parse',
+    );
+    expect(
+      plan.blocksToParse.length,
+      lessThan(grownValue.blocks.length),
+      reason: 'the catch-up does not re-parse the whole body',
+    );
+    expect(
+      preparation.preparationsFor('rc'),
+      attempts + 1,
+      reason: 'one attempt for the caught-up revision',
+    );
+  });
 }
 
 Future<MarkdownPreparationEngine> _spawnEngine() async {

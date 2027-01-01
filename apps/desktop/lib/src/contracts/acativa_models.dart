@@ -247,15 +247,15 @@ final class AcativaInspection {
         _maps(projection['bindings']),
         _stringMap(json['bindingSources']),
       ),
-      slots: _maps(
-        workflow['actorSlots'],
-      ).map(AcativaSlot.fromJson).toList(growable: false),
-      states: _maps(
-        workflow['states'],
-      ).map(AcativaGraphState.fromJson).toList(growable: false),
-      edges: _maps(
-        workflow['transitions'],
-      ).map(AcativaGraphEdge.fromJson).toList(growable: false),
+      slots: _maps(workflow['actorSlots'])
+          .map(AcativaSlot.fromJson)
+          .toList(growable: false),
+      states: _maps(workflow['states'])
+          .map(AcativaGraphState.fromJson)
+          .toList(growable: false),
+      edges: _maps(workflow['transitions'])
+          .map(AcativaGraphEdge.fromJson)
+          .toList(growable: false),
       initialState: (workflow['initial'] ?? '').toString(),
       modelDisplayNames: Map.unmodifiable({
         for (final entry in _stringMap(json['modelDisplayNames']).entries)

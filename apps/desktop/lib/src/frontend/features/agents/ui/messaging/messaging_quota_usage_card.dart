@@ -1,5 +1,6 @@
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_product_identity.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';

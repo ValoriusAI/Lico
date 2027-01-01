@@ -553,8 +553,7 @@ void main() {
               goalId: 'goal:long',
               childConversationId: 'conversation:child-long',
               sequence: 1,
-              longLabel:
-                  'This is an extremely long matter title that must remain inspectable in a narrow window without inventing a second summary',
+              longLabel: 'This is an extremely long matter title that must remain inspectable in a narrow window without inventing a second summary',
             ),
           ],
         ),

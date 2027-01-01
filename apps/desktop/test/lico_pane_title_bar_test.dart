@@ -60,9 +60,8 @@ void main() {
     final button = tester.widget<LicoIconButton>(find.byType(LicoIconButton));
     expect(button.shape, LicoIconButtonShape.circle);
     expect(button.tone, LicoIconButtonTone.ghost);
-    final visuals = Theme.of(
-      tester.element(find.byType(LicoPaneTitleBar)),
-    ).extension<AppearanceVisuals>()!;
+    final visuals = Theme.of(tester.element(find.byType(LicoPaneTitleBar)))
+        .extension<AppearanceVisuals>()!;
     expect(find.byIcon(visuals.iconFor(Icons.refresh)), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('pane-refresh')));

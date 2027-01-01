@@ -11,8 +11,7 @@ import 'package:licoup/src/platform/native_client/agent_service.dart';
 /// surface as [ProjectGatewayFailure] with the owner's stable fields instead
 /// of leaking process exceptions.
 final class NativeProjectManagementGateway implements ProjectManagementGateway {
-  const NativeProjectManagementGateway({required AgentService agentService})
-    : _agentService = agentService;
+  const NativeProjectManagementGateway({required this._agentService});
 
   final AgentService _agentService;
 

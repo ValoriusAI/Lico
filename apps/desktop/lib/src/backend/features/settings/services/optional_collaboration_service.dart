@@ -13,8 +13,7 @@ import 'package:licoup/src/contracts/optional_collaboration_workflow_models.dart
 /// are returned only through the typed, declarative catalog projection.
 final class OptionalCollaborationService
     implements OptionalCollaborationGateway {
-  const OptionalCollaborationService({required AgentCommandRunner runner})
-    : _runner = runner;
+  const OptionalCollaborationService({required this._runner});
 
   final AgentCommandRunner _runner;
 

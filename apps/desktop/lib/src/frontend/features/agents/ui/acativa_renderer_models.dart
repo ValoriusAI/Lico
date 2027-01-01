@@ -88,9 +88,8 @@ List<TargetCandidate> agentOrchestrationCommanderTargets(
 /// are retained; model lookup does not walk the catalog for every visible row.
 final class AgentOrchestrationModelCatalog {
   AgentOrchestrationModelCatalog(TargetCandidate target) {
-    final entries = scannedCatalogModels(
-      target.modelCatalog,
-    ).toList(growable: false);
+    final entries = scannedCatalogModels(target.modelCatalog)
+        .toList(growable: false);
     _hasCatalogEntries = entries.isNotEmpty;
     final entriesByModel = <String, List<Map<String, dynamic>>>{};
     for (final entry in entries) {

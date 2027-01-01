@@ -7,65 +7,60 @@ const _digest =
     'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
 
 void main() {
-  test(
-    'runtime state accepts disabled installed plugin but rejects contradictions',
-    () {
-      final disabledInstalled = _runtimeState(
-        enabled: false,
-        installed: true,
-        loaded: false,
-        plugin: _plugin(),
-      );
-      expect(
-        OptionalCollaborationRuntimeState.fromJson(
-          disabledInstalled,
-        ).pluginInstalled,
-        isTrue,
-      );
+  test('runtime state accepts disabled installed plugin but rejects contradictions', () {
+    final disabledInstalled = _runtimeState(
+      enabled: false,
+      installed: true,
+      loaded: false,
+      plugin: _plugin(),
+    );
+    expect(
+      OptionalCollaborationRuntimeState.fromJson(disabledInstalled)
+          .pluginInstalled,
+      isTrue,
+    );
 
-      expect(
-        () => OptionalCollaborationRuntimeState.fromJson(
-          _runtimeState(
-            enabled: false,
-            installed: true,
-            loaded: true,
-            plugin: _plugin(),
-          ),
+    expect(
+      () => OptionalCollaborationRuntimeState.fromJson(
+        _runtimeState(
+          enabled: false,
+          installed: true,
+          loaded: true,
+          plugin: _plugin(),
         ),
-        throwsFormatException,
-      );
-      expect(
-        () => OptionalCollaborationRuntimeState.fromJson(
-          _runtimeState(enabled: true, installed: true, loaded: false),
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => OptionalCollaborationRuntimeState.fromJson(
+        _runtimeState(enabled: true, installed: true, loaded: false),
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => OptionalCollaborationRuntimeState.fromJson(
+        _runtimeState(
+          enabled: true,
+          installed: false,
+          loaded: false,
+          plugin: _plugin(),
         ),
-        throwsFormatException,
-      );
-      expect(
-        () => OptionalCollaborationRuntimeState.fromJson(
-          _runtimeState(
-            enabled: true,
-            installed: false,
-            loaded: false,
-            plugin: _plugin(),
-          ),
-        ),
-        throwsFormatException,
-      );
-      expect(
-        () => OptionalCollaborationRuntimeState.fromJson({
-          ..._runtimeState(enabled: false, installed: false, loaded: false),
-          'loadPolicy': 'background',
-        }),
-        throwsFormatException,
-      );
-    },
-  );
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => OptionalCollaborationRuntimeState.fromJson({
+        ..._runtimeState(enabled: false, installed: false, loaded: false),
+        'loadPolicy': 'background',
+      }),
+      throwsFormatException,
+    );
+  });
 
   test('workflow catalog requires exact loading and transfer policies', () {
     expect(
-      OptionalCollaborationWorkflowCatalog.fromJson(
-        _catalog(),
-      ).localDeploymentChoices,
+      OptionalCollaborationWorkflowCatalog.fromJson(_catalog())
+          .localDeploymentChoices,
       hasLength(1),
     );
 

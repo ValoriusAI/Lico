@@ -49,11 +49,10 @@ FrameTimingMetricSummary summarizeFrameMicroseconds(Iterable<int> values) {
 final class FrameTimingTelemetry {
   FrameTimingTelemetry({
     required int sampleLimit,
-    required FrameTimingSummarySink sink,
+    required this._sink,
     bool enabled = false,
     WidgetsBinding? binding,
   }) : _sampleLimit = _requirePositiveSampleLimit(sampleLimit),
-       _sink = sink,
        _binding = enabled ? (binding ?? WidgetsBinding.instance) : null,
        _enabled = enabled {
     if (_enabled) _binding!.addTimingsCallback(_onTimings);

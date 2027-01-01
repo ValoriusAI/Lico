@@ -14,35 +14,32 @@ import 'support/interaction_measurement.dart';
 /// destination is selected on its own first, so the layout change is measured
 /// while the shell is showing a destination it must not navigate away from.
 void main() {
-  testWidgets(
-    'layout-change stays inside the registered budget',
-    (tester) async {
-      await measureInteraction(
-        tester,
-        'layout-change',
-        arrange: (fixture) async =>
-            fixture.selectDestination(ClientSection.agents),
-        act: (fixture) async => fixture.switchLayout(),
-        verify: (tester, fixture) {
-          expect(
-            fixture.currentLayoutId.value,
-            'desktop',
-            reason:
-                'the layout interaction really changed the stored selection',
-          );
-          expect(
-            fixture.currentSection,
-            ClientSection.agents,
-            reason: 'a layout change does not navigate the shell',
-          );
-          expect(
-            find.byType(AgentsCanvas),
-            findsOneWidget,
-            reason: 'the shell still renders the destination it was showing',
-          );
-        },
-      );
-    },
-    timeout: const Timeout(Duration(minutes: 8)),
-  );
+  testWidgets('layout-change stays inside the registered budget', (
+    tester,
+  ) async {
+    await measureInteraction(
+      tester,
+      'layout-change',
+      arrange: (fixture) async =>
+          fixture.selectDestination(ClientSection.agents),
+      act: (fixture) async => fixture.switchLayout(),
+      verify: (tester, fixture) {
+        expect(
+          fixture.currentLayoutId.value,
+          'desktop',
+          reason: 'the layout interaction really changed the stored selection',
+        );
+        expect(
+          fixture.currentSection,
+          ClientSection.agents,
+          reason: 'a layout change does not navigate the shell',
+        );
+        expect(
+          find.byType(AgentsCanvas),
+          findsOneWidget,
+          reason: 'the shell still renders the destination it was showing',
+        );
+      },
+    );
+  }, timeout: const Timeout(Duration(minutes: 8)));
 }

@@ -126,9 +126,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
             ),
             const SizedBox(height: DsTelegramChannelCard.height11),
             Text(
-              chinese
-                  ? '保存令牌会重新连接 Telegram。Telegram 可以读取通过此机器人发送的消息。'
-                  : 'Saving the token reconnects Telegram. Telegram can read messages sent through this bot.',
+              chinese ? '保存令牌会重新连接 Telegram。Telegram 可以读取通过此机器人发送的消息。' : 'Saving the token reconnects Telegram. Telegram can read messages sent through this bot.',
               style: TextStyle(
                 color: colors.textMuted,
                 height: DsTelegramChannelCard.lineHeight,
@@ -230,9 +228,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
             ),
             const SizedBox(height: DsTelegramChannelCard.height6),
             Text(
-              chinese
-                  ? '在 Telegram 私聊 bot 发送 /start，将配对码填入下方或点击批准。'
-                  : 'DM the bot with /start in Telegram, then enter the code below or tap Approve.',
+              chinese ? '在 Telegram 私聊 bot 发送 /start，将配对码填入下方或点击批准。' : 'DM the bot with /start in Telegram, then enter the code below or tap Approve.',
               style: TextStyle(color: colors.textMuted),
             ),
             const SizedBox(height: DsTelegramChannelCard.height5),

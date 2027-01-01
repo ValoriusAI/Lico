@@ -10,30 +10,27 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test(
-    'up-to-date check clears an earlier candidate without claiming signature verification',
-    () async {
-      final gateway = _FakeClientUpdateGateway();
-      final updates = <ClientUpdateStatusUpdate>[];
-      final controller = ClientUpdateController(
-        gateway: gateway,
-        agentService: _NoopAgentCommandRunner(),
-        onStatus: updates.add,
-      );
-      addTearDown(controller.dispose);
-      await controller.checkGithub();
-      expect(controller.canDownloadUpdate, isTrue);
-      gateway.checkPhase = ClientUpdatePhase.upToDate;
-      await controller.checkGithub();
-      expect(controller.status.phase, ClientUpdatePhase.upToDate);
-      expect(controller.artifactReceiptId, isEmpty);
-      expect(controller.status.availableVersion, isEmpty);
-      expect(controller.canDownloadUpdate, isFalse);
-      expect(controller.canApplyUpdate, isFalse);
-      expect(updates.last.chinese, '已是最新版本。');
-      expect(updates.last.errorCode, isEmpty);
-    },
-  );
+  test('up-to-date check clears an earlier candidate without claiming signature verification', () async {
+    final gateway = _FakeClientUpdateGateway();
+    final updates = <ClientUpdateStatusUpdate>[];
+    final controller = ClientUpdateController(
+      gateway: gateway,
+      agentService: _NoopAgentCommandRunner(),
+      onStatus: updates.add,
+    );
+    addTearDown(controller.dispose);
+    await controller.checkGithub();
+    expect(controller.canDownloadUpdate, isTrue);
+    gateway.checkPhase = ClientUpdatePhase.upToDate;
+    await controller.checkGithub();
+    expect(controller.status.phase, ClientUpdatePhase.upToDate);
+    expect(controller.artifactReceiptId, isEmpty);
+    expect(controller.status.availableVersion, isEmpty);
+    expect(controller.canDownloadUpdate, isFalse);
+    expect(controller.canApplyUpdate, isFalse);
+    expect(updates.last.chinese, '已是最新版本。');
+    expect(updates.last.errorCode, isEmpty);
+  });
 
   test(
     'missing release metadata is unavailable and never reports up to date',
@@ -439,54 +436,51 @@ void main() {
     },
   );
 
-  test(
-    'a blocked host admission keeps apply locked and never reaches native apply',
-    () async {
-      final gateway = _FakeClientUpdateGateway()
-        ..admission = const ClientUpdateAdmission(
-          decision: ClientUpdateAdmissionDecision.blocked,
-          blockers: [
-            ClientUpdateBlocker(
-              owner: ClientUpdateBlockerOwner.canonicalConversation,
-              kind: 'conversation-dispatch',
-              scope: 'conversation-1',
-              identity: 'dispatch-1',
-              state: 'claimed',
-            ),
-            ClientUpdateBlocker(
-              owner: ClientUpdateBlockerOwner.acativa,
-              kind: 'workflow-run',
-              identity: 'run-1',
-              state: 'running',
-            ),
-          ],
-        );
-      final updates = <ClientUpdateStatusUpdate>[];
-      var exited = false;
-      final controller = ClientUpdateController(
-        gateway: gateway,
-        agentService: _NoopAgentCommandRunner(),
-        onStatus: updates.add,
+  test('a blocked host admission keeps apply locked and never reaches native apply', () async {
+    final gateway = _FakeClientUpdateGateway()
+      ..admission = const ClientUpdateAdmission(
+        decision: ClientUpdateAdmissionDecision.blocked,
+        blockers: [
+          ClientUpdateBlocker(
+            owner: ClientUpdateBlockerOwner.canonicalConversation,
+            kind: 'conversation-dispatch',
+            scope: 'conversation-1',
+            identity: 'dispatch-1',
+            state: 'claimed',
+          ),
+          ClientUpdateBlocker(
+            owner: ClientUpdateBlockerOwner.acativa,
+            kind: 'workflow-run',
+            identity: 'run-1',
+            state: 'running',
+          ),
+        ],
       );
-      addTearDown(controller.dispose);
+    final updates = <ClientUpdateStatusUpdate>[];
+    var exited = false;
+    final controller = ClientUpdateController(
+      gateway: gateway,
+      agentService: _NoopAgentCommandRunner(),
+      onStatus: updates.add,
+    );
+    addTearDown(controller.dispose);
 
-      await controller.checkGithub();
-      await controller.downloadGithub();
+    await controller.checkGithub();
+    await controller.downloadGithub();
 
-      expect(controller.status.phase, ClientUpdatePhase.blocked);
-      expect(controller.admissionAllowsApply, isFalse);
-      expect(controller.admissionBlockers, hasLength(2));
-      expect(controller.applyLockReasonCode, 'client_update_admission_blocked');
-      expect(controller.canApplyUpdate, isFalse);
-      expect(controller.status.errorCode, 'client_update_admission_blocked');
+    expect(controller.status.phase, ClientUpdatePhase.blocked);
+    expect(controller.admissionAllowsApply, isFalse);
+    expect(controller.admissionBlockers, hasLength(2));
+    expect(controller.applyLockReasonCode, 'client_update_admission_blocked');
+    expect(controller.canApplyUpdate, isFalse);
+    expect(controller.status.errorCode, 'client_update_admission_blocked');
 
-      await controller.applyThenExit(() => exited = true);
+    await controller.applyThenExit(() => exited = true);
 
-      expect(exited, isFalse);
-      expect(gateway.calls, isNot(contains('apply')));
-      expect(updates.last.errorCode, 'client_update_admission_blocked');
-    },
-  );
+    expect(exited, isFalse);
+    expect(gateway.calls, isNot(contains('apply')));
+    expect(updates.last.errorCode, 'client_update_admission_blocked');
+  });
 
   test(
     'a seamless restart is limited to native-approved conversation work',

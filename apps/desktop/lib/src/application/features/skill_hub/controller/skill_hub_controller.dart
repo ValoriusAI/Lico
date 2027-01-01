@@ -11,22 +11,15 @@ import 'package:licoup/src/contracts/target_candidate.dart';
 /// Owns the local Skill Hub catalog, pairing, and visual preferences.
 class SkillHubController extends ApplicationStateOwner {
   SkillHubController({
-    required SkillHubGateway gateway,
-    required SkillHubPreferencesRepository preferencesRepository,
-    required SkillHubLocalCatalogSource localCatalogSource,
-    required Object portableData,
-    required List<TargetCandidate> Function() targets,
-    required Future<void> Function() ensureTargets,
-    required SkillHubStatusSink onStatus,
+    required this._gateway,
+    required this._preferencesRepository,
+    required this._localCatalogSource,
+    required this._portableData,
+    required this._targets,
+    required this._ensureTargets,
+    required this._onStatus,
     DateTime Function()? now,
-  }) : _gateway = gateway,
-       _preferencesRepository = preferencesRepository,
-       _localCatalogSource = localCatalogSource,
-       _portableData = portableData,
-       _targets = targets,
-       _ensureTargets = ensureTargets,
-       _onStatus = onStatus,
-       _now = now ?? DateTime.now;
+  }) : _now = now ?? DateTime.now;
 
   /// How long a successful [refresh] result is reused before the next
   /// non-forced refresh scans again. Lets background-preloaded data serve

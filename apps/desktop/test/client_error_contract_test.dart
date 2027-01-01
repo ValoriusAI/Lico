@@ -81,15 +81,13 @@ void main() {
 
       expect(ConversationRuntimeResultPolicy.preserveDraft(error), isTrue);
       expect(
-        ClientApplicationStrings.forPreference(
-          'en',
-        ).conversationClientError(error),
+        ClientApplicationStrings.forPreference('en')
+            .conversationClientError(error),
         contains('Fixture Agent'),
       );
       expect(
-        ClientApplicationStrings.forPreference(
-          'zh',
-        ).conversationClientError(error),
+        ClientApplicationStrings.forPreference('zh')
+            .conversationClientError(error),
         contains('Fixture Agent'),
       );
     },
@@ -108,9 +106,8 @@ void main() {
       },
     });
     final policy = ConversationRuntimeResultPolicy.preserveDraft(error);
-    final message = ClientApplicationStrings.forPreference(
-      'en',
-    ).conversationClientError(error);
+    final message = ClientApplicationStrings.forPreference('en')
+        .conversationClientError(error);
 
     expect(policy, isTrue);
     expect(message, isNotEmpty);

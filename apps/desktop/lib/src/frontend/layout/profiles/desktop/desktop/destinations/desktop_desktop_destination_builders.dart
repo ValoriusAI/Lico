@@ -17,17 +17,18 @@ import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
 /// surface it does elsewhere, and 设置 mounts the desktop-owned settings copy.
 /// Every other destination frames the shared feature panel unchanged.
 final Map<ClientSection, LayoutDestinationBuilder>
-desktopDesktopDestinationBuilders =
-    UnmodifiableMapView(<ClientSection, LayoutDestinationBuilder>{
-      ClientSection.agents: buildDesktopAgentsDestination,
-      ClientSection.monitoring: buildDesktopMonitoringDestination,
-      ClientSection.skillHub: buildDesktopSkillHubDestination,
-      ClientSection.pluginManagement: buildDesktopPluginManagementDestination,
-      ClientSection.devices: buildDesktopDevicesDestination,
-      ClientSection.models: buildDesktopModelsDestination,
-      ClientSection.settings: buildDesktopSettingsDestination,
-      ClientSection.agentHub: buildDesktopAgentHubDestination,
-    });
+desktopDesktopDestinationBuilders = UnmodifiableMapView(
+  <ClientSection, LayoutDestinationBuilder>{
+    ClientSection.agents: buildDesktopAgentsDestination,
+    ClientSection.monitoring: buildDesktopMonitoringDestination,
+    ClientSection.skillHub: buildDesktopSkillHubDestination,
+    ClientSection.pluginManagement: buildDesktopPluginManagementDestination,
+    ClientSection.devices: buildDesktopDevicesDestination,
+    ClientSection.models: buildDesktopModelsDestination,
+    ClientSection.settings: buildDesktopSettingsDestination,
+    ClientSection.agentHub: buildDesktopAgentHubDestination,
+  },
+);
 
 Widget buildDesktopAgentsDestination(
   BuildContext context,

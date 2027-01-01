@@ -24,147 +24,144 @@ const _completedTerminalTransition = {
 
 void registerClientHistoryRuntimeStreamingProjectionScenarios() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test(
-    'sendConversationMessage projects progressive reply and process events in the active conversation',
-    () async {
-      final service = FakeAgentService()
-        ..conversationSessions['codex'] = [
-          conversationSessionJson(
-            id: 'native-codex-live',
-            agentId: 'codex',
-            text: 'Existing native Codex history',
-          ),
-        ]
-        ..runtimeSessionIdResult = 'native-codex-turn-bound'
-        ..runtimeNativeSessionIdResult = 'native-codex-turn-bound'
-        ..runtimeMessageStreamEventQueue = [
-          [
-            {
-              'event': 'dispatch.turn.bound',
-              'sessionId': 'native-codex-turn-bound',
-              'turnId': 'turn-1',
-              'payload': {
-                'nativeSteer': true,
-                'lifecyclePrefix': _acceptedLifecyclePrefix,
-              },
-            },
-            {
-              'event': 'agent.turn.processing',
-              'sessionId': 'native-codex-turn-bound',
-              'turnId': 'turn-1',
-              'payload': {
-                'evidenceKind': 'tool',
-                'lifecyclePrefix': _processingLifecyclePrefix,
-              },
-            },
-            {
-              'event': 'agent.message.chunk',
-              'payload': {
-                'text': 'Hello',
-                'lifecyclePrefix': _respondingLifecyclePrefix,
-              },
-            },
-            {
-              'event': 'agent.message.chunk',
-              'payload': {
-                'text': 'Hello world',
-                'lifecyclePrefix': _respondingLifecyclePrefix,
-              },
-            },
-            {
-              'event': 'agent.message.chunk',
-              'payload': {
-                'text': 'world',
-                'lifecyclePrefix': _respondingLifecyclePrefix,
-              },
-            },
-            {
-              'event': 'tool.call.started',
-              'payload': {
-                'summary': 'Inspecting workspace',
-                'lifecyclePrefix': _respondingLifecyclePrefix,
-              },
-            },
-            {
-              'event': 'agent.message.completed',
-              'payload': {
-                'text': 'Hello world.',
-                'lifecyclePrefix': _respondingLifecyclePrefix,
-              },
-            },
-          ],
-        ]
-        ..runtimeMessageResultQueue = [
+  test('sendConversationMessage projects progressive reply and process events in the active conversation', () async {
+    final service = FakeAgentService()
+      ..conversationSessions['codex'] = [
+        conversationSessionJson(
+          id: 'native-codex-live',
+          agentId: 'codex',
+          text: 'Existing native Codex history',
+        ),
+      ]
+      ..runtimeSessionIdResult = 'native-codex-turn-bound'
+      ..runtimeNativeSessionIdResult = 'native-codex-turn-bound'
+      ..runtimeMessageStreamEventQueue = [
+        [
           {
-            'lifecyclePrefix': _completedLifecyclePrefix,
-            'terminalTransition': _completedTerminalTransition,
+            'event': 'dispatch.turn.bound',
+            'sessionId': 'native-codex-turn-bound',
+            'turnId': 'turn-1',
+            'payload': {
+              'nativeSteer': true,
+              'lifecyclePrefix': _acceptedLifecyclePrefix,
+            },
           },
-        ];
-      final controller = ClientController(agentService: service);
-      addTearDown(controller.dispose);
-      await controller.scanTargets();
-      await controller.selectConversationAgent('codex');
-      final readbackGate = Completer<void>();
-      service.conversationStreamGates['codex'] = readbackGate;
-      addTearDown(() {
-        if (!readbackGate.isCompleted) readbackGate.complete();
-      });
-      final observedReplies = <String>[];
-      final observedProcessKinds = <AgentConversationMessageKind>[];
-      var liveProjectionUpdates = 0;
-      controller.liveConversationChanges.listen((_) {
-        liveProjectionUpdates += 1;
-        final live = controller.selectedLiveConversationMessages;
-        observedReplies.addAll(
-          live
-              .where((message) => message.role == 'assistant')
-              .map((message) => message.text),
-        );
-        observedProcessKinds.addAll(
-          live
-              .where((message) => message.isStructuredEvent)
-              .map((message) => message.kind),
-        );
-      });
-      await controller.sendConversationMessage('Show live progress');
-      expect(observedReplies, containsAll(['Hello world', 'Hello world.']));
-      expect(observedReplies, isNot(contains('Hello')));
-      expect(observedReplies, isNot(contains('Hello worldworld')));
-      // Evidence-driven budget: one live projection update per observable
-      // native advance — accepted, processing, responding, the coalesced
-      // reply publish, the tool step, the final reply, commit, and completed.
-      // The 32ms reply-publish timer keeps chunk bursts below this bound; a
-      // per-chunk publish storm would exceed it.
-      expect(liveProjectionUpdates, lessThanOrEqualTo(8));
-      expect(
-        observedProcessKinds,
-        contains(AgentConversationMessageKind.toolCall),
-      );
-      expect(controller.selectedLiveConversationMessages, isEmpty);
-      final committedSession = controller.selectedConversationSession;
-      expect(committedSession?.id, 'native-codex-turn-bound');
-      expect(committedSession?.nativeSessionId, 'native-codex-turn-bound');
-      expect(
-        committedSession?.messages
-            .where((message) => message.role == 'user')
-            .map((message) => message.text),
-        contains('Show live progress'),
-      );
-      expect(
-        committedSession?.messages
+          {
+            'event': 'agent.turn.processing',
+            'sessionId': 'native-codex-turn-bound',
+            'turnId': 'turn-1',
+            'payload': {
+              'evidenceKind': 'tool',
+              'lifecyclePrefix': _processingLifecyclePrefix,
+            },
+          },
+          {
+            'event': 'agent.message.chunk',
+            'payload': {
+              'text': 'Hello',
+              'lifecyclePrefix': _respondingLifecyclePrefix,
+            },
+          },
+          {
+            'event': 'agent.message.chunk',
+            'payload': {
+              'text': 'Hello world',
+              'lifecyclePrefix': _respondingLifecyclePrefix,
+            },
+          },
+          {
+            'event': 'agent.message.chunk',
+            'payload': {
+              'text': 'world',
+              'lifecyclePrefix': _respondingLifecyclePrefix,
+            },
+          },
+          {
+            'event': 'tool.call.started',
+            'payload': {
+              'summary': 'Inspecting workspace',
+              'lifecyclePrefix': _respondingLifecyclePrefix,
+            },
+          },
+          {
+            'event': 'agent.message.completed',
+            'payload': {
+              'text': 'Hello world.',
+              'lifecyclePrefix': _respondingLifecyclePrefix,
+            },
+          },
+        ],
+      ]
+      ..runtimeMessageResultQueue = [
+        {
+          'lifecyclePrefix': _completedLifecyclePrefix,
+          'terminalTransition': _completedTerminalTransition,
+        },
+      ];
+    final controller = ClientController(agentService: service);
+    addTearDown(controller.dispose);
+    await controller.scanTargets();
+    await controller.selectConversationAgent('codex');
+    final readbackGate = Completer<void>();
+    service.conversationStreamGates['codex'] = readbackGate;
+    addTearDown(() {
+      if (!readbackGate.isCompleted) readbackGate.complete();
+    });
+    final observedReplies = <String>[];
+    final observedProcessKinds = <AgentConversationMessageKind>[];
+    var liveProjectionUpdates = 0;
+    controller.liveConversationChanges.listen((_) {
+      liveProjectionUpdates += 1;
+      final live = controller.selectedLiveConversationMessages;
+      observedReplies.addAll(
+        live
             .where((message) => message.role == 'assistant')
             .map((message) => message.text),
-        contains('Hello world.'),
       );
-      expect(
-        committedSession?.messages
-            .where((message) => message.cardType == 'lifecycle')
-            .single
-            .cardSubtitle,
-        'submitted,accepted,processing,responding,completed',
+      observedProcessKinds.addAll(
+        live
+            .where((message) => message.isStructuredEvent)
+            .map((message) => message.kind),
       );
-    },
-  );
+    });
+    await controller.sendConversationMessage('Show live progress');
+    expect(observedReplies, containsAll(['Hello world', 'Hello world.']));
+    expect(observedReplies, isNot(contains('Hello')));
+    expect(observedReplies, isNot(contains('Hello worldworld')));
+    // Evidence-driven budget: one live projection update per observable
+    // native advance — accepted, processing, responding, the coalesced
+    // reply publish, the tool step, the final reply, commit, and completed.
+    // The 32ms reply-publish timer keeps chunk bursts below this bound; a
+    // per-chunk publish storm would exceed it.
+    expect(liveProjectionUpdates, lessThanOrEqualTo(8));
+    expect(
+      observedProcessKinds,
+      contains(AgentConversationMessageKind.toolCall),
+    );
+    expect(controller.selectedLiveConversationMessages, isEmpty);
+    final committedSession = controller.selectedConversationSession;
+    expect(committedSession?.id, 'native-codex-turn-bound');
+    expect(committedSession?.nativeSessionId, 'native-codex-turn-bound');
+    expect(
+      committedSession?.messages
+          .where((message) => message.role == 'user')
+          .map((message) => message.text),
+      contains('Show live progress'),
+    );
+    expect(
+      committedSession?.messages
+          .where((message) => message.role == 'assistant')
+          .map((message) => message.text),
+      contains('Hello world.'),
+    );
+    expect(
+      committedSession?.messages
+          .where((message) => message.cardType == 'lifecycle')
+          .single
+          .cardSubtitle,
+      'submitted,accepted,processing,responding,completed',
+    );
+  });
 
   test(
     'runtime update events project one in-place runtime-update card',

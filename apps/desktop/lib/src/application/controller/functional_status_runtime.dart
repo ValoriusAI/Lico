@@ -4,12 +4,10 @@ import 'package:licoup/src/application/state/application_signal.dart';
 final class FunctionalStatusRuntime extends ApplicationStateOwner {
   FunctionalStatusRuntime({
     String messageChinese = '等待扫描目标适配器。',
-    String messageEnglish = 'Waiting to scan target adapters.',
-    String caption = 'Lico client',
+    this._messageEnglish = 'Waiting to scan target adapters.',
+    this._caption = 'Lico client',
   }) : _messageSource = messageChinese,
-       _messageChinese = messageChinese,
-       _messageEnglish = messageEnglish,
-       _caption = caption;
+       _messageChinese = messageChinese;
 
   static final RegExp _stableCode = RegExp(
     r'^[a-z][a-z0-9]*(?:[._:-][a-z0-9]+)*$',

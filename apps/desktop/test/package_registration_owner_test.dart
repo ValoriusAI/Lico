@@ -6,13 +6,9 @@ import 'package:licoup/src/contracts/generated/package.g.dart';
 
 void main() {
   test('package registration owners round-trip the active bridge schema', () {
-    final schema =
-        jsonDecode(
-              File(
-                '../../schemas/client_bridge/package.json',
-              ).readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final schema = jsonDecode(
+      File('../../schemas/client_bridge/package.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final names = (schema['registrationOwners'] as List<dynamic>)
         .cast<String>();
     expect(

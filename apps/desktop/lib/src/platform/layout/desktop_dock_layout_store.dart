@@ -9,8 +9,8 @@ import 'package:licoup/src/platform/storage/client_json_document_store.dart';
 /// `DesktopDockLayoutStore` port.
 final class PlatformDesktopDockLayoutStore {
   const PlatformDesktopDockLayoutStore({
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _jsonStore = jsonStore;
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const fileName = 'desktop-dock-layout.json';
   static const _schemaVersion = 1;

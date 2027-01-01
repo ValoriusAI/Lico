@@ -23,11 +23,9 @@ export 'package:licoup/src/backend/features/agents/services/agent_conversation_a
 class AgentConversationService
     implements AgentConversationLane, ConversationExecutionSource {
   const AgentConversationService({
-    AgentConversationNativePort? native,
-    AgentConversationArchiveService archiveService =
-        const AgentConversationArchiveService(),
-  }) : _native = native,
-       _archiveService = archiveService;
+    this._native,
+    this._archiveService = const AgentConversationArchiveService(),
+  });
 
   final AgentConversationArchiveService _archiveService;
   final AgentConversationNativePort? _native;

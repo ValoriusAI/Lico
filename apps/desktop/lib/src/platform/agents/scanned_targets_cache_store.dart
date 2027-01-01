@@ -18,8 +18,8 @@ abstract class ScannedTargetsCacheStore implements TargetSnapshotRepository {
 
 class PlatformScannedTargetsCacheStore implements ScannedTargetsCacheStore {
   const PlatformScannedTargetsCacheStore({
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _jsonStore = jsonStore;
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const _fileName = 'scanned-targets-cache.json';
 

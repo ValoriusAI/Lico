@@ -12,12 +12,10 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 final class NativePluginWindowHostPort
     implements PluginWindowHostPort, PluginActivityPort {
   NativePluginWindowHostPort({
-    required NativeCommandExecutor executor,
-    required Future<String> Function() dataRoot,
-    bool skipInitialRefresh = false,
-  }) : _executor = executor,
-       _dataRoot = dataRoot,
-       _skipInitialRefresh = skipInitialRefresh;
+    required this._executor,
+    required this._dataRoot,
+    this._skipInitialRefresh = false,
+  });
 
   factory NativePluginWindowHostPort.fromAgentService({
     required AgentService agentService,
@@ -241,12 +239,10 @@ final class NativePluginWindowHostPort
 final class _NativePluginWindowSession implements PluginWindowSession {
   _NativePluginWindowSession({
     required this.pluginId,
-    required NativeCommandExecutor executor,
-    required Future<String> Function() dataRoot,
-    required void Function(int badgeCount) onBadgeCount,
-  }) : _executor = executor,
-       _dataRoot = dataRoot,
-       _onBadgeCount = onBadgeCount {
+    required this._executor,
+    required this._dataRoot,
+    required this._onBadgeCount,
+  }) {
     unawaited(reload());
   }
 

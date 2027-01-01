@@ -23,10 +23,9 @@ final class CollaborationPresentationSource
         IntentSink<CollaborationIntent>,
         EffectSource<CollaborationEffect> {
   CollaborationPresentationSource({
-    required CollaborationRunPort port,
-    required String conversationId,
-  }) : _port = port,
-       _conversationId = conversationId {
+    required this._port,
+    required this._conversationId,
+  }) {
     _subscription = _port
         .watchConversation(_conversationId)
         .listen(_accept, onError: _acceptError);

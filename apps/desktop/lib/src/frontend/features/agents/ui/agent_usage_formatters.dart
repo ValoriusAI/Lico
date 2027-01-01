@@ -96,9 +96,7 @@ String agentUsageWarningLabel(String value, LicoStrings strings) {
           ? '无法读取 Agent 历史用量'
           : 'Unable to read Agent usage history',
     'native_usage_source_migration_incomplete' =>
-      strings.isChinese
-          ? '部分历史用量无法核实，已保留原有用量'
-          : 'Some historical usage could not be verified; prior usage totals are preserved',
+      strings.isChinese ? '部分历史用量无法核实，已保留原有用量' : 'Some historical usage could not be verified; prior usage totals are preserved',
     'native_usage_cache_schema_unsupported' =>
       strings.isChinese
           ? '用量缓存版本不受支持，已保留原有数据'

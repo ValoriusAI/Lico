@@ -3,12 +3,11 @@ import 'dart:io' show Directory, Platform, Process, ProcessResult;
 import 'package:licoup/src/contracts/directory_opener.dart';
 import 'package:path/path.dart' as p;
 
-typedef DirectoryProcessRunner =
-    Future<ProcessResult> Function(
-      String executable,
-      List<String> arguments, {
-      bool runInShell,
-    });
+typedef DirectoryProcessRunner = Future<ProcessResult> Function(
+  String executable,
+  List<String> arguments, {
+  bool runInShell,
+});
 
 class RuntimePlatformBridge implements DirectoryOpener {
   const RuntimePlatformBridge()

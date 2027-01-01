@@ -18,8 +18,9 @@ export 'package:licoup/src/contracts/presentation/window_chrome_models.dart'
 /// window logical points, y down from the content top-left; null restores the
 /// default top band. Resolves to the light cluster's leading and trailing
 /// edges in the same coordinates, or null when the host cannot provide them.
-typedef TrafficLightAnchorReporter =
-    Future<TrafficLightClusterEdges?> Function(Rect? rect);
+typedef TrafficLightAnchorReporter = Future<TrafficLightClusterEdges?> Function(
+  Rect? rect,
+);
 
 /// Platform services that renderer code calls into at runtime.
 ///

@@ -1035,9 +1035,8 @@ final class _ConnectorCard extends StatelessWidget {
               model.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: color),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: color),
             ),
           ),
         ],
@@ -1082,9 +1081,8 @@ final class _TerminalCard extends StatelessWidget {
             model.label,
             maxLines: 1,
             overflow: TextOverflow.clip,
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: color),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: color),
           ),
         ],
       ),

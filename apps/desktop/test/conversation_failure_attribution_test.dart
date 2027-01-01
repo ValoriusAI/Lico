@@ -47,48 +47,45 @@ void main() {
     },
   );
 
-  test(
-    'a failure attributed to another conversation never paints on the selected one',
-    () async {
-      final controller = ClientController(
-        agentService: FakeAgentService(),
-        conversationNativePort: _AttributionPort(),
-      );
-      addTearDown(controller.dispose);
-      await controller.clientConversationController.initialize();
-      await controller.clientConversationController.selectConversation(
-        'conversation:alpha',
-      );
-      final producer = ConversationProjectionProducer(controller);
-      addTearDown(producer.close);
+  test('a failure attributed to another conversation never paints on the selected one', () async {
+    final controller = ClientController(
+      agentService: FakeAgentService(),
+      conversationNativePort: _AttributionPort(),
+    );
+    addTearDown(controller.dispose);
+    await controller.clientConversationController.initialize();
+    await controller.clientConversationController.selectConversation(
+      'conversation:alpha',
+    );
+    final producer = ConversationProjectionProducer(controller);
+    addTearDown(producer.close);
 
-      final owner = controller.clientConversationController;
-      owner.surfaceFailure(
-        'archive',
-        'archive_denied',
-        conversationId: 'conversation:beta',
-      );
-      var canonical = producer.canonicalEvents.current;
-      expect(canonical.notice, isNull);
-      expect(canonical.phase, PresentationPhase.ready);
-      expect(canonical.failureStage, isEmpty);
-      expect(canonical.failureRef, isEmpty);
-      expect(producer.tabActivity.current.unreadCount, 0);
-      expect(producer.tabActivity.current.requiresAttention, isFalse);
+    final owner = controller.clientConversationController;
+    owner.surfaceFailure(
+      'archive',
+      'archive_denied',
+      conversationId: 'conversation:beta',
+    );
+    var canonical = producer.canonicalEvents.current;
+    expect(canonical.notice, isNull);
+    expect(canonical.phase, PresentationPhase.ready);
+    expect(canonical.failureStage, isEmpty);
+    expect(canonical.failureRef, isEmpty);
+    expect(producer.tabActivity.current.unreadCount, 0);
+    expect(producer.tabActivity.current.requiresAttention, isFalse);
 
-      owner.surfaceFailure(
-        'send',
-        'transport_failed',
-        conversationId: 'conversation:alpha',
-      );
-      canonical = producer.canonicalEvents.current;
-      expect(canonical.notice?.reasonCode, 'transport_failed');
-      expect(canonical.phase, PresentationPhase.failed);
-      expect(canonical.failureStage, 'send');
-      expect(producer.tabActivity.current.unreadCount, 1);
-      expect(producer.tabActivity.current.requiresAttention, isTrue);
-    },
-  );
+    owner.surfaceFailure(
+      'send',
+      'transport_failed',
+      conversationId: 'conversation:alpha',
+    );
+    canonical = producer.canonicalEvents.current;
+    expect(canonical.notice?.reasonCode, 'transport_failed');
+    expect(canonical.phase, PresentationPhase.failed);
+    expect(canonical.failureStage, 'send');
+    expect(producer.tabActivity.current.unreadCount, 1);
+    expect(producer.tabActivity.current.requiresAttention, isTrue);
+  });
 
   test(
     'an unattributed failure stays global and visible on the selection',

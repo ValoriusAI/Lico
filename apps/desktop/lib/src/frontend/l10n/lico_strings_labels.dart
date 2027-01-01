@@ -839,14 +839,12 @@ extension LicoStringsLabels on LicoStrings {
               : 'Assistant left no usable reply · $failureRef',
         _ => groupConversationFailureCapsule(failureRef),
       };
-  String groupConversationFailureRecovery(String recovery) => switch (recovery
-      .trim()) {
-    'select_available_model_or_wait_for_quota_reset' =>
-      isChinese
-          ? '请选择其它可用模型，或等待额度重置后重试。'
-          : 'Choose another available model, or retry after the usage limit resets.',
-    _ => '',
-  };
+  String groupConversationFailureRecovery(String recovery) =>
+      switch (recovery.trim()) {
+        'select_available_model_or_wait_for_quota_reset' =>
+          isChinese ? '请选择其它可用模型，或等待额度重置后重试。' : 'Choose another available model, or retry after the usage limit resets.',
+        _ => '',
+      };
   String quotaUsageCardTitle(String provider) =>
       isChinese ? '$provider 配额用量' : '$provider quota usage';
   String quotaWindowUsedPercent(int percent) =>
@@ -1030,14 +1028,9 @@ extension LicoStringsLabels on LicoStrings {
         isChinese
             ? '缺少可公开使用的官方会话通道。'
             : 'No official public conversation lane is available.',
-      'exact_session_resume_unavailable' =>
-        isChinese
-            ? '无法在官方通道上精确恢复原生会话。'
-            : 'Exact native session resume is unavailable on the official lane.',
+      'exact_session_resume_unavailable' => isChinese ? '无法在官方通道上精确恢复原生会话。' : 'Exact native session resume is unavailable on the official lane.',
       'antigravity_cli_structured_transport_unavailable' =>
-        isChinese
-            ? 'Antigravity CLI 没有保持消息与会话 ID 离开进程参数的结构化传输。'
-            : 'Antigravity CLI has no structured transport that keeps messages and conversation IDs out of process arguments.',
+        isChinese ? 'Antigravity CLI 没有保持消息与会话 ID 离开进程参数的结构化传输。' : 'Antigravity CLI has no structured transport that keeps messages and conversation IDs out of process arguments.',
       'native_agent_executable_not_detected' =>
         isChinese
             ? '未检测到对应的本地 CLI 可执行程序。'
@@ -1223,9 +1216,7 @@ extension LicoStringsLabels on LicoStrings {
           ? '此布局当前不可用，已保留当前布局。'
           : 'That layout is unavailable. The current layout was kept.',
     LayoutSelectionErrorCode.invalidStoredPreference =>
-      isChinese
-          ? '已忽略无效的布局偏好并恢复默认布局。'
-          : 'An invalid layout preference was ignored and the default was restored.',
+      isChinese ? '已忽略无效的布局偏好并恢复默认布局。' : 'An invalid layout preference was ignored and the default was restored.',
     LayoutSelectionErrorCode.persistenceFailed =>
       isChinese ? '无法保存布局，请稍后重试。' : 'The layout could not be saved. Try again.',
   };
@@ -1378,51 +1369,32 @@ extension LicoStringsLabels on LicoStrings {
     'complete' => isChinese ? '正在重新载入客户端…' : 'Reloading the client…',
     _ => isChinese ? '正在准备迁移…' : 'Preparing the move…',
   };
-  String dataHomeOperationFailed(
-    String operation,
-    String code,
-  ) => switch (code) {
-    'uninstall_failed' =>
-      isChinese
-          ? '卸载未完成。请重新检查剩余项目。'
-          : 'Uninstall did not finish. Review the remaining items.',
-    'data_home_destination_exists' ||
-    'data_home_destination_nested' ||
-    'data_home_destination_invalid' ||
-    'data_home_destination_unavailable' =>
-      isChinese
-          ? '目标位置不可用或已包含数据。当前数据位置未更改，请选择其他目标文件夹后重试。'
-          : 'Choose another destination folder and try again. The current data folder was not changed.',
-    'data_home_copy_failed' || 'data_home_copy_unsupported_entry' =>
-      isChinese
-          ? '复制未完成，当前数据位置未更改，原数据仍保留。请检查目标磁盘空间和文件访问权限后重试。'
-          : 'The copy did not finish, and the current data folder was not changed. Your original data remains. Check the destination space and file access, then retry.',
-    'data_home_relocation_recovery_required' ||
-    'data_home_recovery_autostart_failed' =>
-      isChinese
-          ? '数据副本和原数据都已保留。新位置可能已经生效；请查看设置中显示的当前数据位置，并检查已启用的自启动项。'
-          : 'Both data folders were preserved, and the new location may already be active. Check the current folder shown in Settings and review enabled startup items.',
-    'data_home_previous_root_cleanup_failed' =>
-      isChinese
-          ? '未能将原目录移到废纸篓。当前数据位置未更改，原目录仍保留；你可以稍后重试。'
-          : 'The original folder could not be moved to Trash. The active data folder is unchanged, and the original remains available to retry later.',
-    'data_home_previous_root_marker_cleanup_failed' =>
-      isChinese
-          ? '原目录已移到废纸篓，但 Lico 未能清除保存的清理记录。当前数据位置未更改。'
-          : 'The original folder was moved to Trash, but Lico could not clear its saved cleanup record. The active data folder is unchanged.',
-    _ when operation == 'cleanup' =>
-      isChinese
-          ? '清理未完成，当前数据位置未更改，原目录仍保留。请稍后重试。'
-          : 'Cleanup did not finish. The current data folder is unchanged and the original remains available to retry later.',
-    _ when operation == 'recovery' =>
-      isChinese
-          ? '恢复未完成，原有选择未更改，也没有创建空目录。请重新连接原位置并重试，或选择包含数据的现有目录。'
-          : 'Recovery did not finish, the saved selection was not changed, and no empty folder was created. Reconnect the original location or choose an existing data folder, then retry.',
-    _ =>
-      isChinese
-          ? '移动未完成，当前数据位置未更改，原数据仍保留。请检查目标文件夹后重试。'
-          : 'The move did not finish, and the current data folder was not changed. Your original data remains. Check the destination and retry.',
-  };
+  String dataHomeOperationFailed(String operation, String code) =>
+      switch (code) {
+        'uninstall_failed' =>
+          isChinese
+              ? '卸载未完成。请重新检查剩余项目。'
+              : 'Uninstall did not finish. Review the remaining items.',
+        'data_home_destination_exists' ||
+        'data_home_destination_nested' ||
+        'data_home_destination_invalid' ||
+        'data_home_destination_unavailable' =>
+          isChinese ? '目标位置不可用或已包含数据。当前数据位置未更改，请选择其他目标文件夹后重试。' : 'Choose another destination folder and try again. The current data folder was not changed.',
+        'data_home_copy_failed' || 'data_home_copy_unsupported_entry' =>
+          isChinese ? '复制未完成，当前数据位置未更改，原数据仍保留。请检查目标磁盘空间和文件访问权限后重试。' : 'The copy did not finish, and the current data folder was not changed. Your original data remains. Check the destination space and file access, then retry.',
+        'data_home_relocation_recovery_required' ||
+        'data_home_recovery_autostart_failed' =>
+          isChinese ? '数据副本和原数据都已保留。新位置可能已经生效；请查看设置中显示的当前数据位置，并检查已启用的自启动项。' : 'Both data folders were preserved, and the new location may already be active. Check the current folder shown in Settings and review enabled startup items.',
+        'data_home_previous_root_cleanup_failed' =>
+          isChinese ? '未能将原目录移到废纸篓。当前数据位置未更改，原目录仍保留；你可以稍后重试。' : 'The original folder could not be moved to Trash. The active data folder is unchanged, and the original remains available to retry later.',
+        'data_home_previous_root_marker_cleanup_failed' =>
+          isChinese ? '原目录已移到废纸篓，但 Lico 未能清除保存的清理记录。当前数据位置未更改。' : 'The original folder was moved to Trash, but Lico could not clear its saved cleanup record. The active data folder is unchanged.',
+        _ when operation == 'cleanup' =>
+          isChinese ? '清理未完成，当前数据位置未更改，原目录仍保留。请稍后重试。' : 'Cleanup did not finish. The current data folder is unchanged and the original remains available to retry later.',
+        _ when operation == 'recovery' =>
+          isChinese ? '恢复未完成，原有选择未更改，也没有创建空目录。请重新连接原位置并重试，或选择包含数据的现有目录。' : 'Recovery did not finish, the saved selection was not changed, and no empty folder was created. Reconnect the original location or choose an existing data folder, then retry.',
+        _ => isChinese ? '移动未完成，当前数据位置未更改，原数据仍保留。请检查目标文件夹后重试。' : 'The move did not finish, and the current data folder was not changed. Your original data remains. Check the destination and retry.',
+      };
   String get clientLogs => isChinese ? '客户端日志' : 'Client Logs';
   String get exportLogs => isChinese ? '导出日志' : 'Export Logs';
   String get exportLogsDescription => isChinese

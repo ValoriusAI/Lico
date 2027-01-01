@@ -126,14 +126,12 @@ Widget paneTestApp(
   return MaterialApp(
     locale: const Locale('en'),
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(disableAnimations: disableAnimations),
+      data: MediaQuery.of(context)
+          .copyWith(disableAnimations: disableAnimations),
       child: child!,
     ),
-    theme: buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).copyWith(platform: TargetPlatform.macOS),
+    theme: buildLicoTheme(platformBrightness: Brightness.dark)
+        .copyWith(platform: TargetPlatform.macOS),
     home: Scaffold(
       body: SizedBox(width: width, height: height, child: child),
     ),

@@ -99,8 +99,8 @@ final class UnboundProjectManagementGateway
 final class ProjectsFeatureComposition {
   ProjectsFeatureComposition(
     ProjectManagementGateway gateway, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _beginRendererIntent = beginRendererIntent {
+    this._beginRendererIntent,
+  }) {
     _controller = ProjectController(gateway: gateway);
     _layoutController = ProjectLayoutController();
     _projection = ProjectsProjectionProducer(controller: _controller);

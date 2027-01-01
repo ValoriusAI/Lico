@@ -4,10 +4,10 @@ import 'package:licoup/src/application/features/skill_hub/services/skill_usage_s
 
 class SkillUsageController extends SkillOperationController {
   SkillUsageController({
-    required SkillUsageService service,
+    required this._service,
     required super.onStatus,
     this.scanCooldownInterval = scanCooldown,
-  }) : _service = service;
+  });
 
   final SkillUsageService _service;
 

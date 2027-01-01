@@ -2,6 +2,7 @@ import 'package:licoup/src/frontend/shared/ui/composer_activity_border.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_quarter_ring_spinner.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/messaging/conversation_motion/conversation_particle_field.dart';
+
 import 'dart:io' show Platform;
 
 import 'package:licoup/src/frontend/environment/workspace_home_directory_scope.dart';
@@ -725,8 +726,7 @@ void main() {
           child: AgentConversationActivePane(
             state: paneTestState(
               showWorkingDirectory: true,
-              workingDirectory:
-                  '/synthetic/workspaces/with/a/very/deep/nesting/for/the/project-alpha',
+              workingDirectory: '/synthetic/workspaces/with/a/very/deep/nesting/for/the/project-alpha',
               workingDirectorySelectable: false,
             ),
             actions: paneTestActions(),

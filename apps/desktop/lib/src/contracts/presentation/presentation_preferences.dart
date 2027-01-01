@@ -297,9 +297,8 @@ final class PresentationPreferences {
       ),
     ),
     Object.hashAll(
-      _sortedResourceKeys(
-        resourceSelections,
-      ).map((key) => Object.hash(key, resourceSelections[key])),
+      _sortedResourceKeys(resourceSelections)
+          .map((key) => Object.hash(key, resourceSelections[key])),
     ),
   );
 

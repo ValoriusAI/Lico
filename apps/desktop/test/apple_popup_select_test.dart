@@ -12,9 +12,8 @@ void main() {
     tester,
   ) async {
     String? selected = 'a';
-    final theme = buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).copyWith(platform: TargetPlatform.macOS);
+    final theme = buildLicoTheme(platformBrightness: Brightness.dark)
+        .copyWith(platform: TargetPlatform.macOS);
     final brandGold = theme.extension<LicoThemeColors>()!.primaryStrong;
 
     await tester.pumpWidget(

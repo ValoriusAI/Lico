@@ -40,21 +40,22 @@ ProjectsProjection _projection({
           declaredOutcome: outcome,
           declaredAcceptance: const <String>['The result is materialized'],
           sourceAnchor: 'Plan#docs',
-          inputs:
-              ProjectDeclaredInputsFacts.observed(<ProjectDeclaredInputFacts>[
-                ProjectDeclaredInputFacts(
-                  producer: const ProjectWorkRefFacts(
-                    projectId: 'alpha',
-                    workItemId: 'spec',
-                  ),
-                  artifact: const ProjectLocalArtifactDeclaration(
-                    producerWorkItemId: 'spec',
-                    path: 'artifacts/spec.md',
-                  ),
-                  state: ProjectInputState.missing,
-                  dependencySequence: 1,
+          inputs: ProjectDeclaredInputsFacts.observed(
+            <ProjectDeclaredInputFacts>[
+              ProjectDeclaredInputFacts(
+                producer: const ProjectWorkRefFacts(
+                  projectId: 'alpha',
+                  workItemId: 'spec',
                 ),
-              ]),
+                artifact: const ProjectLocalArtifactDeclaration(
+                  producerWorkItemId: 'spec',
+                  path: 'artifacts/spec.md',
+                ),
+                state: ProjectInputState.missing,
+                dependencySequence: 1,
+              ),
+            ],
+          ),
           dependents: const ProjectDependentsFacts.notObserved(),
         ),
       ],

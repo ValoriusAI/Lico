@@ -156,30 +156,27 @@ void main() {
     },
   );
 
-  test(
-    'mid-flight resize preserves position and velocity before retargeting',
-    () {
-      final field = ConversationParticleGeometry(count: 360);
-      field.assemble(seconds: 1, duration: 2, anchors: _anchors);
-      field.writeFrame(1.9, _anchors);
-      final current = Float32List.fromList(field.positions);
-      field.writeFrame(1.902, _anchors);
-      final uninterrupted = Float32List.fromList(field.positions);
-      const resized = ConversationMotionAnchors(
-        content: Rect.fromLTWH(390, 140, 320, 320),
-        avatar: Rect.fromLTWH(40, 84, 36, 36),
-        composer: RRect.fromLTRBXY(40, 510, 740, 618, 24, 24),
-      );
-      field.assemble(seconds: 1.9, duration: 1.1, anchors: resized);
-      expect(field.positions, orderedEquals(current));
-      field.writeFrame(1.902, resized);
-      for (var i = 0; i < current.length; i++) {
-        // Compare the same forward step: a backward finite difference would
-        // include the existing wave acceleration and mislabel it a velocity jump.
-        expect(field.positions[i], closeTo(uninterrupted[i], 0.002));
-      }
-    },
-  );
+  test('mid-flight resize preserves position and velocity before retargeting', () {
+    final field = ConversationParticleGeometry(count: 360);
+    field.assemble(seconds: 1, duration: 2, anchors: _anchors);
+    field.writeFrame(1.9, _anchors);
+    final current = Float32List.fromList(field.positions);
+    field.writeFrame(1.902, _anchors);
+    final uninterrupted = Float32List.fromList(field.positions);
+    const resized = ConversationMotionAnchors(
+      content: Rect.fromLTWH(390, 140, 320, 320),
+      avatar: Rect.fromLTWH(40, 84, 36, 36),
+      composer: RRect.fromLTRBXY(40, 510, 740, 618, 24, 24),
+    );
+    field.assemble(seconds: 1.9, duration: 1.1, anchors: resized);
+    expect(field.positions, orderedEquals(current));
+    field.writeFrame(1.902, resized);
+    for (var i = 0; i < current.length; i++) {
+      // Compare the same forward step: a backward finite difference would
+      // include the existing wave acceleration and mislabel it a velocity jump.
+      expect(field.positions[i], closeTo(uninterrupted[i], 0.002));
+    }
+  });
 
   test(
     'sampling uses only opaque local mark pixels and normalizes coordinates',

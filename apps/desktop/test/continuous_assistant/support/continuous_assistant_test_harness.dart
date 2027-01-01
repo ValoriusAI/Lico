@@ -13,9 +13,8 @@ Directory _fixturesRoot() =>
 
 Map<String, Object?> readContinuityFixture(String relative) {
   return jsonDecode(
-        File('${_fixturesRoot().path}/$relative').readAsStringSync(),
-      )
-      as Map<String, Object?>;
+    File('${_fixturesRoot().path}/$relative').readAsStringSync(),
+  ) as Map<String, Object?>;
 }
 
 ContinuitySourceRef testSourceRef({
@@ -28,8 +27,7 @@ ContinuitySourceRef testSourceRef({
     opaqueId: opaqueId,
     partId: partId,
     sourceRevision: sourceRevision,
-    digest:
-        'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    digest: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     visibilityScope: ContinuityVisibilityScope.conversation,
     validity: ContinuitySourceValidity.current,
   );

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/native_approval_card.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation_execution_binding_viewer.dart';
+
 import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart';

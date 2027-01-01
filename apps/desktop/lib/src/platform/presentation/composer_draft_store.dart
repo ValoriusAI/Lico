@@ -17,8 +17,8 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 /// bytes stay untouched.
 final class PlatformComposerDraftStore implements ComposerDraftStore {
   const PlatformComposerDraftStore({
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _jsonStore = jsonStore;
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const _fileName = 'composer-drafts.json';
   static const _schemaVersion = 1;

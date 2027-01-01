@@ -16,11 +16,10 @@ final class ClientSectionHooks {
 /// Feature-specific work is injected rather than coupled to ClientController.
 final class ClientNavigationController extends ApplicationStateOwner {
   ClientNavigationController({
-    required bool Function() isMobileRuntime,
+    required this._isMobileRuntime,
     Map<ClientSection, ClientSectionHooks> hooks = const {},
     ClientSection initialSection = ClientSection.agents,
-  }) : _isMobileRuntime = isMobileRuntime,
-       _hooks = Map.unmodifiable(hooks),
+  }) : _hooks = Map.unmodifiable(hooks),
        _currentSection = initialSection;
 
   final bool Function() _isMobileRuntime;

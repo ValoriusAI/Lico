@@ -21,8 +21,9 @@ final class OptionalCollaborationStatusUpdate {
   final String errorCode;
 }
 
-typedef OptionalCollaborationStatusSink =
-    void Function(OptionalCollaborationStatusUpdate update);
+typedef OptionalCollaborationStatusSink = void Function(
+  OptionalCollaborationStatusUpdate update,
+);
 
 /// Inert façade over independent lifecycle, runner-trust, installation, and
 /// workflow controllers. Construction performs no native or network action.
@@ -30,11 +31,9 @@ final class OptionalCollaborationController extends ApplicationStateOwner
     implements OptionalCollaborationControllerContext {
   OptionalCollaborationController({
     required OptionalCollaborationGateway gateway,
-    OptionalCollaborationStatusSink? onStatus,
-    Future<void> Function()? onCatalogPurge,
-  }) : _gateway = gateway,
-       _onStatus = onStatus,
-       _onCatalogPurge = onCatalogPurge {
+    this._onStatus,
+    this._onCatalogPurge,
+  }) : _gateway = gateway {
     workflows = OptionalCollaborationWorkflowController(
       gateway: gateway,
       onStatus: ({required chinese, required english, String errorCode = ''}) =>

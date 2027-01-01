@@ -3,8 +3,7 @@ import 'package:licoup/src/application/state/application_signal.dart';
 import 'package:licoup/src/application/features/skill_hub/controller/skill_hub_status.dart';
 
 abstract class SkillOperationController extends ApplicationStateOwner {
-  SkillOperationController({required SkillHubStatusSink onStatus})
-    : _onStatus = onStatus;
+  SkillOperationController({required this._onStatus});
 
   final SkillHubStatusSink _onStatus;
 

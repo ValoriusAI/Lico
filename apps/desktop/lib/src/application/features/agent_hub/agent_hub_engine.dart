@@ -3,8 +3,9 @@ import 'dart:convert';
 
 import 'package:licoup/src/contracts/agent_hub.dart';
 
-typedef AgentHubNativeInvoke =
-    Future<Map<String, dynamic>> Function(List<String> arguments);
+typedef AgentHubNativeInvoke = Future<Map<String, dynamic>> Function(
+  List<String> arguments,
+);
 
 /// Typed ordinary-lifecycle facade while native FFI is unwired.
 final class UnwiredAgentHubEngine implements AgentHubEnginePort {
@@ -83,17 +84,16 @@ final class UnwiredAgentHubEngine implements AgentHubEnginePort {
 typedef AgentHubCatalogCacheRead = Future<Map<String, dynamic>?> Function();
 
 /// Writes one settled catalog document for a later cold open.
-typedef AgentHubCatalogCacheWrite =
-    Future<void> Function(Map<String, dynamic> raw);
+typedef AgentHubCatalogCacheWrite = Future<void> Function(
+  Map<String, dynamic> raw,
+);
 
 final class NativeAgentHubEngine implements AgentHubEnginePort {
   NativeAgentHubEngine({
-    required AgentHubNativeInvoke invoke,
-    AgentHubCatalogCacheRead? readCachedCatalog,
-    AgentHubCatalogCacheWrite? writeCachedCatalog,
-  }) : _invoke = invoke,
-       _readCachedCatalog = readCachedCatalog,
-       _writeCachedCatalog = writeCachedCatalog;
+    required this._invoke,
+    this._readCachedCatalog,
+    this._writeCachedCatalog,
+  });
 
   final AgentHubNativeInvoke _invoke;
   final AgentHubCatalogCacheRead? _readCachedCatalog;

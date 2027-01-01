@@ -5,34 +5,31 @@ import 'package:licoup/src/platform/runtime_platform_bridge.dart';
 
 void main() {
   group('RuntimePlatformBridge (Windows)', () {
-    test(
-      'normalizes directory path and treats explorer exit code 1 as success when directory exists',
-      () async {
-        String? capturedExecutable;
-        List<String>? capturedArgs;
-        bool? capturedRunInShell;
-        final bridge = RuntimePlatformBridge.forTesting(
-          isMacos: false,
-          isWindows: true,
-          runProcess: (executable, arguments, {bool runInShell = false}) async {
-            capturedExecutable = executable;
-            capturedArgs = arguments;
-            capturedRunInShell = runInShell;
-            return ProcessResult(1, 1, '', '');
-          },
-          directoryExists: (path) async => path == r'D:\DevSpace\LicoLand\Lico',
-        );
+    test('normalizes directory path and treats explorer exit code 1 as success when directory exists', () async {
+      String? capturedExecutable;
+      List<String>? capturedArgs;
+      bool? capturedRunInShell;
+      final bridge = RuntimePlatformBridge.forTesting(
+        isMacos: false,
+        isWindows: true,
+        runProcess: (executable, arguments, {bool runInShell = false}) async {
+          capturedExecutable = executable;
+          capturedArgs = arguments;
+          capturedRunInShell = runInShell;
+          return ProcessResult(1, 1, '', '');
+        },
+        directoryExists: (path) async => path == r'D:\DevSpace\LicoLand\Lico',
+      );
 
-        final result = await bridge.openDirectory(
-          'D:/DevSpace/LicoLand/sub/../Lico',
-        );
+      final result = await bridge.openDirectory(
+        'D:/DevSpace/LicoLand/sub/../Lico',
+      );
 
-        expect(capturedExecutable, 'explorer');
-        expect(capturedArgs, [r'D:\DevSpace\LicoLand\Lico']);
-        expect(capturedRunInShell, isFalse);
-        expect(result.exitCode, 0);
-      },
-    );
+      expect(capturedExecutable, 'explorer');
+      expect(capturedArgs, [r'D:\DevSpace\LicoLand\Lico']);
+      expect(capturedRunInShell, isFalse);
+      expect(result.exitCode, 0);
+    });
 
     test(
       'preserves explorer exit code 1 when the target directory does not exist',
@@ -70,37 +67,31 @@ void main() {
       expect((await failBridge.openDirectory(r'D:\fail')).exitCode, 2);
     });
 
-    test(
-      'openHttps invokes rundll32 directly on Windows and rejects non-HTTPS URIs',
-      () async {
-        String? capturedExecutable;
-        List<String>? capturedArgs;
-        bool? capturedRunInShell;
-        final bridge = RuntimePlatformBridge.forTesting(
-          isMacos: false,
-          isWindows: true,
-          runProcess: (executable, arguments, {bool runInShell = false}) async {
-            capturedExecutable = executable;
-            capturedArgs = arguments;
-            capturedRunInShell = runInShell;
-            return ProcessResult(1, 0, '', '');
-          },
-        );
+    test('openHttps invokes rundll32 directly on Windows and rejects non-HTTPS URIs', () async {
+      String? capturedExecutable;
+      List<String>? capturedArgs;
+      bool? capturedRunInShell;
+      final bridge = RuntimePlatformBridge.forTesting(
+        isMacos: false,
+        isWindows: true,
+        runProcess: (executable, arguments, {bool runInShell = false}) async {
+          capturedExecutable = executable;
+          capturedArgs = arguments;
+          capturedRunInShell = runInShell;
+          return ProcessResult(1, 0, '', '');
+        },
+      );
 
-        expect(
-          await bridge.openHttps(Uri.parse('http://example.com')),
-          isFalse,
-        );
-        expect(capturedExecutable, isNull);
+      expect(await bridge.openHttps(Uri.parse('http://example.com')), isFalse);
+      expect(capturedExecutable, isNull);
 
-        expect(await bridge.openHttps(Uri.parse('https://lico.land')), isTrue);
-        expect(capturedExecutable, 'rundll32');
-        expect(capturedArgs, [
-          'url.dll,FileProtocolHandler',
-          'https://lico.land',
-        ]);
-        expect(capturedRunInShell, isFalse);
-      },
-    );
+      expect(await bridge.openHttps(Uri.parse('https://lico.land')), isTrue);
+      expect(capturedExecutable, 'rundll32');
+      expect(capturedArgs, [
+        'url.dll,FileProtocolHandler',
+        'https://lico.land',
+      ]);
+      expect(capturedRunInShell, isFalse);
+    });
   });
 }

@@ -46,64 +46,56 @@ void main() {
     variant: TargetPlatformVariant.all(),
   );
 
-  testWidgets(
-    'native changes preserve functional state and environment',
-    (tester) async {
-      final events = StreamController<bool>.broadcast(sync: true);
-      final controller = ClientController();
-      controller.appearancePreferenceOwner.replaceReduceMotion(
-        ReduceMotionPreference.system,
-      );
-      final composition = ClientAppComposition(
-        controller: controller,
-        systemReduceMotionChanges: events.stream,
-      );
-      final stateKey = GlobalKey<_FunctionalStateProbeState>();
-      await tester.pumpWidget(
-        LicoApp(
-          compositionFactory: () => composition,
-          initializeController: false,
-          homeBuilder: (_, _, _) => _FunctionalStateProbe(key: stateKey),
-        ),
-      );
-      final functionalState = stateKey.currentState!;
-      await tester.enterText(find.byType(TextField), 'Draft remains');
-      expect(functionalState.reduced, isFalse);
+  testWidgets('native changes preserve functional state and environment', (
+    tester,
+  ) async {
+    final events = StreamController<bool>.broadcast(sync: true);
+    final controller = ClientController();
+    controller.appearancePreferenceOwner.replaceReduceMotion(
+      ReduceMotionPreference.system,
+    );
+    final composition = ClientAppComposition(
+      controller: controller,
+      systemReduceMotionChanges: events.stream,
+    );
+    final stateKey = GlobalKey<_FunctionalStateProbeState>();
+    await tester.pumpWidget(
+      LicoApp(
+        compositionFactory: () => composition,
+        initializeController: false,
+        homeBuilder: (_, _, _) => _FunctionalStateProbe(key: stateKey),
+      ),
+    );
+    final functionalState = stateKey.currentState!;
+    await tester.enterText(find.byType(TextField), 'Draft remains');
+    expect(functionalState.reduced, isFalse);
 
-      events.add(true);
-      await tester.pump();
-      expect(functionalState.reduced, isTrue);
-      expect(
-        composition.binding.environment.current.systemReduceMotion,
-        isTrue,
-      );
+    events.add(true);
+    await tester.pump();
+    expect(functionalState.reduced, isTrue);
+    expect(composition.binding.environment.current.systemReduceMotion, isTrue);
 
-      composition.binding.intents.send(
-        UpdateShellLayoutEnvironment(
-          composition.binding.environment.current.environment,
-        ),
-      );
-      controller.appearancePresetId = AppearancePresetIds.taroWaffle;
-      await tester.pump();
-      expect(stateKey.currentState, same(functionalState));
-      expect(functionalState.draft.text, 'Draft remains');
-      expect(functionalState.reduced, isTrue);
-      expect(
-        composition.binding.environment.current.systemReduceMotion,
-        isTrue,
-      );
+    composition.binding.intents.send(
+      UpdateShellLayoutEnvironment(
+        composition.binding.environment.current.environment,
+      ),
+    );
+    controller.appearancePresetId = AppearancePresetIds.taroWaffle;
+    await tester.pump();
+    expect(stateKey.currentState, same(functionalState));
+    expect(functionalState.draft.text, 'Draft remains');
+    expect(functionalState.reduced, isTrue);
+    expect(composition.binding.environment.current.systemReduceMotion, isTrue);
 
-      events.add(false);
-      await tester.pump();
-      expect(functionalState.reduced, isFalse);
-      expect(functionalState.draft.text, 'Draft remains');
-      await tester.runAsync(composition.dispose);
-      await tester.pumpWidget(const SizedBox());
-      expect(events.hasListener, isFalse);
-      await events.close();
-    },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
-  );
+    events.add(false);
+    await tester.pump();
+    expect(functionalState.reduced, isFalse);
+    expect(functionalState.draft.text, 'Draft remains');
+    await tester.runAsync(composition.dispose);
+    await tester.pumpWidget(const SizedBox());
+    expect(events.hasListener, isFalse);
+    await events.close();
+  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
 
   testWidgets('manual preference updates the running app', (tester) async {
     final controller = ClientController();

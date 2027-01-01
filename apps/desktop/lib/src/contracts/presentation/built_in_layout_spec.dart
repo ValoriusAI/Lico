@@ -24,8 +24,7 @@ abstract final class BuiltInLayoutSpec {
     id: LayoutProfileId.parse('dashboard'),
     label: LayoutProfileCopy(english: 'Dashboard', chinese: '仪表盘'),
     description: LayoutProfileCopy(
-      english:
-          'Dashboard layout in two styles: the default plain style pairs a slim navigation rail with a list column and the main view; the card style keeps a left navigation card with the conversation list and a bottom tab bar.',
+      english: 'Dashboard layout in two styles: the default plain style pairs a slim navigation rail with a list column and the main view; the card style keeps a left navigation card with the conversation list and a bottom tab bar.',
       chinese: 'Dashboard 布局提供两种样式：默认的平铺以窄导航栏搭配列表栏与主视图；卡片则保留左侧导航卡片、会话列表和底部标签栏。',
     ),
     styleIdentity: 'dashboard-channel-chat',
@@ -48,8 +47,7 @@ abstract final class BuiltInLayoutSpec {
     id: LayoutProfileId.parse('desktop'),
     label: LayoutProfileCopy(english: 'Desktop', chinese: '桌面'),
     description: LayoutProfileCopy(
-      english:
-          'Desktop layout: a work area on the left hosts one app or plugin window at a time above a floating dock you arrange yourself, beside a resizable chat sidebar that keeps the conversation on the right.',
+      english: 'Desktop layout: a work area on the left hosts one app or plugin window at a time above a floating dock you arrange yourself, beside a resizable chat sidebar that keeps the conversation on the right.',
       chinese:
           'Desktop 布局：左侧工作区一次承载一个应用或插件窗口，底部是可自行排列的浮动 Dock；右侧可调宽度的聊天侧栏常驻对话。',
     ),

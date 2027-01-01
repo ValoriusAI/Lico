@@ -12,9 +12,8 @@ export 'package:flutter_test/flutter_test.dart';
 
 Widget messageBlocksTestApp(Widget child) {
   return MaterialApp(
-    theme: buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).copyWith(platform: TargetPlatform.macOS),
+    theme: buildLicoTheme(platformBrightness: Brightness.dark)
+        .copyWith(platform: TargetPlatform.macOS),
     home: Scaffold(body: SizedBox(width: 760, height: 600, child: child)),
   );
 }

@@ -281,43 +281,41 @@ void main() {
     expect((intents.values.single as RemoveWallpaper).id, _sea.id);
   });
 
-  testWidgets(
-    'the remove control shows for the pointer and for the keyboard',
-    (tester) async {
-      await pump(tester, selected: _hill.id, wallpapers: [_sea, _hill]);
-      double shown() => tester
-          .widget<AnimatedOpacity>(
-            find.descendant(
-              of: tile(_sea.id),
-              matching: find.byType(AnimatedOpacity),
-            ),
-          )
-          .opacity;
-      expect(shown(), 0);
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: Offset.zero);
-      addTearDown(mouse.removePointer);
-      await mouse.moveTo(tester.getCenter(tile(_sea.id)));
-      await tester.pump();
-      expect(shown(), 1);
-      await mouse.moveTo(Offset.zero);
-      await tester.pump();
-      expect(shown(), 0);
+  testWidgets('the remove control shows for the pointer and for the keyboard', (
+    tester,
+  ) async {
+    await pump(tester, selected: _hill.id, wallpapers: [_sea, _hill]);
+    double shown() => tester
+        .widget<AnimatedOpacity>(
+          find.descendant(
+            of: tile(_sea.id),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+    expect(shown(), 0);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(tile(_sea.id)));
+    await tester.pump();
+    expect(shown(), 1);
+    await mouse.moveTo(Offset.zero);
+    await tester.pump();
+    expect(shown(), 0);
 
-      for (var i = 0; i < sources.length + 2; i++) {
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      }
-      await tester.pump();
-      expect(shown(), 1);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('settings-wallpaper-remove-confirm')),
-        findsOneWidget,
-      );
-    },
-    variant: TargetPlatformVariant.desktop(),
-  );
+    for (var i = 0; i < sources.length + 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    }
+    await tester.pump();
+    expect(shown(), 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('settings-wallpaper-remove-confirm')),
+      findsOneWidget,
+    );
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('a surface that cannot import offers no import', (tester) async {
     await pump(tester, wallpapers: const [], canImport: false);

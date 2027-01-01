@@ -22,8 +22,8 @@ abstract class AgentTabOrderStore implements TargetTabOrderRepository {
 
 class PlatformAgentTabOrderStore implements AgentTabOrderStore {
   const PlatformAgentTabOrderStore({
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _jsonStore = jsonStore;
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const _fileName = 'agent-tab-order.json';
 

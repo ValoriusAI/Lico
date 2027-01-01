@@ -32,13 +32,11 @@ import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 /// the client renders its built-in appearance.
 final class AppearancePreferenceOwner extends ApplicationStateOwner {
   AppearancePreferenceOwner({
-    String presetId = AppearancePresetIds.defaultSystem,
-    ReduceMotionPreference reduceMotion = ReduceMotionPreference.system,
+    this._presetId = AppearancePresetIds.defaultSystem,
+    this._reduceMotion = ReduceMotionPreference.system,
     List<AppearancePresetConfig> presets = builtInAppearancePresetConfigs,
     Map<String, PresentationResourceSelection> resourceSelections = const {},
-  }) : _presetId = presetId,
-       _reduceMotion = reduceMotion,
-       _presets = List.unmodifiable(presets),
+  }) : _presets = List.unmodifiable(presets),
        _resourceSelections =
            Map<String, PresentationResourceSelection>.unmodifiable(
              Map<String, PresentationResourceSelection>.of(resourceSelections),

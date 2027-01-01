@@ -67,15 +67,17 @@ final class NativeBlindRoomActions {
     required String stationUrl,
     String? bearerToken,
     bool offline = false,
-  }) => _transport
-      .executeStructured('client.conversation.execute', <String, dynamic>{
-        'action': 'conversation.room.promote_blind',
-        'conversationId': conversationId,
-        'stationUrl': stationUrl,
-        if (bearerToken != null && bearerToken.isNotEmpty)
-          'bearerToken': bearerToken,
-        if (offline) 'offline': true,
-      });
+  }) => _transport.executeStructured(
+    'client.conversation.execute',
+    <String, dynamic>{
+      'action': 'conversation.room.promote_blind',
+      'conversationId': conversationId,
+      'stationUrl': stationUrl,
+      if (bearerToken != null && bearerToken.isNotEmpty)
+        'bearerToken': bearerToken,
+      if (offline) 'offline': true,
+    },
+  );
 
   /// Inspects a conversation's in-place blind-room binding with zero network calls.
   Future<Map<String, dynamic>> conversationRoomBinding(String conversationId) =>
@@ -91,26 +93,30 @@ final class NativeBlindRoomActions {
   Future<Map<String, dynamic>> syncConversationRoom({
     required String conversationId,
     int? limit,
-  }) => _transport
-      .executeStructured('client.conversation.execute', <String, dynamic>{
-        'action': 'conversation.room.sync_blind',
-        'conversationId': conversationId,
-        'limit': ?limit,
-      });
+  }) => _transport.executeStructured(
+    'client.conversation.execute',
+    <String, dynamic>{
+      'action': 'conversation.room.sync_blind',
+      'conversationId': conversationId,
+      'limit': ?limit,
+    },
+  );
 
   /// Exports a self-contained `licoroom1.<base64url>` peer invite token (`A2`).
   Future<Map<String, dynamic>> invitePeer({
     required String conversationId,
     String? principal,
     String? stationInvitation,
-  }) => _transport
-      .executeStructured('client.conversation.execute', <String, dynamic>{
-        'action': 'conversation.room.invite_peer',
-        'conversationId': conversationId,
-        if (principal != null && principal.isNotEmpty) 'principal': principal,
-        if (stationInvitation != null && stationInvitation.isNotEmpty)
-          'stationInvitation': stationInvitation,
-      });
+  }) => _transport.executeStructured(
+    'client.conversation.execute',
+    <String, dynamic>{
+      'action': 'conversation.room.invite_peer',
+      'conversationId': conversationId,
+      if (principal != null && principal.isNotEmpty) 'principal': principal,
+      if (stationInvitation != null && stationInvitation.isNotEmpty)
+        'stationInvitation': stationInvitation,
+    },
+  );
 
   /// Joins a `Prism` room directly via a peer invite token (`A2`, zero Bot-Bridge).
   Future<Map<String, dynamic>> joinPeer({
@@ -118,13 +124,15 @@ final class NativeBlindRoomActions {
     required String principal,
     String? displayName,
     bool offline = false,
-  }) => _transport
-      .executeStructured('client.conversation.execute', <String, dynamic>{
-        'action': 'conversation.room.join_peer',
-        'invite': inviteToken,
-        'principal': principal,
-        if (displayName != null && displayName.isNotEmpty)
-          'displayName': displayName,
-        'offline': offline,
-      });
+  }) => _transport.executeStructured(
+    'client.conversation.execute',
+    <String, dynamic>{
+      'action': 'conversation.room.join_peer',
+      'invite': inviteToken,
+      'principal': principal,
+      if (displayName != null && displayName.isNotEmpty)
+        'displayName': displayName,
+      'offline': offline,
+    },
+  );
 }

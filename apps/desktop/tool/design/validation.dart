@@ -1,5 +1,6 @@
 import 'package:licoup/src/contracts/appearance/design_parameter.dart';
 import 'package:licoup/src/contracts/presentation/loading_effect_preference.dart';
+
 import 'catalog.dart';
 
 Set<String> options(Object? value) {
@@ -33,9 +34,8 @@ void validatePreset(Catalog c, String id, Json p, Json tokens) {
     return;
   }
   for (final name in [...requiredRuntimeTokens, ...requiredSchemaTwoTokens]) {
-    if (!RegExp(
-      r'^#[0-9a-fA-F]{6}$',
-    ).hasMatch(tokens[name]?.toString() ?? '')) {
+    if (!RegExp(r'^#[0-9a-fA-F]{6}$')
+        .hasMatch(tokens[name]?.toString() ?? '')) {
       throw FormatException('Expected a hex color at $id.tokens.$name');
     }
   }

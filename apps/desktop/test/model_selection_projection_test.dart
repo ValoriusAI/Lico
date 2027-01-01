@@ -23,9 +23,8 @@ Directory _desktopPackageRoot() {
   var candidate = Directory.current.absolute;
   while (true) {
     if (File('${candidate.path}/pubspec.yaml').existsSync() &&
-        Directory(
-          '${candidate.path}/test/fixtures/model_selection',
-        ).existsSync()) {
+        Directory('${candidate.path}/test/fixtures/model_selection')
+            .existsSync()) {
       return candidate;
     }
     final parent = candidate.parent;

@@ -10,11 +10,10 @@ import 'package:licoup/src/presentation/shell/shell_projection.dart';
 
 final class ProjectedLayoutChromePort implements LayoutChromePort {
   ProjectedLayoutChromePort({
-    required LayoutChromePort actions,
+    required this._actions,
     required ProjectionSource<StatusProjection> status,
     required ProjectionSource<LocaleProjection> locale,
-  }) : _actions = actions,
-       _status = status.current,
+  }) : _status = status.current,
        _locale = locale.current,
        _notifier = ValueNotifier(_snapshot(status.current, locale.current)) {
     _statusSubscription = status.changes.listen(_handleStatus);

@@ -180,9 +180,8 @@ final prepared = await engine.decompose(...);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           final directory = Directory(evidenceDirectory);
           directory.createSync(recursive: true);
-          File(
-            '${directory.path}/${scene.name}.png',
-          ).writeAsBytesSync(bytes!.buffer.asUint8List());
+          File('${directory.path}/${scene.name}.png')
+              .writeAsBytesSync(bytes!.buffer.asUint8List());
         });
       }
 

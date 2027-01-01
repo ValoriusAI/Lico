@@ -77,9 +77,8 @@ Widget _testApp({required Widget home, Locale locale = const Locale('en')}) =>
       locale: locale,
       supportedLocales: LicoStrings.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: buildLicoTheme(
-        platformBrightness: Brightness.dark,
-      ).copyWith(platform: TargetPlatform.macOS),
+      theme: buildLicoTheme(platformBrightness: Brightness.dark)
+          .copyWith(platform: TargetPlatform.macOS),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: true),
         child: child!,
@@ -198,9 +197,8 @@ Future<void> _captureEvidence(WidgetTester tester, String name) async {
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     final directory = Directory(_evidenceDirectory);
     directory.createSync(recursive: true);
-    File(
-      '${directory.path}/$name.png',
-    ).writeAsBytesSync(bytes!.buffer.asUint8List());
+    File('${directory.path}/$name.png')
+        .writeAsBytesSync(bytes!.buffer.asUint8List());
   });
 }
 
@@ -1193,9 +1191,8 @@ void main() {
         target: TargetCandidate.synthesizedHistory('devin'),
         rawModel: 'swe-2-flash-high',
         rawEffort: '',
-        formatEffort: LicoStrings.forLocale(
-          const Locale('en'),
-        ).reasoningEffortOptionLabel,
+        formatEffort: LicoStrings.forLocale(const Locale('en'))
+            .reasoningEffortOptionLabel,
       );
       expect(devinPretty.modelLabel, 'SWE-2 Flash');
       expect(devinPretty.effortLabel, 'High');
@@ -1231,10 +1228,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            prismLiveRunProvider((
-              conversationId: 'room',
-              runId: runId,
-            )).overrideWithValue(liveRun),
+            prismLiveRunProvider((conversationId: 'room', runId: runId))
+                .overrideWithValue(liveRun),
           ],
           child: _testApp(
             locale: const Locale('zh'),

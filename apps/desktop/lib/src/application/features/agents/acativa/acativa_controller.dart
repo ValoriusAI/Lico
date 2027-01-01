@@ -4,7 +4,7 @@ import 'package:licoup/src/application/features/agents/contracts/acativa_gateway
 import 'package:licoup/src/contracts/acativa_models.dart';
 
 final class AcativaController extends ApplicationStateOwner {
-  AcativaController({required AcativaGateway gateway}) : _gateway = gateway;
+  AcativaController({required this._gateway});
 
   final AcativaGateway _gateway;
 

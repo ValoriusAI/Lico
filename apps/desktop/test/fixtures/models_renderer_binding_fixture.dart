@@ -12,8 +12,9 @@ import 'package:licoup/src/presentation/models/models_intent.dart';
 import 'package:licoup/src/projections/models/models_projection_producer.dart';
 
 typedef TestSettingsReader = Future<Map<String, Object?>> Function();
-typedef TestSettingsWriter =
-    Future<void> Function(Map<String, Object?> content);
+typedef TestSettingsWriter = Future<void> Function(
+  Map<String, Object?> content,
+);
 
 /// Test-only composition seam for renderer tests that need real model command
 /// behavior without passing Application controllers into Flutter widgets.

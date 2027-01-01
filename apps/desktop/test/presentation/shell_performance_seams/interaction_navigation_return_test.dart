@@ -14,29 +14,27 @@ import 'support/interaction_measurement.dart';
 /// other destination is selected on its own first, so the counted window opens
 /// on the return the user performs.
 void main() {
-  testWidgets(
-    'navigation-return stays inside the registered budget',
-    (tester) async {
-      await measureInteraction(
-        tester,
-        'navigation-return',
-        arrange: (fixture) async =>
-            fixture.selectDestination(ClientSection.settings),
-        act: (fixture) async => fixture.selectDestination(ClientSection.agents),
-        verify: (tester, fixture) {
-          expect(
-            fixture.currentSection,
-            ClientSection.agents,
-            reason: 'the navigation interaction really changed the destination',
-          );
-          expect(
-            find.byType(AgentsCanvas),
-            findsOneWidget,
-            reason: 'the shell renders the destination the user returned to',
-          );
-        },
-      );
-    },
-    timeout: const Timeout(Duration(minutes: 8)),
-  );
+  testWidgets('navigation-return stays inside the registered budget', (
+    tester,
+  ) async {
+    await measureInteraction(
+      tester,
+      'navigation-return',
+      arrange: (fixture) async =>
+          fixture.selectDestination(ClientSection.settings),
+      act: (fixture) async => fixture.selectDestination(ClientSection.agents),
+      verify: (tester, fixture) {
+        expect(
+          fixture.currentSection,
+          ClientSection.agents,
+          reason: 'the navigation interaction really changed the destination',
+        );
+        expect(
+          find.byType(AgentsCanvas),
+          findsOneWidget,
+          reason: 'the shell renders the destination the user returned to',
+        );
+      },
+    );
+  }, timeout: const Timeout(Duration(minutes: 8)));
 }

@@ -25,8 +25,10 @@ import 'package:licoup/src/presentation/settings/settings_intent.dart';
 const _imageExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic'];
 const _videoExtensions = ['mp4', 'mov', 'm4v'];
 
-typedef WallpaperFilePicker =
-    Future<String?> Function(List<String> extensions, String label);
+typedef WallpaperFilePicker = Future<String?> Function(
+  List<String> extensions,
+  String label,
+);
 
 Future<String?> _pickWallpaperFile(
   List<String> extensions,
@@ -392,9 +394,8 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
     padding: const EdgeInsets.only(top: LicoContentSpacing.compact),
     child: Text(
       text,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: context.licoColors.textMuted),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: context.licoColors.textMuted),
     ),
   );
 

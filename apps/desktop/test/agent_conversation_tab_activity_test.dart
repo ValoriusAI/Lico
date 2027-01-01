@@ -45,9 +45,8 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 1200,
@@ -163,9 +162,8 @@ void main() {
 
     await pumpWorkspace(tester, controller);
 
-    final colors = buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).extension<LicoThemeColors>()!;
+    final colors = buildLicoTheme(platformBrightness: Brightness.dark)
+        .extension<LicoThemeColors>()!;
 
     final approvalDot = tester.widget<Container>(
       find.byKey(const Key('agents-sidebar-activity-session-approval')),

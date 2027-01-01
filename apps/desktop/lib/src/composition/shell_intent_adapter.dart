@@ -15,10 +15,9 @@ final class ShellIntentAdapter implements IntentSink<ShellIntent> {
   const ShellIntentAdapter(
     this._controller,
     this._effects, {
-    required EnvironmentProjectionSource environment,
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _environment = environment,
-       _beginRendererIntent = beginRendererIntent;
+    required this._environment,
+    this._beginRendererIntent,
+  });
 
   final ClientController _controller;
   final ShellEffectProducer _effects;

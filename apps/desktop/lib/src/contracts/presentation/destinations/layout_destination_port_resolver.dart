@@ -48,12 +48,10 @@ final class LayoutDestinationPortBinding<Snapshot extends Object>
 /// A lease is valid until released through the resolver that acquired it.
 final class LayoutDestinationPortLease<Snapshot extends Object> {
   LayoutDestinationPortLease._({
-    required LayoutDestinationPortResolver owner,
-    required _LayoutDestinationLeaseIdentity identity,
-    required LayoutDestinationPort<Snapshot> port,
-  }) : _owner = owner,
-       _identity = identity,
-       _port = port;
+    required this._owner,
+    required this._identity,
+    required this._port,
+  });
 
   final LayoutDestinationPortResolver _owner;
   final _LayoutDestinationLeaseIdentity _identity;

@@ -396,9 +396,8 @@ void main() {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      theme: buildLicoTheme(
-        platformBrightness: Brightness.dark,
-      ).copyWith(platform: TargetPlatform.macOS),
+      theme: buildLicoTheme(platformBrightness: Brightness.dark)
+          .copyWith(platform: TargetPlatform.macOS),
       home: LayoutScope(
         profileId: scopedState.profileId,
         environment: LayoutEnvironment.fromConstraints(
@@ -910,9 +909,8 @@ Future<void> _pumpSettings(
       child: MaterialApp(
         builder: (context, child) => FixtureLayoutPresentationScope(
           child: MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(disableAnimations: disableAnimations),
+            data: MediaQuery.of(context)
+                .copyWith(disableAnimations: disableAnimations),
             child: child!,
           ),
         ),
@@ -923,9 +921,8 @@ Future<void> _pumpSettings(
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: platform),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: platform),
         home: Scaffold(
           body: SizedBox(
             width: width,

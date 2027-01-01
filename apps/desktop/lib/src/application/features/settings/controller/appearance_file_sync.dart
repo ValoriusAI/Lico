@@ -20,21 +20,15 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 /// match.
 final class AppearanceFileSync {
   AppearanceFileSync({
-    required PortableDataRoot portableData,
-    required LayoutManager layoutManager,
-    required AppearancePreferenceOwner appearance,
-    required LocalePreferenceOwner locale,
-    required AppearancePresetCatalogService presets,
-    required Future<void> Function(String path) importWallpaper,
-    AppearanceFilesService files = const AppearanceFilesService(),
+    required this._portableData,
+    required this._layoutManager,
+    required this._appearance,
+    required this._locale,
+    required this._presets,
+    required this._importWallpaper,
+    this._files = const AppearanceFilesService(),
     this.settle = const Duration(milliseconds: 150),
-  }) : _portableData = portableData,
-       _layoutManager = layoutManager,
-       _appearance = appearance,
-       _locale = locale,
-       _presets = presets,
-       _importWallpaper = importWallpaper,
-       _files = files;
+  });
 
   final PortableDataRoot _portableData;
   final LayoutManager _layoutManager;
@@ -247,9 +241,8 @@ final class AppearanceFileSync {
     _disposed = true;
     _reload?.cancel();
     _publish?.cancel();
-    await [
-      for (final subscription in _subscriptions) subscription.cancel(),
-    ].wait;
+    await [for (final subscription in _subscriptions) subscription.cancel()]
+        .wait;
     await _tail;
   }
 }

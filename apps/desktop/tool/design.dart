@@ -29,9 +29,8 @@ void main(List<String> args) {
       );
     case 'trace':
       stdout.writeln(
-        const JsonEncoder.withIndent(
-          '  ',
-        ).convert(trace(c, args.skip(1).toList())),
+        const JsonEncoder.withIndent('  ')
+            .convert(trace(c, args.skip(1).toList())),
       );
     default:
       stderr.writeln('Use generate, check or trace <parameter>');

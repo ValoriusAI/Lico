@@ -27,18 +27,17 @@ int _sourceIncarnations = 0;
 ///   the installed snapshot survives that release so a reconnect continues the
 ///   version sequence instead of restarting or rewinding it.
 class ProjectedPresentationSource<P, V> implements PresentationSource<V> {
-  /// Adapts [projection] to one typed resource [fieldGroup].
+  /// Adapts [_projection] to one typed resource [fieldGroup].
   ///
   /// [read] selects the region's value out of the projection; when the
   /// resource value is the projection itself, it may be omitted. [epochKey]
   /// names the source family; uniqueness of the resulting epoch is owned here.
   ProjectedPresentationSource({
-    required ProjectionSource<P> projection,
+    required this._projection,
     required this.fieldGroup,
     required String epochKey,
     V Function(P projection)? read,
-  }) : _projection = projection,
-       _read = read ?? ((P value) => value as V),
+  }) : _read = read ?? ((P value) => value as V),
        _epoch = SourceEpoch('$epochKey-${++_sourceIncarnations}');
 
   final ProjectionSource<P> _projection;

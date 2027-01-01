@@ -318,9 +318,7 @@ mixin ClientLifecycleFacade
         appearancePresetLoadErrors.isEmpty
             ? 'Lico client 已就绪。'
             : 'Lico client 已就绪，部分外观预设配置无效。',
-        appearancePresetLoadErrors.isEmpty
-            ? 'Lico client is ready.'
-            : 'Lico client is ready, but some appearance preset configurations are invalid.',
+        appearancePresetLoadErrors.isEmpty ? 'Lico client is ready.' : 'Lico client is ready, but some appearance preset configurations are invalid.',
         displayChinese: appearancePresetLoadErrors.isEmpty
             ? '客户端已就绪。'
             : '客户端已就绪，但部分外观预设配置无效。',

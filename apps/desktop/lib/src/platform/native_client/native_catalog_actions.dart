@@ -2,9 +2,7 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 
 /// Routes catalog payloads through the structured `catalog.*` RPC methods.
 final class NativeCatalogActions {
-  const NativeCatalogActions({
-    required NativeStdioRpcTransport stdioRpcTransport,
-  }) : _stdioRpcTransport = stdioRpcTransport;
+  const NativeCatalogActions({required this._stdioRpcTransport});
 
   static const _allowedOperations = {
     'status',

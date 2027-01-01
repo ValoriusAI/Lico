@@ -23,8 +23,10 @@ import 'package:licoup/src/presentation/plugin_window/plugin_window_projection.d
 import 'package:licoup/src/presentation/presentation_semantics.dart';
 
 /// Builds the adapter-supplied platform view of a ready plugin window.
-typedef PluginWindowContentBuilder =
-    Widget Function(BuildContext context, PluginWindowContentView content);
+typedef PluginWindowContentBuilder = Widget Function(
+  BuildContext context,
+  PluginWindowContentView content,
+);
 
 /// The platform view named by the host adapter. Platforms without a
 /// platform-view host never reach the ready state: their adapter reports

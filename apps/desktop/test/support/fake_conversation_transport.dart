@@ -3,16 +3,14 @@ import 'package:licoup/src/contracts/generated/conversation_protocol.g.dart';
 import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 import 'package:licoup/src/platform/native_client/native_conversation_port.dart';
 
-typedef ConversationCommandFixture =
-    Future<Map<String, dynamic>> Function(
-      ConversationProtocolMethod method,
-      Map<String, dynamic> params,
-    );
-typedef ConversationStreamFixture =
-    Stream<Map<String, dynamic>> Function(
-      ConversationProtocolMethod method,
-      Map<String, dynamic> params,
-    );
+typedef ConversationCommandFixture = Future<Map<String, dynamic>> Function(
+  ConversationProtocolMethod method,
+  Map<String, dynamic> params,
+);
+typedef ConversationStreamFixture = Stream<Map<String, dynamic>> Function(
+  ConversationProtocolMethod method,
+  Map<String, dynamic> params,
+);
 
 /// Synthetic native frame peer. Service fixtures exercise the real semantic
 /// platform adapter while this peer supplies responses without a CLI process.

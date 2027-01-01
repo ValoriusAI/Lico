@@ -76,9 +76,8 @@ abstract class BaseSurface extends StatelessWidget {
       curve: LicoMotion.standard,
       clipBehavior: Clip.none,
       decoration: BoxDecoration(
-        color: _fill(
-          colors,
-        ).withValues(alpha: context.appearanceVisuals.surfaceOpacity),
+        color: _fill(colors)
+            .withValues(alpha: context.appearanceVisuals.surfaceOpacity),
         borderRadius: borderRadius,
         boxShadow: elevation.shadows(colors),
         gradient: context.appearanceVisuals.glassFinish

@@ -254,9 +254,8 @@ final class _RoundedSettingToggleRow extends StatelessWidget {
                       const SizedBox(height: DsRoundedSettingToggleRow.height2),
                       Text(
                         subtitle!,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.textMuted,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.textMuted),
                       ),
                     ],
                   ],

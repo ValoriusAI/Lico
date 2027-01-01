@@ -5,37 +5,34 @@ import 'package:licoup/src/contracts/agent_hub.dart';
 import 'package:licoup/src/projections/agent_hub/agent_hub_projection_producer.dart';
 
 void main() {
-  test(
-    'Agent Hub projection publishes the settled semantic catalog once',
-    () async {
-      final engine = _FakeAgentHubEngine();
-      final owner = AgentHubCatalogController(engine: engine);
-      final producer = AgentHubProjectionProducer(owner);
-      final updates = <String>[];
-      final subscription = producer.changes.listen(
-        (update) => updates.add(
-          '${update.value.phase.name}:'
-          '${update.value.entries.isEmpty ? 'empty' : update.value.entries.single.busy}',
-        ),
-      );
+  test('Agent Hub projection publishes the settled semantic catalog once', () async {
+    final engine = _FakeAgentHubEngine();
+    final owner = AgentHubCatalogController(engine: engine);
+    final producer = AgentHubProjectionProducer(owner);
+    final updates = <String>[];
+    final subscription = producer.changes.listen(
+      (update) => updates.add(
+        '${update.value.phase.name}:'
+        '${update.value.entries.isEmpty ? 'empty' : update.value.entries.single.busy}',
+      ),
+    );
 
-      await owner.refresh();
+    await owner.refresh();
 
-      expect(producer.current.entries.single.id, 'synthetic-agent');
-      expect(producer.current.entries.single.channels.single.id, 'official');
-      expect(producer.current.entries.single.installable, isTrue);
-      expect(updates, [
-        'loading:empty',
-        'loading:true',
-        'loading:false',
-        'ready:false',
-      ]);
+    expect(producer.current.entries.single.id, 'synthetic-agent');
+    expect(producer.current.entries.single.channels.single.id, 'official');
+    expect(producer.current.entries.single.installable, isTrue);
+    expect(updates, [
+      'loading:empty',
+      'loading:true',
+      'loading:false',
+      'ready:false',
+    ]);
 
-      await subscription.cancel();
-      await producer.dispose();
-      owner.dispose();
-    },
-  );
+    await subscription.cancel();
+    await producer.dispose();
+    owner.dispose();
+  });
 }
 
 final class _FakeAgentHubEngine implements AgentHubEnginePort {

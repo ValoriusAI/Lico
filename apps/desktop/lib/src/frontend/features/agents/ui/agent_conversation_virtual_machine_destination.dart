@@ -24,9 +24,8 @@ class ConversationVirtualMachineDestinationChip extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final colors = context.licoColors;
-    final label = LicoStrings.of(
-      context,
-    ).virtualMachineDestination(destination);
+    final label = LicoStrings.of(context)
+        .virtualMachineDestination(destination);
     return Tooltip(
       message: label,
       child: Semantics(

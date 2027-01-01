@@ -58,9 +58,8 @@ final class DashboardRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.layoutPalette;
     final strings = LicoStrings.of(context);
-    final collaboration = LayoutChromeFeaturesScope.maybeOf(
-      context,
-    )?.collaborationApp;
+    final collaboration = LayoutChromeFeaturesScope.maybeOf(context)
+        ?.collaborationApp;
     Widget button(DashboardRailItem item, {int badge = 0}) =>
         _DashboardRailButton(
           key: Key('dashboard-rail-${item.name}'),

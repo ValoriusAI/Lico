@@ -180,13 +180,12 @@ class CanonicalGroupRoster extends StatelessWidget {
                 targetAnchor: Alignment.centerLeft,
                 followerAnchor: Alignment.centerRight,
                 offset: const Offset(-8, 0),
-                triggerBuilder:
-                    (
-                      context, {
-                      required open,
-                      required toggle,
-                      required close,
-                    }) => member,
+                triggerBuilder: (
+                  context, {
+                  required open,
+                  required toggle,
+                  required close,
+                }) => member,
                 cardBuilder: (context, close) => MessagingQuotaUsageCard(
                   key: Key('messaging-quota-usage-card-${target.target}'),
                   snapshot: quotaSnapshot,

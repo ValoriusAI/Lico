@@ -1,8 +1,7 @@
 import 'package:licoup/src/contracts/skill_usage.dart';
 
 final class SkillUsageService {
-  const SkillUsageService({required SkillUsageGateway gateway})
-    : _gateway = gateway;
+  const SkillUsageService({required this._gateway});
 
   final SkillUsageGateway _gateway;
 

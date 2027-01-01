@@ -2,19 +2,17 @@ import 'dart:io';
 
 import 'package:licoup/src/contracts/generated/client_error.g.dart';
 
-typedef NativeRunCliExecutable =
-    Future<ProcessResult> Function(
-      String executable,
-      List<String> arguments,
-      Map<String, String>? environment,
-    );
+typedef NativeRunCliExecutable = Future<ProcessResult> Function(
+  String executable,
+  List<String> arguments,
+  Map<String, String>? environment,
+);
 
-typedef NativeStartCliExecutable =
-    Future<Process> Function(
-      String executable,
-      List<String> arguments,
-      Map<String, String>? environment,
-    );
+typedef NativeStartCliExecutable = Future<Process> Function(
+  String executable,
+  List<String> arguments,
+  Map<String, String>? environment,
+);
 
 typedef NativeResolveCliBinary = Future<File?> Function();
 

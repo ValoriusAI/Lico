@@ -329,14 +329,12 @@ void main() {
       resourceSelections: loaded.resourceSelections,
     );
     addTearDown(owner.dispose);
-    final decoded =
-        jsonDecode(
-              await File(
-                '${(await portableData.clientDirectory()).path}'
-                '/appearance-preferences.json',
-              ).readAsString(),
-            )
-            as Map;
+    final decoded = jsonDecode(
+      await File(
+        '${(await portableData.clientDirectory()).path}'
+        '/appearance-preferences.json',
+      ).readAsString(),
+    ) as Map;
 
     expect(
       (decoded['resourceSelections'] as Map).keys,

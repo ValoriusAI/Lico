@@ -272,9 +272,8 @@ class _LicoSpinningRefreshIconState extends State<LicoSpinningRefreshIcon>
   Widget build(BuildContext context) {
     final color =
         widget.color ??
-        Theme.of(context).colorScheme.onSurface.withValues(
-          alpha: DsLicoSpinningRefreshIcon.colorAlpha,
-        );
+        Theme.of(context).colorScheme.onSurface
+            .withValues(alpha: DsLicoSpinningRefreshIcon.colorAlpha);
     // The rotation loops forever; its own repaint boundary keeps the
     // repeating repaint from invalidating the surrounding row's layer.
     return RepaintBoundary(

@@ -128,93 +128,88 @@ void main() {
     appearanceOwner.dispose();
   });
 
-  test(
-    'the appearance plane carries what the published plan resolved',
-    () async {
-      final appearanceOwner = AppearancePreferenceOwner();
-      final localeOwner = LocalePreferenceOwner();
-      final statusRuntime = FunctionalStatusRuntime();
-      final navigation = ClientNavigationController(
-        isMobileRuntime: () => true,
-      );
-      final runtime = buildFixtureLayoutRuntime();
-      final manager = LayoutManager(
-        catalog: runtime.catalog,
-        preferencesRepository: _MemoryPreferencesRepository(),
-        canonicalFallback: _preferences(),
-      );
-      final environmentSource = EnvironmentProjectionSource(
-        EnvironmentState(
-          environment: _environment(width: 390),
-          runtimeSurface: LayoutRuntimeSurface.mobile,
-        ),
-      );
-      final producer = ShellProjectionProducer(
-        appearance: appearanceOwner,
-        locale: localeOwner,
-        localeResources: LocaleResourceOwner(),
-        status: statusRuntime,
-        navigation: navigation,
-        layoutManager: manager,
-        environment: environmentSource,
-      );
+  test('the appearance plane carries what the published plan resolved', () async {
+    final appearanceOwner = AppearancePreferenceOwner();
+    final localeOwner = LocalePreferenceOwner();
+    final statusRuntime = FunctionalStatusRuntime();
+    final navigation = ClientNavigationController(isMobileRuntime: () => true);
+    final runtime = buildFixtureLayoutRuntime();
+    final manager = LayoutManager(
+      catalog: runtime.catalog,
+      preferencesRepository: _MemoryPreferencesRepository(),
+      canonicalFallback: _preferences(),
+    );
+    final environmentSource = EnvironmentProjectionSource(
+      EnvironmentState(
+        environment: _environment(width: 390),
+        runtimeSurface: LayoutRuntimeSurface.mobile,
+      ),
+    );
+    final producer = ShellProjectionProducer(
+      appearance: appearanceOwner,
+      locale: localeOwner,
+      localeResources: LocaleResourceOwner(),
+      status: statusRuntime,
+      navigation: navigation,
+      layoutManager: manager,
+      environment: environmentSource,
+    );
 
-      // No plan published: the plane reports no plan tokens of its own. The
-      // built-in appearance belongs to the renderer, not to the plan, so nothing
-      // is invented here.
-      expect(producer.appearance.current.planTokens, isEmpty);
-      expect(producer.appearance.current.planFallbackReason, isNull);
+    // No plan published: the plane reports no plan tokens of its own. The
+    // built-in appearance belongs to the renderer, not to the plan, so nothing
+    // is invented here.
+    expect(producer.appearance.current.planTokens, isEmpty);
+    expect(producer.appearance.current.planFallbackReason, isNull);
 
-      // A plan that selected a theme resource: the roles it published are the
-      // roles the shell reads, and a serving resource reports no fallback.
-      appearanceOwner.replacePlanAppearance(
-        PresentationPlanAppearance(
-          source: PlanAppearanceSource.selectedResource,
-          systemId: 'system',
+    // A plan that selected a theme resource: the roles it published are the
+    // roles the shell reads, and a serving resource reports no fallback.
+    appearanceOwner.replacePlanAppearance(
+      PresentationPlanAppearance(
+        source: PlanAppearanceSource.selectedResource,
+        systemId: 'system',
+        resourceId: 'org.example.orbital-nights',
+        packageGeneration: 4,
+        tokens: const {'brand': '#ff0055', 'bg-base': '#101020'},
+      ),
+    );
+
+    expect(producer.appearance.current.planTokens, const {
+      'brand': '#ff0055',
+      'bg-base': '#101020',
+    });
+    expect(producer.appearance.current.planFallbackReason, isNull);
+
+    // A plan whose declared default serves because the selection was
+    // uninstalled: the plan's own recorded reason reaches the shell.
+    appearanceOwner.replacePlanAppearance(
+      PresentationPlanAppearance(
+        source: PlanAppearanceSource.declaredDefault,
+        systemId: 'system',
+        fallback: const PresentationPlanFallback(
           resourceId: 'org.example.orbital-nights',
-          packageGeneration: 4,
-          tokens: const {'brand': '#ff0055', 'bg-base': '#101020'},
+          packageId: 'org.example.appearance',
+          reason: PresentationPlanFallbackReason.uninstalled,
         ),
-      );
+      ),
+    );
 
-      expect(producer.appearance.current.planTokens, const {
-        'brand': '#ff0055',
-        'bg-base': '#101020',
-      });
-      expect(producer.appearance.current.planFallbackReason, isNull);
+    expect(producer.appearance.current.planTokens, isEmpty);
+    expect(producer.appearance.current.planFallbackReason, 'uninstalled');
 
-      // A plan whose declared default serves because the selection was
-      // uninstalled: the plan's own recorded reason reaches the shell.
-      appearanceOwner.replacePlanAppearance(
-        PresentationPlanAppearance(
-          source: PlanAppearanceSource.declaredDefault,
-          systemId: 'system',
-          fallback: const PresentationPlanFallback(
-            resourceId: 'org.example.orbital-nights',
-            packageId: 'org.example.appearance',
-            reason: PresentationPlanFallbackReason.uninstalled,
-          ),
-        ),
-      );
+    // Withdrawing the plan returns rendering to the built-in appearance.
+    appearanceOwner.replacePlanAppearance(null);
 
-      expect(producer.appearance.current.planTokens, isEmpty);
-      expect(producer.appearance.current.planFallbackReason, 'uninstalled');
+    expect(producer.appearance.current.planTokens, isEmpty);
+    expect(producer.appearance.current.planFallbackReason, isNull);
 
-      // Withdrawing the plan returns rendering to the built-in appearance.
-      appearanceOwner.replacePlanAppearance(null);
-
-      expect(producer.appearance.current.planTokens, isEmpty);
-      expect(producer.appearance.current.planFallbackReason, isNull);
-
-      await producer.dispose();
-      await environmentSource.dispose();
-      manager.dispose();
-      navigation.dispose();
-      statusRuntime.dispose();
-      localeOwner.dispose();
-      appearanceOwner.dispose();
-    },
-  );
+    await producer.dispose();
+    await environmentSource.dispose();
+    manager.dispose();
+    navigation.dispose();
+    statusRuntime.dispose();
+    localeOwner.dispose();
+    appearanceOwner.dispose();
+  });
 
   test(
     'layout plane escapes loading when initialization keeps the profile',

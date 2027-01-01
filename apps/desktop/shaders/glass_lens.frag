@@ -27,9 +27,6 @@ vec2 roundedBoxNormal(vec2 p, vec2 b, float r) {
 
 vec2 sampleUv(vec2 frag, vec2 offset) {
   vec2 uv = (frag + offset) / u_size;
-#ifdef IMPELLER_TARGET_OPENGLES
-  uv.y = 1.0 - uv.y;
-#endif
   return clamp(uv, 0.0, 1.0);
 }
 
@@ -51,10 +48,10 @@ void main() {
 
   if (u_chroma <= 0.0001) {
     frag_color = texture(u_texture, sampleUv(frag, offset));
-    return;
+  } else {
+    vec4 cr = texture(u_texture, sampleUv(frag, offset * (1.0 + u_chroma)));
+    vec4 cg = texture(u_texture, sampleUv(frag, offset));
+    vec4 cb = texture(u_texture, sampleUv(frag, offset * (1.0 - u_chroma)));
+    frag_color = vec4(cr.r, cg.g, cb.b, cg.a);
   }
-  vec4 cr = texture(u_texture, sampleUv(frag, offset * (1.0 + u_chroma)));
-  vec4 cg = texture(u_texture, sampleUv(frag, offset));
-  vec4 cb = texture(u_texture, sampleUv(frag, offset * (1.0 - u_chroma)));
-  frag_color = vec4(cr.r, cg.g, cb.b, cg.a);
 }

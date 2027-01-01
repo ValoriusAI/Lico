@@ -49,9 +49,9 @@ void main() {
       final value = await _waitForValue(preparation, 'composed-body');
       expect(
         value.blocks.map((block) => block.value.contentHash).toList(),
-        parseMessageMarkdownBlocks(
-          '# Title\n\nbody **bold**\n\n',
-        ).map((block) => block.contentHash).toList(),
+        parseMessageMarkdownBlocks('# Title\n\nbody **bold**\n\n')
+            .map((block) => block.contentHash)
+            .toList(),
         reason: 'the composition prepares through the real runtime and workers',
       );
       expect(

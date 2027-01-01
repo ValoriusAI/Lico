@@ -188,9 +188,7 @@ class LicoStrings {
             ? '${subject ?? '智能体'} 未能完成发送。输入已保留，可以重试。'
             : '${subject ?? 'The agent'} could not complete the send. Your input was preserved so you can retry.',
       ClientErrorCode.terminalResultInvalid =>
-        isChinese
-            ? '运行时返回了无效的最终结果，请检查会话状态。'
-            : 'The runtime returned an invalid terminal result. Review the conversation state.',
+        isChinese ? '运行时返回了无效的最终结果，请检查会话状态。' : 'The runtime returned an invalid terminal result. Review the conversation state.',
       _ =>
         isChinese
             ? '请求未完成，请检查运行时状态后重试。'

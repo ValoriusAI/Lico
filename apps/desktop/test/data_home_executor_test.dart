@@ -32,28 +32,24 @@ void main() {
     },
   );
 
-  test(
-    'one-shot sends one standard request and reads only admitted phase diagnostics',
-    () async {
-      final process = _DataHomeProcess();
-      final context = _ProcessContext(process);
-      final phases = <String>[];
-      final result = await DataHomeExecutor(
-        context,
-      ).relocate('/synthetic/destination', onPhase: phases.add);
-      expect(process.request, {
-        'jsonrpc': '2.0',
-        'id': isA<int>(),
-        'method': 'data.home.relocate',
-        'params': {
-          'destinationParent': '/synthetic/destination',
-          'confirmed': true,
-        },
-      });
-      expect(result, {'status': 'relocated'});
-      expect(phases, ['copying-data']);
-    },
-  );
+  test('one-shot sends one standard request and reads only admitted phase diagnostics', () async {
+    final process = _DataHomeProcess();
+    final context = _ProcessContext(process);
+    final phases = <String>[];
+    final result = await DataHomeExecutor(context)
+        .relocate('/synthetic/destination', onPhase: phases.add);
+    expect(process.request, {
+      'jsonrpc': '2.0',
+      'id': isA<int>(),
+      'method': 'data.home.relocate',
+      'params': {
+        'destinationParent': '/synthetic/destination',
+        'confirmed': true,
+      },
+    });
+    expect(result, {'status': 'relocated'});
+    expect(phases, ['copying-data']);
+  });
 
   test('status uses normal environment and normal serve process', () async {
     final process = _DataHomeProcess();

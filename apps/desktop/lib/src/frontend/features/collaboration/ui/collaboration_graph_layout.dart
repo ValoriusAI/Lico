@@ -121,9 +121,8 @@ final class CollaborationGraphStructure {
     required this.graph,
     required this.nodes,
     required this.edges,
-    required Map<String, String> displayIds,
-  }) : _displayIds = displayIds,
-       _byId = {for (final node in nodes) node.id: node};
+    required this._displayIds,
+  }) : _byId = {for (final node in nodes) node.id: node};
 
   /// Merges strictly sequential same-group actor chains into stacks and
   /// classifies every edge.

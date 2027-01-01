@@ -368,42 +368,39 @@ void main() {
     controller.dispose();
   });
 
-  test(
-    'healthy loopback probe avoids spawning lico status and falls back on failure',
-    () async {
-      final runner = _GatewayRunner();
-      var probeHealthy = true;
-      var probeCalls = 0;
-      final controller = LlmGatewayLifecycleController(
-        agentService: runner,
-        readSettings: () async => const {},
-        monitorInterval: Duration.zero,
-        recoveryRetryDelay: Duration.zero,
-        healthProbe: (_) async {
-          probeCalls += 1;
-          return probeHealthy;
-        },
-      );
+  test('healthy loopback probe avoids spawning lico status and falls back on failure', () async {
+    final runner = _GatewayRunner();
+    var probeHealthy = true;
+    var probeCalls = 0;
+    final controller = LlmGatewayLifecycleController(
+      agentService: runner,
+      readSettings: () async => const {},
+      monitorInterval: Duration.zero,
+      recoveryRetryDelay: Duration.zero,
+      healthProbe: (_) async {
+        probeCalls += 1;
+        return probeHealthy;
+      },
+    );
 
-      await controller.initialize();
-      await controller.pollNow();
-      expect(probeCalls, 1);
-      expect(
-        runner.statusCalls,
-        0,
-        reason: 'healthy direct loopback probe must not spawn lico status',
-      );
+    await controller.initialize();
+    await controller.pollNow();
+    expect(probeCalls, 1);
+    expect(
+      runner.statusCalls,
+      0,
+      reason: 'healthy direct loopback probe must not spawn lico status',
+    );
 
-      probeHealthy = false;
-      runner.statusState = 'stopped';
-      await controller.pollNow();
-      expect(probeCalls, 2);
-      expect(runner.statusCalls, 1);
-      expect(runner.startCalls, 1);
-      expect(controller.state, LlmGatewayRuntimeState.running);
-      controller.dispose();
-    },
-  );
+    probeHealthy = false;
+    runner.statusState = 'stopped';
+    await controller.pollNow();
+    expect(probeCalls, 2);
+    expect(runner.statusCalls, 1);
+    expect(runner.startCalls, 1);
+    expect(controller.state, LlmGatewayRuntimeState.running);
+    controller.dispose();
+  });
 }
 
 GatewayProjection _gatewayProjection(

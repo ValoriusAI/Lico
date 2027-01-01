@@ -429,9 +429,8 @@ Widget _harness(Widget child) => MaterialApp(
     GlobalCupertinoLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,
   ],
-  theme: buildLicoTheme(
-    platformBrightness: Brightness.light,
-  ).copyWith(platform: TargetPlatform.macOS),
+  theme: buildLicoTheme(platformBrightness: Brightness.light)
+      .copyWith(platform: TargetPlatform.macOS),
   home: Builder(
     builder: (context) => LayoutAgentsStrategyScope(
       strategy: const AgentsPresentationStrategy.messaging(),

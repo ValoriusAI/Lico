@@ -27,6 +27,7 @@ import 'package:licoup/src/frontend/shared/mascot/self_mascot_identity.dart';
 
 import '../../presentation/composed_client_shell_test_helper.dart';
 import '../../support/fake_conversation_transport.dart';
+
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/platform/native_client/agent_service.dart';
 import 'package:licoup/src/platform/storage/portable_data_root.dart';
@@ -40,8 +41,8 @@ final class ProductionClientShellFixture {
     required this.size,
     required this.brightness,
     required this.appearancePresetId,
-    required Directory temporaryDataRoot,
-  }) : _temporaryDataRoot = temporaryDataRoot;
+    required this._temporaryDataRoot,
+  });
 
   final ClientController controller;
   final LayoutRuntimeSurface surface;

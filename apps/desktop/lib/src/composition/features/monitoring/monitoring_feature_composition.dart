@@ -72,10 +72,7 @@ final class _MonitoringEffects implements EffectSource<MonitoringEffect> {
 }
 
 final class _MonitoringIntents implements IntentSink<MonitoringIntent> {
-  _MonitoringIntents(
-    this._controller, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _beginRendererIntent = beginRendererIntent;
+  _MonitoringIntents(this._controller, {this._beginRendererIntent});
 
   final ClientController _controller;
   final RendererIntentTraceFactory? _beginRendererIntent;

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'support/native_launch.dart';
+
 import 'package:path/path.dart' as p;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/platform/native_client/agent_service.dart';
@@ -369,42 +370,37 @@ void main() {
       }
     });
 
-    test(
-      'resolves the delivered lico binary before licoup fallback, never the client',
-      () async {
-        final exeExt = Platform.isWindows ? '.exe' : '';
-        await appExecutable.writeAsString('app');
-        await sidecarBinary.writeAsString('cli');
-        final artifactsDir = await Directory.systemTemp.createTemp(
-          'lico-artifacts-',
-        );
-        addTearDown(() => artifactsDir.delete(recursive: true));
-        final legacyDelivered = File(
-          p.join(artifactsDir.path, 'licoup$exeExt'),
-        );
-        await legacyDelivered.writeAsString('legacy-cli');
-        final fallbackResolved = await NativeCliRuntimeContext()
-            .resolveCliBinaryFor(
-              executablePath: appExecutable.path,
-              environment: {'LICO_CLI_ARTIFACTS_DIR': artifactsDir.path},
-              workingDirectory: bundleDir.path,
-            );
-        expect(
-          fallbackResolved?.path,
-          await legacyDelivered.resolveSymbolicLinks(),
-        );
+    test('resolves the delivered lico binary before licoup fallback, never the client', () async {
+      final exeExt = Platform.isWindows ? '.exe' : '';
+      await appExecutable.writeAsString('app');
+      await sidecarBinary.writeAsString('cli');
+      final artifactsDir = await Directory.systemTemp.createTemp(
+        'lico-artifacts-',
+      );
+      addTearDown(() => artifactsDir.delete(recursive: true));
+      final legacyDelivered = File(p.join(artifactsDir.path, 'licoup$exeExt'));
+      await legacyDelivered.writeAsString('legacy-cli');
+      final fallbackResolved = await NativeCliRuntimeContext()
+          .resolveCliBinaryFor(
+            executablePath: appExecutable.path,
+            environment: {'LICO_CLI_ARTIFACTS_DIR': artifactsDir.path},
+            workingDirectory: bundleDir.path,
+          );
+      expect(
+        fallbackResolved?.path,
+        await legacyDelivered.resolveSymbolicLinks(),
+      );
 
-        final delivered = File(p.join(artifactsDir.path, 'lico$exeExt'));
-        await delivered.writeAsString('cli');
-        final resolved = await NativeCliRuntimeContext().resolveCliBinaryFor(
-          executablePath: appExecutable.path,
-          environment: {'LICO_CLI_ARTIFACTS_DIR': artifactsDir.path},
-          workingDirectory: bundleDir.path,
-        );
-        expect(resolved?.path, await delivered.resolveSymbolicLinks());
-        expect(sidecarBinary.existsSync(), isTrue);
-      },
-    );
+      final delivered = File(p.join(artifactsDir.path, 'lico$exeExt'));
+      await delivered.writeAsString('cli');
+      final resolved = await NativeCliRuntimeContext().resolveCliBinaryFor(
+        executablePath: appExecutable.path,
+        environment: {'LICO_CLI_ARTIFACTS_DIR': artifactsDir.path},
+        workingDirectory: bundleDir.path,
+      );
+      expect(resolved?.path, await delivered.resolveSymbolicLinks());
+      expect(sidecarBinary.existsSync(), isTrue);
+    });
 
     test(
       'returns null when the only sibling binary is the client itself',
@@ -419,36 +415,33 @@ void main() {
       },
     );
 
-    test(
-      'explicit LICO_CLI_BIN outranks LICOUP_CLI_BIN and legacy override in development',
-      () async {
-        final licoCli = await File('${bundleDir.path}/explicit-lico').create();
-        final cli = await File('${bundleDir.path}/explicit').create();
-        final legacy = await File('${bundleDir.path}/legacy').create();
-        final resolvedPrimary = await NativeCliRuntimeContext()
-            .resolveCliBinaryFor(
-              executablePath: appExecutable.path,
-              environment: {
-                'LICO_CLI_BIN': licoCli.path,
-                'LICOUP_CLI_BIN': cli.path,
-                'LICO_CLIENT_PATH': legacy.path,
-              },
-              workingDirectory: bundleDir.path,
-            );
-        expect(resolvedPrimary?.path, await licoCli.resolveSymbolicLinks());
+    test('explicit LICO_CLI_BIN outranks LICOUP_CLI_BIN and legacy override in development', () async {
+      final licoCli = await File('${bundleDir.path}/explicit-lico').create();
+      final cli = await File('${bundleDir.path}/explicit').create();
+      final legacy = await File('${bundleDir.path}/legacy').create();
+      final resolvedPrimary = await NativeCliRuntimeContext()
+          .resolveCliBinaryFor(
+            executablePath: appExecutable.path,
+            environment: {
+              'LICO_CLI_BIN': licoCli.path,
+              'LICOUP_CLI_BIN': cli.path,
+              'LICO_CLIENT_PATH': legacy.path,
+            },
+            workingDirectory: bundleDir.path,
+          );
+      expect(resolvedPrimary?.path, await licoCli.resolveSymbolicLinks());
 
-        final resolvedFallback = await NativeCliRuntimeContext()
-            .resolveCliBinaryFor(
-              executablePath: appExecutable.path,
-              environment: {
-                'LICOUP_CLI_BIN': cli.path,
-                'LICO_CLIENT_PATH': legacy.path,
-              },
-              workingDirectory: bundleDir.path,
-            );
-        expect(resolvedFallback?.path, await cli.resolveSymbolicLinks());
-      },
-    );
+      final resolvedFallback = await NativeCliRuntimeContext()
+          .resolveCliBinaryFor(
+            executablePath: appExecutable.path,
+            environment: {
+              'LICOUP_CLI_BIN': cli.path,
+              'LICO_CLIENT_PATH': legacy.path,
+            },
+            workingDirectory: bundleDir.path,
+          );
+      expect(resolvedFallback?.path, await cli.resolveSymbolicLinks());
+    });
 
     test('ignores LICO_CLIENT_PATH pointing at the client itself', () async {
       await appExecutable.writeAsString('app');
@@ -500,116 +493,107 @@ void main() {
       skip: Platform.isWindows,
     );
 
-    test(
-      'installed app bundle prefers LicoCustody.app/lico with LicoUpCustody.app fallback and ignores delivered-artifact sidecars',
-      () async {
-        final appRoot = await Directory.systemTemp.createTemp('lico-app-');
-        addTearDown(() => appRoot.delete(recursive: true));
-        final macos = Directory('${appRoot.path}/Lico.app/Contents/MacOS');
-        await macos.create(recursive: true);
-        final appExecutable = File('${macos.path}/Lico');
-        final legacyBundledCli = File(
-          '${macos.parent.path}/Helpers/LicoUpCustody.app/Contents/MacOS/licoup',
-        );
-        await legacyBundledCli.parent.create(recursive: true);
-        final artifactsDir = await Directory.systemTemp.createTemp(
-          'lico-artifacts-',
-        );
-        addTearDown(() => artifactsDir.delete(recursive: true));
-        final deliveredCli = File('${artifactsDir.path}/lico');
-        await deliveredCli.parent.create(recursive: true);
-        await appExecutable.writeAsString('app');
-        await legacyBundledCli.writeAsString('legacy-bundled');
-        await deliveredCli.writeAsString('delivered-cli');
+    test('installed app bundle prefers LicoCustody.app/lico with LicoUpCustody.app fallback and ignores delivered-artifact sidecars', () async {
+      final appRoot = await Directory.systemTemp.createTemp('lico-app-');
+      addTearDown(() => appRoot.delete(recursive: true));
+      final macos = Directory('${appRoot.path}/Lico.app/Contents/MacOS');
+      await macos.create(recursive: true);
+      final appExecutable = File('${macos.path}/Lico');
+      final legacyBundledCli = File(
+        '${macos.parent.path}/Helpers/LicoUpCustody.app/Contents/MacOS/licoup',
+      );
+      await legacyBundledCli.parent.create(recursive: true);
+      final artifactsDir = await Directory.systemTemp.createTemp(
+        'lico-artifacts-',
+      );
+      addTearDown(() => artifactsDir.delete(recursive: true));
+      final deliveredCli = File('${artifactsDir.path}/lico');
+      await deliveredCli.parent.create(recursive: true);
+      await appExecutable.writeAsString('app');
+      await legacyBundledCli.writeAsString('legacy-bundled');
+      await deliveredCli.writeAsString('delivered-cli');
 
-        final legacyResolved = await NativeCliRuntimeContext()
-            .resolveCliBinaryFor(
-              executablePath: appExecutable.path,
-              environment: {'LICO_CLI_ARTIFACTS_DIR': artifactsDir.path},
-              workingDirectory: artifactsDir.path,
-            );
-        expect(
-          legacyResolved?.path,
-          await legacyBundledCli.resolveSymbolicLinks(),
-        );
+      final legacyResolved = await NativeCliRuntimeContext()
+          .resolveCliBinaryFor(
+            executablePath: appExecutable.path,
+            environment: {'LICO_CLI_ARTIFACTS_DIR': artifactsDir.path},
+            workingDirectory: artifactsDir.path,
+          );
+      expect(
+        legacyResolved?.path,
+        await legacyBundledCli.resolveSymbolicLinks(),
+      );
 
-        final bundledCli = File(
-          '${macos.parent.path}/Helpers/LicoCustody.app/Contents/MacOS/lico',
-        );
-        await bundledCli.parent.create(recursive: true);
-        await bundledCli.writeAsString('bundled');
-        final resolved = await NativeCliRuntimeContext().resolveCliBinaryFor(
-          executablePath: appExecutable.path,
-          environment: {'LICO_CLI_ARTIFACTS_DIR': artifactsDir.path},
-          workingDirectory: artifactsDir.path,
-        );
-        expect(resolved?.path, await bundledCli.resolveSymbolicLinks());
-      },
-    );
+      final bundledCli = File(
+        '${macos.parent.path}/Helpers/LicoCustody.app/Contents/MacOS/lico',
+      );
+      await bundledCli.parent.create(recursive: true);
+      await bundledCli.writeAsString('bundled');
+      final resolved = await NativeCliRuntimeContext().resolveCliBinaryFor(
+        executablePath: appExecutable.path,
+        environment: {'LICO_CLI_ARTIFACTS_DIR': artifactsDir.path},
+        workingDirectory: artifactsDir.path,
+      );
+      expect(resolved?.path, await bundledCli.resolveSymbolicLinks());
+    });
 
-    test(
-      'installed app bundle ignores external LICO_CLI_BIN and LICO_CLIENT_PATH overrides',
-      () async {
-        final appRoot = await Directory.systemTemp.createTemp('lico-app-');
-        addTearDown(() => appRoot.delete(recursive: true));
-        final macos = Directory('${appRoot.path}/Lico.app/Contents/MacOS');
-        await macos.create(recursive: true);
-        final appExecutable = File('${macos.path}/Lico');
-        final bundledCli = File(
-          '${macos.parent.path}/Helpers/LicoCustody.app/Contents/MacOS/lico',
-        );
-        await bundledCli.parent.create(recursive: true);
-        final externalDir = await Directory.systemTemp.createTemp(
-          'lico-external-cli-',
-        );
-        addTearDown(() => externalDir.delete(recursive: true));
-        final externalCli = File('${externalDir.path}/lico');
-        await appExecutable.writeAsString('app');
-        await bundledCli.writeAsString('bundled');
-        await externalCli.writeAsString('external');
+    test('installed app bundle ignores external LICO_CLI_BIN and LICO_CLIENT_PATH overrides', () async {
+      final appRoot = await Directory.systemTemp.createTemp('lico-app-');
+      addTearDown(() => appRoot.delete(recursive: true));
+      final macos = Directory('${appRoot.path}/Lico.app/Contents/MacOS');
+      await macos.create(recursive: true);
+      final appExecutable = File('${macos.path}/Lico');
+      final bundledCli = File(
+        '${macos.parent.path}/Helpers/LicoCustody.app/Contents/MacOS/lico',
+      );
+      await bundledCli.parent.create(recursive: true);
+      final externalDir = await Directory.systemTemp.createTemp(
+        'lico-external-cli-',
+      );
+      addTearDown(() => externalDir.delete(recursive: true));
+      final externalCli = File('${externalDir.path}/lico');
+      await appExecutable.writeAsString('app');
+      await bundledCli.writeAsString('bundled');
+      await externalCli.writeAsString('external');
 
-        final resolved = await NativeCliRuntimeContext().resolveCliBinaryFor(
-          executablePath: appExecutable.path,
-          environment: {
-            'LICO_CLI_BIN': externalCli.path,
-            'LICOUP_CLI_BIN': externalCli.path,
-            'LICO_CLIENT_PATH': externalCli.path,
-          },
-          workingDirectory: externalDir.path,
-        );
+      final resolved = await NativeCliRuntimeContext().resolveCliBinaryFor(
+        executablePath: appExecutable.path,
+        environment: {
+          'LICO_CLI_BIN': externalCli.path,
+          'LICOUP_CLI_BIN': externalCli.path,
+          'LICO_CLIENT_PATH': externalCli.path,
+        },
+        workingDirectory: externalDir.path,
+      );
 
-        expect(resolved?.path, await bundledCli.resolveSymbolicLinks());
-      },
-    );
+      expect(resolved?.path, await bundledCli.resolveSymbolicLinks());
+    });
 
-    test(
-      'windows and linux bundles resolve helpers/lico beside the client before helpers/licoup',
-      () async {
-        final helpers = Directory('${bundleDir.path}/helpers');
-        await helpers.create(recursive: true);
-        final suffix = Platform.isWindows ? '.exe' : '';
-        final legacyCli = File('${helpers.path}/licoup$suffix');
-        await legacyCli.writeAsString('legacy-cli');
-        await appExecutable.writeAsString('app');
+    test('windows and linux bundles resolve helpers/lico beside the client before helpers/licoup', () async {
+      final helpers = Directory('${bundleDir.path}/helpers');
+      await helpers.create(recursive: true);
+      final suffix = Platform.isWindows ? '.exe' : '';
+      final legacyCli = File('${helpers.path}/licoup$suffix');
+      await legacyCli.writeAsString('legacy-cli');
+      await appExecutable.writeAsString('app');
 
-        final fallback = await NativeCliRuntimeContext().resolveCliBinaryFor(
-          executablePath: appExecutable.path,
-          environment: const {},
-          workingDirectory: bundleDir.path,
-        );
-        expect(fallback?.path, await legacyCli.resolveSymbolicLinks());
+      final fallback = await NativeCliRuntimeContext().resolveCliBinaryFor(
+        executablePath: appExecutable.path,
+        environment: const {},
+        workingDirectory: bundleDir.path,
+      );
+      expect(fallback?.path, await legacyCli.resolveSymbolicLinks());
 
-        final bundledCli = File('${helpers.path}/lico$suffix');
-        await bundledCli.writeAsString('cli');
-        final resolved = await NativeCliRuntimeContext().resolveCliBinaryFor(
-          executablePath: appExecutable.path,
-          environment: const {},
-          workingDirectory: bundleDir.path,
-        );
+      final bundledCli = File('${helpers.path}/lico$suffix');
+      await bundledCli.writeAsString('cli');
+      final resolved = await NativeCliRuntimeContext().resolveCliBinaryFor(
+        executablePath: appExecutable.path,
+        environment: const {},
+        workingDirectory: bundleDir.path,
+      );
 
-        expect(resolved?.path, await bundledCli.resolveSymbolicLinks());
-      },
-    );
+      expect(resolved?.path, await bundledCli.resolveSymbolicLinks());
+    });
 
     test(
       'bundled helpers sidecar outranks LICO_CLI_BIN and artifact overlays',

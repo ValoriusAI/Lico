@@ -11,10 +11,9 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 final class StdioConversationNativePort
     implements ConversationNativePort, ConversationExecutionNativePort {
   const StdioConversationNativePort({
-    required NativeStdioRpcTransport transport,
-    required bool desktopRuntime,
-  }) : _transport = transport,
-       _desktopRuntime = desktopRuntime;
+    required this._transport,
+    required this._desktopRuntime,
+  });
 
   final NativeStdioRpcTransport _transport;
   final bool _desktopRuntime;

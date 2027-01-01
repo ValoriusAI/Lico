@@ -210,9 +210,8 @@ class _ClientUpdateSettingsCardState extends State<ClientUpdateSettingsCard> {
                   ),
                   child: Text(
                     failureDetail,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.textSecondary,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: colors.textSecondary),
                   ),
                 ),
               if (applyLocked)
@@ -297,14 +296,8 @@ class _UpgradeBlockers extends StatelessWidget {
         chinese
             ? '当前版本需等任务完成后再更新。对话可以继续。'
             : 'You can update when running tasks finish.',
-      ClientUpdateAdmissionDecision.closed =>
-        chinese
-            ? '另一个维护操作正在进行，更新已锁定。'
-            : 'Another maintenance operation holds the switch. The update is locked.',
-      ClientUpdateAdmissionDecision.unknown =>
-        chinese
-            ? '无法确认主机是否空闲，更新保持锁定。'
-            : 'The host could not confirm it is idle, so the update stays locked.',
+      ClientUpdateAdmissionDecision.closed => chinese ? '另一个维护操作正在进行，更新已锁定。' : 'Another maintenance operation holds the switch. The update is locked.',
+      ClientUpdateAdmissionDecision.unknown => chinese ? '无法确认主机是否空闲，更新保持锁定。' : 'The host could not confirm it is idle, so the update stays locked.',
       ClientUpdateAdmissionDecision.idle => '',
     };
     return Padding(
@@ -334,9 +327,8 @@ class _UpgradeBlockers extends StatelessWidget {
               child: Text(
                 chinese ? '还有更多未列出的任务。' : 'More unfinished tasks exist.',
                 key: const Key('client-update-blockers-truncated'),
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.textMuted),
               ),
             ),
         ],
@@ -694,9 +686,8 @@ class _InfoLine extends StatelessWidget {
           );
           final valueWidget = Text(
             value,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: colors.text),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: colors.text),
           );
           if (compact) {
             return Row(

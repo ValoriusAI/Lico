@@ -1735,9 +1735,8 @@ Widget _groupApp(Widget child) {
       GlobalCupertinoLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
     ],
-    theme: buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).copyWith(platform: TargetPlatform.macOS),
+    theme: buildLicoTheme(platformBrightness: Brightness.dark)
+        .copyWith(platform: TargetPlatform.macOS),
     home: Builder(
       builder: (context) => LayoutPaletteScope(
         palette: layoutPaletteFromColors(context.licoColors),

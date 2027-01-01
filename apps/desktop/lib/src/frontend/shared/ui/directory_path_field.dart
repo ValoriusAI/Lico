@@ -82,9 +82,8 @@ class DirectoryPathField extends StatelessWidget {
                 subtitle!.trim(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.textMuted),
               ),
             ],
             const SizedBox(height: LicoContentSpacing.compact),

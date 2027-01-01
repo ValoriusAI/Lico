@@ -147,8 +147,7 @@ void main() {
           expect(
             strongestEdge,
             greaterThan(95),
-            reason:
-                'the band top edge exceeds the gradient fill\'s 0.34-alpha ceiling',
+            reason: 'the band top edge exceeds the gradient fill\'s 0.34-alpha ceiling',
           );
         }
       },

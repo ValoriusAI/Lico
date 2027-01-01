@@ -18,9 +18,8 @@ import 'package:licoup/src/presentation/presentation_semantics.dart';
 enum ModelsPanelPane { gateway, chatChannels }
 
 ModelsPanelPane modelsPanelPaneOf(BuildContext context) {
-  final tab = LayoutScope.maybeOf(
-    context,
-  )?.state.readIfDeclared(LayoutStateChannels.communicationSection);
+  final tab = LayoutScope.maybeOf(context)?.state
+      .readIfDeclared(LayoutStateChannels.communicationSection);
   return tab is LayoutTabState && tab.index == 1
       ? ModelsPanelPane.chatChannels
       : ModelsPanelPane.gateway;

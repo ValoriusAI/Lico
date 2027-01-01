@@ -47,9 +47,8 @@ final class CollaborationActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     final ink = CollaborationInk(colors);
-    final text = Theme.of(context).textTheme.labelMedium!.copyWith(
-      fontWeight: DsCollaborationActionButton.textFontWeight,
-    );
+    final text = Theme.of(context).textTheme.labelMedium!
+        .copyWith(fontWeight: DsCollaborationActionButton.textFontWeight);
     final raised = context.appearanceVisuals.raisedControls;
     final shape = ContinuousRoundedBorder(
       borderRadius: BorderRadius.circular(LicoRadius.chip),
@@ -133,9 +132,8 @@ final class CollaborationToggle extends StatelessWidget {
       label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(
-        context,
-      ).textTheme.labelMedium?.copyWith(color: colors.textSecondary),
+      style: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(color: colors.textSecondary),
     );
     return MergeSemantics(
       child: MouseRegion(

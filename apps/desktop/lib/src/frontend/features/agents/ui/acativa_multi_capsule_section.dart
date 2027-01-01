@@ -299,9 +299,9 @@ final class _AcativaMultiCapsuleSectionState
     if (query.isEmpty) return widget.targets;
     return [
       for (final target in widget.targets)
-        if (agentConversationTargetDisplayName(
-              target,
-            ).toLowerCase().contains(query) ||
+        if (agentConversationTargetDisplayName(target)
+                .toLowerCase()
+                .contains(query) ||
             target.target.toLowerCase().contains(query))
           target,
     ];

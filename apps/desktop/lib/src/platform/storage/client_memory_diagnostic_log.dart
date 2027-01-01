@@ -8,8 +8,7 @@ import 'package:path/path.dart' as p;
 
 /// Stores only bounded process-RSS and conversation-count samples.
 final class ClientMemoryDiagnosticLog implements ClientMemoryDiagnosticSink {
-  ClientMemoryDiagnosticLog({required PortableDataRoot portableData})
-    : _portableData = portableData;
+  ClientMemoryDiagnosticLog({required this._portableData});
 
   static const int maxBytes = 256 * 1024;
   static const String fileName = 'client-memory.jsonl';

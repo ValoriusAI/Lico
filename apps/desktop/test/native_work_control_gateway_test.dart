@@ -116,11 +116,9 @@ void main() {
     );
 
     final preview = await gateway.previewForceStop(scopeId: '  scope-a  ');
-    expect(
-      transport.requests.last.params,
-      const {'scopeId': 'scope-a'},
-      reason: 'the scope the user chose is sent trimmed and verbatim',
-    );
+    expect(transport.requests.last.params, const {
+      'scopeId': 'scope-a',
+    }, reason: 'the scope the user chose is sent trimmed and verbatim');
     expect(preview.confirmable, isTrue);
 
     final confirmation = await gateway.confirmForceStop(

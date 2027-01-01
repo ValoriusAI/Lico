@@ -81,11 +81,7 @@ final class _SearchEffects implements EffectSource<SearchEffect> {
 }
 
 final class _SearchIntents implements IntentSink<SearchIntent> {
-  _SearchIntents(
-    this._controller,
-    this._catalog, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _beginRendererIntent = beginRendererIntent;
+  _SearchIntents(this._controller, this._catalog, {this._beginRendererIntent});
 
   final ClientController _controller;
   final _SearchCatalog _catalog;

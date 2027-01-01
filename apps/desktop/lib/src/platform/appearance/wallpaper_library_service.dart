@@ -17,10 +17,10 @@ import 'package:licoup/src/platform/storage/portable_data_root.dart';
 /// import that never finished is not listed. One that moves also keeps a still frame.
 final class WallpaperLibraryService {
   const WallpaperLibraryService({
-    WallpaperVideoChannel video = WallpaperVideoChannel.instance,
+    this._video = WallpaperVideoChannel.instance,
     this.maxImageBytes = 64 * 1024 * 1024,
     this.maxVideoBytes = 2 * 1024 * 1024 * 1024,
-  }) : _video = video;
+  });
 
   static const _directoryName = 'wallpapers';
   static const _videoExtensions = {'.mp4', '.mov', '.m4v'};

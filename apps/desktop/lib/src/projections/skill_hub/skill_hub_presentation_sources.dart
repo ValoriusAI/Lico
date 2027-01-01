@@ -38,10 +38,9 @@ final class SkillHubCatalogPresentationSource
     implements PresentationSource<SkillHubCatalogInputs> {
   SkillHubCatalogPresentationSource({
     required this.fieldGroup,
-    required ProjectionSource<SkillHubProjection> source,
+    required this._source,
     required String epochId,
-  }) : _source = source,
-       _epoch = SourceEpoch(epochId);
+  }) : _epoch = SourceEpoch(epochId);
 
   @override
   final ResourceFieldGroup<SkillHubCatalogInputs> fieldGroup;

@@ -318,9 +318,8 @@ const _generatedContextBlockCloseMarkers = <String, String>{
 
 bool _lineContainsContextClose(String lowerLine, String closeMarker) {
   return lowerLine.contains(closeMarker) ||
-      _compactContextMarker(
-        lowerLine,
-      ).contains(_compactContextMarker(closeMarker));
+      _compactContextMarker(lowerLine)
+          .contains(_compactContextMarker(closeMarker));
 }
 
 String _compactContextMarker(String value) {

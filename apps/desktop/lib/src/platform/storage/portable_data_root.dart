@@ -82,17 +82,14 @@ class PortableDataRoot {
 
   PortableDataRoot({
     List<String> launchArguments = const [],
-    Directory? dataDirectoryOverride,
+    this._dataDirectoryOverride,
     this.requireInstance,
     this.prepareLegacyHome,
-    Map<String, String>? environmentOverride,
-    bool? mobileRuntimeOverride,
+    this._environmentOverride,
+    this._mobileRuntimeOverride,
     Future<Directory> Function()? applicationSupportDirectoryResolver,
     ClientWorkspaceManifestStore? workspaceManifestStore,
   }) : _launchHome = _parseLaunchHome(launchArguments),
-       _dataDirectoryOverride = dataDirectoryOverride,
-       _environmentOverride = environmentOverride,
-       _mobileRuntimeOverride = mobileRuntimeOverride,
        _applicationSupportDirectoryResolver =
            applicationSupportDirectoryResolver ??
            getApplicationSupportDirectory,

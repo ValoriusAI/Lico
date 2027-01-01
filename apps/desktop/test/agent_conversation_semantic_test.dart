@@ -84,8 +84,7 @@ void main() {
           'sourceEvidence': {
             'kind': 'jsonl',
             'pathRef': 'fixture://codex/session-001.jsonl',
-            'contentHash':
-                'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+            'contentHash': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
             'byteLength': 2048,
           },
           'parseWarnings': <String>[],
@@ -99,8 +98,7 @@ void main() {
             {
               'kind': 'jsonl',
               'pathRef': 'fixture://codex/session-001.jsonl',
-              'contentHash':
-                  'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+              'contentHash': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
               'byteLength': 2048,
             },
           ],
@@ -194,8 +192,7 @@ void main() {
           'sourceEvidence': {
             'kind': 'jsonl',
             'pathRef': 'fixture://codex/ui-session.jsonl',
-            'contentHash':
-                'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+            'contentHash': 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
           },
           'parseWarnings': <String>[],
           'redactionStatus': 'applied',
@@ -208,8 +205,7 @@ void main() {
             {
               'kind': 'jsonl',
               'pathRef': 'fixture://codex/ui-session.jsonl',
-              'contentHash':
-                  'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+              'contentHash': 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
             },
           ],
         },

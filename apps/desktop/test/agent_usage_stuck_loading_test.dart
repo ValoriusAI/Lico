@@ -709,13 +709,12 @@ AgentUsageController _controller(AgentUsageGateway gateway) =>
     AgentUsageController(
       gateway: gateway,
       selectedAgentId: () => '',
-      onStatus:
-          ({
-            required chinese,
-            required english,
-            required caption,
-            errorCode = '',
-          }) {},
+      onStatus: ({
+        required chinese,
+        required english,
+        required caption,
+        errorCode = '',
+      }) {},
     );
 
 AgentUsageReport _report({

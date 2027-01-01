@@ -745,9 +745,9 @@ final class JourneyBridge
         'criterionEvidenceRefs': <Map<String, dynamic>>[],
         'activeExecutionRefs': goal.nextAttention == null
             ? <String>[]
-            : <String>[
-                (goal.nextAttention!['executionRef'] ?? '').toString(),
-              ].where((item) => item.isNotEmpty).toList(),
+            : <String>[(goal.nextAttention!['executionRef'] ?? '').toString()]
+                  .where((item) => item.isNotEmpty)
+                  .toList(),
         'blockers': <String>[],
         if (goal.nextAttention != null) 'nextAttention': goal.nextAttention,
       },

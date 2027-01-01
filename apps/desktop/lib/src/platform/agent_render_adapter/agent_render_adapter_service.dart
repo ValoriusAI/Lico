@@ -10,11 +10,9 @@ class DefaultAgentRenderAdapterJsonSource
     implements AgentRenderAdapterJsonSource {
   DefaultAgentRenderAdapterJsonSource({
     AssetBundle? assetBundle,
-    Map<String, String>? environmentOverride,
-    Future<String> Function()? dataDirectory,
-  }) : _assetBundle = assetBundle ?? rootBundle,
-       _environmentOverride = environmentOverride,
-       _dataDirectory = dataDirectory;
+    this._environmentOverride,
+    this._dataDirectory,
+  }) : _assetBundle = assetBundle ?? rootBundle;
 
   static const String externalRootsEnvironmentKey =
       'LICOUP_AGENT_RENDER_ADAPTER_ROOTS';

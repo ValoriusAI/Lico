@@ -201,9 +201,8 @@ Widget _room(WidgetTester tester, _ControllableSeatRunsPort port) {
       }),
     ],
     child: MaterialApp(
-      theme: buildLicoTheme(
-        platformBrightness: Brightness.dark,
-      ).copyWith(platform: TargetPlatform.macOS),
+      theme: buildLicoTheme(platformBrightness: Brightness.dark)
+          .copyWith(platform: TargetPlatform.macOS),
       locale: const Locale('zh'),
       supportedLocales: LicoStrings.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -689,9 +688,8 @@ void main() {
         ProviderScope(
           overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
           child: MaterialApp(
-            theme: buildLicoTheme(
-              platformBrightness: Brightness.dark,
-            ).copyWith(platform: TargetPlatform.macOS),
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
             locale: const Locale('zh'),
             supportedLocales: LicoStrings.supportedLocales,
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -999,9 +997,8 @@ void main() {
         ProviderScope(
           overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
           child: MaterialApp(
-            theme: buildLicoTheme(
-              platformBrightness: Brightness.dark,
-            ).copyWith(platform: TargetPlatform.macOS),
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
             locale: const Locale('zh'),
             supportedLocales: LicoStrings.supportedLocales,
             localizationsDelegates: GlobalMaterialLocalizations.delegates,

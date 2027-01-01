@@ -3,8 +3,8 @@ import 'package:licoup/src/platform/storage/client_json_document_store.dart';
 
 class PlatformSkillHubPreferencesStore implements SkillHubPreferencesStore {
   const PlatformSkillHubPreferencesStore({
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _jsonStore = jsonStore;
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const fileName = 'skill-hub-preferences.json';
 

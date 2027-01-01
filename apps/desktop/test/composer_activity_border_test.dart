@@ -23,9 +23,9 @@ void main() {
       });
       expect(validated.ok, isTrue);
       expect(
-        AppearanceVisuals.fromTokens(
-          validated.config!.tokens,
-        ).composerActivityEffect.name,
+        AppearanceVisuals.fromTokens(validated.config!.tokens)
+            .composerActivityEffect
+            .name,
         effect,
       );
     }

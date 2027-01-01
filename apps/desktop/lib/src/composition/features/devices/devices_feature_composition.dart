@@ -14,9 +14,8 @@ import 'package:licoup/src/projections/devices/devices_projection_producer.dart'
 final class DevicesFeatureComposition {
   DevicesFeatureComposition(
     DevicesController controller, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _controller = controller,
-       _beginRendererIntent = beginRendererIntent {
+    this._beginRendererIntent,
+  }) : _controller = controller {
     _projection = devicesProjectionSource(controller);
     _effects = SemanticEffectChannel<DevicesEffect>();
     binding = DevicesBinding(

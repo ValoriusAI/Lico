@@ -3,6 +3,7 @@ import 'package:licoup/src/application/composition/agent_conversation_gateway_ad
 import 'package:licoup/src/application/features/agents/contracts/agent_conversation_gateway.dart';
 import 'package:licoup/src/backend/features/agents/services/agent_conversation_service.dart';
 import 'package:licoup/src/platform/native_client/agent_service.dart';
+
 import 'support/fake_conversation_transport.dart';
 
 void main() {

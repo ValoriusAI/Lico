@@ -3,10 +3,7 @@ import 'package:licoup/src/application/features/skill_hub/controller/skill_opera
 import 'package:licoup/src/application/features/skill_hub/services/skill_delete_service.dart';
 
 class SkillDeleteController extends SkillOperationController {
-  SkillDeleteController({
-    required SkillDeleteService service,
-    required super.onStatus,
-  }) : _service = service;
+  SkillDeleteController({required this._service, required super.onStatus});
 
   final SkillDeleteService _service;
 

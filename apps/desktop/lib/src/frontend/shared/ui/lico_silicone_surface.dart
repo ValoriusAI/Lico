@@ -37,9 +37,8 @@ final class _LicoRaisedControlsState extends State<LicoRaisedControls> {
     _raised = visuals.siliconeFinish && !colors.isDark
         ? theme.copyWith(
             filledButtonTheme: FilledButtonThemeData(
-              style: _siliconeButton(
-                colors,
-              ).merge(theme.filledButtonTheme.style),
+              style: _siliconeButton(colors)
+                  .merge(theme.filledButtonTheme.style),
             ),
             extensions: [
               for (final extension in theme.extensions.values)

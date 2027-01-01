@@ -103,13 +103,11 @@ void main() {
     port.installBackend(backend);
 
     for (var index = 0; index < 6; index += 1) {
-      final admission =
-          port.observe(
-                phase: StreamObservationPhase.acquisition,
-                sizeBytes: 40,
-                correlationId: 'request-$index',
-              )
-              as StreamObservationAdmitted;
+      final admission = port.observe(
+        phase: StreamObservationPhase.acquisition,
+        sizeBytes: 40,
+        correlationId: 'request-$index',
+      ) as StreamObservationAdmitted;
       expect(admission.retainedCount, lessThanOrEqualTo(3));
       expect(admission.retainedBytes, lessThanOrEqualTo(100));
     }
@@ -125,18 +123,14 @@ void main() {
       'request-4',
       'request-5',
     ]);
-    expect(
-      backend.received.map((record) => record.correlationId),
-      [
-        'request-0',
-        'request-1',
-        'request-2',
-        'request-3',
-        'request-4',
-        'request-5',
-      ],
-      reason: 'the backend receives every admitted record in order',
-    );
+    expect(backend.received.map((record) => record.correlationId), [
+      'request-0',
+      'request-1',
+      'request-2',
+      'request-3',
+      'request-4',
+      'request-5',
+    ], reason: 'the backend receives every admitted record in order');
     expect(
       _refusal(
         port.observe(

@@ -24,17 +24,15 @@ import 'package:licoup/src/platform/native_client/native_plugin_window_host_port
 import 'package:licoup/src/projections/settings/settings_autostart_projection_source.dart';
 
 void main() {
-  test(
-    'non-conversation domains stay 100% healthy when conversation serve --stdio fails',
-    () async {
-      if (Platform.isWindows) return;
-      final tempDir = await Directory.systemTemp.createTemp(
-        'licoup-bulkhead-isolation-',
-      );
-      addTearDown(() => tempDir.delete(recursive: true));
+  test('non-conversation domains stay 100% healthy when conversation serve --stdio fails', () async {
+    if (Platform.isWindows) return;
+    final tempDir = await Directory.systemTemp.createTemp(
+      'licoup-bulkhead-isolation-',
+    );
+    addTearDown(() => tempDir.delete(recursive: true));
 
-      final fakeCli = File('${tempDir.path}/licoup');
-      await fakeCli.writeAsString(r'''#!/bin/sh
+    final fakeCli = File('${tempDir.path}/licoup');
+    await fakeCli.writeAsString(r'''#!/bin/sh
 test "$1" = --data-home || exit 1
 shift 2
 if [ "$1" = "--owner-pid" ]; then shift 2; fi
@@ -104,164 +102,156 @@ case "$1" in
     ;;
 esac
 ''');
-      final chmod = await Process.run('chmod', ['+x', fakeCli.path]);
-      expect(chmod.exitCode, 0);
+    final chmod = await Process.run('chmod', ['+x', fakeCli.path]);
+    expect(chmod.exitCode, 0);
 
-      final logFile = File('${tempDir.path}/invocations.log');
-      final context = _RecordingProcessContext(
-        fakeCli,
-        environment: {'LICO_BULKHEAD_LOG': logFile.path},
-      );
-      final service = AgentService(
-        processContext: context,
-        persistentStdioRpcEnabled: true,
-      );
-      addTearDown(service.dispose);
+    final logFile = File('${tempDir.path}/invocations.log');
+    final context = _RecordingProcessContext(
+      fakeCli,
+      environment: {'LICO_BULKHEAD_LOG': logFile.path},
+    );
+    final service = AgentService(
+      processContext: context,
+      persistentStdioRpcEnabled: true,
+    );
+    addTearDown(service.dispose);
 
-      // Conversation failures must remain isolated from the other domains.
+    // Conversation failures must remain isolated from the other domains.
+    await expectLater(
+      service.conversationNativePort.executeClientConversation(
+        ClientConversationCommand(const {'action': 'conversation.list'}),
+      ),
+      throwsA(isA<NativeConversationException>()),
+    );
+    expect(
+      context.startedArguments.first,
+      equals(const ['conversation', 'serve', '--stdio']),
+    );
+    final conversationStartsBefore = context.startedArguments
+        .where((args) => args.first == 'conversation')
+        .length;
+
+    // 1. Targets (including --stdin-json batch scan).
+    final catalogIds = await service.targetCatalogIds();
+    expect(catalogIds, {'codex'});
+    final scanBatch = await service.scanTargetsBatch(const ['codex']);
+    expect(scanBatch.slots.single.targetId, 'codex');
+
+    // 2. Statistics.
+    final usageReports = await const AgentUsageService().reports(
+      agentService: service,
+    );
+    expect(usageReports, isEmpty);
+    final quota = await ProviderQuotaGatewayAdapter(runner: service).snapshot();
+    expect(quota.schemaVersion, providerQuotaSnapshotsSchema);
+    expect(quota.snapshots, isEmpty);
+    final resource = await AgentResourceUsageGatewayAdapter(runner: service)
+        .scan(clientPid: 123);
+    expect(
+      resource.schemaVersion,
+      AgentResourceUsageReport.currentSchemaVersion,
+    );
+
+    // 3. Gateway (lifecycle + credentials inventory).
+    final gatewayController = LlmGatewayLifecycleController(
+      agentService: service,
+      readSettings: () async => const {},
+    );
+    addTearDown(gatewayController.dispose);
+    await gatewayController.detect();
+    expect(gatewayController.state, LlmGatewayRuntimeState.running);
+    final vault = LlmVaultAuthorization();
+    await vault.refreshInventory(service);
+    expect(vault.inventoryHydrated, isTrue);
+
+    // 4. Network (status + --stdin-json enroll).
+    final devices = DevicesService(runner: service);
+    final netStatus = await devices.status();
+    expect(netStatus.enrolled, isFalse);
+    await devices.enroll(
+      station: 'https://station.example',
+      invitation: 'invite-123',
+    );
+
+    // 5. Extensions (ui catalog + collaboration runs + package + collaboration).
+    final pluginHost = NativePluginWindowHostPort(
+      executor: _ServiceExecutor(service),
+      dataRoot: () async => tempDir.path,
+    );
+    addTearDown(pluginHost.dispose);
+    final plugins = await pluginHost.watchCatalog().firstWhere(
+      (items) => items.isNotEmpty,
+    );
+    expect(plugins.single.id, 'example.plugin.workflow');
+    expect(plugins.single, isA<PluginWindowManifest>());
+    final collabRuns = NativeCollaborationRunPort(
+      executor: _ServiceExecutor(service),
+      dataRoot: () async => tempDir.path,
+    );
+    expect(await collabRuns.watchConversation('conv-1').first, isNull);
+    final pkgController = PackageCenterController(
+      runner: service,
+      onStatus: (_) {},
+    )..useDataRoot(tempDir.path);
+    await pkgController.refresh();
+    expect(pkgController.loaded, isTrue);
+    final collabState = await OptionalCollaborationService(runner: service)
+        .status();
+    expect(collabState.capabilityEnabled, isFalse);
+
+    // 6. System (update + autostart).
+    final updateStatus = await const ClientUpdateService().status(
+      agentService: service,
+    );
+    expect(updateStatus, isNotNull);
+    final autostart = SettingsAutostartProjectionSource(
+      runner: service,
+      readGatewayPort: () => 24174,
+    );
+    addTearDown(autostart.dispose);
+    await autostart.refresh();
+    expect(autostart.current.supported, isTrue);
+
+    // Verify ZERO additional conversation stdio spawns occurred.
+    final conversationStartsAfter = context.startedArguments
+        .where((args) => args.first == 'conversation')
+        .length;
+    expect(conversationStartsAfter, conversationStartsBefore);
+
+    // Verify every non-conversation invocation carried `--json`.
+    final lines = await logFile.readAsLines();
+    expect(lines, isNotEmpty);
+    for (final line in lines) {
+      expect(line, endsWith('--json'));
+    }
+  });
+
+  test('NativeStdioRpcClient rejects non-conversation domains with domain_channel_isolated', () async {
+    final client = NativeStdioRpcClient(
+      processContext: _ThrowingProcessContext(),
+    );
+    addTearDown(client.dispose);
+
+    for (final domain in const [
+      'targets',
+      'statistics',
+      'gateway',
+      'network',
+      'extensions',
+      'system',
+    ]) {
       await expectLater(
-        service.conversationNativePort.executeClientConversation(
-          ClientConversationCommand(const {'action': 'conversation.list'}),
-        ),
-        throwsA(isA<NativeConversationException>()),
-      );
-      expect(
-        context.startedArguments.first,
-        equals(const ['conversation', 'serve', '--stdio']),
-      );
-      final conversationStartsBefore = context.startedArguments
-          .where((args) => args.first == 'conversation')
-          .length;
-
-      // 1. Targets (including --stdin-json batch scan).
-      final catalogIds = await service.targetCatalogIds();
-      expect(catalogIds, {'codex'});
-      final scanBatch = await service.scanTargetsBatch(const ['codex']);
-      expect(scanBatch.slots.single.targetId, 'codex');
-
-      // 2. Statistics.
-      final usageReports = await const AgentUsageService().reports(
-        agentService: service,
-      );
-      expect(usageReports, isEmpty);
-      final quota = await ProviderQuotaGatewayAdapter(
-        runner: service,
-      ).snapshot();
-      expect(quota.schemaVersion, providerQuotaSnapshotsSchema);
-      expect(quota.snapshots, isEmpty);
-      final resource = await AgentResourceUsageGatewayAdapter(
-        runner: service,
-      ).scan(clientPid: 123);
-      expect(
-        resource.schemaVersion,
-        AgentResourceUsageReport.currentSchemaVersion,
-      );
-
-      // 3. Gateway (lifecycle + credentials inventory).
-      final gatewayController = LlmGatewayLifecycleController(
-        agentService: service,
-        readSettings: () async => const {},
-      );
-      addTearDown(gatewayController.dispose);
-      await gatewayController.detect();
-      expect(gatewayController.state, LlmGatewayRuntimeState.running);
-      final vault = LlmVaultAuthorization();
-      await vault.refreshInventory(service);
-      expect(vault.inventoryHydrated, isTrue);
-
-      // 4. Network (status + --stdin-json enroll).
-      final devices = DevicesService(runner: service);
-      final netStatus = await devices.status();
-      expect(netStatus.enrolled, isFalse);
-      await devices.enroll(
-        station: 'https://station.example',
-        invitation: 'invite-123',
-      );
-
-      // 5. Extensions (ui catalog + collaboration runs + package + collaboration).
-      final pluginHost = NativePluginWindowHostPort(
-        executor: _ServiceExecutor(service),
-        dataRoot: () async => tempDir.path,
-      );
-      addTearDown(pluginHost.dispose);
-      final plugins = await pluginHost.watchCatalog().firstWhere(
-        (items) => items.isNotEmpty,
-      );
-      expect(plugins.single.id, 'example.plugin.workflow');
-      expect(plugins.single, isA<PluginWindowManifest>());
-      final collabRuns = NativeCollaborationRunPort(
-        executor: _ServiceExecutor(service),
-        dataRoot: () async => tempDir.path,
-      );
-      expect(await collabRuns.watchConversation('conv-1').first, isNull);
-      final pkgController = PackageCenterController(
-        runner: service,
-        onStatus: (_) {},
-      )..useDataRoot(tempDir.path);
-      await pkgController.refresh();
-      expect(pkgController.loaded, isTrue);
-      final collabState = await OptionalCollaborationService(
-        runner: service,
-      ).status();
-      expect(collabState.capabilityEnabled, isFalse);
-
-      // 6. System (update + autostart).
-      final updateStatus = await const ClientUpdateService().status(
-        agentService: service,
-      );
-      expect(updateStatus, isNotNull);
-      final autostart = SettingsAutostartProjectionSource(
-        runner: service,
-        readGatewayPort: () => 24174,
-      );
-      addTearDown(autostart.dispose);
-      await autostart.refresh();
-      expect(autostart.current.supported, isTrue);
-
-      // Verify ZERO additional conversation stdio spawns occurred.
-      final conversationStartsAfter = context.startedArguments
-          .where((args) => args.first == 'conversation')
-          .length;
-      expect(conversationStartsAfter, conversationStartsBefore);
-
-      // Verify every non-conversation invocation carried `--json`.
-      final lines = await logFile.readAsLines();
-      expect(lines, isNotEmpty);
-      for (final line in lines) {
-        expect(line, endsWith('--json'));
-      }
-    },
-  );
-
-  test(
-    'NativeStdioRpcClient rejects non-conversation domains with domain_channel_isolated',
-    () async {
-      final client = NativeStdioRpcClient(
-        processContext: _ThrowingProcessContext(),
-      );
-      addTearDown(client.dispose);
-
-      for (final domain in const [
-        'targets',
-        'statistics',
-        'gateway',
-        'network',
-        'extensions',
-        'system',
-      ]) {
-        await expectLater(
-          client.execute([domain, 'status']),
-          throwsA(
-            isA<LicoClientRpcException>().having(
-              (error) => error.code,
-              'code',
-              'domain_channel_isolated',
-            ),
+        client.execute([domain, 'status']),
+        throwsA(
+          isA<LicoClientRpcException>().having(
+            (error) => error.code,
+            'code',
+            'domain_channel_isolated',
           ),
-        );
-      }
-    },
-  );
+        ),
+      );
+    }
+  });
 }
 
 final class _ServiceExecutor implements NativeCommandExecutor {

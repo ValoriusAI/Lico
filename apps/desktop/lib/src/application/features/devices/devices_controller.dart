@@ -10,8 +10,10 @@ import 'package:licoup/src/contracts/devices/devices_notice_repository.dart';
 import 'package:licoup/src/contracts/devices/station_probe_models.dart';
 
 typedef DevicesClipboardWriter = Future<bool> Function(String text);
-typedef DevicesTimerFactory =
-    Timer Function(Duration delay, void Function() callback);
+typedef DevicesTimerFactory = Timer Function(
+  Duration delay,
+  void Function() callback,
+);
 
 /// Owns the Devices surface: enrollment with a LicoArc station, pairing with
 /// another desktop, paired peers, and agent messages sent to a peer's agent.
@@ -23,17 +25,14 @@ typedef DevicesTimerFactory =
 /// results itself, and this re-read only projects what it already holds.
 final class DevicesController extends ApplicationStateOwner {
   DevicesController({
-    required DevicesService service,
-    required DevicesNoticeRepository noticeRepository,
-    required DevicesClipboardWriter writeClipboard,
+    required this._service,
+    required this._noticeRepository,
+    required this._writeClipboard,
     StationProbeGateway? stationProbe,
     this.progressInterval = const Duration(seconds: 3),
     DevicesTimerFactory? createTimer,
     String Function()? newIntentId,
-  }) : _service = service,
-       _stationProbe = stationProbe ?? const _HermeticStationProbe(),
-       _noticeRepository = noticeRepository,
-       _writeClipboard = writeClipboard,
+  }) : _stationProbe = stationProbe ?? const _HermeticStationProbe(),
        _createTimer = createTimer ?? Timer.new,
        _newIntentId = newIntentId ?? const Uuid().v4;
 

@@ -7,14 +7,15 @@ import 'package:licoup/src/frontend/layout/profiles/dashboard/desktop/destinatio
 import 'package:licoup/src/frontend/layout/profiles/dashboard/desktop/destinations/single_pane_destinations.dart';
 
 final Map<ClientSection, LayoutDestinationBuilder>
-dashboardDesktopDestinationBuilders =
-    UnmodifiableMapView(<ClientSection, LayoutDestinationBuilder>{
-      ClientSection.agents: buildDashboardAgentsDestination,
-      ClientSection.monitoring: buildDashboardMonitoringDestination,
-      ClientSection.skillHub: buildDashboardSkillHubDestination,
-      ClientSection.pluginManagement: buildDashboardPluginManagementDestination,
-      ClientSection.devices: buildDashboardDevicesDestination,
-      ClientSection.models: buildDashboardModelsDestination,
-      ClientSection.settings: buildDashboardSettingsDestination,
-      ClientSection.agentHub: buildDashboardAgentHubDestination,
-    });
+dashboardDesktopDestinationBuilders = UnmodifiableMapView(
+  <ClientSection, LayoutDestinationBuilder>{
+    ClientSection.agents: buildDashboardAgentsDestination,
+    ClientSection.monitoring: buildDashboardMonitoringDestination,
+    ClientSection.skillHub: buildDashboardSkillHubDestination,
+    ClientSection.pluginManagement: buildDashboardPluginManagementDestination,
+    ClientSection.devices: buildDashboardDevicesDestination,
+    ClientSection.models: buildDashboardModelsDestination,
+    ClientSection.settings: buildDashboardSettingsDestination,
+    ClientSection.agentHub: buildDashboardAgentHubDestination,
+  },
+);

@@ -105,9 +105,8 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
-          theme: buildLicoTheme(
-            platformBrightness: Brightness.dark,
-          ).copyWith(platform: TargetPlatform.macOS),
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
           home: Scaffold(
             body: SingleChildScrollView(
               child: ArchivedConversationsSettingsSection(binding: binding),
@@ -202,9 +201,8 @@ void main() {
               GlobalCupertinoLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
             ],
-            theme: buildLicoTheme(
-              platformBrightness: Brightness.dark,
-            ).copyWith(platform: TargetPlatform.macOS),
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
             home: Scaffold(
               body: SingleChildScrollView(
                 child: ArchivedConversationsSettingsSection(binding: binding),

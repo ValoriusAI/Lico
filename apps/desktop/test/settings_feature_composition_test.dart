@@ -156,9 +156,8 @@ void main() {
         return (await completed).failure;
       }
 
-      final picture = await File(
-        'test/goldens/loading_effects_light.png',
-      ).copy('${root.path}/Paper.png');
+      final picture = await File('test/goldens/loading_effects_light.png')
+          .copy('${root.path}/Paper.png');
       expect(await import(picture.path), isNull);
       final imported = controller.wallpapers.single;
       expect(imported.name, 'Paper');

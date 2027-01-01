@@ -16,6 +16,7 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 import 'package:licoup/src/platform/native_client/native_cli_runtime_context.dart';
 import 'package:licoup/src/platform/native_client/native_project_management_gateway.dart';
 import 'package:path/path.dart' as p;
+
 import 'support/native_launch.dart';
 
 void main() {
@@ -85,90 +86,82 @@ void main() {
   if (Platform.environment['LICOUP_VERIFY_RECEIPT'] case final String receipt) {
     final expectedModel =
         Platform.environment['LICOUP_VERIFY_MODEL'] ?? 'gemma4:e4b';
-    test(
-      'built-in Agent echoes a live model receipt',
-      () async {
-        final controller = ClientController(
-          portableData: PortableDataRoot(dataDirectoryOverride: sandbox.home),
-          agentService: service,
-        );
-        addTearDown(controller.close);
-        final project = await Directory(
-          p.join(sandbox.root.path, 'project'),
-        ).create();
-        final result = await controller.conversationGateway.send(
-          agentId: 'lico-agent',
-          text: 'Reply with exactly this receipt, without tools: $receipt',
-          sessionId: '',
-          bind: AgentDispatchBind(
-            workingDirectory: await project.resolveSymbolicLinks(),
-            model: expectedModel,
-            licoProfile: 'base',
-            gatewayPort: int.parse(
-              Platform.environment['LICOUP_VERIFY_GATEWAY_PORT']!,
-            ),
-          ),
-        );
-        expect(
-          result.ok,
-          true,
-          reason: '${result.failureCode}: ${result.errorMessage}',
-        );
-        expect(result.raw['driverId'], 'lico-agent-rpc');
-        expect(result.raw['agentId'], 'lico-agent');
-        expect(result.raw['model'], expectedModel);
-        expect(result.raw['output'], contains(receipt));
-        expect(result.sessionId, isNotEmpty);
-        expect(sandbox.starts, [
-          ['conversation', 'serve', '--stdio'],
-        ]);
-      },
-      timeout: const Timeout(Duration(minutes: 3)),
-    );
-  }
-
-  test(
-    'fresh home admits ping, typed state, CLI parity and conversation discovery',
-    () async {
-      expect(sandbox.home.existsSync(), isFalse);
-      expect(await rpc.executeStructured('rpc.ping', {}), {
-        'ok': true,
-        'protocol': 'jsonrpc-2.0',
-      });
-      const get = ClientStateGetRequest(
-        collection: ClientStateCollection.settings,
+    test('built-in Agent echoes a live model receipt', () async {
+      final controller = ClientController(
+        portableData: PortableDataRoot(dataDirectoryOverride: sandbox.home),
+        agentService: service,
       );
-      final initial = await service.getClientState(get);
-      expect(initial.document.content['items'], isEmpty);
-      final saved = await service.setClientState(
-        ClientStateSetRequest(
-          collection: get.collection,
-          document: ClientStateDocument(
-            schemaVersion: clientStateSchemaVersion,
-            collection: get.collection,
-            content: {
-              'items': [
-                {'fixture': 'desktop'},
-              ],
-              'extension': 42,
-            },
+      addTearDown(controller.close);
+      final project = await Directory(p.join(sandbox.root.path, 'project'))
+          .create();
+      final result = await controller.conversationGateway.send(
+        agentId: 'lico-agent',
+        text: 'Reply with exactly this receipt, without tools: $receipt',
+        sessionId: '',
+        bind: AgentDispatchBind(
+          workingDirectory: await project.resolveSymbolicLinks(),
+          model: expectedModel,
+          licoProfile: 'base',
+          gatewayPort: int.parse(
+            Platform.environment['LICOUP_VERIFY_GATEWAY_PORT']!,
           ),
         ),
       );
-      const args = ['state', 'get', '--collection', 'settings'];
-      final desktop = await service.runCli(args);
-      expect(desktop, await sandbox.cli([...args, '--json']));
-      expect(desktop['document'], saved.document.toJson());
       expect(
-        await service.conversationNativePort.active(agentId: 'codex'),
-        containsPair('turns', isEmpty),
+        result.ok,
+        true,
+        reason: '${result.failureCode}: ${result.errorMessage}',
       );
+      expect(result.raw['driverId'], 'lico-agent-rpc');
+      expect(result.raw['agentId'], 'lico-agent');
+      expect(result.raw['model'], expectedModel);
+      expect(result.raw['output'], contains(receipt));
+      expect(result.sessionId, isNotEmpty);
       expect(sandbox.starts, [
         ['conversation', 'serve', '--stdio'],
       ]);
-      expect(await sandbox.defaultHome.exists(), isFalse);
-    },
-  );
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  }
+
+  test('fresh home admits ping, typed state, CLI parity and conversation discovery', () async {
+    expect(sandbox.home.existsSync(), isFalse);
+    expect(await rpc.executeStructured('rpc.ping', {}), {
+      'ok': true,
+      'protocol': 'jsonrpc-2.0',
+    });
+    const get = ClientStateGetRequest(
+      collection: ClientStateCollection.settings,
+    );
+    final initial = await service.getClientState(get);
+    expect(initial.document.content['items'], isEmpty);
+    final saved = await service.setClientState(
+      ClientStateSetRequest(
+        collection: get.collection,
+        document: ClientStateDocument(
+          schemaVersion: clientStateSchemaVersion,
+          collection: get.collection,
+          content: {
+            'items': [
+              {'fixture': 'desktop'},
+            ],
+            'extension': 42,
+          },
+        ),
+      ),
+    );
+    const args = ['state', 'get', '--collection', 'settings'];
+    final desktop = await service.runCli(args);
+    expect(desktop, await sandbox.cli([...args, '--json']));
+    expect(desktop['document'], saved.document.toJson());
+    expect(
+      await service.conversationNativePort.active(agentId: 'codex'),
+      containsPair('turns', isEmpty),
+    );
+    expect(sandbox.starts, [
+      ['conversation', 'serve', '--stdio'],
+    ]);
+    expect(await sandbox.defaultHome.exists(), isFalse);
+  });
 
   test(
     'project management gateway reads the real empty registry cleanly',
@@ -327,71 +320,65 @@ void main() {
         : false,
   );
 
-  test(
-    'one-shot catalog update notifies a live subscription without blocking other calls',
-    () async {
-      final initial = Completer<Map<String, dynamic>>();
-      final change = Completer<Map<String, dynamic>>();
-      final subscription = service
-          .observeCatalog('fixture')
-          .listen(
-            (event) {
-              if (!initial.isCompleted) {
-                initial.complete(event);
-              } else if (!change.isCompleted) {
-                change.complete(event);
-              }
-            },
-            onError: (Object error, StackTrace stack) {
-              if (!initial.isCompleted) {
-                initial.completeError(error, stack);
-              } else if (!change.isCompleted) {
-                change.completeError(error, stack);
-              }
-            },
-          );
-      addTearDown(subscription.cancel);
-      expect(await initial.future, {
-        'observed': false,
-        'uiObservedRevision': -1,
-      });
-      final (ping, status) = await (
-        rpc.executeStructured('rpc.ping', {}),
-        service.dataHomeStatus(),
-      ).wait;
-      expect(ping['ok'], true);
-      expect(status, containsPair('status', 'available'));
-      expect(
-        await sandbox.cli([
-          'catalog',
-          'refresh',
-          '--params',
-          jsonEncode({
-            'partitionKey': 'fixture',
-            'sourceRevision': 1,
-            'catalogRevision': 'fixture-revision',
-            'audienceRevision': 1,
-            'tools': [
-              {'name': 'fixture-tool'},
-            ],
-          }),
-          '--json',
-        ]),
-        containsPair('outcome', 'replaced'),
-      );
-      expect(await change.future, {'changed': true});
-      final snapshot = await service.runCatalogCommand(
-        'list',
-        params: {'partitionKey': 'fixture'},
-      );
-      expect(snapshot['tools'], contains(containsPair('name', 'fixture-tool')));
-      await subscription.cancel();
-      expect(
-        await rpc.executeStructured('rpc.ping', {}),
-        containsPair('ok', true),
-      );
-    },
-  );
+  test('one-shot catalog update notifies a live subscription without blocking other calls', () async {
+    final initial = Completer<Map<String, dynamic>>();
+    final change = Completer<Map<String, dynamic>>();
+    final subscription = service
+        .observeCatalog('fixture')
+        .listen(
+          (event) {
+            if (!initial.isCompleted) {
+              initial.complete(event);
+            } else if (!change.isCompleted) {
+              change.complete(event);
+            }
+          },
+          onError: (Object error, StackTrace stack) {
+            if (!initial.isCompleted) {
+              initial.completeError(error, stack);
+            } else if (!change.isCompleted) {
+              change.completeError(error, stack);
+            }
+          },
+        );
+    addTearDown(subscription.cancel);
+    expect(await initial.future, {'observed': false, 'uiObservedRevision': -1});
+    final (ping, status) = await (
+      rpc.executeStructured('rpc.ping', {}),
+      service.dataHomeStatus(),
+    ).wait;
+    expect(ping['ok'], true);
+    expect(status, containsPair('status', 'available'));
+    expect(
+      await sandbox.cli([
+        'catalog',
+        'refresh',
+        '--params',
+        jsonEncode({
+          'partitionKey': 'fixture',
+          'sourceRevision': 1,
+          'catalogRevision': 'fixture-revision',
+          'audienceRevision': 1,
+          'tools': [
+            {'name': 'fixture-tool'},
+          ],
+        }),
+        '--json',
+      ]),
+      containsPair('outcome', 'replaced'),
+    );
+    expect(await change.future, {'changed': true});
+    final snapshot = await service.runCatalogCommand(
+      'list',
+      params: {'partitionKey': 'fixture'},
+    );
+    expect(snapshot['tools'], contains(containsPair('name', 'fixture-tool')));
+    await subscription.cancel();
+    expect(
+      await rpc.executeStructured('rpc.ping', {}),
+      containsPair('ok', true),
+    );
+  });
 
   test(
     'structured errors retain error.data.code and leave the shared pipe usable',
@@ -419,44 +406,41 @@ void main() {
     },
   );
 
-  test(
-    'canonical conversation mcp http preview and typed native interaction error codes work over live lico',
-    () async {
-      final preview = await service.previewHttpTransfer(
-        const McpHttpTransferRequest(
-          direction: McpTransferDirection.request,
-          destination: 'https://example.com/mcp',
-          purpose: 'verify canonical conversation mcp http preview',
-          message: <String, dynamic>{
-            'jsonrpc': '2.0',
-            'id': 1,
-            'method': 'tools/list',
-          },
-        ),
-      );
-      expect(preview.planId, isNotEmpty);
-      expect(preview.approvalDigest, hasLength(64));
+  test('canonical conversation mcp http preview and typed native interaction error codes work over live lico', () async {
+    final preview = await service.previewHttpTransfer(
+      const McpHttpTransferRequest(
+        direction: McpTransferDirection.request,
+        destination: 'https://example.com/mcp',
+        purpose: 'verify canonical conversation mcp http preview',
+        message: <String, dynamic>{
+          'jsonrpc': '2.0',
+          'id': 1,
+          'method': 'tools/list',
+        },
+      ),
+    );
+    expect(preview.planId, isNotEmpty);
+    expect(preview.approvalDigest, hasLength(64));
 
-      await expectLater(
-        rpc.executeStructured('agent.conversation.steer', {
-          'agentId': 'codex',
-          'sessionId': 'sess-missing',
-          'turnId': 'turn-missing',
-          'adapterCallbackTokenRef': 'tok_missing_route_fixture',
-          'interactionResponse': {'approved': true},
-        }),
-        throwsA(
-          isA<LicoClientRpcException>()
-              .having((e) => e.code, 'code', 'native_interaction_route_missing')
-              .having(
-                (e) => e.clientError?.code.wireName,
-                'typed code',
-                'native_interaction_route_missing',
-              ),
-        ),
-      );
-    },
-  );
+    await expectLater(
+      rpc.executeStructured('agent.conversation.steer', {
+        'agentId': 'codex',
+        'sessionId': 'sess-missing',
+        'turnId': 'turn-missing',
+        'adapterCallbackTokenRef': 'tok_missing_route_fixture',
+        'interactionResponse': {'approved': true},
+      }),
+      throwsA(
+        isA<LicoClientRpcException>()
+            .having((e) => e.code, 'code', 'native_interaction_route_missing')
+            .having(
+              (e) => e.clientError?.code.wireName,
+              'typed code',
+              'native_interaction_route_missing',
+            ),
+      ),
+    );
+  });
 }
 
 File _binary() {

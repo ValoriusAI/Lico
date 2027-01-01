@@ -28,17 +28,13 @@ void main() {
     expect(LicoStrings.resolve(const Locale('en', 'US')).languageCode, 'en');
     expect(LicoStrings.resolve(const Locale('fr', 'FR')).languageCode, 'en');
     expect(
-      LicoStrings.resolvePreferred(const [
-        Locale('fr'),
-        Locale('zh'),
-      ]).languageCode,
+      LicoStrings.resolvePreferred(const [Locale('fr'), Locale('zh')])
+          .languageCode,
       'zh',
     );
     expect(
-      LicoStrings.resolvePreferred(const [
-        Locale('en'),
-        Locale('zh'),
-      ]).languageCode,
+      LicoStrings.resolvePreferred(const [Locale('en'), Locale('zh')])
+          .languageCode,
       'en',
     );
   });

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'lico_selection_highlight.dart';
 import 'theme_colors.dart';
 

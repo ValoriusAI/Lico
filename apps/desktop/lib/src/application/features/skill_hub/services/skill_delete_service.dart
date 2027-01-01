@@ -1,8 +1,7 @@
 import 'package:licoup/src/contracts/skill_delete.dart';
 
 final class SkillDeleteService {
-  const SkillDeleteService({required SkillDeleteGateway gateway})
-    : _gateway = gateway;
+  const SkillDeleteService({required this._gateway});
 
   final SkillDeleteGateway _gateway;
 

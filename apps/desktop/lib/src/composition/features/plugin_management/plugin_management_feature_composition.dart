@@ -16,9 +16,8 @@ import 'package:licoup/src/projections/plugin_management/plugin_management_proje
 final class PluginManagementFeatureComposition {
   PluginManagementFeatureComposition(
     ClientController controller, {
-    RendererIntentTraceFactory? beginRendererIntent,
-  }) : _controller = controller,
-       _beginRendererIntent = beginRendererIntent {
+    this._beginRendererIntent,
+  }) : _controller = controller {
     _projection = PluginManagementProjectionProducer(
       plugins: controller.adapterPluginController,
       packages: controller.packageCenterController,

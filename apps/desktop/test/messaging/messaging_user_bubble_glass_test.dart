@@ -19,9 +19,10 @@ void main() {
       const accentGlow = Color(0x38007d8a);
       const line = Color(0xFF888888);
       const brandGlow = Color(0xFFd4e157);
-      final band =
-          MessagingDesktopMetrics.bubbleEdgeGlowBand(accentGlow, isDark: true)
-              as LinearGradient;
+      final band = MessagingDesktopMetrics.bubbleEdgeGlowBand(
+        accentGlow,
+        isDark: true,
+      ) as LinearGradient;
       final top = band.colors.first;
       final bottom = band.colors.last;
 

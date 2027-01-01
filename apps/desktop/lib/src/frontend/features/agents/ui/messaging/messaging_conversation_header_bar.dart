@@ -139,9 +139,8 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
               padding: EdgeInsets.only(
                 left:
                     18 +
-                    (MessagingTrafficLightLeadingClearance.maybeOf(
-                          context,
-                        )?.leadingExtent ??
+                    (MessagingTrafficLightLeadingClearance.maybeOf(context)
+                            ?.leadingExtent ??
                         0),
                 right: DsMessagingConversationHeaderBar.bodyRight,
               ),

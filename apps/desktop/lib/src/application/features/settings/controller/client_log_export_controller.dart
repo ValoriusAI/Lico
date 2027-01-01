@@ -16,18 +16,17 @@ final class ClientLogExportStatusUpdate {
   final Object? error;
 }
 
-typedef ClientLogExportStatusSink =
-    void Function(ClientLogExportStatusUpdate update);
+typedef ClientLogExportStatusSink = void Function(
+  ClientLogExportStatusUpdate update,
+);
 
 /// Isolated log-export workflow with a narrow storage port.
 final class ClientLogExportController extends ApplicationStateOwner {
   ClientLogExportController({
-    required ClientLogExporter exporter,
-    required Object portableData,
-    required ClientLogExportStatusSink onStatus,
-  }) : _exporter = exporter,
-       _portableData = portableData,
-       _onStatus = onStatus;
+    required this._exporter,
+    required this._portableData,
+    required this._onStatus,
+  });
 
   final ClientLogExporter _exporter;
   final Object _portableData;
@@ -61,9 +60,7 @@ final class ClientLogExportController extends ApplicationStateOwner {
       _onStatus(
         ClientLogExportStatusUpdate(
           chinese: result.sourceExists ? '客户端日志已导出。' : '暂无客户端日志，已导出空日志文件。',
-          english: result.sourceExists
-              ? 'Client logs exported.'
-              : 'No client logs were available; an empty log file was exported.',
+          english: result.sourceExists ? 'Client logs exported.' : 'No client logs were available; an empty log file was exported.',
           caption: result.path,
         ),
       );

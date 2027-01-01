@@ -36,13 +36,12 @@ final class _UsageFacadeHost with ClientAgentUsageFacade {
     agentUsageController = AgentUsageController(
       gateway: _NoopUsageGateway(),
       selectedAgentId: () => 'local-agent',
-      onStatus:
-          ({
-            required chinese,
-            required english,
-            required caption,
-            errorCode = '',
-          }) {},
+      onStatus: ({
+        required chinese,
+        required english,
+        required caption,
+        errorCode = '',
+      }) {},
     );
   }
 

@@ -74,9 +74,8 @@ final class LicoPaneScaffold extends StatelessWidget {
               padding: LicoContentSpacing.paneTitlePadding.add(
                 EdgeInsets.only(
                   left:
-                      MessagingTrafficLightLeadingClearance.maybeOf(
-                        context,
-                      )?.leadingExtent ??
+                      MessagingTrafficLightLeadingClearance.maybeOf(context)
+                          ?.leadingExtent ??
                       0,
                 ),
               ),

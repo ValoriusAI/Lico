@@ -20,7 +20,7 @@ final class DevicesCommandFailure implements Exception {
 /// method for devices. A failure becomes a [DevicesCommandFailure] whose code
 /// is the CLI's own snake_case error code when one is available.
 final class DevicesService {
-  const DevicesService({required AgentCommandRunner runner}) : _runner = runner;
+  const DevicesService({required this._runner});
 
   final AgentCommandRunner _runner;
 

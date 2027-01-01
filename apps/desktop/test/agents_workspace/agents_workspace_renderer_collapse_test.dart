@@ -34,8 +34,7 @@ void registerAgentsWorkspaceRendererCollapseScenarios() {
             AgentConversationMessage(
               id: 'message-agent',
               role: 'assistant',
-              text:
-                  'Visible answer.\n\n<ADDITIONAL_METADATA>\nThe current local time is hidden.\nActive Document: hidden.md\n</ADDITIONAL_METADATA>\n\nNext visible line.',
+              text: 'Visible answer.\n\n<ADDITIONAL_METADATA>\nThe current local time is hidden.\nActive Document: hidden.md\n</ADDITIONAL_METADATA>\n\nNext visible line.',
               createdAt: '2026-06-15T00:00:00Z',
             ),
           ],
@@ -49,9 +48,8 @@ void registerAgentsWorkspaceRendererCollapseScenarios() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: FixtureLayoutPresentationScope(child: child!),
         ),
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 760,
@@ -134,8 +132,7 @@ void registerAgentsWorkspaceRendererCollapseScenarios() {
             AgentConversationMessage(
               id: 'message-agent',
               role: 'assistant',
-              text:
-                  'Visible answer.\n\n<recommended_plugins>\nHere is a list of plugins that are available but not installed.\n\n- Atlassian Rovo (atlassian-rovo@openai-curated-remote)\n- Google Drive (google-drive@openai-curated-remote)\n</recommended_plugins>',
+              text: 'Visible answer.\n\n<recommended_plugins>\nHere is a list of plugins that are available but not installed.\n\n- Atlassian Rovo (atlassian-rovo@openai-curated-remote)\n- Google Drive (google-drive@openai-curated-remote)\n</recommended_plugins>',
               createdAt: '2026-06-15T00:00:00Z',
             ),
           ],
@@ -149,9 +146,8 @@ void registerAgentsWorkspaceRendererCollapseScenarios() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: FixtureLayoutPresentationScope(child: child!),
         ),
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 760,
@@ -270,9 +266,8 @@ void registerAgentsWorkspaceRendererCollapseScenarios() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: FixtureLayoutPresentationScope(child: child!),
         ),
-        theme: buildLicoTheme(
-          platformBrightness: Brightness.dark,
-        ).copyWith(platform: TargetPlatform.macOS),
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
         home: Scaffold(
           body: SizedBox(
             width: 760,

@@ -22,6 +22,7 @@ import 'package:licoup/src/frontend/shared/client_platform_ports.dart';
 import 'package:licoup/src/frontend/shared/desktop_dock_layout_store.dart';
 
 import 'desktop_desktop_test_harness.dart';
+
 import 'package:licoup/src/frontend/shared/ui/lico_galaxy.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_glass_region.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';

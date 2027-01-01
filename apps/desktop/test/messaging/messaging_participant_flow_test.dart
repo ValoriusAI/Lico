@@ -179,9 +179,9 @@ void main() {
           _messageItem('k-mid', 'user', 'question', _at(10, 1)),
           _messageItem('k-old', 'assistant', 'earlier answer', _at(10, 0)),
         ];
-        final base = buildMessagingFlowEntries(
-          previousItems.reversed.toList(),
-        ).reversed.toList();
+        final base = buildMessagingFlowEntries(previousItems.reversed.toList())
+            .reversed
+            .toList();
 
         final revised = ConversationMessageTimelineItem(
           'k-new',
@@ -221,9 +221,9 @@ void main() {
         _messageItem('k-b', 'assistant', 'partial B', _at(10, 2)),
         _messageItem('k-a', 'assistant', 'partial A', _at(10, 1)),
       ];
-      final base = buildMessagingFlowEntries(
-        previousItems.reversed.toList(),
-      ).reversed.toList();
+      final base = buildMessagingFlowEntries(previousItems.reversed.toList())
+          .reversed
+          .toList();
 
       final nextItems = [
         previousItems[0],
@@ -260,9 +260,9 @@ void main() {
         _messageItem('k-new', 'assistant', 'partial', _at(10, 2)),
         _messageItem('k-old', 'user', 'question', _at(10, 1)),
       ];
-      final base = buildMessagingFlowEntries(
-        previousItems.reversed.toList(),
-      ).reversed.toList();
+      final base = buildMessagingFlowEntries(previousItems.reversed.toList())
+          .reversed
+          .toList();
 
       // Length change (a new message arrived) is structural.
       final grown = [
@@ -890,9 +890,8 @@ void main() {
     await _pumpFlow(tester, chronological.reversed.toList());
 
     expect(find.byType(MessagingUserBubbleGlass), findsOneWidget);
-    final themeColors = buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).extension<LicoThemeColors>()!;
+    final themeColors = buildLicoTheme(platformBrightness: Brightness.dark)
+        .extension<LicoThemeColors>()!;
     final animated = tester.widget<AnimatedContainer>(
       find.descendant(
         of: find.byType(MessagingUserBubbleGlass),

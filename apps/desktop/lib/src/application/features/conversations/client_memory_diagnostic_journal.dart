@@ -28,12 +28,11 @@ const int clientMemoryDiagnosticRssStepBytes = 32 * 1024 * 1024;
 /// tree without a leftover sampler.
 final class ClientMemoryDiagnosticJournal {
   ClientMemoryDiagnosticJournal({
-    required ClientMemoryDiagnosticSink sink,
+    required this._sink,
     int Function()? rssBytes,
     DateTime Function()? now,
     int Function()? maxRssBytes,
-  }) : _sink = sink,
-       _rssBytes = rssBytes ?? _currentRss,
+  }) : _rssBytes = rssBytes ?? _currentRss,
        _now = now ?? DateTime.now,
        _maxRssBytes = maxRssBytes ?? _currentMaxRss;
 

@@ -167,9 +167,8 @@ class _MessagingListRefreshPlaceholder extends StatelessWidget {
             strokeWidth: DsMessagingListRefreshPlaceholder.strokeWidth,
             color: colors.primary,
             value: context.allowsAmbientMotion ? null : 1,
-            semanticsLabel: MaterialLocalizations.of(
-              context,
-            ).refreshIndicatorSemanticLabel,
+            semanticsLabel: MaterialLocalizations.of(context)
+                .refreshIndicatorSemanticLabel,
           ),
         ),
       ),

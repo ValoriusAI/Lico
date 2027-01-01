@@ -4,8 +4,8 @@ import 'package:licoup/src/platform/storage/client_json_document_store.dart';
 
 final class PlatformClientCurrentViewStore implements ClientCurrentViewStore {
   const PlatformClientCurrentViewStore({
-    ClientJsonDocumentStore jsonStore = const ClientJsonDocumentStore(),
-  }) : _jsonStore = jsonStore;
+    this._jsonStore = const ClientJsonDocumentStore(),
+  });
 
   static const _fileName = 'current-client-view.json';
   static const _schemaVersion = 1;

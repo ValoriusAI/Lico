@@ -17,12 +17,18 @@ abstract interface class LayoutDestinationContentPort {
   Widget buildDestination(BuildContext context, ClientSection destination);
 }
 
-typedef LayoutDestinationBuilder =
-    Widget Function(BuildContext context, LayoutDestinationBuildContext data);
-typedef LayoutShellBuilder =
-    Widget Function(BuildContext context, LayoutShellBuildContext data);
-typedef LayoutPreviewBuilder =
-    Widget Function(BuildContext context, LayoutStyleId? style);
+typedef LayoutDestinationBuilder = Widget Function(
+  BuildContext context,
+  LayoutDestinationBuildContext data,
+);
+typedef LayoutShellBuilder = Widget Function(
+  BuildContext context,
+  LayoutShellBuildContext data,
+);
+typedef LayoutPreviewBuilder = Widget Function(
+  BuildContext context,
+  LayoutStyleId? style,
+);
 typedef LayoutDestinationLabelResolver = String Function(ClientSection value);
 
 final class LayoutDestinationBuildContext {

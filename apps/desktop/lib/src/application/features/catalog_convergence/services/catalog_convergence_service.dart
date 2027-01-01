@@ -3,8 +3,7 @@ import 'package:licoup/src/contracts/catalog_convergence/catalog_convergence_mod
 import 'package:licoup/src/platform/native_client/agent_service.dart';
 
 final class CatalogConvergenceService implements CatalogConvergenceGateway {
-  const CatalogConvergenceService({required AgentService agentService})
-    : _agentService = agentService;
+  const CatalogConvergenceService({required this._agentService});
 
   final AgentService _agentService;
 

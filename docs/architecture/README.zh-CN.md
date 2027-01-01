@@ -290,7 +290,7 @@ Flutter 渲染性能是一等架构关注点。
 | **DevTools Widget 重建跟踪器** | 识别不必要重建的组件 | 启用 "Track Widget Rebuilds" |
 | **DevTools 内存视图** | 堆分析、泄漏检测、快照对比 | 长会话期间持续监控 |
 | **`flutter test --profile`** | CI 性能回归 | 以帧预算合规性把关 PR 合并 |
-| **Impeller**（Flutter 3.x 起默认） | 硬件加速渲染引擎 | 默认启用；必要时用 `--enable-impeller` 分析 |
+| **Impeller** | 硬件加速渲染引擎 | Flutter 3.47 起在 macOS、Windows 和 Linux 默认启用。桌面客户端沿用 SDK 默认值，在目标设备上分析性能时不指定渲染引擎。 |
 
 #### 性能预算
 

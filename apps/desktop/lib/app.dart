@@ -13,7 +13,9 @@ import 'src/composition/client_app_composition.dart';
 import 'src/composition/client_hydration_banner.dart';
 import 'src/presentation/settings/settings_providers.dart';
 import 'src/contracts/presentation/semantic_destination.dart';
+
 import 'package:riverpod/misc.dart' show Override;
+
 import 'src/presentation/settings/settings_effect.dart';
 import 'src/platform/native_client/agent_service.dart';
 import 'src/frontend/binding/projection_builder.dart';

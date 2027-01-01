@@ -169,9 +169,8 @@ void main() {
       failsWith(WallpaperImportFailure.unsupported),
     );
     await expectLater(
-      const WallpaperLibraryService(
-        maxImageBytes: 8,
-      ).import(data, await source('big.gif', _animatedGif)),
+      const WallpaperLibraryService(maxImageBytes: 8)
+          .import(data, await source('big.gif', _animatedGif)),
       failsWith(WallpaperImportFailure.tooLarge),
     );
     await expectLater(

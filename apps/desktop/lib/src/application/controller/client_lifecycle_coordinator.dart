@@ -39,21 +39,16 @@ typedef ClientLifecycleReportSink = void Function(ClientLifecycleReport report);
 /// Receives the caught error and stack when a bootstrap step fails. The
 /// report itself stays bounded to stable codes and step ids; this sink is the
 /// local diagnostics channel.
-typedef ClientLifecycleFailureSink =
-    void Function(
-      ClientLifecycleReport report,
-      Object error,
-      StackTrace stackTrace,
-    );
+typedef ClientLifecycleFailureSink = void Function(
+  ClientLifecycleReport report,
+  Object error,
+  StackTrace stackTrace,
+);
 
 /// Runs the client bootstrap once, guards stale completion after disposal, and
 /// keeps failure evidence to stable step IDs and codes.
 final class ClientLifecycleCoordinator extends ApplicationStateOwner {
-  ClientLifecycleCoordinator({
-    required ClientLifecycleReportSink onReport,
-    ClientLifecycleFailureSink? onFailureDetail,
-  }) : _onReport = onReport,
-       _onFailureDetail = onFailureDetail;
+  ClientLifecycleCoordinator({required this._onReport, this._onFailureDetail});
 
   static final RegExp _stableId = RegExp(r'^[a-z][a-z0-9._-]{0,63}$');
 

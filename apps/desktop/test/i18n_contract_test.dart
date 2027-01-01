@@ -196,9 +196,8 @@ String _displayStatusMessage(ClientController controller) {
 }
 
 String _displayStatusCaption(ClientController controller) =>
-    LicoStrings.forPreference(
-      controller.localePreference,
-    ).statusCaptionLabel(controller.statusCaption);
+    LicoStrings.forPreference(controller.localePreference)
+        .statusCaptionLabel(controller.statusCaption);
 
 class _LocalizedTestApp extends StatelessWidget {
   const _LocalizedTestApp({required this.child});

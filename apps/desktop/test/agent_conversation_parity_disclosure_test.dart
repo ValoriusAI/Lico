@@ -19,9 +19,8 @@ Widget _harness({required ClientController controller}) {
       GlobalCupertinoLocalizations.delegate,
     ],
     supportedLocales: LicoStrings.supportedLocales,
-    theme: buildLicoTheme(
-      platformBrightness: Brightness.dark,
-    ).copyWith(platform: TargetPlatform.macOS),
+    theme: buildLicoTheme(platformBrightness: Brightness.dark)
+        .copyWith(platform: TargetPlatform.macOS),
     home: Scaffold(
       body: SizedBox(
         width: 1200,

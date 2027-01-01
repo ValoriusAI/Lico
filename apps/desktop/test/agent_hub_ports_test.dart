@@ -483,9 +483,9 @@ void main() {
         if (arguments[2] == 'catalog') {
           return <String, dynamic>{'ok': true, 'cards': _nativeCards()};
         }
-        payload =
-            jsonDecode(arguments[arguments.indexOf('--stdin-json') + 1])
-                as Map<String, dynamic>;
+        payload = jsonDecode(
+          arguments[arguments.indexOf('--stdin-json') + 1],
+        ) as Map<String, dynamic>;
         return <String, dynamic>{
           'ok': true,
           'status': 'planned',

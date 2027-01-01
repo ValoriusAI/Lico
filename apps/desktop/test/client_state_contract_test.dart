@@ -10,13 +10,9 @@ void main() {
   test(
     'every state schema collection round trips through the Dart contract',
     () async {
-      final schema =
-          jsonDecode(
-                await File(
-                  '../../schemas/client_bridge/state.json',
-                ).readAsString(),
-              )
-              as Map<String, dynamic>;
+      final schema = jsonDecode(
+        await File('../../schemas/client_bridge/state.json').readAsString(),
+      ) as Map<String, dynamic>;
       final names = (schema['collections'] as List).cast<String>();
       expect(
         ClientStateCollection.values

@@ -28,10 +28,10 @@ final class TargetScanRequest {
 
   const TargetScanRequest._({
     required this.targetIds,
-    required List<String> identityTargetIds,
+    required this._identityTargetIds,
     required this.enableAgentCliModelLookup,
     required this.modelCatalogSourceId,
-  }) : _identityTargetIds = identityTargetIds;
+  });
 
   final List<String> targetIds;
   final List<String> _identityTargetIds;

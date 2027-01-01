@@ -59,84 +59,80 @@ void registerAgentConversationDispatchScenarios() {
         };
       },
     );
-    final turn = await AgentConversationService(
-      native: peer.native,
-    ).send(agentId: 'claude-code', text: 'attempt execution', sessionId: '');
+    final turn = await AgentConversationService(native: peer.native)
+        .send(agentId: 'claude-code', text: 'attempt execution', sessionId: '');
     expect(turn.ok, isFalse);
     expect(turn.failureCode, 'native_agent_authentication_required');
     expect(turn.raw['error']['stage'], 'process/authentication');
     expect(peer.requests, hasLength(1));
   });
 
-  test(
-    'semantic lane covers exact resume, steer, cancel, cleanup and capabilities',
-    () async {
-      final peer = _dispatchPeer();
-      final service = AgentConversationService(native: peer.native);
-      final session = await service.openOrResume(
-        agentId: 'codex',
-        sessionId: 'native-1',
-      );
-      expect(session.sessionId, 'native-1');
-      expect(session.agentId, 'codex');
-      expect(
-        peer.requests.single.method,
-        ConversationProtocolMethod.agentConversationOpen,
-      );
-      expect(peer.requests.single.params, {
-        'agent': 'codex',
-        'sessionId': 'native-1',
-      });
-      final steer = await service.steer(
-        agentId: 'codex',
-        text: 'Follow up now',
-        sessionId: 'native-1',
-        turnId: 'turn-1',
-      );
-      expect(steer.ok, isFalse);
-      expect(steer.failureCode, 'dispatch_steer_unsupported');
-      expect(
-        peer.requests.last.method,
-        ConversationProtocolMethod.agentConversationSteer,
-      );
-      expect(peer.requests.last.params, {
-        'agent': 'codex',
-        'text': 'Follow up now',
-        'sessionId': 'native-1',
-        'turnId': 'turn-1',
-      });
-      final cancel = await service.cancel(
-        agentId: 'codex',
-        sessionId: 'native-1',
-        turnId: 'turn-1',
-      );
-      expect(cancel.ok, isFalse);
-      expect(cancel.failureCode, 'dispatch_cancel_unsupported');
-      expect(
-        peer.requests.last.method,
-        ConversationProtocolMethod.agentConversationCancel,
-      );
-      expect(peer.requests.last.params, {
-        'agent': 'codex',
-        'sessionId': 'native-1',
-        'turnId': 'turn-1',
-      });
-      expect(
-        (await service.cleanup(agentId: 'codex', sessionId: 'native-1')).ok,
-        isTrue,
-      );
-      expect(
-        peer.requests.last.method,
-        ConversationProtocolMethod.agentConversationCleanup,
-      );
-      final caps = await service.capabilities(agentId: 'codex');
-      expect(caps.agentId, 'codex');
-      expect(caps.exactResume, isTrue);
-      expect(caps.interruptSteer, isTrue);
-      expect(caps.runtimeProtocol, 'codex-app-server');
-      expect(caps.blockerCodes, isEmpty);
-    },
-  );
+  test('semantic lane covers exact resume, steer, cancel, cleanup and capabilities', () async {
+    final peer = _dispatchPeer();
+    final service = AgentConversationService(native: peer.native);
+    final session = await service.openOrResume(
+      agentId: 'codex',
+      sessionId: 'native-1',
+    );
+    expect(session.sessionId, 'native-1');
+    expect(session.agentId, 'codex');
+    expect(
+      peer.requests.single.method,
+      ConversationProtocolMethod.agentConversationOpen,
+    );
+    expect(peer.requests.single.params, {
+      'agent': 'codex',
+      'sessionId': 'native-1',
+    });
+    final steer = await service.steer(
+      agentId: 'codex',
+      text: 'Follow up now',
+      sessionId: 'native-1',
+      turnId: 'turn-1',
+    );
+    expect(steer.ok, isFalse);
+    expect(steer.failureCode, 'dispatch_steer_unsupported');
+    expect(
+      peer.requests.last.method,
+      ConversationProtocolMethod.agentConversationSteer,
+    );
+    expect(peer.requests.last.params, {
+      'agent': 'codex',
+      'text': 'Follow up now',
+      'sessionId': 'native-1',
+      'turnId': 'turn-1',
+    });
+    final cancel = await service.cancel(
+      agentId: 'codex',
+      sessionId: 'native-1',
+      turnId: 'turn-1',
+    );
+    expect(cancel.ok, isFalse);
+    expect(cancel.failureCode, 'dispatch_cancel_unsupported');
+    expect(
+      peer.requests.last.method,
+      ConversationProtocolMethod.agentConversationCancel,
+    );
+    expect(peer.requests.last.params, {
+      'agent': 'codex',
+      'sessionId': 'native-1',
+      'turnId': 'turn-1',
+    });
+    expect(
+      (await service.cleanup(agentId: 'codex', sessionId: 'native-1')).ok,
+      isTrue,
+    );
+    expect(
+      peer.requests.last.method,
+      ConversationProtocolMethod.agentConversationCleanup,
+    );
+    final caps = await service.capabilities(agentId: 'codex');
+    expect(caps.agentId, 'codex');
+    expect(caps.exactResume, isTrue);
+    expect(caps.interruptSteer, isTrue);
+    expect(caps.runtimeProtocol, 'codex-app-server');
+    expect(caps.blockerCodes, isEmpty);
+  });
 
   test('dispatch fails closed when exact resume is rejected', () async {
     final peer = FakeConversationTransport(
@@ -146,9 +142,8 @@ void registerAgentConversationDispatchScenarios() {
       },
     );
     await expectLater(
-      AgentConversationService(
-        native: peer.native,
-      ).openOrResume(agentId: 'codex', sessionId: 'native-1'),
+      AgentConversationService(native: peer.native)
+          .openOrResume(agentId: 'codex', sessionId: 'native-1'),
       throwsA(
         isA<AgentDispatchOpenException>().having(
           (error) => error.code,
@@ -166,9 +161,8 @@ void registerAgentConversationDispatchScenarios() {
     ]) {
       final peer = FakeConversationTransport(command: (_, _) async => response);
       await expectLater(
-        AgentConversationService(
-          native: peer.native,
-        ).openOrResume(agentId: 'codex', sessionId: 'native-1'),
+        AgentConversationService(native: peer.native)
+            .openOrResume(agentId: 'codex', sessionId: 'native-1'),
         throwsA(isA<AgentDispatchOpenException>()),
       );
     }

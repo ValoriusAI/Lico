@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../../../support/bundled_font_loader.dart';
 
 import 'package:licoup/src/contracts/presentation/built_in_layout_spec.dart';

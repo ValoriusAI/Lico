@@ -180,42 +180,39 @@ void main() {
     expect(context.startCount, 0);
   });
 
-  test(
-    'concurrent streams and reversed replies share a peer without crossing observers',
-    () async {
-      final received = <SyntheticNativeRequest>[];
-      final ready = Completer<void>();
-      final context = SyntheticProcessContext((request) {
-        received.add(request);
-        if (received.length == 3) ready.complete();
-      });
-      final client = NativeStdioRpcClient(processContext: context);
-      addTearDown(client.dispose);
-      final a = client.streamConversation({'agent': 'first'}).toList();
-      final b = client.streamConversation({'agent': 'second'}).toList();
-      final ping = client.executeStructured('rpc.ping', {});
-      await ready.future;
-      final first = received.singleWhere((r) => r.params['agent'] == 'first');
-      final second = received.singleWhere((r) => r.params['agent'] == 'second');
-      final control = received.singleWhere((r) => r.method == 'rpc.ping');
-      second.notify(1, {'event': 'agent.chunk', 'text': 'second'});
-      control.reply({'ok': true});
-      expect(await ping, {'ok': true});
-      first.notify(1, {'event': 'agent.chunk', 'text': 'first'});
-      second.reply({'value': 2});
-      first.reply({'value': 1});
-      expect(await a, [
-        {'event': 'agent.chunk', 'text': 'first'},
-        {'event': 'done', 'value': 1},
-      ]);
-      expect(await b, [
-        {'event': 'agent.chunk', 'text': 'second'},
-        {'event': 'done', 'value': 2},
-      ]);
-      expect(context.startCount, 1);
-      expect(received.map((r) => r.id).toSet(), hasLength(3));
-    },
-  );
+  test('concurrent streams and reversed replies share a peer without crossing observers', () async {
+    final received = <SyntheticNativeRequest>[];
+    final ready = Completer<void>();
+    final context = SyntheticProcessContext((request) {
+      received.add(request);
+      if (received.length == 3) ready.complete();
+    });
+    final client = NativeStdioRpcClient(processContext: context);
+    addTearDown(client.dispose);
+    final a = client.streamConversation({'agent': 'first'}).toList();
+    final b = client.streamConversation({'agent': 'second'}).toList();
+    final ping = client.executeStructured('rpc.ping', {});
+    await ready.future;
+    final first = received.singleWhere((r) => r.params['agent'] == 'first');
+    final second = received.singleWhere((r) => r.params['agent'] == 'second');
+    final control = received.singleWhere((r) => r.method == 'rpc.ping');
+    second.notify(1, {'event': 'agent.chunk', 'text': 'second'});
+    control.reply({'ok': true});
+    expect(await ping, {'ok': true});
+    first.notify(1, {'event': 'agent.chunk', 'text': 'first'});
+    second.reply({'value': 2});
+    first.reply({'value': 1});
+    expect(await a, [
+      {'event': 'agent.chunk', 'text': 'first'},
+      {'event': 'done', 'value': 1},
+    ]);
+    expect(await b, [
+      {'event': 'agent.chunk', 'text': 'second'},
+      {'event': 'done', 'value': 2},
+    ]);
+    expect(context.startCount, 1);
+    expect(received.map((r) => r.id).toSet(), hasLength(3));
+  });
 
   test(
     'cancelling an idle semantic execution watch detaches its exact integer id',

@@ -102,9 +102,9 @@ void main() {
           ...fallback.toJson(),
           'loadingEffectId': id,
         }, fallback: fallback);
-        final rewritten =
-            jsonDecode(jsonEncode(stored.copyWith(localePreference: 'zh')))
-                as Map<String, Object?>;
+        final rewritten = jsonDecode(
+          jsonEncode(stored.copyWith(localePreference: 'zh')),
+        ) as Map<String, Object?>;
         expect(rewritten['loadingEffectId'], id);
         expect(
           loadingEffectForId(stored.loadingEffectId, themeEffectId: 'stars').id,
@@ -122,13 +122,9 @@ void main() {
         (AppearancePresetIds.taroWaffle, 'lico-taro-waffle'),
         (AppearancePresetIds.starlitGold, 'lico-starlit-gold'),
       ]) {
-        final json =
-            jsonDecode(
-                  File(
-                    'assets/appearance-presets/$asset.json',
-                  ).readAsStringSync(),
-                )
-                as Map<String, dynamic>;
+        final json = jsonDecode(
+          File('assets/appearance-presets/$asset.json').readAsStringSync(),
+        ) as Map<String, dynamic>;
         expect(
           (json['tokens'] as Map)['loading-effect'],
           builtInAppearancePresetConfigs
@@ -449,27 +445,25 @@ void main() {
         )
         .animate;
 
-    testWidgets(
-      'only the selected and the pointed-at preview move',
-      (tester) async {
-        await tester.pumpWidget(picker(selected: LoadingEffectIds.mochi));
-        await tester.pump();
-        expect(moving(tester, LoadingEffectIds.mochi), isTrue);
-        expect(moving(tester, LoadingEffectIds.scoop), isFalse);
-        expect(tester.binding.transientCallbackCount, 1);
+    testWidgets('only the selected and the pointed-at preview move', (
+      tester,
+    ) async {
+      await tester.pumpWidget(picker(selected: LoadingEffectIds.mochi));
+      await tester.pump();
+      expect(moving(tester, LoadingEffectIds.mochi), isTrue);
+      expect(moving(tester, LoadingEffectIds.scoop), isFalse);
+      expect(tester.binding.transientCallbackCount, 1);
 
-        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-        await mouse.addPointer(location: Offset.zero);
-        addTearDown(mouse.removePointer);
-        await mouse.moveTo(tester.getCenter(tile(LoadingEffectIds.scoop)));
-        await tester.pump();
-        expect(moving(tester, LoadingEffectIds.scoop), isTrue);
-        await mouse.moveTo(Offset.zero);
-        await tester.pump();
-        expect(moving(tester, LoadingEffectIds.scoop), isFalse);
-      },
-      variant: TargetPlatformVariant.desktop(),
-    );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(tile(LoadingEffectIds.scoop)));
+      await tester.pump();
+      expect(moving(tester, LoadingEffectIds.scoop), isTrue);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(moving(tester, LoadingEffectIds.scoop), isFalse);
+    }, variant: TargetPlatformVariant.desktop());
 
     testWidgets('a style can be chosen by pointer and by keyboard', (
       tester,

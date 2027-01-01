@@ -10,11 +10,10 @@ import 'package:licoup/src/contracts/client_lifecycle_diagnostics.dart';
 /// replace the lifecycle failure being recorded.
 final class ClientLifecycleDiagnosticJournal {
   ClientLifecycleDiagnosticJournal({
-    required ClientLifecycleDiagnosticSink sink,
+    required this._sink,
     DateTime Function()? now,
     String Function()? homeDirectory,
-  }) : _sink = sink,
-       _now = now ?? DateTime.now,
+  }) : _now = now ?? DateTime.now,
        _homeDirectory =
            homeDirectory ?? (() => Platform.environment['HOME'] ?? '');
 

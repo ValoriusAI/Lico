@@ -1,6 +1,7 @@
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/settings/ui/settings_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -202,9 +203,8 @@ class _ArchivedConversationsSettingsSectionState
                   const SizedBox(height: LicoContentSpacing.compact),
                   Text(
                     strings.archivedConversationsHint,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.textMuted),
                   ),
                   const SizedBox(height: LicoContentSpacing.item),
                   if (hasFailure) ...[
@@ -336,9 +336,8 @@ class _ArchivedConversationsPaginationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = LicoStrings.of(context);
     final colors = context.licoColors;
-    final labelStyle = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: colors.textSecondary);
+    final labelStyle = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: colors.textSecondary);
     return Row(
       children: [
         TextButton.icon(
@@ -476,9 +475,8 @@ class _ArchivedConversationRow extends StatelessWidget {
                 metadata,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.textMuted),
               ),
             ],
           ),

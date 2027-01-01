@@ -1,6 +1,7 @@
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
+
 import 'dart:collection';
 import 'dart:convert';
 
@@ -13,11 +14,10 @@ import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
-typedef ConversationImageLoader =
-    Future<Uint8List?> Function({
-      required String localPath,
-      required String mediaType,
-    });
+typedef ConversationImageLoader = Future<Uint8List?> Function({
+  required String localPath,
+  required String mediaType,
+});
 
 /// Bounded content-addressed cache of decoded inline image bytes. Decoding
 /// base64 inside [State.build] (the previous behavior) reran the decode on
