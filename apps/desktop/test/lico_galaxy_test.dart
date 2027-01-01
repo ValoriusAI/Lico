@@ -338,8 +338,8 @@ void main() {
     testWidgets('only sustained inter-tick content retains a sky image', (
       tester,
     ) async {
-      await tester.pumpWidget(ground());
       await tester.runAsync(LicoGalaxyProgram.ensureLoaded);
+      await tester.pumpWidget(ground());
       final painter =
           tester.widget<CustomPaint>(find.byKey(paintKey)).painter!
               as LicoGalaxyPainter;
