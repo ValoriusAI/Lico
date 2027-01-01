@@ -82,3 +82,39 @@ test("desktop tests replace conflicting homes and discard unrelated overrides", 
   assert.notEqual(next, home);
   assert.ok(!existsSync(next));
 });
+
+test("the Flutter runner stops both private conversation hosts before cleanup", {
+  skip: process.platform === "win32",
+}, () => {
+  withDesktopTestEnvironment({}, ({ HOME }) => {
+    const flutter = join(HOME, "flutter");
+    const cli = join(HOME, "lico");
+    const runner = fileURLToPath(new URL("test-desktop.mjs", import.meta.url));
+    writeFileSync(flutter, `#!/bin/sh
+set -eu
+for root in "$HOME/data" "$HOME/.lico"; do
+  dir="$root/client-state/conversation-runtime"
+  /bin/mkdir -p "$dir"
+  : > "$dir/host-owner.lock"
+done
+`, { mode: 0o700 });
+    writeFileSync(cli, `#!/bin/sh
+set -eu
+test "$1" = --data-home
+test "$3" = --owner-pid
+test "$4" = "$PPID"
+test "$5 $6 $7" = 'rpc conversation-host --stop'
+test -f "$2/client-state/conversation-runtime/host-owner.lock"
+printf '%s\\n' "$2"
+`, { mode: 0o700 });
+    const stopped = execFileSync(process.execPath, [runner], {
+      env: { PATH: HOME, HOME, TMPDIR: HOME, LICO_CLI_BIN: cli },
+      encoding: "utf8",
+    });
+    const roots = stopped.trim().split("\n");
+    const sandbox = dirname(roots[0]);
+    assert.equal(dirname(sandbox), HOME);
+    assert.deepEqual(roots, [join(sandbox, "data"), join(sandbox, ".lico")]);
+    assert.ok(!existsSync(sandbox));
+  });
+});
