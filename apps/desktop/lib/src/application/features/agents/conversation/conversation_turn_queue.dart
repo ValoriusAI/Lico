@@ -135,6 +135,14 @@ final class ConversationTurnQueue {
   bool hasPendingScope(String scopeKey) =>
       _pending.any((turn) => turn.scopeKey == scopeKey);
 
+  List<String> pendingPreviews(String scopeKey) => [
+    for (final turn in _pending)
+      if (turn.scopeKey == scopeKey)
+        turn.text.trim().isNotEmpty
+            ? turn.text.trim()
+            : '[${turn.attachments.length} image(s)]',
+  ];
+
   Iterable<ConversationAttachment> pendingAttachments(String scopeKey) =>
       _pending
           .where((turn) => turn.attachmentScopeKey == scopeKey)

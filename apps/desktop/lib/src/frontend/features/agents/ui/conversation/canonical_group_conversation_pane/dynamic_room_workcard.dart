@@ -261,13 +261,16 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
     // A waiting request says what it is about on its own line.
     final summary = activeRun == null || activeRun.pendingApprovals.isNotEmpty
         ? ''
-        : _liveProgressSummary(activeRun, strings);
+        : prismLiveProgressSummary(activeRun, strings);
     final commentary =
         activeRun == null || activeRun.pendingApprovals.isNotEmpty
         ? ''
         : redactConversationPaths(activeRun.latestCommentary.trim());
+    final distinctSummary = summary.isNotEmpty && summary == commentary
+        ? ''
+        : summary;
     final showSubtitle =
-        summary.isNotEmpty ||
+        distinctSummary.isNotEmpty ||
         (message.cardSubtitle.isNotEmpty &&
             !(_expanded &&
                 message.text.trim().isNotEmpty &&
@@ -346,11 +349,13 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
           Padding(
             padding: EdgeInsets.only(top: commentary.isNotEmpty ? 3 : 6),
             child: Text(
-              summary.isNotEmpty ? summary : message.cardSubtitle,
-              key: summary.isNotEmpty
+              distinctSummary.isNotEmpty
+                  ? distinctSummary
+                  : message.cardSubtitle,
+              key: distinctSummary.isNotEmpty
                   ? Key('dynamic-room-workcard-live-summary-$runId')
                   : null,
-              maxLines: summary.isNotEmpty ? 1 : 2,
+              maxLines: distinctSummary.isNotEmpty ? 1 : 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: commentary.isNotEmpty
@@ -780,10 +785,26 @@ final _wireApproval = RegExp(
   caseSensitive: false,
 );
 
-String _liveProgressSummary(PrismLiveRun run, LicoStrings strings) {
-  if (run.cancelRequested) return '';
-  final kind = run.lastProgressKind.trim().toLowerCase();
-  final summary = run.lastProgressSummary.trim();
+/// Humanizes a single raw progress/step string so internal wire identifiers
+/// (`agent.turn.processing`, `(+42 bytes)`, bare tool IDs) never leak to UI.
+String prismHumanizeProgressText(
+  String rawSummary,
+  LicoStrings strings, {
+  String rawKind = '',
+  String runId = '',
+}) {
+  final kind = rawKind.trim().toLowerCase();
+  final summary = rawSummary.trim();
+  if (summary.isNotEmpty &&
+      summary != runId &&
+      !_wireApproval.hasMatch(summary) &&
+      !_bareToolName.hasMatch(summary)) {
+    final toolMatch = _progressToolName.firstMatch(summary)?.group(1);
+    if (toolMatch != null && summary.toLowerCase().startsWith('tool')) {
+      return '${strings.toolCall}: $toolMatch';
+    }
+    return redactConversationPaths(summary);
+  }
   final progress = '$kind $summary'.toLowerCase();
   if (progress.contains('approval_pending')) {
     return summary.isEmpty || _wireApproval.hasMatch(summary)
@@ -815,6 +836,16 @@ String _liveProgressSummary(PrismLiveRun run, LicoStrings strings) {
     return strings.dynamicRoomLivePreparing;
   }
   return '';
+}
+
+String prismLiveProgressSummary(PrismLiveRun run, LicoStrings strings) {
+  if (run.cancelRequested) return '';
+  return prismHumanizeProgressText(
+    run.lastProgressSummary,
+    strings,
+    rawKind: run.lastProgressKind,
+    runId: run.runId,
+  );
 }
 
 Widget prismRunDuration(int seconds, LicoThemeColors colors) {

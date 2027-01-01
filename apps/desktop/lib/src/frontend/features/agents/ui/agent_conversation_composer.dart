@@ -29,7 +29,9 @@ import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_icon_button.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
+import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
+import 'package:licoup/src/presentation/conversation/conversation_intent.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
 /// Wraps dispatching a clipboard-image paste intent into the async `Future<bool>`
@@ -66,6 +68,9 @@ class RuntimeMessageComposer extends StatefulWidget {
     required this.onReasoningEffortChanged,
     required this.onDraftChanged,
     required this.onSend,
+    this.onSendWithMode,
+    this.canSteer = true,
+    this.queuedMessages = const [],
     this.onSlashNewConversation,
     this.onCancel,
     this.defaultModel = '',
@@ -112,6 +117,10 @@ class RuntimeMessageComposer extends StatefulWidget {
 
   /// A null result leaves the draft under the owner's projection control.
   final Future<bool?> Function(String) onSend;
+  final Future<bool?> Function(String, ConversationDeliveryMode)?
+  onSendWithMode;
+  final bool canSteer;
+  final List<String> queuedMessages;
   final Future<void> Function()? onCancel;
 
   /// Optional handler for the exact slash-new command submitted alone
@@ -195,9 +204,38 @@ class RuntimeMessageComposer extends StatefulWidget {
 }
 
 class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
+  static const MethodChannel _macClipboardChannel = MethodChannel(
+    'licoup/clipboard',
+  );
+  static final List<_RuntimeMessageComposerState> _mountedComposers = [];
+  static bool _macClipboardChannelInstalled = false;
+
+  static void _ensureMacClipboardListener() {
+    if (_macClipboardChannelInstalled) return;
+    _macClipboardChannelInstalled = true;
+    _macClipboardChannel.setMethodCallHandler((call) async {
+      if (call.method != 'pasteImage') return false;
+      _RuntimeMessageComposerState? target;
+      for (final candidate in _mountedComposers.reversed) {
+        if (candidate._canAcceptNativeImagePaste &&
+            candidate._focusNode.hasFocus) {
+          target = candidate;
+          break;
+        }
+      }
+      target ??= _mountedComposers.reversed
+          .where((candidate) => candidate._canAcceptNativeImagePaste)
+          .firstOrNull;
+      if (target == null) return false;
+      return await target._handleNativePasteImage();
+    });
+  }
+
   final FocusNode _focusNode = FocusNode();
   LayoutFocusCoordinator? _layoutFocusCoordinator;
   bool _focused = false;
+  bool _nativePastePending = false;
+  bool _queueExpanded = false;
 
   /// The latest editing value reported by the shared [InputField]. This is the
   /// view's own echo of what the field shows: it renders the send affordance
@@ -226,6 +264,21 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
     _pasteAction = _ComposerPasteAction(
       () => widget.onPasteImage?.call() ?? Future<bool>.value(false),
     );
+    _mountedComposers.add(this);
+    _ensureMacClipboardListener();
+  }
+
+  bool get _canAcceptNativeImagePaste =>
+      mounted && widget.enabled && widget.onPasteImage != null;
+
+  Future<bool> _handleNativePasteImage() async {
+    if (_nativePastePending || !_canAcceptNativeImagePaste) return false;
+    _nativePastePending = true;
+    try {
+      return await (widget.onPasteImage?.call() ?? Future<bool>.value(false));
+    } finally {
+      _nativePastePending = false;
+    }
   }
 
   /// External draft text (conversation switch, owner-driven clear after send,
@@ -285,6 +338,7 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
 
   @override
   void dispose() {
+    _mountedComposers.remove(this);
     _layoutFocusCoordinator?.unregister(
       LayoutFocusTargets.composerField,
       _focusNode,
@@ -378,7 +432,28 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
   KeyEventResult _handleMentionKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final suggestions = _mentionSuggestions;
-    if (suggestions.isEmpty) return KeyEventResult.ignored;
+    if (suggestions.isEmpty) {
+      if (widget.busy &&
+          widget.enabled &&
+          widget.onSendWithMode != null &&
+          (event.logicalKey == LogicalKeyboardKey.enter ||
+              event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
+        final keys = HardwareKeyboard.instance.logicalKeysPressed;
+        final cmdOrCtrl =
+            keys.contains(LogicalKeyboardKey.metaLeft) ||
+            keys.contains(LogicalKeyboardKey.metaRight) ||
+            keys.contains(LogicalKeyboardKey.controlLeft) ||
+            keys.contains(LogicalKeyboardKey.controlRight);
+        if (cmdOrCtrl &&
+            _hasText &&
+            !widget.hasAttachments &&
+            widget.canSteer) {
+          unawaited(_submit(mode: ConversationDeliveryMode.steer));
+          return KeyEventResult.handled;
+        }
+      }
+      return KeyEventResult.ignored;
+    }
     if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
       setState(() {
         _mentionSelection = (_mentionSelection + 1) % suggestions.length;
@@ -571,10 +646,16 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
       _insertMention(suggestions[_mentionSelection % suggestions.length]);
       return;
     }
-    _submit();
+    _submit(
+      mode: widget.busy && widget.onSendWithMode != null
+          ? ConversationDeliveryMode.queue
+          : ConversationDeliveryMode.auto,
+    );
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({
+    ConversationDeliveryMode mode = ConversationDeliveryMode.auto,
+  }) async {
     final text = _value.text.trim();
     if ((text.isEmpty && !widget.hasAttachments) || !widget.enabled) {
       return;
@@ -588,7 +669,10 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
     }
     const ConversationMotionSubmitNotification().dispatch(context);
     final revision = _draftRevision;
-    final consumed = await widget.onSend(text);
+    final consumed =
+        widget.onSendWithMode != null && mode != ConversationDeliveryMode.auto
+        ? await widget.onSendWithMode!(text, mode)
+        : await widget.onSend(text);
     if (!mounted || revision != _draftRevision || _value.text.trim() != text) {
       return;
     }
@@ -654,6 +738,39 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
         ),
       ),
     );
+    final showInFlightDeliveryActions =
+        widget.busy && canSend && widget.onSendWithMode != null;
+    final steerEnabled =
+        showInFlightDeliveryActions &&
+        !widget.hasAttachments &&
+        widget.canSteer;
+    final inFlightActions = showInFlightDeliveryActions
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _ComposerInFlightPill(
+                key: const Key('agent-conversation-composer-steer'),
+                label: strings.composerSteer,
+                tooltip: strings.composerSteerTooltip,
+                icon: Icons.bolt_rounded,
+                primary: false,
+                onTap: steerEnabled
+                    ? () => _submit(mode: ConversationDeliveryMode.steer)
+                    : null,
+              ),
+              const SizedBox(width: 6),
+              _ComposerInFlightPill(
+                key: const Key('agent-conversation-composer-queue'),
+                label: strings.composerQueue,
+                tooltip: strings.composerQueueTooltip,
+                icon: Icons.playlist_add_rounded,
+                primary: true,
+                onTap: () => _submit(mode: ConversationDeliveryMode.queue),
+              ),
+              const SizedBox(width: 6),
+            ],
+          )
+        : null;
     final send = _ComposerSendButton(
       canSend: canSend,
       canCancel: canCancel,
@@ -661,7 +778,11 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
       onTap: canCancel
           ? () => widget.onCancel?.call()
           : canSend
-          ? _submit
+          ? () => _submit(
+              mode: widget.busy && widget.onSendWithMode != null
+                  ? ConversationDeliveryMode.queue
+                  : ConversationDeliveryMode.auto,
+            )
           : null,
       tooltip: canCancel ? strings.cancel : strings.send,
     );
@@ -721,6 +842,7 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                           const SizedBox(width: 8),
                         ] else
                           const Spacer(),
+                        ?inFlightActions,
                         send,
                       ],
                     ),
@@ -757,6 +879,7 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                             child: widget.fieldTrailing!,
                           ),
                   const SizedBox(width: LicoContentSpacing.compact),
+                  ?inFlightActions,
                   send,
                 ],
               ),
@@ -888,6 +1011,14 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                 onForceStop: widget.onForceStop,
               ),
             ),
+          ],
+          if (widget.queuedMessages.isNotEmpty) ...[
+            _ComposerQueuedMessagesBar(
+              messages: widget.queuedMessages,
+              expanded: _queueExpanded,
+              onToggle: () => setState(() => _queueExpanded = !_queueExpanded),
+            ),
+            const SizedBox(height: 6),
           ],
           if (floating)
             field
@@ -1403,4 +1534,181 @@ final class ComposerCompactScope extends InheritedWidget {
   @override
   bool updateShouldNotify(ComposerCompactScope oldWidget) =>
       oldWidget.compact != compact;
+}
+
+final class _ComposerInFlightPill extends StatelessWidget {
+  const _ComposerInFlightPill({
+    super.key,
+    required this.label,
+    required this.tooltip,
+    required this.icon,
+    required this.primary,
+    required this.onTap,
+  });
+
+  final String label;
+  final String tooltip;
+  final IconData icon;
+  final bool primary;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.licoColors;
+    final enabled = onTap != null;
+    final bg = primary
+        ? (enabled
+              ? colors.accent.withValues(alpha: colors.isDark ? 0.22 : 0.14)
+              : colors.surface)
+        : colors.text.withValues(alpha: colors.isDark ? 0.08 : 0.05);
+    final border = primary && enabled
+        ? colors.accent.withValues(alpha: 0.42)
+        : colors.line;
+    final fg = !enabled
+        ? colors.textDisabled
+        : primary
+        ? (colors.isDark ? colors.accent : colors.primaryStrong)
+        : colors.text;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: DecoratedBox(
+            decoration: continuousHairlineDecoration(
+              color: bg,
+              stroke: border,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 13.5, color: fg),
+                  const SizedBox(width: 4),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: fg,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _ComposerQueuedMessagesBar extends StatelessWidget {
+  const _ComposerQueuedMessagesBar({
+    required this.messages,
+    required this.expanded,
+    required this.onToggle,
+  });
+
+  final List<String> messages;
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.licoColors;
+    final strings = LicoStrings.of(context);
+    return DecoratedBox(
+      key: const Key('agent-conversation-composer-queue-bar'),
+      decoration: continuousHairlineDecoration(
+        color: colors.surfaceRaised.withValues(
+          alpha: colors.isDark ? 0.88 : 0.94,
+        ),
+        stroke: colors.line,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            key: const Key('agent-conversation-composer-queue-toggle'),
+            borderRadius: BorderRadius.circular(12),
+            onTap: onToggle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.schedule_rounded,
+                    size: 14,
+                    color: colors.selectionInk,
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    strings.composerQueuedCount(messages.length),
+                    style: TextStyle(
+                      color: colors.text,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (!expanded && messages.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        messages.first,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.textMuted,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                  ] else
+                    const Spacer(),
+                  Icon(
+                    expanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    size: 15,
+                    color: colors.textMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < messages.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        '${i + 1}. ${messages[i]}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: 11.5,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

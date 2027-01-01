@@ -13,6 +13,9 @@ final class PrismLiveRun {
     required this.agentId,
     required this.state,
     this.seatId = '',
+    this.displayName = '',
+    this.delegatedPrompt = '',
+    this.sourceEventIds = const [],
     this.posture = 'workcard',
     this.mode = 'await',
     this.model = '',
@@ -50,6 +53,19 @@ final class PrismLiveRun {
       runId: runId,
       seatId: _str(raw['seatId']),
       agentId: _str(raw['agentId']),
+      displayName: _firstNonEmpty(
+        _str(raw['displayName']),
+        _str(contractMap['displayName']),
+      ),
+      delegatedPrompt: _firstNonEmpty(
+        _str(raw['delegatedPrompt']),
+        _str(contractMap['delegatedPrompt']),
+      ),
+      sourceEventIds: List.unmodifiable([
+        if (raw['sourceEventIds'] case final List<Object?> items)
+          for (final item in items)
+            if (_str(item).isNotEmpty) _str(item),
+      ]),
       state: _str(raw['state'], fallback: 'running'),
       posture: _str(raw['posture'], fallback: 'workcard'),
       mode: _str(raw['mode'], fallback: 'await'),
@@ -93,6 +109,9 @@ final class PrismLiveRun {
   final String runId;
   final String seatId;
   final String agentId;
+  final String displayName;
+  final String delegatedPrompt;
+  final List<String> sourceEventIds;
   final String state;
   final String posture;
   final String mode;
@@ -176,6 +195,9 @@ final class PrismLiveRun {
       runId: runId,
       seatId: seatId,
       agentId: agentId.isNotEmpty ? agentId : event.agentId,
+      displayName: displayName,
+      delegatedPrompt: delegatedPrompt,
+      sourceEventIds: sourceEventIds,
       state: event.state.isNotEmpty ? event.state : state,
       posture: posture,
       mode: mode,
@@ -256,6 +278,9 @@ final class PrismLiveRun {
     runId: runId,
     seatId: seatId,
     agentId: agentId ?? this.agentId,
+    displayName: displayName,
+    delegatedPrompt: delegatedPrompt,
+    sourceEventIds: sourceEventIds,
     state: state ?? this.state,
     posture: posture,
     mode: mode,
@@ -287,6 +312,9 @@ final class PrismLiveRun {
           other.runId == runId &&
           other.seatId == seatId &&
           other.agentId == agentId &&
+          other.displayName == displayName &&
+          other.delegatedPrompt == delegatedPrompt &&
+          listEquals(other.sourceEventIds, sourceEventIds) &&
           other.state == state &&
           other.posture == posture &&
           other.mode == mode &&
@@ -314,6 +342,9 @@ final class PrismLiveRun {
     runId,
     seatId,
     agentId,
+    displayName,
+    delegatedPrompt,
+    Object.hashAll(sourceEventIds),
     state,
     posture,
     mode,

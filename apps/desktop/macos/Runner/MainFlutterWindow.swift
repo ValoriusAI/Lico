@@ -27,6 +27,149 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
   private var retainedFlutterViewController: FlutterViewController?
   private let reduceMotionStream = MacReduceMotionStream()
   private var wallpaperVideoHost: WallpaperVideoHost?
+  private var clipboardChannel: FlutterMethodChannel?
+
+  private static let maxClipboardImageBytes = 20 * 1024 * 1024
+  private static let jpegPasteboardType = NSPasteboard.PasteboardType("public.jpeg")
+  private static let gifPasteboardType = NSPasteboard.PasteboardType("com.compuserve.gif")
+  private static let webpPasteboardType = NSPasteboard.PasteboardType("org.webmproject.webp")
+  private static let heicPasteboardType = NSPasteboard.PasteboardType("public.heic")
+
+  private static func pasteboardImageFileURL(_ pasteboard: NSPasteboard) -> (url: URL, ext: String)? {
+    guard
+      let urls = pasteboard.readObjects(
+        forClasses: [NSURL.self],
+        options: [.urlReadingFileURLsOnly: true]
+      ) as? [URL]
+    else {
+      return nil
+    }
+    let supported: Set<String> = [
+      "png", "jpg", "jpeg", "gif", "webp", "heic", "heif", "tif", "tiff", "bmp",
+    ]
+    for url in urls {
+      let ext = url.pathExtension.lowercased()
+      if supported.contains(ext) {
+        return (url, ext)
+      }
+    }
+    return nil
+  }
+
+  private static func pasteboardHasDirectImageData(_ pasteboard: NSPasteboard) -> Bool {
+    guard let types = pasteboard.types else { return false }
+    let imageTypes: [NSPasteboard.PasteboardType] = [
+      .png,
+      jpegPasteboardType,
+      gifPasteboardType,
+      webpPasteboardType,
+      heicPasteboardType,
+      .tiff,
+    ]
+    return types.contains(where: { imageTypes.contains($0) })
+  }
+
+  /// True when `⌘V` should route to Lico's rich image paste handler instead of
+  /// AppKit's `MainMenu.xib` `paste:`, which only forwards `NSPasteboardTypeString`
+  /// and silently drops screenshots or pastes bare filenames for Finder images.
+  private static func pasteboardPrefersImagePaste() -> Bool {
+    let pasteboard = NSPasteboard.general
+    if pasteboardImageFileURL(pasteboard) != nil {
+      return true
+    }
+    if !pasteboardHasDirectImageData(pasteboard) {
+      return false
+    }
+    let text = pasteboard.string(forType: .string)?.trimmingCharacters(
+      in: .whitespacesAndNewlines
+    ) ?? ""
+    return text.isEmpty
+  }
+
+  private static func encodeImageToPNG(_ image: NSImage) -> Data? {
+    guard
+      let tiff = image.tiffRepresentation,
+      let bitmap = NSBitmapImageRep(data: tiff)
+    else {
+      return nil
+    }
+    return bitmap.representation(using: .png, properties: [:])
+  }
+
+  private static func readPasteboardImagePayload() -> [String: Any] {
+    let pasteboard = NSPasteboard.general
+    if let match = pasteboardImageFileURL(pasteboard) {
+      let directMediaType: String? = switch match.ext {
+      case "png": "image/png"
+      case "jpg", "jpeg": "image/jpeg"
+      case "gif": "image/gif"
+      case "webp": "image/webp"
+      default: nil
+      }
+      if let mediaType = directMediaType {
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: match.url.path),
+           let size = (attrs[.size] as? NSNumber)?.intValue,
+           size > maxClipboardImageBytes {
+          return ["tooLarge": true]
+        }
+        guard let data = try? Data(contentsOf: match.url) else {
+          return ["failed": true]
+        }
+        if data.count > maxClipboardImageBytes {
+          return ["tooLarge": true]
+        }
+        return [
+          "bytes": FlutterStandardTypedData(bytes: data),
+          "mediaType": mediaType,
+        ]
+      }
+      guard
+        let image = NSImage(contentsOf: match.url),
+        let pngData = encodeImageToPNG(image)
+      else {
+        return ["failed": true]
+      }
+      if pngData.count > maxClipboardImageBytes {
+        return ["tooLarge": true]
+      }
+      return [
+        "bytes": FlutterStandardTypedData(bytes: pngData),
+        "mediaType": "image/png",
+      ]
+    }
+
+    let directTypes: [(NSPasteboard.PasteboardType, String)] = [
+      (.png, "image/png"),
+      (jpegPasteboardType, "image/jpeg"),
+      (gifPasteboardType, "image/gif"),
+      (webpPasteboardType, "image/webp"),
+    ]
+    for (pbType, mediaType) in directTypes {
+      if let data = pasteboard.data(forType: pbType), !data.isEmpty {
+        if data.count > maxClipboardImageBytes {
+          return ["tooLarge": true]
+        }
+        return [
+          "bytes": FlutterStandardTypedData(bytes: data),
+          "mediaType": mediaType,
+        ]
+      }
+    }
+
+    if pasteboardHasDirectImageData(pasteboard),
+       let image = NSImage(pasteboard: pasteboard),
+       let pngData = encodeImageToPNG(image) {
+      if pngData.count > maxClipboardImageBytes {
+        return ["tooLarge": true]
+      }
+      return [
+        "bytes": FlutterStandardTypedData(bytes: pngData),
+        "mediaType": "image/png",
+      ]
+    }
+
+    return ["unavailable": true]
+  }
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -176,7 +319,36 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
       }
     }
 
+    let clipboardMethodChannel = FlutterMethodChannel(
+      name: "licoup/clipboard",
+      binaryMessenger: flutterViewController.engine.binaryMessenger
+    )
+    self.clipboardChannel = clipboardMethodChannel
+    clipboardMethodChannel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "hasImage":
+        result(Self.pasteboardPrefersImagePaste())
+      case "readImage":
+        result(Self.readPasteboardImagePayload())
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
     super.awakeFromNib()
+  }
+
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    if event.type == .keyDown {
+      let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+      let chars = event.charactersIgnoringModifiers?.lowercased()
+      let isCommandV = flags == [.command] && (chars == "v" || event.keyCode == 9)
+      if isCommandV && Self.pasteboardPrefersImagePaste() {
+        self.clipboardChannel?.invokeMethod("pasteImage", arguments: nil)
+        return true
+      }
+    }
+    return super.performKeyEquivalent(with: event)
   }
 
   override func performClose(_ sender: Any?) {

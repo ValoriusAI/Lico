@@ -578,6 +578,12 @@ AgentConversationSession canonicalGroupConversationSession(
       );
       continue;
     }
+    // Assistant-authored Prism `handoff` prompts belong inside the Subagent's
+    // parallel overview card disclosure ("传入提示词"), never as raw bubbles
+    // cluttering the main conversation timeline.
+    if (!user && isCanonicalHandoffPromptEvent(event)) {
+      continue;
+    }
     final correlationId = event.correlationId.trim();
     final turnIdentity = correlationId.isEmpty ? '' : correlationId;
     final executionReference = !user && correlationId.isNotEmpty
@@ -597,6 +603,7 @@ AgentConversationSession canonicalGroupConversationSession(
     var completedSnapshotPending = false;
     var completedSnapshotBase = '';
     var insideMessageUnit = false;
+    String? currentMessageUnit;
     var textCreatedAt = event.createdAtUnixMs;
     var textFlush = 0;
     AgentConversationReplyTerminalState? terminalState;
@@ -609,6 +616,16 @@ AgentConversationSession canonicalGroupConversationSession(
       final text = textChunks.join();
       if (text.trim().isEmpty && pendingImages.isEmpty) {
         textChunks.clear();
+        return;
+      }
+      final unit = currentMessageUnit;
+      if (unit != null &&
+          unit.startsWith('completed:') &&
+          pendingImages.isEmpty &&
+          emittedThreadTexts.isNotEmpty &&
+          emittedThreadTexts.last == text.trim()) {
+        textChunks.clear();
+        completedSnapshotPending = false;
         return;
       }
       final identity = textFlush == 0
@@ -700,7 +717,8 @@ AgentConversationSession canonicalGroupConversationSession(
       }
       if (eventPart.kind == ConversationEventPartKind.text) {
         if (completedSnapshotPending &&
-            eventPart.content == completedSnapshotBase) {
+            (eventPart.content == completedSnapshotBase ||
+                eventPart.content.trim() == completedSnapshotBase.trim())) {
           completedSnapshotPending = false;
           continue;
         }
@@ -711,8 +729,10 @@ AgentConversationSession canonicalGroupConversationSession(
         textChunks.add(eventPart.content);
         continue;
       }
-      if (_canonicalMessageUnit(eventPart) != null) {
+      final messageUnit = _canonicalMessageUnit(eventPart);
+      if (messageUnit != null) {
         flushText();
+        currentMessageUnit = messageUnit;
         completedSnapshotPending = false;
         insideMessageUnit = true;
         continue;
@@ -987,6 +1007,51 @@ bool _isFailureDiagnosticPart(ClientConversationEventPart part) {
   } catch (_) {
     return false;
   }
+}
+
+/// True when [event] is an Assistant-authored Prism `handoff` prompt dispatch.
+bool isCanonicalHandoffPromptEvent(ClientConversationEvent event) {
+  if (event.kind != ConversationEventKind.message) return false;
+  for (final part in event.parts) {
+    if (part.kind != ConversationEventPartKind.metadata) continue;
+    try {
+      final decoded = jsonDecode(part.content);
+      if (decoded is Map && decoded['kind'] == 'handoff') {
+        return true;
+      }
+    } on Object {
+      // Ignore non-JSON metadata.
+    }
+  }
+  return false;
+}
+
+/// Indexes delegated Prism `handoff` prompt text by canonical Event ID so
+/// historical runs whose `contract_json` predates `delegatedPrompt` still
+/// expose their prompt inside the Subagent sidebar card.
+Map<String, String> extractCanonicalHandoffPromptsByEventId(
+  ClientConversation conversation,
+  List<ClientConversationEvent> events,
+) {
+  final memberships = {
+    for (final membership in conversation.memberships)
+      membership.id: membership,
+  };
+  final prompts = <String, String>{};
+  for (final event in events) {
+    final author = memberships[event.authorMembershipId];
+    if (author?.principal.kind == ConversationPrincipalKind.human) continue;
+    if (!isCanonicalHandoffPromptEvent(event)) continue;
+    final text = event.parts
+        .where((part) => part.kind == ConversationEventPartKind.text)
+        .map((part) => part.content)
+        .join()
+        .trim();
+    if (text.isNotEmpty) {
+      prompts[event.id] = text;
+    }
+  }
+  return prompts;
 }
 
 Map<String, dynamic>? _decisionRequestMetadata(ClientConversationEvent event) {

@@ -1178,6 +1178,8 @@ class _AgentConversationWorkspaceState
       sendGateResolving: gateResolving,
       composerDraft: composer.draft,
       hasAttachments: attachments.attachments.isNotEmpty,
+      canSteer: composer.canSteer,
+      queuedMessages: composer.queuedMessages,
       modelOptions: composer.modelOptions,
       selectedModel: composer.selectedModel,
       defaultModel: composer.defaultModel,
@@ -1282,6 +1284,21 @@ class _AgentConversationWorkspaceState
                 turn!.membershipId,
             ],
             dispatchCanonical: false,
+          ),
+        );
+        return null;
+      },
+      onSendWithMode: (content, mode) async {
+        widget.conversation.intents.send(
+          PostConversationMessage(
+            conversationId: composer.conversationId,
+            content: content,
+            addressedMembershipIds: [
+              if (turn?.membershipId.trim().isNotEmpty == true)
+                turn!.membershipId,
+            ],
+            dispatchCanonical: false,
+            deliveryMode: mode,
           ),
         );
         return null;

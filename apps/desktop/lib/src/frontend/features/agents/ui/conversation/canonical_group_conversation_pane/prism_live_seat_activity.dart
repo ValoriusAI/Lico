@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/generated/conversation.g.dart';
+import 'package:licoup/src/contracts/persistent_turn_diagnostic.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/acativa_renderer_models.dart';
@@ -21,6 +23,8 @@ import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
 
+import 'dynamic_room_workcard.dart';
+
 @immutable
 final class _SeatActivityItem {
   const _SeatActivityItem({
@@ -29,6 +33,7 @@ final class _SeatActivityItem {
     required this.label,
     required this.modelLabel,
     required this.summary,
+    required this.steps,
     required this.startedAtUnixMs,
     required this.waiting,
     this.target,
@@ -39,6 +44,9 @@ final class _SeatActivityItem {
   final String label;
   final String modelLabel;
   final String summary;
+
+  /// Chronological rolling steps (oldest first, latest last).
+  final List<String> steps;
   final int startedAtUnixMs;
   final bool waiting;
   final TargetCandidate? target;
@@ -48,8 +56,9 @@ final class _SeatActivityItem {
 /// Assistant or direct member turns that do not already render a standalone
 /// `dynamic-room.workcard`) right above the Prism composer dock.
 ///
-/// Isolated behind its own [ConsumerWidget] and [RepaintBoundary] so progress
-/// updates and the 1-second elapsed clock never rebuild the chat transcript.
+/// Renders a calm rolling-subtitle ticker by default to reassure the user of
+/// live progress without cluttering the conversation, with a one-click step
+/// trail disclosure when the user actively wants to inspect recent actions.
 final class PrismRoomLiveActivity extends ConsumerWidget {
   const PrismRoomLiveActivity({
     super.key,
@@ -109,6 +118,21 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
     );
   }
 
+  static List<String> _appendUniqueSteps(
+    Iterable<String> candidates, {
+    int maxItems = 8,
+  }) {
+    final out = <String>[];
+    for (final raw in candidates) {
+      final step = redactConversationPaths(raw.trim()).replaceAll('\n', ' ');
+      if (step.isEmpty) continue;
+      if (out.isNotEmpty && out.last == step) continue;
+      if (out.length >= maxItems) out.removeAt(0);
+      out.add(step);
+    }
+    return List<String>.unmodifiable(out);
+  }
+
   List<_SeatActivityItem> _resolveActiveSeats(
     LicoStrings strings,
     Map<String, PrismLiveRun> runsById,
@@ -119,8 +143,6 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
     final membershipsById = <String, ClientConversationMembership>{
       for (final m in conversation.activeAgentMemberships) m.id: m,
     };
-    // Agents that already have an open `workcard` in the timeline render their
-    // own full `DynamicRoomWorkcard`; skip them here to avoid visual duplication.
     final workcardAgents = <String>{
       for (final run in runsById.values)
         if (run.isActive && run.posture == 'workcard' && run.agentId.isNotEmpty)
@@ -143,8 +165,16 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
         formatEffort: strings.reasoningEffortOptionLabel,
       );
       return [
-        if (pretty.modelLabel.isNotEmpty) pretty.modelLabel,
-        if (pretty.effortLabel.isNotEmpty) pretty.effortLabel,
+        if (pretty.modelLabel.isNotEmpty &&
+            pretty.effortLabel.isNotEmpty &&
+            pretty.modelLabel.toLowerCase().contains(
+              '(${pretty.effortLabel.toLowerCase()})',
+            ))
+          pretty.modelLabel
+        else ...[
+          if (pretty.modelLabel.isNotEmpty) pretty.modelLabel,
+          if (pretty.effortLabel.isNotEmpty) pretty.effortLabel,
+        ],
       ].join(' ');
     }
 
@@ -183,18 +213,29 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
       final rawEffort = run.reasoningEffort.isNotEmpty
           ? run.reasoningEffort
           : (isAssistant ? assistantReasoningEffort : '');
-      final summary = run.lastProgressSummary.trim().isNotEmpty
-          ? run.lastProgressSummary.trim()
-          : run.latestCommentary.trim().isNotEmpty
-          ? run.latestCommentary.trim()
+      final humanizedProgress = prismLiveProgressSummary(run, strings);
+      final latestCommentary = redactConversationPaths(
+        run.latestCommentary.trim(),
+      );
+      final summary = humanizedProgress.isNotEmpty
+          ? humanizedProgress
+          : latestCommentary.isNotEmpty
+          ? latestCommentary
           : strings.dynamicRoomWorking;
+      final steps = _appendUniqueSteps([
+        for (final entry in run.commentaryLog)
+          prismHumanizeProgressText(entry, strings, runId: run.runId),
+        if (latestCommentary.isNotEmpty) latestCommentary,
+        summary,
+      ]);
       items.add(
         _SeatActivityItem(
           id: membership?.id ?? agentId,
           agentId: agentId,
           label: resolveLabel(membership, target, agentId),
           modelLabel: formatModel(target, rawModel, rawEffort),
-          summary: summary,
+          summary: steps.isNotEmpty ? steps.last : summary,
+          steps: steps.isNotEmpty ? steps : [summary],
           startedAtUnixMs: run.createdAtUnixMs,
           waiting: run.isWaitingApproval,
           target: target,
@@ -221,6 +262,7 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
         final target = targetsByAgent[agentId];
         final isAssistant =
             turn.membershipId == conversation.assistantMembershipId;
+        final steps = _extractTurnSteps(turn, strings);
         items.add(
           _SeatActivityItem(
             id: turn.membershipId.isNotEmpty ? turn.membershipId : agentId,
@@ -233,7 +275,8 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
             modelLabel: isAssistant
                 ? formatModel(target, assistantModel, assistantReasoningEffort)
                 : '',
-            summary: _summarizeTurnMessages(turn, strings),
+            summary: steps.last,
+            steps: steps,
             startedAtUnixMs: 0,
             waiting: turn.phase == PersistentTurnPhase.waiting,
             target: target,
@@ -256,6 +299,7 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
         continue;
       }
       final target = targetsByAgent[agentId];
+      final steps = _extractUnfinalizedEventSteps(ev, strings);
       items.add(
         _SeatActivityItem(
           id: membership.id,
@@ -266,9 +310,8 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
             ev.runtimeModel,
             ev.runtimeReasoningEffort,
           ),
-          summary: strings.isChinese
-              ? '正在思考与处理...'
-              : strings.dynamicRoomWorking,
+          summary: steps.last,
+          steps: steps,
           startedAtUnixMs: ev.createdAtUnixMs,
           waiting: false,
           target: target,
@@ -286,6 +329,9 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
       final agentId = assistant.principal.agentId.trim();
       if (agentId.isNotEmpty && !coveredAgents.contains(agentId)) {
         final target = targetsByAgent[agentId];
+        final initial = strings.isChinese
+            ? '已收到消息，正在启动…'
+            : strings.dynamicRoomWorking;
         items.add(
           _SeatActivityItem(
             id: assistant.id,
@@ -296,9 +342,8 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
               assistantModel,
               assistantReasoningEffort,
             ),
-            summary: strings.isChinese
-                ? '已收到消息，正在启动...'
-                : strings.dynamicRoomWorking,
+            summary: initial,
+            steps: [initial],
             startedAtUnixMs: 0,
             waiting: false,
             target: target,
@@ -310,36 +355,115 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
     return items;
   }
 
-  String _summarizeTurnMessages(
+  List<String> _extractTurnSteps(
     MembershipTurnProjection turn,
     LicoStrings strings,
   ) {
     if (turn.phase == PersistentTurnPhase.waiting) {
-      return strings.memberStatusNeedsApproval;
+      return [strings.memberStatusNeedsApproval];
     }
-    for (final msg in turn.messages.reversed) {
-      if (msg.cardType == 'tool-call' && msg.cardTitle.trim().isNotEmpty) {
-        return strings.isChinese
-            ? '调用 ${msg.cardTitle.trim()}'
-            : msg.cardTitle.trim();
-      }
-      if (!msg.waitingForReply &&
+    final rawSteps = <String>[];
+    for (final msg in turn.messages) {
+      if (msg.cardType == 'reasoning') {
+        final text = msg.text.trim();
+        rawSteps.add(
+          text.isNotEmpty && text != 'reasoning' && text != 'activity'
+              ? _truncateStep(text)
+              : strings.dynamicRoomLiveThinking,
+        );
+      } else if (msg.cardType == 'tool-call') {
+        final title = msg.cardTitle.trim().isNotEmpty
+            ? msg.cardTitle.trim()
+            : msg.text.trim();
+        rawSteps.add(
+          title.isNotEmpty
+              ? prismHumanizeProgressText(title, strings, rawKind: 'tool')
+              : strings.toolCall,
+        );
+      } else if (!msg.waitingForReply &&
           msg.role == 'assistant' &&
           msg.text.trim().isNotEmpty) {
-        return strings.isChinese ? '正在生成回复...' : strings.dynamicRoomWorking;
+        rawSteps.add(_truncateStep(msg.text.trim()));
       }
     }
-    return strings.isChinese ? '正在思考与处理...' : strings.dynamicRoomWorking;
+    final unique = _appendUniqueSteps(rawSteps);
+    if (unique.isNotEmpty) return unique;
+    return [strings.dynamicRoomLiveThinking];
+  }
+
+  List<String> _extractUnfinalizedEventSteps(
+    ClientConversationEvent ev,
+    LicoStrings strings,
+  ) {
+    final rawSteps = <String>[];
+    for (final part in ev.parts) {
+      switch (part.kind) {
+        case ConversationEventPartKind.metadata:
+          try {
+            final decoded = jsonDecode(part.content);
+            if (decoded is Map) {
+              final stage = (decoded['lifecycle'] ?? '').toString().trim();
+              if (stage == 'responding') {
+                rawSteps.add(strings.dynamicRoomLiveResponding);
+              } else if (stage == 'processing') {
+                rawSteps.add(strings.dynamicRoomLiveThinking);
+              } else if (stage == 'accepted' || stage == 'submitted') {
+                rawSteps.add(
+                  strings.isChinese
+                      ? '已接收消息，正在启动…'
+                      : strings.dynamicRoomWorking,
+                );
+              }
+            }
+          } on Object {
+            // Ignore non-JSON metadata.
+          }
+        case ConversationEventPartKind.reasoning:
+          final text = part.content.trim();
+          rawSteps.add(
+            text.isNotEmpty && text != 'reasoning' && text != 'activity'
+                ? _truncateStep(text)
+                : strings.dynamicRoomLiveThinking,
+          );
+        case ConversationEventPartKind.toolCall:
+          rawSteps.add(
+            prismHumanizeProgressText(part.content, strings, rawKind: 'tool'),
+          );
+        case ConversationEventPartKind.text:
+          if (part.content.trim().isNotEmpty) {
+            rawSteps.add(_truncateStep(part.content.trim()));
+          }
+        default:
+          break;
+      }
+    }
+    final unique = _appendUniqueSteps(rawSteps);
+    if (unique.isNotEmpty) return unique;
+    return [strings.dynamicRoomLiveThinking];
+  }
+
+  static String _truncateStep(String text) {
+    final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (clean.length <= 92) return clean;
+    return '${clean.substring(0, 92)}…';
   }
 }
 
-final class _PrismLiveSeatCard extends StatelessWidget {
+final class _PrismLiveSeatCard extends StatefulWidget {
   const _PrismLiveSeatCard({super.key, required this.item});
 
   final _SeatActivityItem item;
 
   @override
+  State<_PrismLiveSeatCard> createState() => _PrismLiveSeatCardState();
+}
+
+final class _PrismLiveSeatCardState extends State<_PrismLiveSeatCard> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final item = widget.item;
     final colors = context.licoColors;
     final strings = LicoStrings.of(context);
     final statusColor = item.waiting ? colors.warning : colors.success;
@@ -347,6 +471,10 @@ final class _PrismLiveSeatCard extends StatelessWidget {
         ? strings.memberStatusNeedsApproval
         : strings.memberStatusWorking;
     final borderRadius = BorderRadius.circular(LicoRadius.floating);
+    final steps = item.steps;
+    final currentStep = steps.isNotEmpty ? steps.last : item.summary;
+    final previousStep = steps.length >= 2 ? steps[steps.length - 2] : null;
+    final canExpand = steps.length > 1;
 
     return DecoratedBox(
       decoration: continuousHairlineDecoration(
@@ -432,35 +560,197 @@ final class _PrismLiveSeatCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   _LiveSeatElapsedClock(startedAtUnixMs: item.startedAtUnixMs),
                 ],
-              ],
-            ),
-            if (item.summary.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsets.only(left: 28),
-                child: AnimatedSwitcher(
-                  duration: context.motion(LicoMotion.micro),
-                  switchInCurve: Curves.easeOutCubic,
-                  layoutBuilder: (currentChild, previousChildren) => Stack(
-                    alignment: Alignment.centerLeft,
-                    children: [...previousChildren, ?currentChild],
-                  ),
-                  child: Text(
-                    item.summary,
-                    key: ValueKey<String>(item.summary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                const Spacer(),
+                if (canExpand)
+                  InkWell(
+                    key: Key('prism-live-seat-expand-${item.id}'),
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: () => setState(() => _expanded = !_expanded),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            strings.isChinese
+                                ? '${steps.length} 步'
+                                : '${steps.length} steps',
+                            style: TextStyle(
+                              color: colors.textMuted,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          Icon(
+                            _expanded
+                                ? Icons.keyboard_arrow_up_rounded
+                                : Icons.keyboard_arrow_down_rounded,
+                            size: 14,
+                            color: colors.textMuted,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+              ],
+            ),
+            if (currentStep.isNotEmpty) ...[
+              const SizedBox(height: 5),
+              Padding(
+                padding: const EdgeInsets.only(left: 28),
+                child: _expanded && steps.length > 1
+                    ? Column(
+                        key: Key('prism-live-seat-trail-${item.id}'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < steps.length; i++)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                bottom: i == steps.length - 1 ? 0 : 3,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Container(
+                                      width: 4.5,
+                                      height: 4.5,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: i == steps.length - 1
+                                            ? statusColor
+                                            : colors.textMuted.withValues(
+                                                alpha: 0.45,
+                                              ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 7),
+                                  Expanded(
+                                    child: Text(
+                                      steps[i],
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: i == steps.length - 1
+                                            ? colors.text
+                                            : colors.textMuted,
+                                        fontSize: i == steps.length - 1
+                                            ? 12
+                                            : 11,
+                                        fontWeight: i == steps.length - 1
+                                            ? FontWeight.w500
+                                            : FontWeight.w400,
+                                        height: 1.32,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      )
+                    : _RollingSubtitleViewport(
+                        key: Key('prism-live-seat-marquee-${item.id}'),
+                        previousStep: previousStep,
+                        currentStep: currentStep,
+                      ),
               ),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Vertical rolling-subtitle ticker showing the prior step fading above the
+/// active step, smoothly rolling upward whenever the Agent advances.
+final class _RollingSubtitleViewport extends StatelessWidget {
+  const _RollingSubtitleViewport({
+    super.key,
+    required this.previousStep,
+    required this.currentStep,
+  });
+
+  final String? previousStep;
+  final String currentStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.licoColors;
+    final motionDuration = context.motion(LicoMotion.short);
+    final frameKey = ValueKey<String>('${previousStep ?? ''}\n$currentStep');
+
+    final content = Column(
+      key: frameKey,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (previousStep != null && previousStep!.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Text(
+              previousStep!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: colors.textMuted.withValues(alpha: 0.72),
+                fontSize: 11,
+                height: 1.25,
+              ),
+            ),
+          ),
+        Text(
+          currentStep,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: colors.text,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            height: 1.3,
+          ),
+        ),
+      ],
+    );
+
+    if (motionDuration == Duration.zero) {
+      return ClipRect(child: content);
+    }
+
+    return ClipRect(
+      child: AnimatedSwitcher(
+        duration: motionDuration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          final isIncoming = child.key == frameKey;
+          final offsetTween = isIncoming
+              ? Tween<Offset>(begin: const Offset(0, 0.45), end: Offset.zero)
+              : Tween<Offset>(begin: const Offset(0, -0.45), end: Offset.zero);
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: offsetTween.animate(animation),
+              child: child,
+            ),
+          );
+        },
+        layoutBuilder: (currentChild, previousChildren) => Stack(
+          alignment: Alignment.bottomLeft,
+          children: [...previousChildren, ?currentChild],
+        ),
+        child: content,
       ),
     );
   }

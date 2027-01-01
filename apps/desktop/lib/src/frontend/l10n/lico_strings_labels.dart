@@ -647,6 +647,19 @@ extension LicoStringsLabels on LicoStrings {
   String get prismUndone => isChinese ? '已撤销' : 'Undone';
   String get prismActionFailed =>
       isChinese ? '操作失败，请重试' : 'Action failed. Try again.';
+  String get prismDelegatedPrompt => isChinese ? '传入提示词' : 'Delegated prompt';
+  String get prismRoleAssistant => isChinese ? '主理人' : 'Assistant';
+  String get prismRoleReviewer => isChinese ? '审校专员' : 'Reviewer';
+  String get prismRoleSpecialist => isChinese ? '受邀专员' : 'Specialist';
+  String get composerSteer => isChinese ? '插话' : 'Steer';
+  String get composerSteerTooltip => isChinese
+      ? '在下次工具调用结算时传入指令 (⌘↵)'
+      : 'Deliver at next tool settlement (⌘↵)';
+  String get composerQueue => isChinese ? '排队' : 'Queue';
+  String get composerQueueTooltip =>
+      isChinese ? '加入队列逐条处理 (↵)' : 'Queue and process sequentially (↵)';
+  String composerQueuedCount(int count) =>
+      isChinese ? '排队中 · $count 条待处理' : 'Queued · $count pending';
   String prismUsage(int loaded, String input, String output, String cache) =>
       isChinese
       ? '已加载 $loaded · Token 入 $input / 出 $output · KV 缓存读取 $cache'

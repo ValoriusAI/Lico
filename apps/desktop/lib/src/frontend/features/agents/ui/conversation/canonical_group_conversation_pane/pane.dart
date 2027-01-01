@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
+import 'package:licoup/src/contracts/persistent_turn_diagnostic.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/continuous_assistant/continuous_assistant.dart';
@@ -41,6 +42,7 @@ import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.d
 import 'package:licoup/src/presentation/presentation_semantics.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
+import 'dynamic_room_workcard.dart';
 import 'prism_approvals.dart';
 import 'prism_parallel_overview_pane.dart';
 import 'prism_live_seat_activity.dart';
@@ -110,6 +112,9 @@ class _CanonicalGroupConversationPaneState
   double _membersPanelWidth = canonicalGroupMembersPanelExtent;
   static const double _membersPanelMinWidth = 176;
   static const double _membersPanelMaxWidth = 320;
+  double _overviewPanelWidth = 312;
+  static const double _overviewPanelMinWidth = 248;
+  static const double _overviewPanelMaxWidth = 420;
   double? _topChromeExtent;
   double _composerExtent =
       MessagingDesktopMetrics.conversationComposerOverlayExtent;
@@ -505,8 +510,9 @@ class _CanonicalGroupConversationPaneState
 
   Future<bool?> _sendComposerMessage(
     ClientConversation conversation,
-    String text,
-  ) async {
+    String text, {
+    ConversationDeliveryMode deliveryMode = ConversationDeliveryMode.auto,
+  }) async {
     if (widget.attachments.attachments.isNotEmpty &&
         !widget.attachments.acceptsImages) {
       widget.conversation.intents.send(
@@ -539,6 +545,7 @@ class _CanonicalGroupConversationPaneState
         ],
         dispatchCanonical: true,
         suppressAssistant: !assistantActive,
+        deliveryMode: deliveryMode,
       ),
     );
     return null;
@@ -682,10 +689,16 @@ class _CanonicalGroupConversationPaneState
       _rosterVisible = false;
       _overviewVisible = !_overviewVisible;
     });
+    final handoffPromptsByEventId = extractCanonicalHandoffPromptsByEventId(
+      conversation,
+      canonical.canonicalEvents,
+    );
     final overview = PrismParallelOverviewPane(
       key: ValueKey(conversation.id),
       conversationId: conversation.id,
       targets: rosterTargets,
+      assistantMembershipId: conversation.assistantMembershipId,
+      handoffPromptsByEventId: handoffPromptsByEventId,
       onClose: toggleOverview,
     );
     final memberCount =
@@ -789,7 +802,10 @@ class _CanonicalGroupConversationPaneState
       hasEarlierMessages: canonical.hasEarlier,
       messagePageLoading: canonical.earlierLoading,
       messagePageError: canonical.earlierError,
-      composerBusy: canonical.sending || _turnActive,
+      composerBusy:
+          canonical.sending || _turnActive || assistantLiveRun != null,
+      canSteer: widget.composer.canSteer,
+      queuedMessages: widget.composer.queuedMessages,
       inputEnabled: widget.turns.memberships.every(
         (membership) => membership.inputEnabled,
       ),
@@ -910,6 +926,8 @@ class _CanonicalGroupConversationPaneState
       onReasoningEffortChanged: (_) {},
       onDraftChanged: _updateDraft,
       onSend: (text) => _sendComposerMessage(conversation, text),
+      onSendWithMode: (text, mode) =>
+          _sendComposerMessage(conversation, text, deliveryMode: mode),
       onMentionOpen: conversation.group
           ? () => unawaited(_loadMentionRoster())
           : null,
@@ -964,10 +982,14 @@ class _CanonicalGroupConversationPaneState
     final assistantWorking =
         assistantStatus == GroupAssistantStatusLight.working ||
         assistantStatus == GroupAssistantStatusLight.waiting;
-    final liveActivitySummary =
-        (assistantLiveRun?.lastProgressSummary.trim().isNotEmpty ?? false)
-        ? assistantLiveRun!.lastProgressSummary.trim()
-        : (assistantLiveRun?.latestCommentary.trim() ?? '');
+    final humanizedAssistantProgress = assistantLiveRun == null
+        ? ''
+        : prismLiveProgressSummary(assistantLiveRun, strings);
+    final liveActivitySummary = humanizedAssistantProgress.isNotEmpty
+        ? humanizedAssistantProgress
+        : redactConversationPaths(
+            assistantLiveRun?.latestCommentary.trim() ?? '',
+          );
     final roomHeader = ValueListenableBuilder<String?>(
       valueListenable: selfMascotIdentity,
       builder: (context, mascotId, _) => CanonicalGroupConversationHeader(
@@ -1024,22 +1046,55 @@ class _CanonicalGroupConversationPaneState
     );
 
     final strategy = LayoutAgentsStrategyScope.maybeOf(context);
+    final isMobile = isMobileClientPlatform(context);
     final rosterFloats =
-        !isMobileClientPlatform(context) &&
+        !isMobile &&
         strategy.messageStyle == AgentsMessageStyle.participantFlow;
+    Widget buildResizableOverview(double width) => PaneEdgeDragHandle(
+      dragHandleKey: const Key('prism-overview-resize-handle'),
+      width: 6,
+      onDragDelta: (delta) => setState(
+        () => _overviewPanelWidth = (_overviewPanelWidth - delta)
+            .clamp(_overviewPanelMinWidth, _overviewPanelMaxWidth)
+            .toDouble(),
+      ),
+      child: SizedBox(width: width, child: overview),
+    );
+    double resolveThirdColumnWidth(
+      double maxWidth,
+      double desired, {
+      double minPanel = _overviewPanelMinWidth,
+    }) {
+      if (maxWidth <= 0) return desired;
+      final available =
+          maxWidth - MessagingDesktopMetrics.conversationDetailMinExtent;
+      if (available >= minPanel) {
+        return desired.clamp(minPanel, available).toDouble();
+      }
+      return math.min(desired, maxWidth);
+    }
+
     final conversationBody = membersSidePanel
         ? LayoutBuilder(
             builder: (context, constraints) {
-              final width = _overviewVisible
-                  ? math.min(368.0, constraints.maxWidth)
+              final desiredWidth = _overviewVisible
+                  ? _overviewPanelWidth
                   : _membersPanelWidth;
+              final minPanel = _overviewVisible
+                  ? _overviewPanelMinWidth
+                  : _membersPanelMinWidth;
+              final width = resolveThirdColumnWidth(
+                constraints.maxWidth,
+                desiredWidth,
+                minPanel: minPanel,
+              );
               final fits =
                   constraints.maxWidth - width >=
                   MessagingDesktopMetrics.conversationDetailMinExtent;
               final showPanel =
                   _overviewVisible || (rosterVisible && memberCount > 0);
               final panel = _overviewVisible
-                  ? SizedBox(width: width, child: overview)
+                  ? buildResizableOverview(width)
                   : PaneEdgeDragHandle(
                       dragHandleKey: const Key(
                         'canonical-group-members-resize-handle',
@@ -1079,7 +1134,7 @@ class _CanonicalGroupConversationPaneState
                                       ),
                                     )
                                   : null,
-                              width: _membersPanelWidth,
+                              width: width,
                             ),
                       ),
                     );
@@ -1125,10 +1180,18 @@ class _CanonicalGroupConversationPaneState
               final visibleExtent =
                   constraints.maxHeight - topInset - bottomInset;
               final showFloatingRoster =
+                  !_overviewVisible &&
                   visibleExtent >=
                       MessagingDesktopMetrics.groupRosterMinimumVisibleExtent &&
                   rosterTargets.isNotEmpty;
-              return Stack(
+              final overviewWidth = resolveThirdColumnWidth(
+                constraints.maxWidth,
+                _overviewPanelWidth,
+              );
+              final fits =
+                  constraints.maxWidth - overviewWidth >=
+                  MessagingDesktopMetrics.conversationDetailMinExtent;
+              final centerStage = Stack(
                 fit: StackFit.expand,
                 clipBehavior: Clip.none,
                 children: [
@@ -1164,25 +1227,49 @@ class _CanonicalGroupConversationPaneState
                         ),
                       ),
                     ),
+                  if (_overviewVisible && !fits)
+                    Positioned(
+                      top: headerHeight,
+                      right: 0,
+                      bottom: 0,
+                      child: buildResizableOverview(overviewWidth),
+                    ),
+                ],
+              );
+              if (!_overviewVisible || !fits) return centerStage;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: centerStage),
+                  buildResizableOverview(overviewWidth),
                 ],
               );
             },
           )
-        : Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: pane),
-              if (rosterVisible && rosterTargets.isNotEmpty)
-                CanonicalGroupRoster(
-                  conversation: conversation,
-                  targets: rosterTargets,
-                  quotaSnapshots: canonical.quotaSnapshots,
-                  onMentionAgent: (target) =>
-                      _mentionAgent(conversation, target),
-                  onOpenMemberHistory: widget.onOpenMemberHistory,
-                  onBoundaryOverscroll: _continueConversationScroll,
-                ),
-            ],
+        : LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: pane),
+                if (_overviewVisible && !isMobile)
+                  buildResizableOverview(
+                    resolveThirdColumnWidth(
+                      constraints.maxWidth,
+                      _overviewPanelWidth,
+                    ),
+                  )
+                else if (rosterVisible && rosterTargets.isNotEmpty)
+                  CanonicalGroupRoster(
+                    conversation: conversation,
+                    targets: rosterTargets,
+                    quotaSnapshots: canonical.quotaSnapshots,
+                    onMentionAgent: (target) =>
+                        _mentionAgent(conversation, target),
+                    onOpenMemberHistory: widget.onOpenMemberHistory,
+                    onBoundaryOverscroll: _continueConversationScroll,
+                  ),
+              ],
+            ),
           );
 
     final continuousBody = ContinuousAssistantHostScope(
@@ -1205,7 +1292,7 @@ class _CanonicalGroupConversationPaneState
         clipBehavior: Clip.none,
         children: [
           conversationBody,
-          if (!membersSidePanel && _overviewVisible)
+          if (isMobile && _overviewVisible)
             Positioned(
               top: headerHeight,
               right: 0,
@@ -1213,7 +1300,7 @@ class _CanonicalGroupConversationPaneState
               left: 0,
               child: Align(
                 alignment: Alignment.centerRight,
-                child: SizedBox(width: 368, child: overview),
+                child: SizedBox(width: 320, child: overview),
               ),
             ),
           if (conversation.group)

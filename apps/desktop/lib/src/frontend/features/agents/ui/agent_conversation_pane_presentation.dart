@@ -7,6 +7,7 @@ import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/data/plan_document_loader.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_participant_runtime_profile.dart';
+import 'package:licoup/src/presentation/conversation/conversation_intent.dart';
 
 /// Immutable data consumed by the conversation body. The workspace is the
 /// only production adapter from mutable application controllers to this view.
@@ -64,6 +65,8 @@ final class AgentConversationPaneState {
     this.composerAssistantCapsule,
     this.composerFieldTrailing,
     this.assistantActive = false,
+    this.canSteer = true,
+    List<String> queuedMessages = const [],
     bool? composerBusy,
   }) : liveMessages = List.unmodifiable(liveMessages),
        recentSessions = List.unmodifiable(recentSessions),
@@ -79,6 +82,7 @@ final class AgentConversationPaneState {
          participantRuntimeProfiles,
        ),
        runningRecentSessionIds = Set.unmodifiable(runningRecentSessionIds),
+       queuedMessages = List.unmodifiable(queuedMessages),
        composerBusy = composerBusy ?? turnActive;
 
   final TargetCandidate target;
@@ -148,6 +152,8 @@ final class AgentConversationPaneState {
   /// render the agent's brand mark while active and the sparkles mark while
   /// paused or unconfigured.
   final bool assistantActive;
+  final bool canSteer;
+  final List<String> queuedMessages;
   final bool composerBusy;
 }
 
@@ -159,6 +165,7 @@ final class AgentConversationPaneActions {
     this.onPermissionModeChanged,
     required this.onDraftChanged,
     required this.onSend,
+    this.onSendWithMode,
     this.onMentionOpen,
     this.onMentionSelected,
     this.onCancel,
@@ -185,6 +192,8 @@ final class AgentConversationPaneActions {
   final ValueChanged<String>? onPermissionModeChanged;
   final ValueChanged<String> onDraftChanged;
   final Future<bool?> Function(String) onSend;
+  final Future<bool?> Function(String, ConversationDeliveryMode)?
+  onSendWithMode;
   final VoidCallback? onMentionOpen;
   final void Function(String draft, RoomMention mention)? onMentionSelected;
   final Future<void> Function()? onCancel;

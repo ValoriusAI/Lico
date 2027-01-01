@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/contracts/presentation/work_control_models.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_composer.dart';
+import 'package:licoup/src/presentation/conversation/conversation_intent.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_runtime_settings.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -1369,6 +1370,139 @@ void main() {
     await tester.tap(find.byKey(const Key('work-stop-force')));
     expect(opened, 1);
   });
+
+  testWidgets(
+    'macOS licoup/clipboard pasteImage channel triggers composer onPasteImage',
+    (tester) async {
+      var pasteCount = 0;
+      await tester.pumpWidget(
+        _ComposerTestApp(
+          child: RuntimeMessageComposer(
+            targetLabel: 'Prism',
+            initialDraft: '',
+            busy: false,
+            enabled: true,
+            modelOptions: const [],
+            selectedModel: '',
+            reasoningEffortOptions: const [],
+            selectedReasoningEffort: '',
+            onModelChanged: _noopModel,
+            onReasoningEffortChanged: _noopModel,
+            onDraftChanged: _noopModel,
+            onSend: _sendTrue,
+            onPasteImage: () async {
+              pasteCount += 1;
+              return true;
+            },
+          ),
+        ),
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+
+      final codec = const StandardMethodCodec();
+      final bytes = codec.encodeMethodCall(const MethodCall('pasteImage'));
+      final completer = Completer<ByteData?>();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage('licoup/clipboard', bytes, completer.complete);
+      final reply = await completer.future;
+      await tester.pump();
+
+      expect(pasteCount, 1);
+      expect(codec.decodeEnvelope(reply!), isTrue);
+    },
+  );
+
+  testWidgets(
+    'busy composer surfaces Steer and Queue controls, keyboard shortcuts, and expandable queue indicator',
+    (tester) async {
+      final calls = <(String, ConversationDeliveryMode)>[];
+      var cancelled = 0;
+
+      await tester.pumpWidget(
+        _ComposerTestApp(
+          child: RuntimeMessageComposer(
+            targetLabel: 'Prism',
+            initialDraft: '',
+            busy: true,
+            enabled: true,
+            cancelEnabled: true,
+            queuedMessages: const ['First queued task', 'Second queued task'],
+            modelOptions: const [],
+            selectedModel: '',
+            reasoningEffortOptions: const [],
+            selectedReasoningEffort: '',
+            onModelChanged: _noopModel,
+            onReasoningEffortChanged: _noopModel,
+            onDraftChanged: _noopModel,
+            onSend: _sendTrue,
+            onSendWithMode: (text, mode) async {
+              calls.add((text, mode));
+              return true;
+            },
+            onCancel: () async => cancelled += 1,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Empty draft while busy keeps Steer/Queue hidden to reduce visual noise.
+      expect(
+        find.byKey(const Key('agent-conversation-composer-steer')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('agent-conversation-composer-queue')),
+        findsNothing,
+      );
+
+      // Calm 1-line queue bar renders above the composer and expands on demand.
+      expect(
+        find.byKey(const Key('agent-conversation-composer-queue-bar')),
+        findsOneWidget,
+      );
+      expect(find.text('1. First queued task'), findsNothing);
+      await tester.tap(
+        find.byKey(const Key('agent-conversation-composer-queue-toggle')),
+      );
+      await tester.pump();
+      expect(find.text('1. First queued task'), findsOneWidget);
+      expect(find.text('2. Second queued task'), findsOneWidget);
+
+      // Typing text while busy reveals Steer and Queue pills beside Stop.
+      await tester.enterText(find.byType(TextField), 'adjust approach');
+      await tester.pump();
+      expect(
+        find.byKey(const Key('agent-conversation-composer-steer')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('agent-conversation-composer-queue')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const Key('agent-conversation-composer-steer')),
+      );
+      await tester.pump();
+      expect(calls, [('adjust approach', ConversationDeliveryMode.steer)]);
+
+      await tester.enterText(find.byType(TextField), 'run next step');
+      await tester.pump();
+      await tester.tap(
+        find.byKey(const Key('agent-conversation-composer-queue')),
+      );
+      await tester.pump();
+      expect(calls.last, ('run next step', ConversationDeliveryMode.queue));
+
+      // Stop button remains active independently.
+      await tester.tap(
+        find.byKey(const Key('agent-conversation-composer-send')),
+      );
+      await tester.pump();
+      expect(cancelled, 1);
+    },
+  );
 }
 
 void _noopModel(String _) {}

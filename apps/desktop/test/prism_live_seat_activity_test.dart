@@ -494,4 +494,485 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'Prism room renders rolling subtitles, 3rd-column overview, unified capsules, humanized progress, and tucks handoff prompts into subagent card',
+    (tester) async {
+      final port = _ControllableSeatRunsPort();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1040, 720);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(port.dispose);
+
+      final controller = ClientConversationController(native: port.native);
+      addTearDown(controller.dispose);
+      final targets = [
+        TargetCandidate(
+          target: 'antigravity',
+          label: 'Antigravity',
+          kind: 'cli',
+          status: 'detected',
+          configured: true,
+          confidence: 1,
+          binaryPath: '/fixture/antigravity',
+          adapterStatus: 'implemented',
+          adapterCapabilities: const {
+            'conversationDriver': 'implemented',
+            'conversationProtocol': 'fixture',
+            'conversationReadiness': 'ready',
+          },
+        ),
+        TargetCandidate(
+          target: 'codex',
+          label: 'Codex',
+          kind: 'cli',
+          status: 'detected',
+          configured: true,
+          confidence: 1,
+          binaryPath: '/fixture/codex',
+          adapterStatus: 'implemented',
+          modelCatalog: const {
+            'models': [
+              {
+                'id': 'gpt-6.3-astra',
+                'displayName': 'GPT-6.3 Astra',
+                'reasoningEfforts': ['high'],
+              },
+            ],
+          },
+          adapterCapabilities: const {
+            'conversationDriver': 'implemented',
+            'conversationProtocol': 'fixture',
+            'conversationReadiness': 'ready',
+          },
+        ),
+      ];
+      final fixture = CanonicalGroupBindingFixture(
+        controller: controller,
+        targets: targets,
+      );
+      addTearDown(fixture.close);
+
+      final conversation = ClientConversation.fromJson(const {
+        'id': 'lico-group-default',
+        'title': 'Prism',
+        'isGroup': true,
+        'eventCount': 2,
+        'assistantMembershipId': 'membership:antigravity',
+        'memberships': [
+          {
+            'id': 'membership:owner',
+            'status': 'active',
+            'access': 'owner',
+            'principal': {
+              'id': 'human:local',
+              'kind': 'human',
+              'displayName': 'Owner',
+            },
+          },
+          {
+            'id': 'membership:antigravity',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:antigravity',
+              'kind': 'agent',
+              'displayName': 'Antigravity',
+              'agentId': 'antigravity',
+            },
+          },
+        ],
+      });
+
+      final handoffEvent = ClientConversationEvent.fromJson(const {
+        'id': 'ev-handoff-1',
+        'conversationId': 'lico-group-default',
+        'sequence': 1,
+        'authorMembershipId': 'membership:antigravity',
+        'kind': 'message',
+        'correlationId': 'handoff-1',
+        'finalized': true,
+        'createdAtUnixMs': 1000,
+        'parts': [
+          {
+            'id': 'p1',
+            'ordinal': 0,
+            'kind': 'text',
+            'content': 'You are running Wave3-A verification across Lico-CLI.',
+            'createdAtUnixMs': 1000,
+          },
+          {
+            'id': 'p2',
+            'ordinal': 1,
+            'kind': 'metadata',
+            'content': '{"kind":"handoff","targetAgentId":"codex"}',
+            'createdAtUnixMs': 1000,
+          },
+        ],
+      });
+
+      port.snapshot = const PrismRoomRunsSnapshot(
+        conversationId: 'lico-group-default',
+        latestEventSeq: 2,
+        latestProgressSeq: 3,
+        activeCount: 2,
+        runs: [
+          PrismLiveRun(
+            runId: 'seat-live:membership:antigravity',
+            seatId: 'membership:antigravity',
+            agentId: 'antigravity',
+            posture: 'seat',
+            mode: 'live',
+            state: 'running',
+            model: 'gemini-4-carbon-high',
+            createdAtUnixMs: 1000,
+            lastProgressKind: 'tool',
+            lastProgressSummary: '派发 Prism 并行专员',
+            commentaryLog: ['读取历史会话上下文', '派发 Prism 并行专员'],
+          ),
+          PrismLiveRun(
+            runId: 'summon-codex-1',
+            agentId: 'codex',
+            posture: 'workcard',
+            state: 'running',
+            model: 'gpt-6.3-astra',
+            reasoningEffort: 'high',
+            createdAtUnixMs: 1200,
+            lastProgressKind: 'agent.turn.processing',
+            lastProgressSummary: 'agent.turn.processing',
+            sourceEventIds: ['ev-handoff-1'],
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+          child: MaterialApp(
+            theme: buildLicoTheme(
+              platformBrightness: Brightness.dark,
+            ).copyWith(platform: TargetPlatform.macOS),
+            locale: const Locale('zh'),
+            supportedLocales: LicoStrings.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: FixtureLayoutPresentationScope(
+                  agents: const FixtureLayoutAgentsPresentation.docked(),
+                  child: LayoutAgentsStrategyScope(
+                    strategy: const AgentsPresentationStrategy.messaging(),
+                    child: Scaffold(
+                      body: CanonicalGroupConversationPane(
+                        framed: false,
+                        conversation: fixture.conversation,
+                        agents: fixture.agents,
+                        canonical: CanonicalConversationProjection(
+                          conversationId: 'lico-group-default',
+                          conversation: conversation,
+                          events: const [],
+                          canonicalEvents: [handoffEvent],
+                          assistantModel: 'gemini-4-carbon-high',
+                          hasEarlier: false,
+                          phase: PresentationPhase.ready,
+                        ),
+                        turns: PersistentTurnProjection(
+                          conversationId: 'lico-group-default',
+                          memberships: const [],
+                        ),
+                        composer: fixture.composer,
+                        attachments: fixture.attachments,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // 1. Raw delegated handoff prompt does NOT clutter the main chat timeline.
+      expect(
+        find.textContaining('You are running Wave3-A verification'),
+        findsNothing,
+      );
+
+      // 2. Bottom active seat card renders rolling subtitles (prior + current)
+      //    and supports on-demand step trail expansion.
+      expect(find.text('读取历史会话上下文'), findsOneWidget);
+      expect(find.textContaining('派发 Prism 并行专员'), findsWidgets);
+      expect(find.text('2 步'), findsOneWidget);
+
+      // 3. Opening Prism Parallel Overview renders it as a non-overlapping 3rd
+      //    column, hides zero-count phases & empty usage, groups capsules above
+      //    humanized summary (never raw `agent.turn.processing`), and discloses
+      //    the delegated prompt on demand.
+      await tester.tap(find.byKey(const Key('prism-overview-toggle')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final mainPaneRect = tester.getRect(
+        find.byKey(const Key('canonical-group-conversation-pane')),
+      );
+      final overviewFinder = find.byKey(const Key('prism-parallel-overview'));
+      final overviewRect = tester.getRect(overviewFinder);
+      expect(overviewRect.left, greaterThanOrEqualTo(mainPaneRect.right - 1.0));
+
+      expect(find.text('运行中 2'), findsOneWidget);
+      expect(find.text('排队 / 等待依赖 0'), findsNothing);
+      expect(find.text('校验 / 审校 0'), findsNothing);
+      expect(find.text('待批 0'), findsNothing);
+      expect(find.text('已完成 0'), findsNothing);
+      expect(find.byKey(const Key('prism-loaded-usage')), findsNothing);
+      expect(find.text('agent.turn.processing'), findsNothing);
+
+      final codexCard = find.byKey(const ValueKey('prism-run-summon-codex-1'));
+      final capsules = find.byKey(
+        const ValueKey('prism-capsules-summon-codex-1'),
+      );
+      expect(
+        find.descendant(of: capsules, matching: find.text('受邀专员')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: capsules, matching: find.text('GPT-6.3 Astra')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: capsules, matching: find.text('High')),
+        findsOneWidget,
+      );
+      final summaryFinder = find.descendant(
+        of: codexCard,
+        matching: find.text('正在思考与分析…'),
+      );
+      expect(summaryFinder, findsOneWidget);
+      expect(
+        tester.getRect(capsules).bottom,
+        lessThanOrEqualTo(tester.getRect(summaryFinder).top),
+      );
+
+      // Expand "传入提示词" disclosure inside the Subagent card.
+      final promptToggle = find.byKey(
+        const Key('prism-prompt-disclosure-summon-codex-1'),
+      );
+      await tester.ensureVisible(promptToggle);
+      await tester.pump();
+      await tester.tap(promptToggle);
+      await tester.pump();
+      expect(
+        find.text('You are running Wave3-A verification across Lico-CLI.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Prism projection collapses persisted duplicate completed messageUnit snapshot into one bubble while keeping distinct commentary separate',
+    (tester) async {
+      final port = _ControllableSeatRunsPort();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1040, 720);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(port.dispose);
+
+      final controller = ClientConversationController(native: port.native);
+      addTearDown(controller.dispose);
+      final targets = [
+        TargetCandidate(
+          target: 'antigravity',
+          label: 'Antigravity',
+          kind: 'cli',
+          status: 'detected',
+          configured: true,
+          confidence: 1,
+          binaryPath: '/fixture/antigravity',
+          adapterStatus: 'implemented',
+          adapterCapabilities: const {
+            'conversationDriver': 'implemented',
+            'conversationProtocol': 'fixture',
+            'conversationReadiness': 'ready',
+          },
+        ),
+      ];
+      final fixture = CanonicalGroupBindingFixture(
+        controller: controller,
+        targets: targets,
+      );
+      addTearDown(fixture.close);
+
+      final conversation = ClientConversation.fromJson(const {
+        'id': 'lico-group-default',
+        'title': 'Prism',
+        'isGroup': true,
+        'eventCount': 2,
+        'assistantMembershipId': 'membership:antigravity',
+        'memberships': [
+          {
+            'id': 'membership:owner',
+            'status': 'active',
+            'access': 'owner',
+            'principal': {
+              'id': 'human:local',
+              'kind': 'human',
+              'displayName': 'Owner',
+            },
+          },
+          {
+            'id': 'membership:antigravity',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:antigravity',
+              'kind': 'agent',
+              'displayName': 'Antigravity',
+              'agentId': 'antigravity',
+            },
+          },
+        ],
+      });
+
+      final duplicateCompletedEvent = ClientConversationEvent.fromJson(const {
+        'id': 'event:2d9629ed-duplicate',
+        'conversationId': 'lico-group-default',
+        'sequence': 1,
+        'authorMembershipId': 'membership:antigravity',
+        'kind': 'message',
+        'correlationId': 'prism-dup-1',
+        'finalized': true,
+        'createdAtUnixMs': 1000,
+        'parts': [
+          {
+            'id': 'p1',
+            'ordinal': 14,
+            'kind': 'text',
+            'content': '已确认收到完成回执，无需重复处理。',
+            'createdAtUnixMs': 1000,
+          },
+          {
+            'id': 'p2',
+            'ordinal': 32,
+            'kind': 'text',
+            'content': '\n',
+            'createdAtUnixMs': 1001,
+          },
+          {
+            'id': 'p3',
+            'ordinal': 34,
+            'kind': 'metadata',
+            'content': '{"lifecycle":"completed"}',
+            'createdAtUnixMs': 1002,
+          },
+          {
+            'id': 'p4',
+            'ordinal': 35,
+            'kind': 'metadata',
+            'content': '{"messageUnit":"completed:35"}',
+            'createdAtUnixMs': 1002,
+          },
+          {
+            'id': 'p5',
+            'ordinal': 36,
+            'kind': 'text',
+            'content': '已确认收到完成回执，无需重复处理。',
+            'createdAtUnixMs': 1002,
+          },
+        ],
+      });
+
+      final distinctCommentaryEvent = ClientConversationEvent.fromJson(const {
+        'id': 'event:distinct-commentary',
+        'conversationId': 'lico-group-default',
+        'sequence': 2,
+        'authorMembershipId': 'membership:antigravity',
+        'kind': 'message',
+        'correlationId': 'prism-distinct-2',
+        'finalized': true,
+        'createdAtUnixMs': 2000,
+        'parts': [
+          {
+            'id': 'd1',
+            'ordinal': 1,
+            'kind': 'text',
+            'content': '我先读取两个仓库的提交记录。',
+            'createdAtUnixMs': 2000,
+          },
+          {
+            'id': 'd2',
+            'ordinal': 2,
+            'kind': 'metadata',
+            'content': '{"messageUnit":"completed:2"}',
+            'createdAtUnixMs': 2005,
+          },
+          {
+            'id': 'd3',
+            'ordinal': 3,
+            'kind': 'text',
+            'content': '核对完毕，两个 PR 均已合并。',
+            'createdAtUnixMs': 2005,
+          },
+        ],
+      });
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+          child: MaterialApp(
+            theme: buildLicoTheme(
+              platformBrightness: Brightness.dark,
+            ).copyWith(platform: TargetPlatform.macOS),
+            locale: const Locale('zh'),
+            supportedLocales: LicoStrings.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: FixtureLayoutPresentationScope(
+                  agents: const FixtureLayoutAgentsPresentation(),
+                  child: LayoutAgentsStrategyScope(
+                    strategy: const AgentsPresentationStrategy.messaging(),
+                    child: Scaffold(
+                      body: CanonicalGroupConversationPane(
+                        framed: false,
+                        conversation: fixture.conversation,
+                        agents: fixture.agents,
+                        canonical: CanonicalConversationProjection(
+                          conversationId: 'lico-group-default',
+                          conversation: conversation,
+                          events: const [],
+                          canonicalEvents: [
+                            duplicateCompletedEvent,
+                            distinctCommentaryEvent,
+                          ],
+                          assistantModel: 'gemini-4-carbon-high',
+                          hasEarlier: false,
+                          phase: PresentationPhase.ready,
+                        ),
+                        turns: PersistentTurnProjection(
+                          conversationId: 'lico-group-default',
+                          memberships: const [],
+                        ),
+                        composer: fixture.composer,
+                        attachments: fixture.attachments,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('已确认收到完成回执，无需重复处理。'), findsOneWidget);
+      expect(find.textContaining('我先读取两个仓库的提交记录。'), findsOneWidget);
+      expect(find.textContaining('核对完毕，两个 PR 均已合并。'), findsOneWidget);
+    },
+  );
 }

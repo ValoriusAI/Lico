@@ -98,6 +98,8 @@ final class ClientConversationController extends ApplicationStateOwner {
   var _failureSeq = 0;
   List<Map<String, dynamic>> _liveTurns = const [];
   bool _dispatchPending = false;
+  final Map<String, List<({String eventId, String preview})>>
+  _queuedPostsByConversation = {};
   List<ClientConversationSummary> _summaries = const [];
   List<ClientConversationSummary> _archivedSummaries = const [];
   ClientConversation? _selectedConversation;
@@ -146,14 +148,25 @@ final class ClientConversationController extends ApplicationStateOwner {
   List<Map<String, dynamic>> get liveTurns => _liveTurns;
   bool get dispatchPending => _dispatchPending;
 
+  List<String> queuedMessagePreviewsFor(String conversationId) {
+    final items = _queuedPostsByConversation[conversationId];
+    if (items == null || items.isEmpty) return const [];
+    return List<String>.unmodifiable([for (final item in items) item.preview]);
+  }
+
   /// Drops the composer busy latch once no Membership turn is live.
   ///
   /// `after-post` sets [dispatchPending] when it returns a handle. Completing
   /// that turn does not go back through send, so the pane must settle it.
   void settleLiveDispatch() {
-    if (_disposed || (!_dispatchPending && _liveTurns.isEmpty)) return;
+    final hadQueued =
+        _queuedPostsByConversation[_selectedConversationId]?.isNotEmpty == true;
+    if (_disposed || (!_dispatchPending && _liveTurns.isEmpty && !hadQueued)) {
+      return;
+    }
     _liveTurns = const [];
     _dispatchPending = false;
+    _queuedPostsByConversation.remove(_selectedConversationId);
     _publishChange();
   }
 
@@ -1289,6 +1302,7 @@ final class ClientConversationController extends ApplicationStateOwner {
     List<RoomMention> mentions = const [],
     bool dispatch = true,
     bool suppressAssistant = false,
+    String deliveryMode = 'auto',
     List<ConversationAttachment> attachments = const [],
   }) async {
     final conversation = _selectedConversation;
@@ -1296,10 +1310,15 @@ final class ClientConversationController extends ApplicationStateOwner {
     final author = conversation?.localOwnerMembership;
     if (conversation == null ||
         author == null ||
-        (content.isEmpty && attachments.isEmpty) ||
-        _sending) {
+        (content.isEmpty && attachments.isEmpty)) {
       return false;
     }
+    // Wait briefly if a prior post RPC is finishing its sub-20ms admission so
+    // rapid consecutive Queue submissions are serialized rather than dropped.
+    for (var spin = 0; _sending && spin < 60 && !_disposed; spin++) {
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+    }
+    if (_disposed || _sending) return false;
     _sending = true;
     _clearFailure();
     _publishChange();
@@ -1357,10 +1376,25 @@ final class ClientConversationController extends ApplicationStateOwner {
             'conversationId': conversation.id,
             'eventId': eventId,
             'suppressAssistant': suppressAssistant,
+            if (deliveryMode != 'auto' && deliveryMode.trim().isNotEmpty)
+              'deliveryMode': deliveryMode.trim(),
           });
           _liveTurns = _postedLiveTurns(dispatched);
           _dispatchPending = _liveTurns.isNotEmpty;
           if (dispatched is Map) {
+            final directTurns = dispatched['directTurns'];
+            if (directTurns is List &&
+                directTurns.any(
+                  (entry) => entry is Map && entry['state'] == 'pending',
+                )) {
+              final preview = content.isNotEmpty
+                  ? content
+                  : '[${attachments.length} 张图片]';
+              (_queuedPostsByConversation[conversation.id] ??= []).add((
+                eventId: eventId,
+                preview: preview,
+              ));
+            }
             final strategyError = dispatched['strategyError'];
             if (strategyError is Map) {
               final code = (strategyError['code'] ?? '').toString().trim();
@@ -2428,6 +2462,20 @@ final class ClientConversationController extends ApplicationStateOwner {
   ) {
     _selectedConversation = conversation;
     _events = events;
+    final queued = _queuedPostsByConversation[conversation.id];
+    if (queued != null && queued.isNotEmpty) {
+      final ownerId = conversation.localOwnerMembership?.id ?? '';
+      final claimedEventIds = <String>{
+        for (final ev in events)
+          if (ev.authorMembershipId != ownerId &&
+              ev.causationId.trim().isNotEmpty)
+            ev.causationId.trim(),
+      };
+      queued.removeWhere((entry) => claimedEventIds.contains(entry.eventId));
+      if (queued.isEmpty) {
+        _queuedPostsByConversation.remove(conversation.id);
+      }
+    }
     _onSnapshotApplied?.call(conversation);
     _recentParticipants.applySnapshot(
       conversation: conversation,

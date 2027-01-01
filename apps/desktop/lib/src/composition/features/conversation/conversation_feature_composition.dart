@@ -284,6 +284,7 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
         :final content,
         :final dispatchCanonical,
         :final suppressAssistant,
+        :final deliveryMode,
         :final mentions,
       ):
         _post(
@@ -291,6 +292,7 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
           content,
           dispatchCanonical,
           suppressAssistant,
+          deliveryMode,
           mentions,
           trace,
         );
@@ -762,6 +764,7 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
     String content,
     bool dispatchCanonical,
     bool suppressAssistant,
+    ConversationDeliveryMode deliveryMode,
     List<RoomMention> mentions,
     TraceContext? trace,
   ) {
@@ -821,12 +824,14 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
                   dispatch: dispatchCanonical,
                   mentions: mentions,
                   suppressAssistant: suppressAssistant,
+                  deliveryMode: deliveryMode.name,
                   attachments: attachments,
                   onAccepted: accepted,
                 )
               : await _controller.sendConversationMessage(
                   content,
                   attachmentOverride: attachments,
+                  deliveryMode: deliveryMode.name,
                   onAccepted: accepted,
                 );
         } finally {

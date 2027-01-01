@@ -144,6 +144,8 @@ final class LoadChildConversationMessages extends ConversationIntent {
   final bool earlier;
 }
 
+enum ConversationDeliveryMode { auto, steer, queue }
+
 final class PostConversationMessage extends ConversationIntent {
   PostConversationMessage({
     required this.conversationId,
@@ -152,6 +154,7 @@ final class PostConversationMessage extends ConversationIntent {
     Iterable<RoomMention> mentions = const [],
     this.dispatchCanonical = true,
     this.suppressAssistant = false,
+    this.deliveryMode = ConversationDeliveryMode.auto,
     super.trace,
   }) : mentions = List.unmodifiable(mentions),
        addressedMembershipIds = List<String>.unmodifiable(
@@ -167,6 +170,7 @@ final class PostConversationMessage extends ConversationIntent {
   /// Excludes the designated Assistant from this message's native addressing.
   /// The Event still persists and independently bound Flywheel routing remains.
   final bool suppressAssistant;
+  final ConversationDeliveryMode deliveryMode;
 }
 
 final class UpdateConversationDraft extends ConversationIntent {

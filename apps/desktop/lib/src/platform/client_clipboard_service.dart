@@ -127,6 +127,10 @@ final class SystemClientClipboardImageSource
     implements ClientClipboardImageSource {
   const SystemClientClipboardImageSource();
 
+  static const MethodChannel _macClipboardChannel = MethodChannel(
+    'licoup/clipboard',
+  );
+
   static const _formats = <rich_clipboard.FileFormat>[
     rich_clipboard.Formats.png,
     rich_clipboard.Formats.jpeg,
@@ -134,8 +138,51 @@ final class SystemClientClipboardImageSource
     rich_clipboard.Formats.webp,
   ];
 
+  Future<ClientClipboardImageReadResult?> _tryReadMacNativeClipboard() async {
+    if (!Platform.isMacOS) return null;
+    try {
+      final response = await _macClipboardChannel
+          .invokeMapMethod<String, Object?>('readImage');
+      if (response == null) return null;
+      if (response['unavailable'] == true) {
+        return const ClientClipboardImageReadResult.absent();
+      }
+      if (response['tooLarge'] == true) {
+        return const ClientClipboardImageReadResult.failure(
+          conversationAttachmentFailureSizeLimit,
+        );
+      }
+      if (response['failed'] == true) {
+        return const ClientClipboardImageReadResult.failure(
+          conversationAttachmentStatusFailed,
+        );
+      }
+      final rawBytes = response['bytes'];
+      final mediaType = (response['mediaType'] ?? '').toString().trim();
+      if (rawBytes is Uint8List && rawBytes.isNotEmpty) {
+        if (rawBytes.length > maxConversationImageBytesPerFile) {
+          return const ClientClipboardImageReadResult.failure(
+            conversationAttachmentFailureSizeLimit,
+          );
+        }
+        return ClientClipboardImageReadResult.success(
+          bytes: rawBytes,
+          mediaType: mediaType.isEmpty ? 'image/png' : mediaType,
+        );
+      }
+      return const ClientClipboardImageReadResult.absent();
+    } on MissingPluginException {
+      return null;
+    } on Object {
+      return null;
+    }
+  }
+
   @override
   Future<ClientClipboardImageReadResult> readImage() async {
+    final macResult = await _tryReadMacNativeClipboard();
+    if (macResult != null) return macResult;
+
     final clipboard = rich_clipboard.SystemClipboard.instance;
     if (clipboard == null) {
       return const ClientClipboardImageReadResult.absent();

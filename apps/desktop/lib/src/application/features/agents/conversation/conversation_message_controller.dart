@@ -219,6 +219,7 @@ mixin AgentConversationMessageController
     void Function()? onAccepted,
     List<String> allowedTools = const <String>[],
     List<ConversationAttachment>? attachmentOverride,
+    String deliveryMode = 'auto',
   }) async {
     // Merge the per-agent remembered allowlist so allow-and-remember tools
     // are auto-approved on every send.
@@ -313,7 +314,9 @@ mixin AgentConversationMessageController
     // composer draft, leaving every other conversation's draft untouched.
     if (onAccepted == null) clearConversationComposerDraft();
     if (isSendingConversationMessage) {
-      final accepted = await _steerOrEnqueueConversationTurn(turn);
+      final accepted = deliveryMode == 'queue'
+          ? _enqueueConversationTurn(turn)
+          : await _steerOrEnqueueConversationTurn(turn);
       if (accepted) onAccepted?.call();
       return accepted;
     }

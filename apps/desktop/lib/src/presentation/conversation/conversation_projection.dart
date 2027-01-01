@@ -614,6 +614,8 @@ final class ComposerProjection {
     Iterable<RoomMention> mentions = const [],
     required this.inputEnabled,
     required this.sendLabel,
+    this.canSteer = true,
+    Iterable<String> queuedMessages = const <String>[],
     Iterable<String> modelOptions = const <String>[],
     this.selectedModel = '',
     this.defaultModel = '',
@@ -625,6 +627,7 @@ final class ComposerProjection {
     Iterable<String> permissionModeOptions = const <String>[],
     this.selectedPermissionMode = '',
   }) : mentions = immutablePresentationList(mentions),
+       queuedMessages = immutablePresentationList(queuedMessages),
        modelOptions = immutablePresentationList(modelOptions),
        reasoningEffortOptions = immutablePresentationList(
          reasoningEffortOptions,
@@ -636,6 +639,8 @@ final class ComposerProjection {
   final List<RoomMention> mentions;
   final bool inputEnabled;
   final String sendLabel;
+  final bool canSteer;
+  final List<String> queuedMessages;
   final List<String> modelOptions;
   final String selectedModel;
   final String defaultModel;
@@ -656,6 +661,8 @@ final class ComposerProjection {
           samePresentationList(other.mentions, mentions) &&
           other.inputEnabled == inputEnabled &&
           other.sendLabel == sendLabel &&
+          other.canSteer == canSteer &&
+          samePresentationList(other.queuedMessages, queuedMessages) &&
           samePresentationList(other.modelOptions, modelOptions) &&
           other.selectedModel == selectedModel &&
           other.defaultModel == defaultModel &&
@@ -680,6 +687,8 @@ final class ComposerProjection {
     Object.hashAll(mentions),
     inputEnabled,
     sendLabel,
+    canSteer,
+    Object.hashAll(queuedMessages),
     Object.hashAll(modelOptions),
     selectedModel,
     defaultModel,

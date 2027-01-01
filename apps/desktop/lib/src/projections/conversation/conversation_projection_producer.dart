@@ -1040,9 +1040,10 @@ ComposerProjection _readComposer(ClientController controller) {
         scopeKey,
       ),
       inputEnabled:
-          canonical.selectedConversation?.localOwnerMembership != null &&
-          !canonical.sending,
+          canonical.selectedConversation?.localOwnerMembership != null,
       sendLabel: canonical.dispatchPending ? 'Steer' : 'Send',
+      canSteer: _groupAssistantSupportsSteer(controller),
+      queuedMessages: canonical.queuedMessagePreviewsFor(groupId),
     );
   }
   final scopeKey = controller.conversationComposerScopeKey;
@@ -1053,6 +1054,10 @@ ComposerProjection _readComposer(ClientController controller) {
     ),
     inputEnabled: controller.selectedConversationAgent?.canRelayRuntime == true,
     sendLabel: controller.isSendingConversationMessage ? 'Steer' : 'Send',
+    canSteer:
+        controller.selectedConversationAgent?.supportsNativeInterruptSteer ??
+        false,
+    queuedMessages: controller.conversationTurnQueue.pendingPreviews(scopeKey),
     modelOptions: controller.selectedConversationModelOptions,
     selectedModel: controller.selectedConversationModel,
     defaultModel: controller.selectedConversationDefaultModel,
@@ -1103,6 +1108,22 @@ ConversationAttachmentsProjection _readAttachments(
     statusCode: controller.conversationPresentationSignals
         .composerAttachmentStatusFor(scopeKey),
   );
+}
+
+bool _groupAssistantSupportsSteer(ClientController controller) {
+  final agentId = controller
+      .clientConversationController
+      .selectedConversation
+      ?.assistantMembership
+      ?.principal
+      .agentId
+      .trim();
+  if (agentId == null || agentId.isEmpty) return false;
+  for (final target in controller.targetController.targets) {
+    if (target.target != agentId && target.id != agentId) continue;
+    return target.supportsNativeInterruptSteer;
+  }
+  return true;
 }
 
 bool _groupAssistantAcceptsImages(ClientController controller) {
