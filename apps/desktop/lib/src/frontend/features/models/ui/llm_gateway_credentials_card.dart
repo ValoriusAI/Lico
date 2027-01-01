@@ -571,7 +571,7 @@ final class _AuthorizeSwitch extends StatelessWidget {
       onChanged: onChanged,
       thumbColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return DsAuthorizeSwitch.thumbColor;
+          return DsAuthorizeSwitch.selectedThumbColor;
         }
         return colors.textMuted;
       }),
@@ -579,7 +579,9 @@ final class _AuthorizeSwitch extends StatelessWidget {
         if (states.contains(WidgetState.selected)) {
           final green = colors.success;
           return states.contains(WidgetState.disabled)
-              ? green.withValues(alpha: DsAuthorizeSwitch.trackColorAlpha)
+              ? green.withValues(
+                  alpha: DsAuthorizeSwitch.selectedDisabledTrackAlpha,
+                )
               : green;
         }
         return (colors.isDark
@@ -589,7 +591,7 @@ final class _AuthorizeSwitch extends StatelessWidget {
       trackOutlineColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
           return colors.success.withValues(
-            alpha: DsAuthorizeSwitch.trackOutlineColorAlpha,
+            alpha: DsAuthorizeSwitch.selectedTrackOutlineAlpha,
           );
         }
         return colors.line;

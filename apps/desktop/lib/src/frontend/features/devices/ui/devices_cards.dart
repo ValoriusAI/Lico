@@ -975,7 +975,7 @@ class _CardTitle extends StatelessWidget {
     return Row(
       children: [
         Icon(icon),
-        const SizedBox(width: DsCardTitle.width),
+        const SizedBox(width: DsCardTitle.titleGap),
         Expanded(
           child: Text(title, style: Theme.of(context).textTheme.titleMedium),
         ),

@@ -121,9 +121,7 @@ final class _RecommendationWatcherState extends State<_RecommendationWatcher> {
                           'the detected Agents. Installing the third-party '
                           'Agent itself stays with Agent Hub.',
               ),
-              const SizedBox(
-                height: DsRecommendationWatcher.presentAcceptedContentHeight,
-              ),
+              const SizedBox(height: DsRecommendationWatcher.itemsGap),
               for (final item in recommendation.recommendations)
                 Padding(
                   padding:

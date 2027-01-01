@@ -53,7 +53,7 @@ class DiagnosticsSettingsSection extends StatelessWidget {
           title: strings.diagnostics,
           leading: Icon(
             Icons.bug_report_outlined,
-            size: DsDiagnosticsSettingsSection.buildSectionLeadingSize,
+            size: DsDiagnosticsSettingsSection.sectionIconSize,
             color: colors.textSecondary,
           ),
           padding: presentation.sectionHeaderPadding,
@@ -76,7 +76,7 @@ class DiagnosticsSettingsSection extends StatelessWidget {
                         Icon(
                           Icons.file_download_outlined,
                           size: DsDiagnosticsSettingsSection
-                              .buildSectionSummarySize,
+                              .summaryDownloadIconSize,
                           color: colors.textSecondary,
                         ),
                         const SizedBox(width: LicoContentSpacing.compact),
@@ -112,18 +112,18 @@ class DiagnosticsSettingsSection extends StatelessWidget {
                         icon: busy
                             ? const SizedBox(
                                 width: DsDiagnosticsSettingsSection
-                                    .buildSectionExportButtonIconWidth,
+                                    .exportSpinnerWidth,
                                 height: DsDiagnosticsSettingsSection
-                                    .buildSectionExportButtonIconHeight,
+                                    .exportSpinnerHeight,
                                 child: LicoLoadingIndicator(
                                   strokeWidth: DsDiagnosticsSettingsSection
-                                      .buildSectionExportButtonIconStrokeWidth,
+                                      .exportSpinnerStrokeWidth,
                                 ),
                               )
                             : const Icon(
                                 Icons.file_download_outlined,
-                                size: DsDiagnosticsSettingsSection
-                                    .buildSectionExportButtonIconSize,
+                                size:
+                                    DsDiagnosticsSettingsSection.exportIconSize,
                               ),
                         label: Text(strings.exportLogs),
                       ),

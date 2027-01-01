@@ -96,14 +96,14 @@ final class _TerminalCommandCardState extends State<TerminalCommandCard> {
       children: [
         if (resultText != null)
           Padding(
-            padding: DsTerminalCommandCard.buildProjectionPadding,
+            padding: DsTerminalCommandCard.resultPadding,
             child: Text(
               resultText,
               style: TextStyle(
                 color: projection.result == TerminalCommandResult.failed
                     ? colors.error
                     : colors.textMuted,
-                fontSize: DsTerminalCommandCard.buildProjectionFontSize,
+                fontSize: DsTerminalCommandCard.resultFontSize,
               ),
             ),
           ),
@@ -112,14 +112,14 @@ final class _TerminalCommandCardState extends State<TerminalCommandCard> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LicoRadius.chip),
           ),
-          contentPadding: DsTerminalCommandCard.buildProjectionContentPadding,
+          contentPadding: DsTerminalCommandCard.contentPadding,
           dense: true,
           title: Text(
             'lico',
             style: LicoTypography.mono(
               color: colors.text,
-              fontSize: DsTerminalCommandCard.buildProjectionTitleFontSize,
-              fontWeight: DsTerminalCommandCard.buildProjectionTitleFontWeight,
+              fontSize: DsTerminalCommandCard.titleFontSize,
+              fontWeight: DsTerminalCommandCard.titleFontWeight,
             ),
           ),
           subtitle: Text(

@@ -10,8 +10,8 @@ import 'package:licoup/src/frontend/shared/messaging/conversation_motion/agent_w
 import 'package:licoup/src/frontend/shared/ui/lico_loading_effect.dart';
 
 const _previewSize = Size(
-  DsLoadingEffectSelector.previewSizeWidth,
-  DsLoadingEffectSelector.previewSizeHeight,
+  DsLoadingEffectSelector.previewWidth,
+  DsLoadingEffectSelector.previewHeight,
 );
 
 /// Picks the loading style from live previews.

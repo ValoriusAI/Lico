@@ -137,18 +137,18 @@ final class _ZoomHudButtonState extends State<_ZoomHudButton> {
           onHover: (v) => setState(() => _hovered = v),
           child: AnimatedContainer(
             duration: context.motion(LicoMotion.micro),
-            width: DsZoomHudButton.animatedContainerWidth,
-            height: DsZoomHudButton.animatedContainerHeight,
+            width: DsZoomHudButton.buttonWidth,
+            height: DsZoomHudButton.buttonHeight,
             color: _hovered
                 ? (colors.isDark
                       ? Colors.white.withValues(
-                          alpha: DsZoomHudButton.colorAlpha,
+                          alpha: DsZoomHudButton.darkHoverAlpha,
                         )
                       : colors.hoverOverlay)
                 : Colors.transparent,
             child: Icon(
               widget.icon,
-              size: DsZoomHudButton.size,
+              size: DsZoomHudButton.iconSize,
               color: _hovered ? colors.text : colors.textSecondary,
             ),
           ),

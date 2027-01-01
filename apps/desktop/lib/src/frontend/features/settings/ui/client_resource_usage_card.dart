@@ -112,7 +112,7 @@ class _ClientResourceUsageCardState extends State<ClientResourceUsageCard> {
             children: [
               Icon(
                 Icons.monitor_heart_outlined,
-                size: DsClientResourceUsageCard.buildSnapshotSize,
+                size: DsClientResourceUsageCard.leadingIconSize,
                 color: colors.textSecondary,
               ),
               const SizedBox(width: LicoContentSpacing.compact),
@@ -120,9 +120,8 @@ class _ClientResourceUsageCardState extends State<ClientResourceUsageCard> {
                 child: Text(
                   strings.resourceUsage,
                   style: TextStyle(
-                    fontSize: DsClientResourceUsageCard.buildSnapshotFontSize2,
-                    fontWeight:
-                        DsClientResourceUsageCard.buildSnapshotFontWeight2,
+                    fontSize: DsClientResourceUsageCard.titleFontSize,
+                    fontWeight: DsClientResourceUsageCard.titleFontWeight,
                     color: colors.text,
                   ),
                 ),
@@ -137,8 +136,8 @@ class _ClientResourceUsageCardState extends State<ClientResourceUsageCard> {
                   : '${strings.appTitle}  '
                         '${formatMemoryCapacity(snapshot.clientRssBytes)}',
               style: TextStyle(
-                fontSize: DsClientResourceUsageCard.buildSnapshotFontSize,
-                fontWeight: DsClientResourceUsageCard.buildSnapshotFontWeight,
+                fontSize: DsClientResourceUsageCard.rssFontSize,
+                fontWeight: DsClientResourceUsageCard.rssFontWeight,
                 color: colors.text,
               ),
             )
@@ -208,8 +207,8 @@ class _MemoryRingBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SizedBox(
-          width: DsMemoryRingBlock.width,
-          height: DsMemoryRingBlock.height2,
+          width: DsMemoryRingBlock.chartWidth,
+          height: DsMemoryRingBlock.chartHeight,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -232,13 +231,13 @@ class _MemoryRingBlock extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: DsMemoryRingBlock.fontSize2,
-                        fontWeight: DsMemoryRingBlock.fontWeight,
+                        fontSize: DsMemoryRingBlock.trackedFontSize,
+                        fontWeight: DsMemoryRingBlock.trackedFontWeight,
                         color: colors.text,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                    const SizedBox(height: DsMemoryRingBlock.height),
+                    const SizedBox(height: DsMemoryRingBlock.totalGap),
                     Text(
                       strings.memoryOfTotal(
                         formatMemoryCapacity(totalMemoryBytes),
@@ -247,7 +246,7 @@ class _MemoryRingBlock extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: DsMemoryRingBlock.fontSize,
+                        fontSize: DsMemoryRingBlock.totalFontSize,
                         color: colors.textMuted,
                       ),
                     ),
@@ -285,8 +284,8 @@ class _SegmentLegendRow extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: DsSegmentLegendRow.width,
-          height: DsSegmentLegendRow.height,
+          width: DsSegmentLegendRow.swatchWidth,
+          height: DsSegmentLegendRow.swatchHeight,
           decoration: BoxDecoration(
             color: segment.color,
             shape: BoxShape.circle,
@@ -299,8 +298,8 @@ class _SegmentLegendRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: DsSegmentLegendRow.fontSize3,
-              fontWeight: DsSegmentLegendRow.fontWeight2,
+              fontSize: DsSegmentLegendRow.labelFontSize,
+              fontWeight: DsSegmentLegendRow.labelFontWeight,
               color: colors.text,
             ),
           ),
@@ -309,8 +308,8 @@ class _SegmentLegendRow extends StatelessWidget {
         Text(
           formatRssBytes(segment.bytes),
           style: TextStyle(
-            fontSize: DsSegmentLegendRow.fontSize2,
-            fontWeight: DsSegmentLegendRow.fontWeight,
+            fontSize: DsSegmentLegendRow.amountFontSize,
+            fontWeight: DsSegmentLegendRow.amountFontWeight,
             color: colors.text,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
@@ -319,7 +318,7 @@ class _SegmentLegendRow extends StatelessWidget {
         Text(
           segment.bytes >= 1024 * 1024 * 1024 ? 'GB' : 'MB',
           style: TextStyle(
-            fontSize: DsSegmentLegendRow.fontSize,
+            fontSize: DsSegmentLegendRow.unitFontSize,
             color: colors.textMuted,
           ),
         ),

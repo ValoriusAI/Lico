@@ -166,7 +166,7 @@ class _ArchivedConversationsSettingsSectionState
               title: strings.archivedConversationsTitle,
               leading: Icon(
                 Icons.archive_outlined,
-                size: DsArchivedConversationsSettingsSection.leadingSize,
+                size: DsArchivedConversationsSettingsSection.leadingIconSize,
                 color: colors.textSecondary,
               ),
               padding: presentation.sectionHeaderPadding,
@@ -185,7 +185,7 @@ class _ArchivedConversationsSettingsSectionState
                       prefixIcon: const Icon(
                         Icons.search_outlined,
                         size: DsArchivedConversationsSettingsSection
-                            .prefixIconSize,
+                            .searchIconSize,
                       ),
                       suffixIcon: query.isEmpty
                           ? null
@@ -195,7 +195,7 @@ class _ArchivedConversationsSettingsSectionState
                               icon: const Icon(
                                 Icons.close,
                                 size: DsArchivedConversationsSettingsSection
-                                    .suffixIconIconSize,
+                                    .searchClearIconSize,
                               ),
                             ),
                     ),
@@ -218,7 +218,8 @@ class _ArchivedConversationsSettingsSectionState
                           Icon(
                             Icons.error_outline,
                             color: colors.error,
-                            size: DsArchivedConversationsSettingsSection.size,
+                            size: DsArchivedConversationsSettingsSection
+                                .errorIconSize,
                           ),
                           const SizedBox(width: LicoContentSpacing.compact),
                           Expanded(
@@ -280,7 +281,7 @@ class _ArchivedConversationsSettingsSectionState
                             if (index != pageItems.length - 1)
                               Divider(
                                 height: DsArchivedConversationsSettingsSection
-                                    .height,
+                                    .dividerHeight,
                                 color: colors.line,
                               ),
                           ],
@@ -345,7 +346,7 @@ class _ArchivedConversationsPaginationBar extends StatelessWidget {
           onPressed: onPrevious,
           icon: const Icon(
             Icons.chevron_left,
-            size: DsArchivedConversationsPaginationBar.iconSize2,
+            size: DsArchivedConversationsPaginationBar.previousIconSize,
           ),
           label: Text(strings.archivedConversationsPreviousPage),
         ),
@@ -365,7 +366,7 @@ class _ArchivedConversationsPaginationBar extends StatelessWidget {
           onPressed: onNext,
           icon: const Icon(
             Icons.chevron_right,
-            size: DsArchivedConversationsPaginationBar.iconSize,
+            size: DsArchivedConversationsPaginationBar.nextIconSize,
           ),
           label: Text(strings.archivedConversationsNextPage),
           iconAlignment: IconAlignment.end,
@@ -389,10 +390,10 @@ class _ArchivedConversationsLoading extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(
-            width: DsArchivedConversationsLoading.width,
-            height: DsArchivedConversationsLoading.height,
+            width: DsArchivedConversationsLoading.spinnerWidth,
+            height: DsArchivedConversationsLoading.spinnerHeight,
             child: LicoLoadingIndicator(
-              strokeWidth: DsArchivedConversationsLoading.strokeWidth,
+              strokeWidth: DsArchivedConversationsLoading.spinnerStrokeWidth,
             ),
           ),
           const SizedBox(width: LicoContentSpacing.compact),
@@ -434,11 +435,11 @@ class _ArchivedConversationRow extends StatelessWidget {
       onPressed: restoring ? null : onRestore,
       icon: restoring
           ? const SizedBox(
-              width: DsArchivedConversationRow.restoreButtonIconWidth,
-              height: DsArchivedConversationRow.restoreButtonIconHeight,
+              width: DsArchivedConversationRow.restoreSpinnerWidth,
+              height: DsArchivedConversationRow.restoreSpinnerHeight,
               child: LicoLoadingIndicator(
                 strokeWidth:
-                    DsArchivedConversationRow.restoreButtonIconStrokeWidth,
+                    DsArchivedConversationRow.restoreSpinnerStrokeWidth,
               ),
             )
           : const Icon(
@@ -453,7 +454,7 @@ class _ArchivedConversationRow extends StatelessWidget {
           conversation.isGroup
               ? Icons.forum_outlined
               : Icons.chat_bubble_outline,
-          size: DsArchivedConversationRow.rowContentSize,
+          size: DsArchivedConversationRow.rowContentIconSize,
           color: colors.textMuted,
         ),
         const SizedBox(width: LicoContentSpacing.item),

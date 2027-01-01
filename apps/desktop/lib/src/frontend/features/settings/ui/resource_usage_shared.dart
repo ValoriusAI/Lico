@@ -99,8 +99,8 @@ final class MemoryUsageRingPainter extends CustomPainter {
     final trackPaint = Paint()
       ..color = colors.line.withValues(
         alpha: colors.isDark
-            ? DsMemoryUsageRingPainter.paintTrackPaintDarkAlpha
-            : DsMemoryUsageRingPainter.paintTrackPaintLightAlpha,
+            ? DsMemoryUsageRingPainter.darkTrackAlpha
+            : DsMemoryUsageRingPainter.lightTrackAlpha,
       )
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth

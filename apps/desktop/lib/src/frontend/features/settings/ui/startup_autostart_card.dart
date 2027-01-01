@@ -86,15 +86,13 @@ final class _StartupAutostartCardState extends State<StartupAutostartCard> {
           leading: Icon(
             Icons.rocket_launch_outlined,
             color: colors.textSecondary,
-            size: DsStartupAutostartCard.buildProjectionLeadingSize,
+            size: DsStartupAutostartCard.leadingIconSize,
           ),
           trailing: loading || busy
               ? const SizedBox.square(
-                  dimension:
-                      DsStartupAutostartCard.buildProjectionTrailingDimension,
+                  dimension: DsStartupAutostartCard.busySpinnerExtent,
                   child: LicoLoadingIndicator(
-                    strokeWidth: DsStartupAutostartCard
-                        .buildProjectionTrailingStrokeWidth,
+                    strokeWidth: DsStartupAutostartCard.busySpinnerStrokeWidth,
                   ),
                 )
               : null,
@@ -106,25 +104,21 @@ final class _StartupAutostartCardState extends State<StartupAutostartCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (message != null) ...[
-                const SizedBox(
-                  height: DsStartupAutostartCard.buildProjectionHeight2,
-                ),
+                const SizedBox(height: DsStartupAutostartCard.noticeGap),
                 Text(
                   message,
                   style: TextStyle(
                     color: messageIsError ? colors.error : colors.textMuted,
-                    fontSize: DsStartupAutostartCard.buildProjectionFontSize2,
+                    fontSize: DsStartupAutostartCard.noticeFontSize,
                   ),
                 ),
               ] else if (!loading && !projection.supported) ...[
-                const SizedBox(
-                  height: DsStartupAutostartCard.buildProjectionHeight,
-                ),
+                const SizedBox(height: DsStartupAutostartCard.unsupportedGap),
                 Text(
                   strings.startupAutostartUnsupported,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsStartupAutostartCard.buildProjectionFontSize,
+                    fontSize: DsStartupAutostartCard.unsupportedFontSize,
                   ),
                 ),
               ],
@@ -145,7 +139,7 @@ final class _StartupAutostartCardState extends State<StartupAutostartCard> {
                       ),
               ),
               Padding(
-                padding: DsStartupAutostartCard.buildProjectionPadding,
+                padding: DsStartupAutostartCard.padding,
                 child: _RoundedSettingToggleRow(
                   key: const Key('startup-desktop-silent'),
                   title: strings.startupSilentStart,
@@ -229,7 +223,7 @@ final class _RoundedSettingToggleRow extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(LicoRadius.chip),
         hoverColor: colors.text.withValues(
-          alpha: DsRoundedSettingToggleRow.hoverColorAlpha,
+          alpha: DsRoundedSettingToggleRow.hoverAlpha,
         ),
         onTap: onChanged == null ? null : () => onChanged!(!value),
         child: Padding(
@@ -251,7 +245,9 @@ final class _RoundedSettingToggleRow extends StatelessWidget {
                       ),
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: DsRoundedSettingToggleRow.height2),
+                      const SizedBox(
+                        height: DsRoundedSettingToggleRow.subtitleGap,
+                      ),
                       Text(
                         subtitle!,
                         style: Theme.of(context).textTheme.bodySmall
@@ -265,7 +261,7 @@ final class _RoundedSettingToggleRow extends StatelessWidget {
                 scale: 0.78,
                 alignment: Alignment.centerRight,
                 child: SizedBox(
-                  height: DsRoundedSettingToggleRow.height,
+                  height: DsRoundedSettingToggleRow.switchSlotHeight,
                   child: Switch.adaptive(value: value, onChanged: onChanged),
                 ),
               ),

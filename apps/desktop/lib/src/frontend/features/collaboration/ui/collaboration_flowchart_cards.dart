@@ -1076,7 +1076,11 @@ final class _TerminalCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.flag_outlined, size: DsTerminalCard.size, color: color),
+          Icon(
+            Icons.flag_outlined,
+            size: DsTerminalCard.iconSize,
+            color: color,
+          ),
           Text(
             model.label,
             maxLines: 1,
@@ -1357,7 +1361,9 @@ final class _CardLinkState extends State<_CardLink> {
           decoration: BoxDecoration(
             color: _hovered
                 ? colors.brandSurface
-                : colors.brandSurface.withValues(alpha: DsCardLink.colorAlpha),
+                : colors.brandSurface.withValues(
+                    alpha: DsCardLink.idleFillAlpha,
+                  ),
             borderRadius: BorderRadius.circular(LicoRadius.chip),
           ),
           child: Text(

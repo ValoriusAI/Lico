@@ -165,7 +165,7 @@ final class _Fact extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: DsFact.width, child: Text(label)),
+          SizedBox(width: DsFact.labelWidth, child: Text(label)),
           Expanded(child: SelectableText(value)),
         ],
       ),

@@ -428,9 +428,9 @@ final class _Participants extends StatelessWidget {
   final List<String> agentIds;
 
   static const int maxShown = 6;
-  static const double size = DsParticipants.size;
-  static const double ring = DsParticipants.ring;
-  static const double step = DsParticipants.step;
+  static const double size = DsParticipants.avatarSize;
+  static const double ring = DsParticipants.avatarRingWidth;
+  static const double step = DsParticipants.avatarStep;
 
   @override
   Widget build(BuildContext context) {
@@ -466,7 +466,7 @@ final class _Participants extends StatelessWidget {
                     child: MessagingAgentAvatar(
                       target: collaborationAvatarTarget(shown[i]),
                       size: size - ring * 2,
-                      iconSize: DsParticipants.iconSize,
+                      iconSize: DsParticipants.avatarIconSize,
                     ),
                   ),
                 ),

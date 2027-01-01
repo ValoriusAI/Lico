@@ -92,12 +92,12 @@ class SettingsSegmentedControl<T> extends StatelessWidget {
                                   color: colors.text.withValues(
                                     alpha: colors.isDark
                                         ? DsSettingsSegmentedControl
-                                              .boxShadowColorDarkAlpha
+                                              .shadowDarkAlpha
                                         : DsSettingsSegmentedControl
-                                              .boxShadowColorLightAlpha,
+                                              .shadowLightAlpha,
                                   ),
                                   blurRadius: DsSettingsSegmentedControl
-                                      .boxShadowBlurRadius,
+                                      .shadowBlurRadius,
                                   offset: const Offset(0, 1),
                                 ),
                               ],
@@ -150,7 +150,9 @@ class _SettingsSegment extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     final foreground = !enabled
-        ? colors.textMuted.withAlpha(DsSettingsSegment.foregroundAlphaByte)
+        ? colors.textMuted.withAlpha(
+            DsSettingsSegment.disabledForegroundAlphaByte,
+          )
         : selected
         ? colors.selectionInk
         : colors.textSecondary;

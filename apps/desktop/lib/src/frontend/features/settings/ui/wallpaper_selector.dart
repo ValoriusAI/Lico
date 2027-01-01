@@ -280,7 +280,7 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
             preview: import == null
                 ? Icon(
                     Icons.add_photo_alternate_outlined,
-                    size: DsWallpaperSelector.previewSize,
+                    size: DsWallpaperSelector.noImportAddIconSize,
                     color: colors.textMuted,
                   )
                 : LicoWallpaperPicture(path: import.stillPath, maxSide: 640),
@@ -331,7 +331,7 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
               onPressed: () => _chooseSwatch(WallpaperIds.none),
               child: Icon(
                 Icons.auto_awesome_rounded,
-                size: DsWallpaperSelector.colorChoicesSize,
+                size: DsWallpaperSelector.colorChoicesIconSize,
                 color: colors.textMuted,
               ),
             ),
@@ -427,8 +427,7 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
                           ? const LicoLoadingIndicator()
                           : Icon(
                               Icons.add_rounded,
-                              size: DsWallpaperSelector
-                                  .importedChoicesPreviewBuilderSize,
+                              size: DsWallpaperSelector.importIconSize,
                               color: colors.selectionInk,
                             ),
                     ),
@@ -469,12 +468,12 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
                   padding: EdgeInsets.all(LicoContentSpacing.compact),
                   child: Icon(
                     Icons.play_circle_fill_rounded,
-                    size: DsWallpaperSelector.importedPreviewBuilderSize,
+                    size: DsWallpaperSelector.playIconSize,
                     color: Colors.white,
                     shadows: [
                       Shadow(
-                        blurRadius: DsWallpaperSelector
-                            .importedPreviewBuilderShadowsBlurRadius,
+                        blurRadius:
+                            DsWallpaperSelector.playIconShadowBlurRadius,
                       ),
                     ],
                   ),
@@ -525,8 +524,8 @@ class _ThemeGroundPreview extends StatelessWidget {
       fit: BoxFit.cover,
       clipBehavior: Clip.hardEdge,
       child: SizedBox(
-        width: DsThemeGroundPreview.width,
-        height: DsThemeGroundPreview.height,
+        width: DsThemeGroundPreview.waffleWidth,
+        height: DsThemeGroundPreview.waffleHeight,
         child: LicoWaffleGround(),
       ),
     ),

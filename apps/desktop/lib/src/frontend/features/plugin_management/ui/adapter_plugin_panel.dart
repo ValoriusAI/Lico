@@ -470,7 +470,7 @@ final class _SectionHeader extends StatelessWidget {
       fontWeight: DsSectionHeader.fontWeight,
       letterSpacing: LicoStrings.of(context).isChinese
           ? 0
-          : DsSectionHeader.withoutChineseLetterSpacing,
+          : DsSectionHeader.nonChineseLetterSpacing,
       color: context.licoColors.textMuted,
     ),
   );

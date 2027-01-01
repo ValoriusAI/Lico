@@ -344,8 +344,8 @@ class _RemoveControlState extends State<_RemoveControl> {
   @override
   Widget build(BuildContext context) => AnimatedOpacity(
     opacity: widget.visible || _focused
-        ? DsRemoveControl.opacity2
-        : DsRemoveControl.opacity,
+        ? DsRemoveControl.visibleOpacity
+        : DsRemoveControl.hiddenOpacity,
     duration: context.motion(LicoMotion.micro),
     child: Focus(
       canRequestFocus: false,
@@ -357,8 +357,8 @@ class _RemoveControlState extends State<_RemoveControl> {
         tooltip: widget.label,
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints.tightFor(
-          width: DsRemoveControl.constraintsTightForWidth,
-          height: DsRemoveControl.constraintsTightForHeight,
+          width: DsRemoveControl.removeButtonWidth,
+          height: DsRemoveControl.removeButtonHeight,
         ),
         // Drawn over an arbitrary picture, so it brings its own ground.
         style: IconButton.styleFrom(
@@ -367,7 +367,10 @@ class _RemoveControlState extends State<_RemoveControl> {
           hoverColor: DsRemoveControl.hoverColor,
           foregroundColor: Colors.white,
         ),
-        icon: const Icon(Icons.close_rounded, size: DsRemoveControl.iconSize),
+        icon: const Icon(
+          Icons.close_rounded,
+          size: DsRemoveControl.closeIconSize,
+        ),
       ),
     ),
   );

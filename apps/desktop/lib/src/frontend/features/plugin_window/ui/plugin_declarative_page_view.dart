@@ -343,7 +343,7 @@ final class _SummaryGrid extends StatelessWidget {
                         color: colors.textMuted,
                       ),
                     ),
-                    const SizedBox(height: DsSummaryGrid.height),
+                    const SizedBox(height: DsSummaryGrid.valueGap),
                     Text(
                       item.value,
                       maxLines: 2,

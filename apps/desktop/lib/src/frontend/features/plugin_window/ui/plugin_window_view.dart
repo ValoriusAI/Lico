@@ -329,19 +329,17 @@ final class _PermissionSheet extends StatelessWidget {
       strings.pluginWindowCapabilityLabel(capability),
     );
     final sheet = Padding(
-      padding: DsPermissionSheet.sheetPadding3,
+      padding: DsPermissionSheet.outerPadding,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: DsPermissionSheet.sheetConstraintsMaxWidth,
+          maxWidth: DsPermissionSheet.sheetMaxWidth,
         ),
         child: MessagingGlassOptionCard(
           key: const Key('plugin-window-permission-sheet'),
           borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(
-              DsPermissionSheet.sheetBorderRadiusBottomRadius,
-            ),
+            bottom: Radius.circular(DsPermissionSheet.bottomRadius),
           ),
-          padding: DsPermissionSheet.sheetPadding2,
+          padding: DsPermissionSheet.bodyPadding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -351,10 +349,10 @@ final class _PermissionSheet extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.shield_outlined,
-                    size: DsPermissionSheet.sheetSize,
+                    size: DsPermissionSheet.sheetIconSize,
                     color: colors.accentStrong,
                   ),
-                  const SizedBox(width: DsPermissionSheet.sheetWidth),
+                  const SizedBox(width: DsPermissionSheet.titleGap),
                   Expanded(
                     child: Text(
                       title,
@@ -367,9 +365,9 @@ final class _PermissionSheet extends StatelessWidget {
                 ],
               ),
               if (detail.isNotEmpty) ...[
-                const SizedBox(height: DsPermissionSheet.sheetHeight2),
+                const SizedBox(height: DsPermissionSheet.detailGap),
                 Padding(
-                  padding: DsPermissionSheet.sheetPadding,
+                  padding: DsPermissionSheet.detailPadding,
                   child: Text(
                     detail,
                     style: textTheme.bodySmall?.copyWith(
@@ -378,7 +376,7 @@ final class _PermissionSheet extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: DsPermissionSheet.sheetHeight),
+              const SizedBox(height: DsPermissionSheet.actionsGap),
               Wrap(
                 alignment: WrapAlignment.end,
                 spacing: DsPermissionSheet.sheetSpacing,
@@ -450,7 +448,7 @@ final class _StateGlyph extends StatelessWidget {
         borderRadius: BorderRadius.circular(DsStateGlyph.borderRadius),
         stroke: colors.line,
       ),
-      child: Icon(icon, size: DsStateGlyph.size, color: colors.textMuted),
+      child: Icon(icon, size: DsStateGlyph.iconSize, color: colors.textMuted),
     );
   }
 }

@@ -141,7 +141,7 @@ class _ClientUpdateSettingsCardState extends State<ClientUpdateSettingsCard> {
           leading: Icon(
             Icons.system_update_alt,
             color: colors.textSecondary,
-            size: DsClientUpdateSettingsCard.buildCardLeadingSize,
+            size: DsClientUpdateSettingsCard.sectionIconSize,
           ),
           padding: presentation.sectionHeaderPadding,
         ),
@@ -183,10 +183,10 @@ class _ClientUpdateSettingsCardState extends State<ClientUpdateSettingsCard> {
                               spacing: LicoContentSpacing.compact,
                               children: [
                                 LicoLoadingIndicator(
-                                  size:
-                                      DsClientUpdateSettingsCard.buildCardSize,
+                                  size: DsClientUpdateSettingsCard
+                                      .updateSpinnerSize,
                                   strokeWidth: DsClientUpdateSettingsCard
-                                      .buildCardStrokeWidth,
+                                      .updateSpinnerStrokeWidth,
                                   color: colors.textSecondary,
                                 ),
                                 Text(statusLabel),
@@ -220,9 +220,7 @@ class _ClientUpdateSettingsCardState extends State<ClientUpdateSettingsCard> {
                   chinese: strings.isChinese,
                   colors: colors,
                 ),
-              const SizedBox(
-                height: DsClientUpdateSettingsCard.buildCardHeight,
-              ),
+              const SizedBox(height: DsClientUpdateSettingsCard.advancedGap),
               _AdvancedDisclosure(
                 expanded: _advancedExpanded,
                 onToggle: () =>
@@ -323,7 +321,7 @@ class _UpgradeBlockers extends StatelessWidget {
           ],
           if (admission.truncated)
             Padding(
-              padding: DsUpgradeBlockers.padding,
+              padding: DsUpgradeBlockers.truncationNotePadding,
               child: Text(
                 chinese ? '还有更多未列出的任务。' : 'More unfinished tasks exist.',
                 key: const Key('client-update-blockers-truncated'),
@@ -351,7 +349,7 @@ class _BlockerRow extends StatelessWidget {
       margin: const EdgeInsets.only(top: LicoContentSpacing.inline),
       padding: const EdgeInsets.all(LicoContentSpacing.compact),
       decoration: BoxDecoration(
-        color: colors.text.withValues(alpha: DsBlockerRow.colorAlpha),
+        color: colors.text.withValues(alpha: DsBlockerRow.blockerFillAlpha),
         borderRadius: BorderRadius.circular(LicoRadius.chip),
       ),
       child: Column(
@@ -374,10 +372,10 @@ class _BlockerRow extends StatelessWidget {
               if (blocker.state.isNotEmpty)
                 _UpdateBadge(
                   fill: colors.warning.withValues(
-                    alpha: DsBlockerRow.fillAlpha,
+                    alpha: DsBlockerRow.stateBadgeFillAlpha,
                   ),
                   stroke: colors.warning.withValues(
-                    alpha: DsBlockerRow.strokeAlpha,
+                    alpha: DsBlockerRow.stateBadgeStrokeAlpha,
                   ),
                   child: Text(
                     strings.updateBlockerState(blocker.state),
@@ -469,13 +467,13 @@ class _UpdateHeadline extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: text.titleSmall?.copyWith(
             color: colors.text,
-            fontWeight: DsUpdateHeadline.fontWeight2,
+            fontWeight: DsUpdateHeadline.versionFontWeight,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         _UpdateBadge(
           fill: colors.isDark
-              ? colors.text.withValues(alpha: DsUpdateHeadline.fillAlpha2)
+              ? colors.text.withValues(alpha: DsUpdateHeadline.versionDarkAlpha)
               : colors.surfaceLow,
           stroke: colors.line,
           child: Text(
@@ -486,15 +484,17 @@ class _UpdateHeadline extends StatelessWidget {
         ),
         if (statusLabel.isNotEmpty)
           _UpdateBadge(
-            fill: statusColor.withValues(alpha: DsUpdateHeadline.fillAlpha),
-            stroke: statusColor.withValues(alpha: DsUpdateHeadline.strokeAlpha),
+            fill: statusColor.withValues(alpha: DsUpdateHeadline.statusAlpha),
+            stroke: statusColor.withValues(
+              alpha: DsUpdateHeadline.statusBadgeStrokeAlpha,
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: LicoContentSpacing.inline,
               children: [
                 Container(
-                  width: DsUpdateHeadline.width,
-                  height: DsUpdateHeadline.height,
+                  width: DsUpdateHeadline.statusDotWidth,
+                  height: DsUpdateHeadline.statusDotHeight,
                   decoration: BoxDecoration(
                     color: statusColor,
                     shape: BoxShape.circle,
@@ -508,7 +508,7 @@ class _UpdateHeadline extends StatelessWidget {
                       key: const Key('client-update-status'),
                       style: text.labelMedium?.copyWith(
                         color: statusColor,
-                        fontWeight: DsUpdateHeadline.fontWeight,
+                        fontWeight: DsUpdateHeadline.statusFontWeight,
                       ),
                     ),
                   ),
@@ -536,7 +536,7 @@ class _UpdateBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(
       horizontal: LicoContentSpacing.compact,
-      vertical: DsUpdateBadge.vertical,
+      vertical: DsUpdateBadge.badgeVerticalInset,
     ),
     decoration: BoxDecoration(
       color: fill,
@@ -572,7 +572,7 @@ class _AdvancedDisclosure extends StatelessWidget {
             key: const Key('client-update-advanced-toggle'),
             borderRadius: BorderRadius.circular(LicoRadius.chip),
             hoverColor: colors.text.withValues(
-              alpha: DsAdvancedDisclosure.hoverColorAlpha,
+              alpha: DsAdvancedDisclosure.hoverAlpha,
             ),
             onTap: onToggle,
             child: Padding(
@@ -581,7 +581,7 @@ class _AdvancedDisclosure extends StatelessWidget {
                 children: [
                   Icon(
                     expanded ? Icons.expand_more : Icons.chevron_right,
-                    size: DsAdvancedDisclosure.size,
+                    size: DsAdvancedDisclosure.disclosureIconSize,
                     color: colors.textSecondary,
                   ),
                   const SizedBox(width: LicoContentSpacing.inline),
@@ -645,7 +645,10 @@ class _ReleaseTrackSelector extends StatelessWidget {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                SizedBox(width: DsReleaseTrackSelector.width, child: label),
+                SizedBox(
+                  width: DsReleaseTrackSelector.labelWidth,
+                  child: label,
+                ),
                 Expanded(
                   child: Align(alignment: Alignment.centerLeft, child: control),
                 ),
@@ -693,7 +696,7 @@ class _InfoLine extends StatelessWidget {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(width: DsInfoLine.width, child: labelWidget),
+                SizedBox(width: DsInfoLine.labelWidth, child: labelWidget),
                 Expanded(child: valueWidget),
               ],
             );

@@ -33,12 +33,12 @@ final class SelectionFactsSection extends StatelessWidget {
             key: const Key('selection-facts-title'),
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: DsSelectionFactsSection.height2),
+          const SizedBox(height: DsSelectionFactsSection.captionGap),
           Text(
             strings.selectionFactsCaption(projection.agent),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: DsSelectionFactsSection.height),
+          const SizedBox(height: DsSelectionFactsSection.bodyGap),
           if (projection.phase == PresentationPhase.loading)
             _LoadingRow(label: strings.selectionFactsLoading)
           else if (projection.notice != null &&
@@ -67,14 +67,14 @@ final class _SelectionEntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = LicoStrings.of(context);
     return Padding(
-      padding: DsSelectionEntryTile.padding2,
+      padding: DsSelectionEntryTile.outerPadding,
       child: DecoratedBox(
         decoration: continuousHairlineDecoration(
           stroke: context.licoColors.line,
           borderRadius: BorderRadius.circular(LicoRadius.floating),
         ),
         child: Padding(
-          padding: DsSelectionEntryTile.padding,
+          padding: DsSelectionEntryTile.contentPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -82,7 +82,7 @@ final class _SelectionEntryTile extends StatelessWidget {
                 entry.displayName,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
-              const SizedBox(height: DsSelectionEntryTile.height),
+              const SizedBox(height: DsSelectionEntryTile.factsGap),
               _FactRow(
                 label: strings.selectionSupport,
                 value: entry.supportLabel,
@@ -132,7 +132,7 @@ final class _FactRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SizedBox(
-            width: DsFactRow.width,
+            width: DsFactRow.labelWidth,
             child: Text(label, style: theme.textTheme.bodySmall),
           ),
           Expanded(

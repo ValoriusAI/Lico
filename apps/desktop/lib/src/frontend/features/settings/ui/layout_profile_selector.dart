@@ -453,7 +453,7 @@ final class _LayoutProfileOption extends StatelessWidget {
             key: ValueKey<String>('layout-profile-option-${profile.id.value}'),
             duration: reducedMotion
                 ? Duration.zero
-                : DsLayoutProfileOption.withoutReducedMotionDuration,
+                : DsLayoutProfileOption.selectionTransitionDuration,
             curve: Curves.easeOutCubic,
             decoration: continuousHairlineDecoration(
               color: selected
@@ -493,7 +493,7 @@ final class _LayoutProfileOption extends StatelessWidget {
                               fit: BoxFit.contain,
                               alignment: Alignment.topCenter,
                               child: SizedBox(
-                                width: DsLayoutProfileOption.width,
+                                width: DsLayoutProfileOption.previewWidth,
                                 child: RepaintBoundary(child: preview),
                               ),
                             ),
@@ -524,7 +524,8 @@ final class _LayoutProfileOption extends StatelessWidget {
                               message: currentLabel,
                               child: Icon(
                                 Icons.check_circle,
-                                size: DsLayoutProfileOption.size,
+                                size:
+                                    DsLayoutProfileOption.currentCheckIconSize,
                                 color: colors.selectionInk,
                                 semanticLabel: currentLabel,
                               ),
@@ -572,7 +573,7 @@ final class _LayoutSelectorStatus extends StatelessWidget {
               width: LicoContentSpacing.item,
               height: LicoContentSpacing.item,
               child: LicoLoadingIndicator(
-                strokeWidth: DsLayoutSelectorStatus.strokeWidth,
+                strokeWidth: DsLayoutSelectorStatus.spinnerStrokeWidth,
                 color: color,
               ),
             ),
@@ -580,7 +581,7 @@ final class _LayoutSelectorStatus extends StatelessWidget {
           ] else ...[
             Icon(
               Icons.error_outline,
-              size: DsLayoutSelectorStatus.size,
+              size: DsLayoutSelectorStatus.errorIconSize,
               color: color,
             ),
             const SizedBox(width: LicoContentSpacing.compact),

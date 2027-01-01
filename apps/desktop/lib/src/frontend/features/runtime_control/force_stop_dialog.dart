@@ -69,7 +69,7 @@ class _ForceStopDialogState extends State<ForceStopDialog> {
             ),
             for (final task in preview.affectedTasks)
               Padding(
-                padding: DsForceStopDialog.contentPadding2,
+                padding: DsForceStopDialog.taskPadding,
                 child: Text(
                   task.taskRef.isEmpty
                       ? task.taskKind
@@ -97,7 +97,7 @@ class _ForceStopDialogState extends State<ForceStopDialog> {
             ),
             for (final risk in risks)
               Padding(
-                padding: DsForceStopDialog.contentPadding,
+                padding: DsForceStopDialog.riskPadding,
                 child: Text(
                   risk,
                   style: textTheme.bodySmall?.copyWith(color: colors.warning),
