@@ -48,6 +48,20 @@ to the parent. The outer card still owns its backdrop.
   Both checks run during verification. Compare existing Flutter goldens
   separately. The generator never writes an image.
 
+### Naming new parameters
+
+- Use `lowerCamelCase` for both parts of `group.field`. Name the owning
+  component, then the visible part, any distinguishing state or direction,
+  and the property. Use a short name such as `prompt.width` for a single
+  default slot. Never use sequence numbers, source positions or builder paths.
+- Keep one prefix for a text role: `messagingConversationHeader.titleFontSize`,
+  `titleFontWeight` and `titleLineHeight`. Distinguish the glyph (`backIconSize`)
+  from its button or tile. Name empty space by purpose (`titleGap`, an inset or
+  a reserved width), not as the size of the neighboring control.
+- Use `ref` only when two slots have the same unit and must change together.
+  Equal defaults alone do not link layouts or materials. Keep geometry out
+  of external themes; only exported tokens are writable.
+
 ## Theme styles
 
 The client identity pairs taro violet with warm gold. The light scheme is
@@ -273,25 +287,18 @@ Geometry remains in layout/profile and shared component metrics. A custom
 style therefore changes the presentation of the current layout, never its
 functional structure.
 
-Dashboard assigns transparency by component role: its sidebar is 90%
-transparent (10% fill opacity), while conversation bubbles are fully opaque.
-Sidebar transparency affects its background, not the legibility of its text,
-icons or focus state. These Dashboard roles do not change another layout's
-surface treatment. A shared opacity multiplier must not make message bubbles
-translucent.
+Dashboard assigns transparency by component role. Sidebar transparency
+affects its background, not its text, icons, focus state or message bubbles.
+Each layout keeps its own surface treatment.
 
-Conversation chrome follows the scheme. In light the user's own bubble is the
-flat `user-bubble` pastel (`#e1def2`) with primary ink and no rim. In dark it is
-a light lavender layer — the accent at 18% with a 32% accent hairline and
-primary ink — composited over
-`surfaceLow` where bubbles are opaque, translucent over the glass otherwise;
-the dark user bubble never uses gold. The user's bubble keeps a tighter corner
-toward the screen edge; the other speaker's bubble sits on the scheme's wash
-(white 5.5% with a white 7% hairline on dark glass) with the anchor corner
-toward the avatar.
+In light the user's own bubble uses the flat `user-bubble` fill with no rim.
+In dark it uses an opaque, accent-derived deep violet gradient, brighter at
+the top left, with a violet hairline and a soft glow. The tighter corner faces
+the screen edge. The agent bubble uses the surface color in light mode and its
+own veil in dark mode. The layout's opaque-bubble setting selects an accent-tinted
+resting border for the dark agent bubble, not a different fill.
 Agent avatar wells tint with each agent's brand hue, and the user's own mark
-is the ink disc. The Card profile keeps its clear-glass bubbles; only the
-palette changes.
+is the ink disc.
 
 ### Prompt materials and variants
 
@@ -433,21 +440,21 @@ In light, capsules, menus, popovers and dialogs are opaque `bg-surface` or
 reads its backdrop. The rest of this section describes dark glass.
 
 Control-layer glass is a different owner. `LicoGlass` paints unclipped
-shadows, then one clip around optional lens displacement, blur, luminosity
-and fill, then the child, then a 1 px conic specular rim in the foreground.
-The clip does not wrap the rim. Overlay glass uses a sweep-gradient catch of
-light (lit arc plus a far-edge whisper). Small glass controls (outlined
-buttons, search) keep that light/shadow treatment but enclose the full
-silhouette so the ring never drops out. Neither is a uniform-alpha hairline.
+shadows, then one clip around optional lens displacement, blur, luminosity,
+fill and child. Its foreground rim sits outside that clip. It uses a linear
+gradient across the full silhouette and takes its width from
+`messagingDesktopMetrics.glassEdgeRimWidth` (0.75 px), not the standard
+content outline.
 Opaque glass controls skip backdrop reads so an empty background is not
 refracted into a grey pill. Nested glass on glass is forbidden: ghost header
 icons already inside overlay glass do not receive a second glass surface.
 Search capsules and outlined circular buttons use this glass owner; they do
 not use `ContinuousRoundedBorder` as their material edge. Focus remains a 2 px
-interaction ring, not a material rim. While the owning window ground animates
-its ambient effect, `LicoGlass` reads no backdrop: it composites its wash over a
-smoke base of the surface's own tone (dark `#141419` at 88%) and never raises
-the wash's own alpha, which would turn it into a grey slab.
+interaction ring, not a material rim. Over an animated ground, dark glass
+normally uses the surface's `ambientFill` or blends its wash over
+`glass.ambientBase` instead of reading the backdrop. Frosted conversation
+popovers explicitly opt into live blur. High contrast, an opaque fill or
+zero blur still disables the read.
 The sidebar, conversation header and composer must also avoid a second outline
 from an enclosing surface. Visual review includes the straight-to-curve joins,
 all four sidebar corners and the navigation divider. The composer's attachment
@@ -604,10 +611,9 @@ How a route covers the backdrop is profile-owned:
   centred action row (a right-aligned ghost search button, plus the
   matching compose action for Messages) whose empty pixels drag the
   window or zoom it on double-tap.
-  The detail runs from the window's top edge: Messages' conversation pane
-  paints its own `LicoWindowGround`, so the preset's ambient effect lives
-  inside the detail bounds only; Features, Agent Hub and Settings paint
-  one solid opaque surface with no ambient effect. Settings follows the
+  The detail runs from the window's top edge. In dark mode, the Messages
+  pane shares the shell ground. In light mode, its own `LicoWindowGround`
+  confines the ambient effect to the detail. Settings follows the
   same rail → sub-list structure as Messages — its section index is a
   list-column list bound to the shared section channel — and feature and
   settings index rows share the conversation rows' geometry. On a host
@@ -618,11 +624,11 @@ One render pipeline serves every layout. From back to front:
 
 | Layer | Owner | Rule |
 | --- | --- | --- |
-| Window ground | The outermost `LicoWindowGround` | Paints the opaque ground color and owns the preset's ambient effect. A nested ground paints only its own fill and never a second sky. |
+| Window ground | The outermost `LicoWindowGround` | Paints the ground color and owns the preset's ambient effect. A nested ground passes its child through without painting a fill or a second sky. |
 | Wallpaper | `LicoAmbientLayer` | An [imported wallpaper](#wallpaper) mounts `LicoWallpaperGround` in place of the effect; a plain color is painted flat. `starfield` mounts `LicoGalaxy`; `waffle` mounts `LicoWaffleGround`, a still diagonal lattice, clear at the edges of the window and softer toward the middle, where text sits on it. |
 | Glass regions | `LicoGlassRegion` | Pane cards register their rounded rects with the owning ground; content hosted inside a region paints no root fill. |
 | Pane cards | The layout profile | While the ambient shader paints the glass smoke, a dark pane paints only a white 3% top sheen fading out by 40% of its height, its specular rim (white 16% → 5%) and no shadow; otherwise it paints its own smoke gradient. |
-| Content and controls | Features | Cards and bubbles keep their own fills; control glass follows the no-live-blur rule above. |
+| Content and controls | Features | Cards and bubbles keep their own fills; control glass follows the backdrop rules above. |
 | Overlays | Features | Menus, popovers and the Dock float with outside shadows. |
 
 `LicoGalaxy` renders `shaders/lico_galaxy.frag` on the GPU in logical
@@ -652,8 +658,8 @@ pauses other ambient effects or affects imported wallpaper. Reduced motion
 renders a static sky at time zero with no pointer response. While the sky is
 still, a change to a glass region's bounds or corners refreshes the smoke
 without advancing time. An unchanged scene schedules no extra frames.
-Nothing live-blurs the animated ground: the header
-bar and control glass drop their backdrop filters while it animates. A device
+The header bar and ordinary controls drop their backdrop filters while the
+ground animates. Frosted conversation popovers are the exception. A device
 that cannot load the shader paints the ground color, and the panes then paint
 their own smoke.
 
