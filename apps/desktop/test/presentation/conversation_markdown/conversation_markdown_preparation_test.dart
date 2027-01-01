@@ -151,10 +151,13 @@ void main() {
     final value = await _waitForValue(preparation, 'm5');
     expect(value.blocks, isNotEmpty);
 
+    final source = registrySource(preparation, 'm5')!;
     preparation.retire('m5');
     expect(preparation.valueFor('m5'), isNull);
-    expect(registrySource(preparation, 'm5')?.retired, isTrue);
-    expect(registrySource(preparation, 'm5')?.current.text, isEmpty);
+    expect(source.retired, isTrue);
+    expect(source.current.text, isEmpty);
+    expect(registrySource(preparation, 'm5'), isNull);
+    expect(runtime.cache.length, 0);
     expect(
       runtime.preparedDisplay<PreparedValue<MessageMarkdownBlock>>().current(
         preparedField('m5'),
@@ -192,6 +195,7 @@ void main() {
     );
     preparation.publish(identity: 'a', text: 'body a\n\n');
     await _waitForValue(preparation, 'a');
+    final evicted = registrySource(preparation, 'a')!;
     preparation.publish(identity: 'b', text: 'body b\n\n');
     await _waitForValue(preparation, 'b');
     preparation.publish(identity: 'c', text: 'body c\n\n');
@@ -200,8 +204,12 @@ void main() {
     expect(preparation.valueFor('a'), isNull, reason: 'oldest body retired');
     expect(preparation.valueFor('b'), isNotNull);
     expect(preparation.valueFor('c'), isNotNull);
-    expect(registrySource(preparation, 'a')?.retired, isTrue);
-    expect(registrySource(preparation, 'a')?.current.text, isEmpty);
+    expect(evicted.retired, isTrue);
+    expect(evicted.current.text, isEmpty);
+    expect(preparation.registry.sources, hasLength(2));
+    expect(registrySource(preparation, 'a'), isNull);
+    expect(preparation.preparationsFor('a'), 0);
+    expect(runtime.cache.length, 2);
   });
 
   test('a watched body is never evicted by retention', () async {
@@ -274,6 +282,7 @@ void main() {
   );
 
   test('a cache retire reports its own reason and allows a fresh read', () async {
+    final release = preparation.watch('cache', (_) {});
     preparation.publish(identity: 'cache', text: 'cached body\n\n');
     await _waitForValue(preparation, 'cache');
 
@@ -293,7 +302,99 @@ void main() {
     final value = await _waitForValue(preparation, 'cache');
     expect(preparation.stateFor('cache'), isA<ConversationMarkdownInstalled>());
     expect(value.blocks.single.value.text, 'cached body');
+    release();
   });
+
+  test('retired bodies survive through their last watch, not beyond', () async {
+    final first = preparation.watch('row', (_) {});
+    final second = preparation.watch('row', (_) {});
+    final old = preparation.publish(identity: 'row', text: 'same')!;
+    await _waitForValue(preparation, 'row');
+    preparation.retire('row');
+    first();
+    first();
+    expect(preparation.stateFor('row'), isA<ConversationMarkdownWithdrawn>());
+    expect(preparation.positionFor('row'), old);
+    second();
+    expect(preparation.positionFor('row'), isNull);
+    expect(preparation.preparationsFor('row'), 0);
+    final fresh = preparation.publish(identity: 'row', text: 'same')!;
+    expect(fresh.epoch, isNot(old.epoch));
+    expect((await _waitForValue(preparation, 'row')).position, fresh);
+  });
+
+  test(
+    'revocation survives release, retirement and retention pressure',
+    () async {
+      final release = preparation.watch('secret', (_) {});
+      final old = preparation.publish(identity: 'secret', text: 'old')!;
+      await _waitForValue(preparation, 'secret');
+      runtime.revoke(conversationMarkdownFieldGroupFor('secret').resource);
+      release();
+      preparation.retire('secret');
+      for (var i = 0; i <= preparation.maxRetainedBodies; i++) {
+        preparation.publish(identity: 'row-$i', text: 'public');
+        preparation.retire('row-$i');
+      }
+      expect(preparation.registry.sources, isEmpty);
+      final again = preparation.watch('secret', (_) {});
+      expect(preparation.publish(identity: 'secret', text: 'old'), old);
+      expect(
+        preparation.stateFor('secret'),
+        isA<ConversationMarkdownWithdrawn>().having(
+          (s) => s.reason,
+          'reason',
+          ConversationMarkdownWithdrawal.revoked,
+        ),
+      );
+      expect(preparation.registry.sources, isEmpty);
+      final fresh = preparation.publish(identity: 'secret', text: 'new')!;
+      expect(fresh.epoch, isNot(old.epoch));
+      expect((await _waitForValue(preparation, 'secret')).position, fresh);
+      again();
+    },
+  );
+
+  test(
+    'a withdrawal listener can release and reopen the same identity',
+    () async {
+      late void Function() release;
+      release = preparation.watch('row', (state) {
+        if (state is! ConversationMarkdownWithdrawn) return;
+        release();
+        preparation.publish(identity: 'row', text: 'replacement');
+      });
+      final old = preparation.publish(identity: 'row', text: 'old')!;
+      preparation.retire('row');
+      final fresh = await _waitForValue(preparation, 'row');
+      expect(fresh.position.epoch, isNot(old.epoch));
+      expect(fresh.blocks.single.value.text, 'replacement');
+      expect(preparation.registry.sources, hasLength(1));
+    },
+  );
+
+  test(
+    'a nested reopen supersedes the outer withdrawal notification',
+    () async {
+      final events = <ConversationMarkdownBodyState>[];
+      final reopen = preparation.watch('row', (state) {
+        if (state is ConversationMarkdownWithdrawn) {
+          preparation.publish(identity: 'row', text: 'new');
+        }
+      });
+      final observe = preparation.watch('row', events.add);
+      final old = preparation.publish(identity: 'row', text: 'old')!;
+      preparation.retire('row');
+      final fresh = await _waitForValue(preparation, 'row');
+      expect(fresh.position.epoch, isNot(old.epoch));
+      expect(events, [
+        isA<ConversationMarkdownPreparing>(),
+        isA<ConversationMarkdownInstalled>(),
+      ]);
+      reopen();
+      observe();
+    },
+  );
 
   test('a release stops the pipeline and its workers', () async {
     preparation.publish(identity: 'm7', text: 'body\n\n');

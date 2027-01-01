@@ -31,6 +31,28 @@ void main() {
     runtime.dispose();
   });
 
+  test(
+    'forgetting a revoked source respects owners and replacements',
+    () async {
+      final ownership = runtime.own(source);
+      await settle();
+      runtime.revoke(body.resource);
+      expect(runtime.resources.forgetRevoked(source), isFalse);
+      await ownership.release();
+      expect(runtime.resources.forgetRevoked(source), isTrue);
+      final replacement = TestSource<String>(
+        fieldGroup: body,
+        incarnation: incarnation,
+      );
+      final next = runtime.own(replacement);
+      await settle();
+      expect(next.current?.value, 'one');
+      await next.release();
+      expect(runtime.resources.forgetRevoked(source), isFalse);
+      expect(runtime.resources.forgetRevoked(replacement), isFalse);
+    },
+  );
+
   test('a widget subscription does not own the source binding', () async {
     final ownership = runtime.own(source);
     final firstValues = <String>[];

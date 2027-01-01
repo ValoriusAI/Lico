@@ -319,7 +319,11 @@ final class MarkdownPreparationCache {
   }
 
   /// Drops prepared state for one resource.
-  int dropResource(ResourceKey resource) => _dropResource(resource);
+  int dropResource(ResourceKey resource) {
+    _resourceStates.remove(resource);
+    _knownBlocks.removeWhere((identity, _) => identity.resource == resource);
+    return _dropResource(resource);
+  }
 
   int _dropResource(ResourceKey resource) {
     return _lru.removeWhere((key, _) => _resourceOf(key) == resource);

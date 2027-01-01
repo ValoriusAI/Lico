@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 import 'package:presentation_runtime/presentation_runtime.dart';
 
@@ -85,6 +87,10 @@ final class ConversationMarkdownPreparation
 
   final MarkdownPreparationEngineFactory _engineFactory;
   final Map<String, _PreparedBody> _bodies = <String, _PreparedBody>{};
+  // Authority is not an LRU entry. Keep one fingerprint per outstanding
+  // withdrawal until a different revision arrives or this scope ends.
+  final _revoked =
+      <String, ({Digest digest, SourcePosition position, int attempts})>{};
   MarkdownPreparationEngine? _engineReady;
   Future<void>? _disposal;
   int _published = 0;
@@ -101,7 +107,7 @@ final class ConversationMarkdownPreparation
 
   /// The revision position one body currently holds, when it was published.
   SourcePosition? positionFor(String identity) =>
-      registry.sourceFor(identity)?.position;
+      registry.sourceFor(identity)?.position ?? _revoked[identity]?.position;
 
   /// What the last completed preparation attempt did for one body.
   MarkdownPreparationPlan? planFor(String identity) => _bodies[identity]?.plan;
@@ -114,7 +120,8 @@ final class ConversationMarkdownPreparation
   ///
   /// Evidence for the view contract: a restyle or a rebuild must not increase
   /// this count, while a real text revision must.
-  int preparationsFor(String identity) => _bodies[identity]?.preparations ?? 0;
+  int preparationsFor(String identity) =>
+      _bodies[identity]?.preparations ?? _revoked[identity]?.attempts ?? 0;
 
   /// The failure that stopped the last attempt for one body, when one did.
   Object? failureFor(String identity) => _bodies[identity]?.failure;
@@ -122,6 +129,16 @@ final class ConversationMarkdownPreparation
   /// The state of one message body, for a synchronous read in build.
   @override
   ConversationMarkdownBodyState stateFor(String identity) {
+    if (_disposed) {
+      return const ConversationMarkdownWithdrawn(
+        ConversationMarkdownWithdrawal.scopeEnded,
+      );
+    }
+    if (_revoked.containsKey(identity)) {
+      return const ConversationMarkdownWithdrawn(
+        ConversationMarkdownWithdrawal.revoked,
+      );
+    }
     final body = _bodies[identity];
     if (body == null) return const ConversationMarkdownPreparing();
     final withdrawn = body.withdrawn;
@@ -138,11 +155,26 @@ final class ConversationMarkdownPreparation
   @override
   void Function() watch(
     String identity,
-    void Function(ConversationMarkdownBodyState state) listener,
-  ) {
+    void Function(ConversationMarkdownBodyState state) listener, {
+    bool transient = false,
+  }) {
+    if (_disposed) return () {};
     final body = _bodyFor(identity);
     body.listeners.add(listener);
-    return () => body.listeners.remove(listener);
+    var released = false;
+    return () {
+      if (released) return;
+      released = true;
+      body.listeners.remove(listener);
+      if (_disposed || body.listeners.isNotEmpty) return;
+      if (body.withdrawn != null || registry.sourceFor(identity) == null) {
+        _forget(body);
+      } else if (transient) {
+        retire(identity);
+      } else {
+        _enforceRetention();
+      }
+    };
   }
 
   /// Publishes the text a view currently holds for one message body.
@@ -162,29 +194,22 @@ final class ConversationMarkdownPreparation
     String conversationId = '',
   }) {
     if (_disposed) return null;
+    final revoked = _revoked[identity];
+    if (revoked != null) {
+      if (revoked.digest == sha256.convert(utf8.encode(text))) {
+        return revoked.position;
+      }
+      _revoked.remove(identity);
+    }
     final body = _bodyFor(identity);
     if (conversationId.isNotEmpty) body.conversationId = conversationId;
-    final withdrawn = body.withdrawn;
-    if (withdrawn != null) {
-      if (withdrawn == ConversationMarkdownWithdrawal.revoked &&
-          body.lastText == text) {
-        // The withdrawn revision must not re-enter preparation from a repeated
-        // read; only a later controlled revision may open a fresh incarnation.
-        return registry.sourceFor(identity)?.position;
-      }
-      // A new revision - or a retired body coming back - is a fresh read:
-      // reopen the binding in a new epoch so nothing prepared from the
-      // withdrawn incarnation can install, then clear the withdrawal.
-      registry.retire(identity);
-      body.withdrawn = null;
-      _notifyState(body, const ConversationMarkdownPreparing());
-    }
+    final reopening = body.withdrawn != null;
+    body.withdrawn = null;
     final changed = registry.publish(
       identity: identity,
       text: text,
       conversationId: conversationId,
     );
-    body.lastText = text;
     if (changed == null) {
       // The revision is already held. A body whose source was retired while a
       // view still shows it is re-attached here, so the view recovers its
@@ -197,6 +222,7 @@ final class ConversationMarkdownPreparation
     body.lastPublished = ++_published;
     _attach(body, changed);
     _catchUp(body, changed);
+    if (reopening) _notifyState(body, const ConversationMarkdownPreparing());
     _enforceRetention();
     return changed.position;
   }
@@ -235,7 +261,6 @@ final class ConversationMarkdownPreparation
   /// runtime stops showing anything prepared from it. The input text is not
   /// authority-withdrawn, so a later controlled read may prepare it again.
   void retire(String identity) {
-    registry.retire(identity);
     final body = _bodies[identity];
     if (body == null) return;
     _withdrawBody(body, ConversationMarkdownWithdrawal.retired);
@@ -259,9 +284,11 @@ final class ConversationMarkdownPreparation
   Future<void> _dispose() async {
     _disposed = true;
     for (final body in List<_PreparedBody>.of(_bodies.values)) {
-      registry.retire(body.identity);
       _withdrawBody(body, ConversationMarkdownWithdrawal.scopeEnded);
+      body.listeners.clear();
+      _forget(body);
     }
+    _revoked.clear();
     registry.clear();
     final ready = _engineReady;
     _engineReady = null;
@@ -290,23 +317,43 @@ final class ConversationMarkdownPreparation
     }
   }
 
-  _PreparedBody _bodyFor(String identity) =>
-      _bodies.putIfAbsent(identity, () => _PreparedBody(identity));
+  _PreparedBody _bodyFor(String identity) => _bodies.putIfAbsent(identity, () {
+    final body = _PreparedBody(identity);
+    final revoked = _revoked[identity];
+    if (revoked != null) {
+      body.withdrawn = ConversationMarkdownWithdrawal.revoked;
+      body.preparations = revoked.attempts;
+    }
+    return body;
+  });
+
+  void _forget(_PreparedBody body) {
+    if (!identical(_bodies[body.identity], body) || body.listeners.isNotEmpty) {
+      return;
+    }
+    _bodies.remove(body.identity);
+    final source = registry.sourceFor(body.identity);
+    if (source != null && runtime.resources.forgetRevoked(source)) {
+      registry.forget(source);
+    }
+  }
 
   void _attach(_PreparedBody body, ConversationMarkdownSource? source) {
     if (source == null || body.ownership != null || _disposed) return;
     final ownership = runtime.own(source);
     body.ownership = ownership;
     body.observation = ownership.subscribe().stream.listen(
-      (snapshot) => _onSnapshot(body, snapshot),
+      (snapshot) {
+        if (body.ownership == ownership) _onSnapshot(body, snapshot);
+      },
       onError: (Object _) {
         // An observation error is a source-lifecycle fact; the view keeps the
         // text it already holds and the next publish re-attaches on a fresh
         // lease instead of holding a lease on a revoked observation.
-        final ownership = body.ownership;
+        if (body.ownership != ownership) return;
         body.observation = null;
         body.ownership = null;
-        unawaited(ownership?.release());
+        unawaited(ownership.release());
       },
     );
     // A publish that raced the opening is not lost: once the initial admission
@@ -391,8 +438,13 @@ final class ConversationMarkdownPreparation
       text: snapshot.value.text,
       previous: _reusableRevision(body, snapshot),
       cancel: token,
-      onWorker: (identity) => body.worker = identity,
+      onWorker: (identity) {
+        if (!token.isCancelled) body.worker = identity;
+      },
     );
+    if (token.isCancelled) {
+      throw PreparationCancelledException(token.reason!, stage: 'scan');
+    }
     body.revision = scan.revision;
     final prepared = await engine.prepare(
       MarkdownPreparationRequest(
@@ -403,6 +455,9 @@ final class ConversationMarkdownPreparation
       ),
       cancel: token,
     );
+    if (token.isCancelled) {
+      throw PreparationCancelledException(token.reason!, stage: 'prepare');
+    }
     body.plan = prepared.plan;
     return prepared.value;
   }
@@ -497,21 +552,36 @@ final class ConversationMarkdownPreparation
     // runtime's invalidation listeners, and this body must not be re-labelled
     // as an authority withdrawal by that echo.
     body.withdrawn = reason;
+    final source = registry.sourceFor(body.identity);
+    if (reason == ConversationMarkdownWithdrawal.revoked && source != null) {
+      _revoked[body.identity] = (
+        digest: sha256.convert(utf8.encode(source.current.text)),
+        position: source.position,
+        attempts: body.preparations,
+      );
+    }
+    registry.retire(body.identity);
     body.cancel?.cancel(PreparationCancellationReason.revoked);
     body.cancel = null;
     final observation = body.observation;
     body.observation = null;
     if (observation != null) unawaited(observation.cancel());
-    if (revokeRuntime) {
-      // Revocation wins over completeness: the runtime drops the observation
-      // and every value prepared from it before the lease is given up.
-      runtime.revoke(body.sourceField.resource);
-    }
-    body.ownership?.release();
+    unawaited(body.ownership?.release());
     body.ownership = null;
     body.value = null;
     body.revision = null;
     body.plan = null;
+    body.failure = null;
+    _engineReady?.cache.dropResource(body.sourceField.resource);
+    if (revokeRuntime) runtime.revoke(body.sourceField.resource);
+    if (body.withdrawn != reason || !identical(_bodies[body.identity], body)) {
+      return;
+    }
+    runtime.preparation.forgetRevoked(body.preparedField);
+    if (body.listeners.isEmpty) {
+      _forget(body);
+      return;
+    }
     _notifyState(body, ConversationMarkdownWithdrawn(reason));
   }
 
@@ -520,27 +590,30 @@ final class ConversationMarkdownPreparation
   void _onSourceInvalidated(SourceInvalidation invalidation) {
     if (_disposed) return;
     if (invalidation.reason != SourceInvalidationReason.revoked) return;
-    for (final body in List<_PreparedBody>.of(_bodies.values)) {
-      if (body.withdrawn != null) continue;
-      if (body.sourceField.resource != invalidation.resource) continue;
-      _withdrawBody(
-        body,
-        ConversationMarkdownWithdrawal.revoked,
-        revokeRuntime: false,
-      );
+    final body = _bodies[invalidation.resource.stableKey];
+    if (body == null || body.sourceField.resource != invalidation.resource) {
+      return;
     }
+    _withdrawBody(
+      body,
+      ConversationMarkdownWithdrawal.revoked,
+      revokeRuntime: false,
+    );
   }
 
   void _notifyState(_PreparedBody body, ConversationMarkdownBodyState state) {
+    final notification = ++body.notification;
     for (final listener
         in List<void Function(ConversationMarkdownBodyState)>.of(
           body.listeners,
         )) {
-      listener(state);
+      if (notification != body.notification) break;
+      if (body.listeners.contains(listener)) listener(state);
     }
   }
 
   void _enforceRetention() {
+    if (_bodies.length <= maxRetainedBodies) return;
     final live = _bodies.values
         .where((body) => body.withdrawn == null)
         .toList();
@@ -552,6 +625,11 @@ final class ConversationMarkdownPreparation
     var excess = live.length - maxRetainedBodies;
     for (final body in candidates) {
       if (excess <= 0) break;
+      if (body.listeners.isNotEmpty ||
+          body.withdrawn != null ||
+          !identical(_bodies[body.identity], body)) {
+        continue;
+      }
       retire(body.identity);
       excess--;
     }
@@ -585,7 +663,7 @@ final class _PreparedBody {
   final ResourceFieldGroup<ConversationMarkdownBody> sourceField;
   final ResourceFieldGroup<PreparedValue<MessageMarkdownBlock>> preparedField;
   String conversationId = '';
-  String? lastText;
+  int notification = 0;
   ConversationMarkdownWithdrawal? withdrawn;
   SourceOwnership<ConversationMarkdownBody>? ownership;
   StreamSubscription<ResourceSnapshot<ConversationMarkdownBody>>? observation;

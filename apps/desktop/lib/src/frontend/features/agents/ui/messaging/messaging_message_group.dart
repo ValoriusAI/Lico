@@ -56,6 +56,7 @@ class MessagingMessageGroup extends StatelessWidget {
     this.assistantActive = false,
     this.motionAvatar = false,
     this.conversationId = '',
+    this.markdownConversationId = '',
     this.streamingMessageIds = const <String>{},
     this.onCopyText,
     this.onRetryMessage,
@@ -92,6 +93,7 @@ class MessagingMessageGroup extends StatelessWidget {
   /// This author's native/local conversation id, revealed on message hover
   /// immediately before the timestamp (agent bubbles only).
   final String conversationId;
+  final String markdownConversationId;
   final ScrollController? scrollController;
 
   @override
@@ -200,6 +202,12 @@ class MessagingMessageGroup extends StatelessWidget {
               anchorId: _messageIdentity(messages[index]),
               child: _MessagingGroupMessageRow(
                 message: messages[index],
+                markdownIdentity: agentMessageMarkdownIdentity(
+                  messages[index],
+                  conversationId.isEmpty
+                      ? markdownConversationId
+                      : conversationId,
+                ),
                 target: participantTarget ?? target,
                 adapter: adapter,
                 authorIsUser: authorIsUser,
@@ -284,6 +292,7 @@ String formatMessagingHoverConversationId(String raw) {
 class _MessagingGroupMessageRow extends StatefulWidget {
   const _MessagingGroupMessageRow({
     required this.message,
+    required this.markdownIdentity,
     required this.target,
     required this.adapter,
     required this.authorIsUser,
@@ -296,6 +305,7 @@ class _MessagingGroupMessageRow extends StatefulWidget {
   });
 
   final AgentConversationMessage message;
+  final String markdownIdentity;
   final TargetCandidate target;
   final AgentRenderAdapter adapter;
 
@@ -585,6 +595,7 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
             authorIsUser: widget.authorIsUser,
           )
         : AgentConversationMessageContent(
+            identity: widget.markdownIdentity,
             data: widget.message.text,
             foreground: widget.authorIsUser
                 ? colors.text

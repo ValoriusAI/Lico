@@ -10,10 +10,12 @@ class AgentConversationMessageBlock extends StatelessWidget {
     super.key,
     required this.message,
     required this.adapter,
+    this.conversationId = '',
     this.isStreaming = false,
   });
 
   final AgentConversationMessage message;
+  final String conversationId;
   final AgentRenderAdapter adapter;
 
   /// Whether the message body is a partially written streamed reply. Only
@@ -25,23 +27,27 @@ class AgentConversationMessageBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     if (message.isSubagentCard) {
       return AgentConversationSubagentCardBlock(
+        conversationId: conversationId,
         message: message,
         adapter: adapter,
       );
     }
     return switch (message.kind) {
       AgentConversationMessageKind.user => AgentConversationUserMessageBlock(
+        conversationId: conversationId,
         message: message,
         adapter: adapter,
       ),
       AgentConversationMessageKind.assistant =>
         adapter.assistantLayout == AgentAssistantLayout.bubble
             ? AgentConversationAssistantBubbleBlock(
+                conversationId: conversationId,
                 message: message,
                 adapter: adapter,
                 isStreaming: isStreaming,
               )
             : AgentConversationAssistantDocumentBlock(
+                conversationId: conversationId,
                 message: message,
                 adapter: adapter,
                 isStreaming: isStreaming,
@@ -55,7 +61,11 @@ class AgentConversationMessageBlock extends StatelessWidget {
         'Structured events must be rendered by the process timeline.',
       ),
       AgentConversationMessageKind.subagent =>
-        AgentConversationSubagentCardBlock(message: message, adapter: adapter),
+        AgentConversationSubagentCardBlock(
+          message: message,
+          adapter: adapter,
+          conversationId: conversationId,
+        ),
     };
   }
 }

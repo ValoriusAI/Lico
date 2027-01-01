@@ -14,9 +14,11 @@ class AgentConversationUserMessageBlock extends StatelessWidget {
     super.key,
     required this.message,
     required this.adapter,
+    this.conversationId = '',
   });
 
   final AgentConversationMessage message;
+  final String conversationId;
   final AgentRenderAdapter adapter;
 
   @override
@@ -57,6 +59,10 @@ class AgentConversationUserMessageBlock extends StatelessWidget {
                   ),
                 ],
                 AgentConversationMessageContent(
+                  identity: agentMessageMarkdownIdentity(
+                    message,
+                    conversationId,
+                  ),
                   data: message.text,
                   foreground: colors.text,
                   accent: colors.primary,
@@ -83,10 +89,12 @@ class AgentConversationAssistantDocumentBlock extends StatelessWidget {
     super.key,
     required this.message,
     required this.adapter,
+    this.conversationId = '',
     this.isStreaming = false,
   });
 
   final AgentConversationMessage message;
+  final String conversationId;
   final AgentRenderAdapter adapter;
 
   /// Whether the message body is a partially written streamed reply.
@@ -123,6 +131,7 @@ class AgentConversationAssistantDocumentBlock extends StatelessWidget {
                 ),
               ],
               AgentConversationMessageContent(
+                identity: agentMessageMarkdownIdentity(message, conversationId),
                 data: message.text,
                 foreground: agentConversationMessageForeground(
                   colors,
@@ -155,10 +164,12 @@ class AgentConversationAssistantBubbleBlock extends StatelessWidget {
     super.key,
     required this.message,
     required this.adapter,
+    this.conversationId = '',
     this.isStreaming = false,
   });
 
   final AgentConversationMessage message;
+  final String conversationId;
   final AgentRenderAdapter adapter;
 
   /// Whether the message body is a partially written streamed reply.
@@ -180,6 +191,7 @@ class AgentConversationAssistantBubbleBlock extends StatelessWidget {
           child: Padding(
             padding: DsAgentConversationAssistantBubbleBlock.padding,
             child: AgentConversationMessageContent(
+              identity: agentMessageMarkdownIdentity(message, conversationId),
               data: message.text,
               foreground: agentConversationMessageForeground(
                 colors,

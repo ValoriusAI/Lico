@@ -84,10 +84,12 @@ abstract interface class ConversationMarkdownPort {
   ///
   /// Returns the release function for this subscription. The listener is
   /// called only for later changes; the current state is read with [stateFor].
+  /// Use [transient] only for a view-local identity that cannot be remounted.
   void Function() watch(
     String identity,
-    void Function(ConversationMarkdownBodyState state) listener,
-  );
+    void Function(ConversationMarkdownBodyState state) listener, {
+    bool transient = false,
+  });
 }
 
 /// The port used when composition has not bound a preparation owner.
@@ -113,8 +115,9 @@ final class DisabledConversationMarkdownPort
   @override
   void Function() watch(
     String identity,
-    void Function(ConversationMarkdownBodyState state) listener,
-  ) => () {};
+    void Function(ConversationMarkdownBodyState state) listener, {
+    bool transient = false,
+  }) => () {};
 }
 
 /// The conversation prepared-markdown port bound by composition.

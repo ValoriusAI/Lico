@@ -227,6 +227,23 @@ final class ResourceObservationStore {
     }
   }
 
+  /// Releases an idle, revoked binding so a new source can own the field.
+  /// Never detach another owner's session or a replacement for [source].
+  bool forgetRevoked<T>(PresentationSource<T> source) {
+    final key = _ResourceFieldIdentity.of(source.fieldGroup);
+    final observation = _observations[key];
+    if (observation == null) return true;
+    if (!identical(observation.source, source) ||
+        observation.hasConsumer ||
+        _installed.containsKey(key) ||
+        _admitted.containsKey(key)) {
+      return false;
+    }
+    _observations.remove(key);
+    observation.dispose();
+    return true;
+  }
+
   void pause() {
     for (final observation in _observations.values) {
       observation.pause();

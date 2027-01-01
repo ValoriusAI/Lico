@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
@@ -10,6 +12,27 @@ import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/message_markdown.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
+/// Names one message body across remounts. A projected stable identity is a
+/// 32-bit hash, so the message id stays in the key: two bodies sharing one
+/// binding would keep replacing each other's text.
+String agentMessageMarkdownIdentity(
+  AgentConversationMessage message,
+  String conversationId,
+) {
+  final stable = message.stableIdentity;
+  if (stable.isEmpty && message.id.isEmpty) return '';
+  final key = jsonEncode([
+    conversationId.isNotEmpty
+        ? conversationId
+        : message.executionReference?.conversationId,
+    message.participantAgentId,
+    stable,
+    message.id,
+    if (stable.isEmpty) message.createdAt,
+  ]);
+  return 'agent-message:$key';
+}
+
 class AgentConversationMessageContent extends StatelessWidget {
   const AgentConversationMessageContent({
     super.key,
@@ -20,11 +43,13 @@ class AgentConversationMessageContent extends StatelessWidget {
     required this.blockBackground,
     required this.borderColor,
     required this.renderStyle,
+    this.identity = '',
     this.images = const [],
     this.isStreaming = false,
   });
 
   final String data;
+  final String identity;
   final Color foreground;
   final Color accent;
   final Color codeBackground;
@@ -51,6 +76,7 @@ class AgentConversationMessageContent extends StatelessWidget {
     final hasImages = images.isNotEmpty;
     if (!hasBody && !hasDetails && !hasRecommendedPlugins && !hasImages) {
       return MessageMarkdown(
+        identity: identity,
         data: '',
         foreground: foreground,
         accent: accent,
@@ -66,6 +92,7 @@ class AgentConversationMessageContent extends StatelessWidget {
       children: [
         if (hasBody)
           MessageMarkdown(
+            identity: identity,
             data: display.body,
             foreground: foreground,
             accent: accent,
@@ -78,6 +105,7 @@ class AgentConversationMessageContent extends StatelessWidget {
         if (hasRecommendedPlugins) ...[
           if (hasBody) SizedBox(height: renderStyle.blockSpacing),
           _RecommendedPluginsDisclosure(
+            identity: identity.isEmpty ? '' : '$identity:plugins',
             blocks: display.recommendedPluginsBlocks,
             codeBackground: codeBackground,
             blockBackground: blockBackground,
@@ -88,6 +116,7 @@ class AgentConversationMessageContent extends StatelessWidget {
           if (hasBody || hasRecommendedPlugins)
             SizedBox(height: renderStyle.blockSpacing),
           _MessageDetailsDisclosure(
+            identity: identity.isEmpty ? '' : '$identity:details',
             details: display.metadataBlocks.join('\n\n'),
             detailsCount: display.metadataBlocks.length,
             codeBackground: codeBackground,
@@ -124,6 +153,7 @@ Color agentConversationToneColor(LicoThemeColors colors, String tone) {
 
 class _MessageDetailsDisclosure extends StatefulWidget {
   const _MessageDetailsDisclosure({
+    required this.identity,
     required this.details,
     required this.detailsCount,
     required this.codeBackground,
@@ -131,6 +161,7 @@ class _MessageDetailsDisclosure extends StatefulWidget {
     required this.renderStyle,
   });
 
+  final String identity;
   final String details;
   final int detailsCount;
   final Color codeBackground;
@@ -157,6 +188,7 @@ class _MessageDetailsDisclosureState extends State<_MessageDetailsDisclosure> {
       onToggle: () => setState(() => _expanded = !_expanded),
       title: '$title$countSuffix',
       child: MessageMarkdown(
+        identity: widget.identity,
         data: widget.details,
         foreground: colors.textMuted,
         accent: colors.selectionInk,
@@ -175,12 +207,14 @@ class _MessageDetailsDisclosureState extends State<_MessageDetailsDisclosure> {
 
 class _RecommendedPluginsDisclosure extends StatefulWidget {
   const _RecommendedPluginsDisclosure({
+    required this.identity,
     required this.blocks,
     required this.codeBackground,
     required this.blockBackground,
     required this.renderStyle,
   });
 
+  final String identity;
   final List<String> blocks;
   final Color codeBackground;
   final Color blockBackground;
@@ -211,6 +245,7 @@ class _RecommendedPluginsDisclosureState
         color: colors.textMuted,
       ),
       child: MessageMarkdown(
+        identity: widget.identity,
         data: widget.blocks.join('\n\n'),
         foreground: colors.text,
         accent: colors.selectionInk,

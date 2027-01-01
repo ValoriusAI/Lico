@@ -152,13 +152,20 @@ void main() {
       );
 
       // The session linkage still retires the body it belongs to.
+      final release = port.watch('measured-body', (_) {});
       port.retireConversation('measured-conversation');
       expect(
         port.stateFor('measured-body'),
-        isA<ConversationMarkdownWithdrawn>(),
+        isA<ConversationMarkdownWithdrawn>().having(
+          (state) => state.reason,
+          'reason',
+          ConversationMarkdownWithdrawal.retired,
+        ),
         reason: 'the body still belongs to the conversation it was read for',
       );
       expect(port.valueFor('measured-body'), isNull);
+      release();
+      expect(port.positionFor('measured-body'), isNull);
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );

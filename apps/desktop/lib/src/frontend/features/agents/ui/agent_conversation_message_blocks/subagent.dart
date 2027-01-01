@@ -30,10 +30,12 @@ class AgentConversationSubagentCardBlock extends StatefulWidget {
     super.key,
     required this.message,
     required this.adapter,
+    this.conversationId = '',
     this.fullWidth = false,
   });
 
   final AgentConversationMessage message;
+  final String conversationId;
   final AgentRenderAdapter adapter;
   final bool fullWidth;
 
@@ -260,6 +262,12 @@ class _AgentConversationSubagentCardBlockState
                             : Text(strings.noMessagesInHistory),
                       )
                     : _SubagentChildList(
+                        conversationId: childId.isNotEmpty
+                            ? childId
+                            : agentMessageMarkdownIdentity(
+                                widget.message,
+                                widget.conversationId,
+                              ),
                         children: children,
                         adapter: widget.adapter,
                         controller: _scrollController,
@@ -335,6 +343,7 @@ class _AgentConversationSubagentCardBlockState
 
 class _SubagentChildList extends StatelessWidget {
   const _SubagentChildList({
+    required this.conversationId,
     required this.children,
     required this.adapter,
     required this.controller,
@@ -343,6 +352,7 @@ class _SubagentChildList extends StatelessWidget {
     this.onLoadEarlier,
   });
 
+  final String conversationId;
   final List<AgentConversationMessage> children;
   final AgentRenderAdapter adapter;
   final ScrollController controller;
@@ -361,7 +371,11 @@ class _SubagentChildList extends StatelessWidget {
         return;
       }
       rows.add(
-        _SubagentStepRun(steps: List.of(pendingSteps), adapter: adapter),
+        _SubagentStepRun(
+          steps: List.of(pendingSteps),
+          adapter: adapter,
+          conversationId: conversationId,
+        ),
       );
       pendingSteps = <AgentConversationMessage>[];
     }
@@ -372,6 +386,7 @@ class _SubagentChildList extends StatelessWidget {
         rows.add(
           AgentConversationSubagentCardBlock(
             key: ValueKey('subagent-child-${child.id}'),
+            conversationId: conversationId,
             message: child,
             adapter: adapter,
             fullWidth: true,
@@ -387,6 +402,7 @@ class _SubagentChildList extends StatelessWidget {
       rows.add(
         _SubagentChildMessageBlock(
           key: ValueKey('subagent-text-${child.id}'),
+          conversationId: conversationId,
           message: child,
           adapter: adapter,
         ),
@@ -488,8 +504,13 @@ class _ChildHistoryPageControl extends StatelessWidget {
 /// Collapsed by default: the task's outcome matters more than each step, and an
 /// exploration task can be hundreds of steps long.
 class _SubagentStepRun extends StatefulWidget {
-  const _SubagentStepRun({required this.steps, required this.adapter});
+  const _SubagentStepRun({
+    required this.steps,
+    required this.adapter,
+    required this.conversationId,
+  });
 
+  final String conversationId;
   final List<AgentConversationMessage> steps;
   final AgentRenderAdapter adapter;
 
@@ -554,6 +575,7 @@ class _SubagentStepRunState extends State<_SubagentStepRun> {
                     Padding(
                       padding: DsSubagentStepRun.stepsPadding,
                       child: _SubagentChildMessageBlock(
+                        conversationId: widget.conversationId,
                         message: step,
                         adapter: widget.adapter,
                       ),
@@ -570,17 +592,20 @@ class _SubagentStepRunState extends State<_SubagentStepRun> {
 class _SubagentChildMessageBlock extends StatelessWidget {
   const _SubagentChildMessageBlock({
     super.key,
+    required this.conversationId,
     required this.message,
     required this.adapter,
   });
 
   final AgentConversationMessage message;
+  final String conversationId;
   final AgentRenderAdapter adapter;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return AgentConversationMessageContent(
+      identity: agentMessageMarkdownIdentity(message, conversationId),
       data: message.text,
       foreground: agentConversationMessageForeground(colors, message.role),
       accent: colors.primary,

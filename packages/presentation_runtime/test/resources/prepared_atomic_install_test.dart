@@ -63,6 +63,28 @@ void main() {
     estimatedBytes: 4,
   );
 
+  test(
+    'forgotten work cannot refill the cache or install in a new epoch',
+    () async {
+      final delayed = Completer<String>();
+      final old = display.prepareAndOffer(
+        snapshot: preparedAt(body, 'old', testPosition('old', 1)),
+        generation: const RequestGeneration(1),
+        operation: () => delayed.future,
+        estimatedBytes: 4,
+      );
+      runtime.revoke(body.resource);
+      runtime.preparation.forgetRevoked(body);
+      final fresh = preparedAt(body, 'new', testPosition('new', 0));
+      final next = offer(fresh, 0);
+      delayed.complete('old');
+      expect(await old, GroupInstallOutcome.rejected);
+      expect(await next, GroupInstallOutcome.installed);
+      expect(display.current(body)?.value, 'new');
+      expect(runtime.cache.length, 1);
+    },
+  );
+
   test('a consistency group becomes visible in one step, and only its own '
       'loading waits', () async {
     const epochA = 'epoch-a';

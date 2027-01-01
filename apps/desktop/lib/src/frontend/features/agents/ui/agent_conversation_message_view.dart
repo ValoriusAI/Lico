@@ -557,10 +557,14 @@ class AgentConversationMessageListState
         break;
     }
     final item = _timelineItems[row.messageIndex];
+    final conversationId = widget.session == null
+        ? ''
+        : messagingDetailsConversationId(widget.session!);
     final content = switch (item) {
       ConversationMessageTimelineItem(:final message) =>
         message.kind == AgentConversationMessageKind.assistant
             ? MessagingMessageGroup(
+                markdownConversationId: conversationId,
                 authorIsUser: false,
                 motionAvatar: message.id == _motionAvatarMessageId,
                 participantLabel: message.participantLabel,
@@ -577,6 +581,7 @@ class AgentConversationMessageListState
                 onCopyText: widget.onCopyText,
               )
             : AgentConversationMessageBlock(
+                conversationId: conversationId,
                 message: message,
                 adapter: adapter,
                 isStreaming: streamingMessageIds.contains(message.id),
@@ -585,9 +590,7 @@ class AgentConversationMessageListState
         ConversationFailureNotice(message: message, target: widget.target),
       ConversationNoticeTimelineItem(:final message) => ConversationNotice(
         message: message,
-        conversationId: widget.session == null
-            ? ''
-            : messagingDetailsConversationId(widget.session!),
+        conversationId: conversationId,
       ),
       ConversationTruncationTimelineItem(
         :final historyTruncated,

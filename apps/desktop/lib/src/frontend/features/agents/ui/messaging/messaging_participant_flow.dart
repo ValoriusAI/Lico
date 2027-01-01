@@ -845,6 +845,7 @@ class _MessagingParticipantFlowState extends State<MessagingParticipantFlow> {
             messages: messages,
             target: widget.target,
             adapter: widget.adapter,
+            markdownConversationId: widget.primaryConversationId,
             conversationId: messagingHoverConversationId(
               authorIsUser: authorIsUser,
               participantAgentId: participantAgentId,

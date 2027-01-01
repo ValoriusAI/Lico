@@ -66,6 +66,21 @@ void main() {
   Future<void> finish(WidgetTester tester) =>
       finishConversationMarkdownTest(tester, preparation, runtime);
 
+  testWidgets('instance-only markdown releases every unmounted binding', (
+    tester,
+  ) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pumpWidget(app(markdown(data: 'temporary', identity: '')));
+      final identity = preparation.registry.sources.single.current.identity;
+      await pumpPrepared(tester, identity);
+      await tester.pumpWidget(app(const SizedBox.shrink()));
+      expect(preparation.registry.sources, isEmpty);
+      expect(preparation.preparationsFor(identity), 0);
+      expect(runtime.cache.length, 0);
+    }
+    await finish(tester);
+  });
+
   testWidgets('the view shows the prepared blocks instead of the source text', (
     tester,
   ) async {
@@ -242,6 +257,7 @@ Hidden detail value
           builder: (context) {
             final colors = context.licoColors;
             return AgentConversationMessageContent(
+              identity: 'message',
               data: data,
               foreground: colors.text,
               accent: colors.primary,
@@ -254,18 +270,7 @@ Hidden detail value
         ),
       ),
     );
-    // The body goes through the prepared pipeline even though this call site
-    // does not know the message identity yet: the view prepares its own text.
-    await waitFor(
-      tester,
-      () => preparation.registry.sources.any(
-        (source) =>
-            !source.retired &&
-            preparation.valueFor(source.current.identity) != null,
-      ),
-      description: 'the prepared message body',
-    );
-    await tester.pump();
+    await pumpPrepared(tester, 'message');
 
     expect(find.textContaining('# Answer'), findsNothing);
     expect(find.text('Answer'), findsOneWidget);
@@ -278,16 +283,7 @@ Hidden detail value
 
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();
-    await waitFor(
-      tester,
-      () => preparation.registry.sources.any(
-        (source) =>
-            !source.retired &&
-            preparation.valueFor(source.current.identity) != null,
-      ),
-      description: 'the prepared details body',
-    );
-    await tester.pump();
+    await pumpPrepared(tester, 'message:details');
     expect(
       find.textContaining('Hidden detail value', findRichText: true),
       findsOneWidget,
@@ -295,19 +291,14 @@ Hidden detail value
 
     await tester.tap(find.text('Recommended Plugins · 2'));
     await tester.pumpAndSettle();
-    await waitFor(
-      tester,
-      () => preparation.registry.sources.any(
-        (source) =>
-            !source.retired &&
-            preparation.valueFor(source.current.identity) != null,
-      ),
-      description: 'the prepared plugin list',
-    );
-    await tester.pump();
+    await pumpPrepared(tester, 'message:plugins');
     expect(
       find.textContaining('Plugin One', findRichText: true),
       findsOneWidget,
+    );
+    expect(
+      preparation.registry.sources.map((source) => source.current.identity),
+      unorderedEquals(['message', 'message:details', 'message:plugins']),
     );
     await finish(tester);
   });
@@ -368,6 +359,15 @@ Hidden detail value
         preparations,
         reason: 'no re-entry from a restyle of the same input',
       );
+
+      await tester.pumpWidget(app(const SizedBox.shrink()));
+      expect(preparation.registry.sources, isEmpty);
+      await tester.pumpWidget(app(markdown(data: data, identity: 'w1')));
+      await tester.pump();
+      expect(find.textContaining('# Title'), findsNothing);
+      expect(find.text('Title'), findsNothing);
+      expect(preparation.registry.sources, isEmpty);
+      expect(preparation.preparationsFor('w1'), preparations);
 
       // Only a controlled new revision opens a fresh incarnation.
       const next = '# Next\n\nsecond revision\n\n';

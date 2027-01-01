@@ -97,9 +97,11 @@ final class ResourcePreparationManager {
       estimatedBytes: estimatedBytes,
       priority: priority,
     );
-    final resultFuture = future.then<PreparedResource<Object?>>((value) {
-      final bytes = resultBytes ?? estimatedBytes;
-      cache.put(key, value, bytes: bytes);
+    late final Future<PreparedResource<Object?>> resultFuture;
+    resultFuture = future.then<PreparedResource<Object?>>((value) {
+      if (identical(_inFlight[key], resultFuture)) {
+        cache.put(key, value, bytes: resultBytes ?? estimatedBytes);
+      }
       return PreparedResource<Object?>(
         request: request as PreparationRequest<Object?>,
         value: value,
@@ -147,6 +149,18 @@ final class ResourcePreparationManager {
         !sameGeneration) {
       state.status = PreparationStatus.revoked;
     }
+  }
+
+  /// Only for a revoked binding that will reopen in a fresh epoch. A missing
+  /// slot still rejects late offers, without retaining the old request.
+  void forgetRevoked<T>(ResourceFieldGroup<T> field) {
+    final slot = _slot(field);
+    if (_states[slot]?.status != PreparationStatus.revoked) return;
+    _states.remove(slot);
+    bool matches(VersionedCacheKey key) =>
+        key.resource == field.resource && key.fieldName == field.name;
+    _inFlight.removeWhere((key, _) => matches(key));
+    cache.removeWhere((key, _) => matches(key));
   }
 
   /// Returns the current acceptance view for a result request.

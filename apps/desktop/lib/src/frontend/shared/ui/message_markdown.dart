@@ -92,14 +92,14 @@ class _MessageMarkdownState extends State<MessageMarkdown> {
   SourcePosition? _position;
   ConversationMarkdownBodyState? _state;
 
-  String get _messageIdentity {
+  String? get _stableIdentity {
     final declared = widget.identity.trim();
     if (declared.isNotEmpty) return declared;
     final key = widget.key;
     if (key is ValueKey<String> && key.value.trim().isNotEmpty) {
       return key.value.trim();
     }
-    return _fallbackIdentity;
+    return null;
   }
 
   @override
@@ -149,7 +149,8 @@ class _MessageMarkdownState extends State<MessageMarkdown> {
   void _syncBody() {
     final preparation = _preparation;
     if (preparation == null) return;
-    final identity = _messageIdentity;
+    final stable = _stableIdentity;
+    final identity = stable ?? _fallbackIdentity;
     if (identity != _identity) {
       _releaseWatch?.call();
       _releaseWatch = null;
@@ -157,7 +158,11 @@ class _MessageMarkdownState extends State<MessageMarkdown> {
       _publishedText = null;
       _position = null;
       _state = null;
-      _releaseWatch = preparation.watch(identity, _onState);
+      _releaseWatch = preparation.watch(
+        identity,
+        _onState,
+        transient: stable == null,
+      );
     }
     final text = widget.data;
     if (_publishedText == text) {

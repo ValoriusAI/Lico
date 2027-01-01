@@ -29,6 +29,61 @@ import '../support/bundled_font_loader.dart';
 import 'support/participant_flow_test_support.dart';
 
 void main() {
+  testWidgets('remounting a participant row reuses its prepared message', (
+    tester,
+  ) async {
+    final runtime = PresentationRuntime();
+    final preparation = conversationMarkdownTestPreparation(runtime: runtime);
+    addTearDown(() {
+      unawaited(preparation.dispose());
+      runtime.dispose();
+    });
+    Future<void> mount() => pumpParticipantFlowTest(tester, [
+      participantFlowMessageItem(
+        'row',
+        'assistant',
+        '**hello**',
+        participantFlowAt(10, 0),
+      ),
+    ], preparation: preparation);
+    await mount();
+    final source = preparation.registry.sources.single;
+    final identity = source.current.identity;
+    await waitForPreparedBody(tester, preparation, identity);
+    final installed = preparation.valueFor(identity);
+    for (var i = 0; i < 5; i++) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await mount();
+      expect(preparation.registry.sources.single, same(source));
+      expect(preparation.valueFor(identity), same(installed));
+      expect(preparation.preparationsFor(identity), 1);
+    }
+    await finishConversationMarkdownTest(tester, preparation, runtime);
+  });
+
+  test('messages sharing a projected identity keep separate bodies', () {
+    AgentConversationMessage message(String id, {String agent = ''}) =>
+        AgentConversationMessage(
+          id: id,
+          role: 'assistant',
+          text: id,
+          createdAt: '2026-01-01T10:00:00Z',
+          stableIdentity: '811c9dc5',
+          participantAgentId: agent,
+        );
+    final identities = {
+      agentMessageMarkdownIdentity(message('first'), 'one'),
+      agentMessageMarkdownIdentity(message('second'), 'one'),
+      agentMessageMarkdownIdentity(message('first'), 'two'),
+      agentMessageMarkdownIdentity(message('first', agent: 'codex'), 'one'),
+    };
+    expect(identities, hasLength(4));
+    expect(
+      identities,
+      contains(agentMessageMarkdownIdentity(message('first'), 'one')),
+    );
+  });
+
   group('buildMessagingFlowEntries', () {
     test('groups consecutive same-author messages and breaks on long gaps', () {
       final entries = buildMessagingFlowEntries([

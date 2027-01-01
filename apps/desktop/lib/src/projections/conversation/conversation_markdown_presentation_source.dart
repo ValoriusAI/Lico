@@ -205,10 +205,7 @@ final class ConversationMarkdownSourceRegistry {
       <String, ConversationMarkdownSource>{};
   int _nextEpoch = 0;
 
-  /// Every binding this registry ever published, in first-publish order.
-  ///
-  /// A retired binding stays registered because the runtime owns one
-  /// observation per resource field; its text is empty until it is reopened.
+  /// Bindings still held by the owner, including watched retired bodies.
   Iterable<ConversationMarkdownSource> get sources => _sources.values;
 
   /// The body field group of one message identity.
@@ -276,6 +273,14 @@ final class ConversationMarkdownSourceRegistry {
     return source;
   }
 
+  /// Removes a retired binding once its runtime observation is detached.
+  void forget(ConversationMarkdownSource source) {
+    final identity = source.fieldGroup.resource.stableKey;
+    if (!source.retired || !identical(_sources[identity], source)) return;
+    _sources.remove(identity);
+    source.dispose();
+  }
+
   /// Retires every binding, for example when the owning scope ends.
   ///
   /// The bindings stay registered for their resource fields and hold no text.
@@ -289,6 +294,7 @@ final class ConversationMarkdownSourceRegistry {
     for (final source in _sources.values) {
       source.dispose();
     }
+    _sources.clear();
   }
 
   SourceEpoch _newEpoch() =>
