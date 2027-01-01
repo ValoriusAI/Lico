@@ -41,12 +41,32 @@ to the parent. The outer card still owns its backdrop.
   mounted theme snapshots and the actual glass decisions, including skipped
   backdrop reads. No widget text, input values or absolute paths are collected.
   A widget test can use `context.designStyles.trace(id)` for its local theme.
-- `npm run design:check` compares deterministic outputs without rewriting them.
+- `npm run design:check` compares deterministic outputs without rewriting them
+  and verifies registered glass call sites (`tools/design_audit/bin/glass.dart`).
   `npm run design:audit` checks literal visual arguments and shared metric
   declarations in frontend Dart using the analyzer AST. It excludes generated
   files. It does not infer arbitrary formulas, shader code or business timing.
   Both checks run during verification. Compare existing Flutter goldens
   separately. The generator never writes an image.
+
+### Per-layout glass ownership
+
+`apps/desktop/design/glass.json` registers glass materials, roles, the eight
+external `glass-*` compatibility routes and per-layout sparse literal overrides
+for `card`, `plain`, `dashboardMobile`, `desktop` and `desktopMobile`.
+`apps/desktop/design/glass_sites.json` lists the frontend glass call sites
+enforced by `npm run design:check`. Layouts keep their tuned defaults without
+copying unchanged values; cross-layout references, cross-role bindings and
+unregistered glass surfaces are rejected.
+
+At runtime `LayoutHost` publishes `LayoutGlass` for the effective layout, and
+overlays, routes, popovers and toasts capture the originating layout when
+opened. Resolution order is: valid explicit external `glass-*` token, then
+local layout-role override, then the catalog default. Eight core roles are
+wired through `GlassSlots` (`prompt`, `dialog`, `applePopup`, `appleSelect`,
+`conversationStandard`, `conversationVeiled`, `smallFallback` and
+`largeFallback`); the remaining 38 registered roles in `glass.json` continue
+reading their existing defaults until wired in a later pass.
 
 ### Naming new parameters
 
@@ -657,7 +677,13 @@ paints the sky once the shader loads. Focus never changes the glass treatment,
 pauses other ambient effects or affects imported wallpaper. Reduced motion
 renders a static sky at time zero with no pointer response. While the sky is
 still, a change to a glass region's bounds or corners refreshes the smoke
-without advancing time. An unchanged scene schedules no extra frames.
+without advancing time. An unchanged scene schedules no extra frames. During
+sustained inter-tick content updates such as scrolling, `LicoGalaxy` retains
+the current physical sky frame for the repaint boundary so content frames do
+not rerun the full-window shader; idle viewing continues painting directly.
+After long continuous uptime (`splitTimeAt`, 2^19 s), it switches to the
+split-epoch `shaders/lico_galaxy_extended.frag` so 30 Hz motion stays smooth
+past a week without changing earlier frames.
 The header bar and ordinary controls drop their backdrop filters while the
 ground animates. Frosted conversation popovers are the exception. A device
 that cannot load the shader paints the ground color, and the panes then paint
