@@ -77,11 +77,11 @@ class _DevicesPanelState extends State<DevicesPanel> {
         children: [
           if (projection.showLegacyPairingNotice) ...[
             DevicesLegacyPairingNotice(intents: intents),
-            const SizedBox(height: DsDevicesPanel.buildPanelHeight5),
+            const SizedBox(height: DsDevicesPanel.errorGap),
           ],
           if (projection.errorCode.isNotEmpty) ...[
             _DevicesFailureLine(code: projection.errorCode),
-            const SizedBox(height: DsDevicesPanel.buildPanelHeight4),
+            const SizedBox(height: DsDevicesPanel.loadingGap),
           ],
           if (!_hasLoadedOnce &&
               (projection.phase == PresentationPhase.idle ||
@@ -95,13 +95,13 @@ class _DevicesPanelState extends State<DevicesPanel> {
             )
           else ...[
             DevicesStationCard(projection: projection),
-            const SizedBox(height: DsDevicesPanel.buildPanelHeight3),
+            const SizedBox(height: DsDevicesPanel.pairingGap),
             DevicesPairingCard(
               projection: projection,
               busy: busy,
               intents: intents,
             ),
-            const SizedBox(height: DsDevicesPanel.buildPanelHeight2),
+            const SizedBox(height: DsDevicesPanel.peersGap),
             DevicesPeersCard(
               projection: projection,
               selectedPeerId: selectedPeer?.peerId ?? '',
@@ -110,7 +110,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
               onSelect: (peerId) => setState(() => _selectedPeerId = peerId),
             ),
             if (selectedPeer != null) ...[
-              const SizedBox(height: DsDevicesPanel.buildPanelHeight),
+              const SizedBox(height: DsDevicesPanel.messageGap),
               DevicesMessageCard(
                 key: ValueKey('devices-message-${selectedPeer.peerId}'),
                 peer: selectedPeer,
@@ -171,10 +171,10 @@ class _DevicesFailureLine extends StatelessWidget {
       children: [
         Icon(
           Icons.error_outline,
-          size: DsDevicesFailureLine.size,
+          size: DsDevicesFailureLine.errorIconSize,
           color: colors.error,
         ),
-        const SizedBox(width: DsDevicesFailureLine.width),
+        const SizedBox(width: DsDevicesFailureLine.messageGap),
         Expanded(
           child: Text(
             LicoStrings.of(context).devicesFailure(code),

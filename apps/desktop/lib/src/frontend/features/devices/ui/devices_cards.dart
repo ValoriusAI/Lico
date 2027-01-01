@@ -29,7 +29,7 @@ class DevicesLegacyPairingNotice extends StatelessWidget {
         child: Row(
           children: [
             Icon(Icons.info_outline, color: colors.selectionInk),
-            const SizedBox(width: DsDevicesLegacyPairingNotice.width),
+            const SizedBox(width: DsDevicesLegacyPairingNotice.messageGap),
             Expanded(child: Text(strings.devicesLegacyPairingNotice)),
             TextButton(
               key: const Key('devices-legacy-notice-dismiss'),
@@ -143,7 +143,7 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
     return Card(
       key: const Key('devices-enroll-card'),
       child: Padding(
-        padding: DsDevicesEnrollCard.padding2,
+        padding: DsDevicesEnrollCard.cardPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -151,16 +151,16 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
               icon: Icons.hub_outlined,
               title: strings.devicesEnrollTitle,
             ),
-            const SizedBox(height: DsDevicesEnrollCard.height8),
+            const SizedBox(height: DsDevicesEnrollCard.hintGap),
             if (!onStep2) ...[
               Text(
                 strings.devicesEnrollHint,
                 style: TextStyle(
                   color: colors.textMuted,
-                  height: DsDevicesEnrollCard.lineHeight3,
+                  height: DsDevicesEnrollCard.hintLineHeight,
                 ),
               ),
-              const SizedBox(height: DsDevicesEnrollCard.height7),
+              const SizedBox(height: DsDevicesEnrollCard.endpointGap),
               TextField(
                 key: const Key('devices-enroll-station'),
                 controller: _station,
@@ -174,7 +174,7 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                   hintText: 'https://station.example.com',
                 ),
               ),
-              const SizedBox(height: DsDevicesEnrollCard.height6),
+              const SizedBox(height: DsDevicesEnrollCard.probeGap),
               Align(
                 alignment: Alignment.centerRight,
                 child: FilledButton.icon(
@@ -182,15 +182,16 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                   onPressed: enabled ? _probeStation : null,
                   icon: widget.busy
                       ? const SizedBox(
-                          width: DsDevicesEnrollCard.iconWidth,
-                          height: DsDevicesEnrollCard.iconHeight,
+                          width: DsDevicesEnrollCard.spinnerWidth,
+                          height: DsDevicesEnrollCard.spinnerHeight,
                           child: CircularProgressIndicator(
-                            strokeWidth: DsDevicesEnrollCard.iconStrokeWidth,
+                            strokeWidth:
+                                DsDevicesEnrollCard.probeSpinnerStrokeWidth,
                           ),
                         )
                       : const Icon(
                           Icons.arrow_forward_rounded,
-                          size: DsDevicesEnrollCard.iconSize3,
+                          size: DsDevicesEnrollCard.advanceIconSize,
                         ),
                   label: Text(
                     widget.busy
@@ -202,14 +203,14 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
             ] else ...[
               Container(
                 key: const Key('devices-enroll-probed-station'),
-                padding: DsDevicesEnrollCard.padding,
+                padding: DsDevicesEnrollCard.stationPadding,
                 decoration: continuousHairlineDecoration(
                   color: colors.isDark
                       ? LicoPaneGlass.contentInnerCardFill
                       : colors.surfaceLow,
                   borderRadius: BorderRadius.circular(LicoRadius.chip),
                   stroke: colors.line.withAlpha(
-                    DsDevicesEnrollCard.strokeAlphaByte,
+                    DsDevicesEnrollCard.stationStrokeAlphaByte,
                   ),
                 ),
                 child: Row(
@@ -218,12 +219,12 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                       awaitingCaVerification
                           ? Icons.gpp_maybe_outlined
                           : Icons.verified_outlined,
-                      size: DsDevicesEnrollCard.size,
+                      size: DsDevicesEnrollCard.stationStatusIconSize,
                       color: awaitingCaVerification
                           ? colors.warning
                           : colors.success,
                     ),
-                    const SizedBox(width: DsDevicesEnrollCard.width),
+                    const SizedBox(width: DsDevicesEnrollCard.stationGap),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,8 +234,8 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: DsDevicesEnrollCard.fontSize3,
-                              fontWeight: DsDevicesEnrollCard.fontWeight,
+                              fontSize: DsDevicesEnrollCard.stationFontSize,
+                              fontWeight: DsDevicesEnrollCard.stationFontWeight,
                             ),
                           ),
                           if (!awaitingCaVerification)
@@ -243,7 +244,7 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                                   ? strings.devicesTlsCustomCaVerified
                                   : strings.devicesTlsSystemTrusted,
                               style: TextStyle(
-                                fontSize: DsDevicesEnrollCard.fontSize2,
+                                fontSize: DsDevicesEnrollCard.trustFontSize,
                                 color: colors.textMuted,
                               ),
                             ),
@@ -258,16 +259,16 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                   ],
                 ),
               ),
-              const SizedBox(height: DsDevicesEnrollCard.height5),
+              const SizedBox(height: DsDevicesEnrollCard.verificationGap),
               if (awaitingCaVerification) ...[
                 Text(
                   strings.devicesCustomCaRequiredHint,
                   style: TextStyle(
                     color: colors.textMuted,
-                    height: DsDevicesEnrollCard.lineHeight2,
+                    height: DsDevicesEnrollCard.certificateLineHeight,
                   ),
                 ),
-                const SizedBox(height: DsDevicesEnrollCard.height4),
+                const SizedBox(height: DsDevicesEnrollCard.certificateGap),
                 TextField(
                   key: const Key('devices-enroll-ca'),
                   controller: _ca,
@@ -278,7 +279,7 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                   maxLines: 6,
                   style: const TextStyle(
                     fontFamily: 'monospace',
-                    fontSize: DsDevicesEnrollCard.fontSize,
+                    fontSize: DsDevicesEnrollCard.certificateFontSize,
                   ),
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.verified_user_outlined),
@@ -287,7 +288,7 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                     alignLabelWithHint: true,
                   ),
                 ),
-                const SizedBox(height: DsDevicesEnrollCard.height3),
+                const SizedBox(height: DsDevicesEnrollCard.verifyGap),
                 Align(
                   alignment: Alignment.centerRight,
                   child: FilledButton.icon(
@@ -295,7 +296,7 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                     onPressed: enabled ? _verifyCustomCa : null,
                     icon: const Icon(
                       Icons.shield_outlined,
-                      size: DsDevicesEnrollCard.iconSize2,
+                      size: DsDevicesEnrollCard.verifyIconSize,
                     ),
                     label: Text(strings.devicesVerifyCaAndContinue),
                   ),
@@ -307,11 +308,11 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                       : strings.devicesOpenStationReadyHint,
                   style: TextStyle(
                     color: colors.textMuted,
-                    height: DsDevicesEnrollCard.lineHeight,
+                    height: DsDevicesEnrollCard.readyLineHeight,
                   ),
                 ),
                 if (projection.stationRequiresInvitation) ...[
-                  const SizedBox(height: DsDevicesEnrollCard.height2),
+                  const SizedBox(height: DsDevicesEnrollCard.invitationGap),
                   TextField(
                     key: const Key('devices-enroll-invitation'),
                     controller: _invitation,
@@ -329,7 +330,7 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                     ),
                   ),
                 ],
-                const SizedBox(height: DsDevicesEnrollCard.height),
+                const SizedBox(height: DsDevicesEnrollCard.submitGap),
                 Align(
                   alignment: Alignment.centerRight,
                   child: FilledButton.icon(
@@ -337,7 +338,7 @@ class _DevicesEnrollCardState extends State<DevicesEnrollCard> {
                     onPressed: enabled ? _enroll : null,
                     icon: const Icon(
                       Icons.login,
-                      size: DsDevicesEnrollCard.iconSize,
+                      size: DsDevicesEnrollCard.loginIconSize,
                     ),
                     label: Text(strings.devicesEnroll),
                   ),
@@ -436,7 +437,7 @@ class _DevicesPairingCardState extends State<DevicesPairingCard> {
               icon: Icons.devices_outlined,
               title: strings.devicesPairTitle,
             ),
-            const SizedBox(height: DsDevicesPairingCard.height6),
+            const SizedBox(height: DsDevicesPairingCard.labelGap),
             TextField(
               key: const Key('devices-pair-label'),
               controller: _label,
@@ -446,7 +447,7 @@ class _DevicesPairingCardState extends State<DevicesPairingCard> {
                 labelText: strings.devicesPairLabel,
               ),
             ),
-            const SizedBox(height: DsDevicesPairingCard.height5),
+            const SizedBox(height: DsDevicesPairingCard.offerGap),
             Align(
               alignment: Alignment.centerLeft,
               child: FilledButton.tonalIcon(
@@ -459,16 +460,16 @@ class _DevicesPairingCardState extends State<DevicesPairingCard> {
                     : null,
                 icon: const Icon(
                   Icons.qr_code_2_outlined,
-                  size: DsDevicesPairingCard.iconSize,
+                  size: DsDevicesPairingCard.offerIconSize,
                 ),
                 label: Text(strings.devicesOfferPairing),
               ),
             ),
             if (projection.offerCode.isNotEmpty) ...[
-              const SizedBox(height: DsDevicesPairingCard.height4),
+              const SizedBox(height: DsDevicesPairingCard.codeGap),
               _OfferedCode(code: projection.offerCode, intents: widget.intents),
             ],
-            const SizedBox(height: DsDevicesPairingCard.height3),
+            const SizedBox(height: DsDevicesPairingCard.claimCodeGap),
             Row(
               children: [
                 Expanded(
@@ -485,7 +486,7 @@ class _DevicesPairingCardState extends State<DevicesPairingCard> {
                     onSubmitted: enabled ? (_) => _claim() : null,
                   ),
                 ),
-                const SizedBox(width: DsDevicesPairingCard.width),
+                const SizedBox(width: DsDevicesPairingCard.claimButtonGap),
                 FilledButton(
                   key: const Key('devices-pair-claim'),
                   onPressed: enabled ? _claim : null,
@@ -494,12 +495,12 @@ class _DevicesPairingCardState extends State<DevicesPairingCard> {
               ],
             ),
             if (projection.pairings.isNotEmpty) ...[
-              const Divider(height: DsDevicesPairingCard.height2),
+              const Divider(height: DsDevicesPairingCard.pairingsRuleHeight),
               Text(
                 strings.devicesPairings,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
-              const SizedBox(height: DsDevicesPairingCard.height),
+              const SizedBox(height: DsDevicesPairingCard.pairingsGap),
               for (final pairing in projection.pairings)
                 _PairingRow(
                   key: Key('devices-pairing-${pairing.pairingId}'),
@@ -546,11 +547,11 @@ class _OfferedCode extends StatelessWidget {
                   strings.devicesPairingCode,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsOfferedCode.fontSize2,
-                    fontWeight: DsOfferedCode.fontWeight2,
+                    fontSize: DsOfferedCode.labelFontSize,
+                    fontWeight: DsOfferedCode.labelFontWeight,
                   ),
                 ),
-                const SizedBox(height: DsOfferedCode.height2),
+                const SizedBox(height: DsOfferedCode.codeGap),
                 SelectableText(
                   code,
                   key: const Key('devices-pair-code-text'),
@@ -558,15 +559,15 @@ class _OfferedCode extends StatelessWidget {
                   style: TextStyle(
                     color: colors.selectionInk,
                     fontFamily: 'monospace',
-                    fontWeight: DsOfferedCode.fontWeight,
+                    fontWeight: DsOfferedCode.codeFontWeight,
                   ),
                 ),
-                const SizedBox(height: DsOfferedCode.height),
+                const SizedBox(height: DsOfferedCode.hintGap),
                 Text(
                   strings.devicesOfferedCodeHint,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsOfferedCode.fontSize,
+                    fontSize: DsOfferedCode.hintFontSize,
                   ),
                 ),
               ],
@@ -639,7 +640,7 @@ class _PairingRow extends StatelessWidget {
       leading: Icon(
         stateIcon,
         color: stateColor,
-        size: DsPairingRow.leadingSize,
+        size: DsPairingRow.leadingIconSize,
       ),
       title: Text(stateLabel, style: TextStyle(color: stateColor)),
       subtitle: Text(
@@ -690,7 +691,7 @@ class DevicesPeersCard extends StatelessWidget {
               icon: Icons.computer_outlined,
               title: strings.devicesPeers,
             ),
-            const SizedBox(height: DsDevicesPeersCard.height),
+            const SizedBox(height: DsDevicesPeersCard.peersGap),
             if (projection.peers.isEmpty)
               Text(
                 strings.devicesNoPeers,
@@ -708,7 +709,7 @@ class DevicesPeersCard extends StatelessWidget {
                     peer.peerId == selectedPeerId
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
-                    size: DsDevicesPeersCard.leadingSize,
+                    size: DsDevicesPeersCard.leadingIconSize,
                   ),
                   title: Text(peerTitle(peer)),
                   subtitle: Text(
@@ -826,7 +827,7 @@ class _DevicesMessageCardState extends State<DevicesMessageCard> {
               title:
                   '${strings.devicesMessageTitle} · ${peerTitle(widget.peer)}',
             ),
-            const SizedBox(height: DsDevicesMessageCard.height5),
+            const SizedBox(height: DsDevicesMessageCard.agentGap),
             TextField(
               key: const Key('devices-message-agent'),
               controller: _agent,
@@ -838,7 +839,7 @@ class _DevicesMessageCardState extends State<DevicesMessageCard> {
                 hintText: 'codex',
               ),
             ),
-            const SizedBox(height: DsDevicesMessageCard.height4),
+            const SizedBox(height: DsDevicesMessageCard.bodyGap),
             TextField(
               key: const Key('devices-message-body'),
               controller: _body,
@@ -850,7 +851,7 @@ class _DevicesMessageCardState extends State<DevicesMessageCard> {
                 alignLabelWithHint: true,
               ),
             ),
-            const SizedBox(height: DsDevicesMessageCard.height3),
+            const SizedBox(height: DsDevicesMessageCard.actionsGap),
             Row(
               children: [
                 if (widget.projection.outstandingMessageCount > 0)
@@ -870,18 +871,18 @@ class _DevicesMessageCardState extends State<DevicesMessageCard> {
                   onPressed: enabled ? _send : null,
                   icon: const Icon(
                     Icons.send,
-                    size: DsDevicesMessageCard.iconSize,
+                    size: DsDevicesMessageCard.sendIconSize,
                   ),
                   label: Text(strings.devicesSendMessage),
                 ),
               ],
             ),
-            const Divider(height: DsDevicesMessageCard.height2),
+            const Divider(height: DsDevicesMessageCard.resultsRuleHeight),
             Text(
               strings.devicesResults,
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            const SizedBox(height: DsDevicesMessageCard.height),
+            const SizedBox(height: DsDevicesMessageCard.resultsGap),
             if (results.isEmpty)
               Text(
                 strings.devicesNoResults,
@@ -912,9 +913,9 @@ class _ResultTile extends StatelessWidget {
     final colors = context.licoColors;
     final color = result.completed ? colors.success : colors.error;
     return Padding(
-      padding: DsResultTile.padding2,
+      padding: DsResultTile.outerPadding,
       child: Container(
-        padding: DsResultTile.padding,
+        padding: DsResultTile.contentPadding,
         decoration: continuousHairlineDecoration(
           color: colors.isDark
               ? LicoPaneGlass.contentInnerCardFill
@@ -932,9 +933,9 @@ class _ResultTile extends StatelessWidget {
                       ? Icons.check_circle_outline
                       : Icons.error_outline,
                   color: color,
-                  size: DsResultTile.size,
+                  size: DsResultTile.iconSize,
                 ),
-                const SizedBox(width: DsResultTile.width),
+                const SizedBox(width: DsResultTile.statusGap),
                 Text(
                   result.completed
                       ? strings.devicesResultCompleted
@@ -954,7 +955,7 @@ class _ResultTile extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: DsResultTile.height),
+            const SizedBox(height: DsResultTile.outputGap),
             SelectableText(result.outputText),
           ],
         ),

@@ -2125,25 +2125,25 @@ abstract final class DsConnectorCard {
 }
 
 abstract final class DsCredentialRow {
-  static const double constraintsTightForHeight = 34;
-  static const double constraintsTightForHeight2 = 34;
-  static const double constraintsTightForWidth = 34;
-  static const double constraintsTightForWidth2 = 34;
-  static const double iconSize = 18;
-  static const double iconSize2 = 18;
+  static const double deleteHeight = 34;
+  static const double editHeight = 34;
+  static const double deleteWidth = 34;
+  static const double editWidth = 34;
+  static const double deleteIconSize = 18;
+  static const double editIconSize = 18;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(8, 4, 8, 4);
 }
 
 abstract final class DsCredentialSelectField {
   static const double fontSize = 12;
-  static const double height = 4;
+  static const double selectorGap = 4;
   static const double menuMaxHeight = 320;
 }
 
 abstract final class DsCredentialsTable {
   static const double tableHeight = 1;
-  static const EdgeInsets tablePadding = EdgeInsets.fromLTRB(8, 14, 8, 14);
-  static const EdgeInsets tablePadding2 = EdgeInsets.fromLTRB(8, 6, 8, 6);
+  static const EdgeInsets emptyPadding = EdgeInsets.fromLTRB(8, 14, 8, 14);
+  static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(8, 6, 8, 6);
 }
 
 abstract final class DsDecisionCoolingOffDurationRow {
@@ -2262,77 +2262,77 @@ abstract final class DsDetailStatusCapsule {
 }
 
 abstract final class DsDevicesEnrollCard {
-  static const double fontSize = 12;
-  static const double fontSize2 = 11.5;
-  static const double fontSize3 = 13;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const double height = 14;
-  static const double height2 = 10;
-  static const double height3 = 14;
-  static const double height4 = 10;
-  static const double height5 = 12;
-  static const double height6 = 14;
-  static const double height7 = 14;
-  static const double height8 = 8;
-  static const double iconHeight = 15;
-  static const double iconSize = 18;
-  static const double iconSize2 = 18;
-  static const double iconSize3 = 18;
-  static const double iconStrokeWidth = 2;
-  static const double iconWidth = 15;
-  static const double lineHeight = 1.35;
-  static const double lineHeight2 = 1.35;
-  static const double lineHeight3 = 1.35;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 8, 8, 8);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(20, 20, 20, 20);
-  static const double size = 17;
-  static const int strokeAlphaByte = 95;
-  static const double width = 8;
+  static const double certificateFontSize = 12;
+  static const double trustFontSize = 11.5;
+  static const double stationFontSize = 13;
+  static const FontWeight stationFontWeight = FontWeight.w600;
+  static const double submitGap = 14;
+  static const double invitationGap = 10;
+  static const double verifyGap = 14;
+  static const double certificateGap = 10;
+  static const double verificationGap = 12;
+  static const double probeGap = 14;
+  static const double endpointGap = 14;
+  static const double hintGap = 8;
+  static const double spinnerHeight = 15;
+  static const double loginIconSize = 18;
+  static const double verifyIconSize = 18;
+  static const double advanceIconSize = 18;
+  static const double probeSpinnerStrokeWidth = 2;
+  static const double spinnerWidth = 15;
+  static const double readyLineHeight = 1.35;
+  static const double certificateLineHeight = 1.35;
+  static const double hintLineHeight = 1.35;
+  static const EdgeInsets stationPadding = EdgeInsets.fromLTRB(12, 8, 8, 8);
+  static const EdgeInsets cardPadding = EdgeInsets.fromLTRB(20, 20, 20, 20);
+  static const double stationStatusIconSize = 17;
+  static const int stationStrokeAlphaByte = 95;
+  static const double stationGap = 8;
 }
 
 abstract final class DsDevicesFailureLine {
-  static const double size = 18;
-  static const double width = 8;
+  static const double errorIconSize = 18;
+  static const double messageGap = 8;
 }
 
 abstract final class DsDevicesLegacyPairingNotice {
   static const EdgeInsets padding = EdgeInsets.fromLTRB(16, 12, 8, 12);
-  static const double width = 12;
+  static const double messageGap = 12;
 }
 
 abstract final class DsDevicesMessageCard {
-  static const double height = 8;
-  static const double height2 = 32;
-  static const double height3 = 12;
-  static const double height4 = 10;
-  static const double height5 = 14;
-  static const double iconSize = 18;
+  static const double resultsGap = 8;
+  static const double resultsRuleHeight = 32;
+  static const double actionsGap = 12;
+  static const double bodyGap = 10;
+  static const double agentGap = 14;
+  static const double sendIconSize = 18;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(20, 20, 20, 20);
 }
 
 abstract final class DsDevicesPairingCard {
-  static const double height = 4;
-  static const double height2 = 32;
-  static const double height3 = 16;
-  static const double height4 = 12;
-  static const double height5 = 12;
-  static const double height6 = 14;
-  static const double iconSize = 18;
+  static const double pairingsGap = 4;
+  static const double pairingsRuleHeight = 32;
+  static const double claimCodeGap = 16;
+  static const double codeGap = 12;
+  static const double offerGap = 12;
+  static const double labelGap = 14;
+  static const double offerIconSize = 18;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(20, 20, 20, 20);
-  static const double width = 10;
+  static const double claimButtonGap = 10;
 }
 
 abstract final class DsDevicesPanel {
-  static const double buildPanelHeight = 12;
-  static const double buildPanelHeight2 = 12;
-  static const double buildPanelHeight3 = 12;
-  static const double buildPanelHeight4 = 12;
-  static const double buildPanelHeight5 = 12;
+  static const double messageGap = 12;
+  static const double peersGap = 12;
+  static const double pairingGap = 12;
+  static const double loadingGap = 12;
+  static const double errorGap = 12;
 }
 
 abstract final class DsDevicesPeersCard {
-  static const double height = 8;
-  static const double leadingSize = 20;
+  static const double peersGap = 8;
+  static const double leadingIconSize = 20;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(20, 20, 20, 20);
 }
 
@@ -2354,7 +2354,7 @@ abstract final class DsDivider {
 }
 
 abstract final class DsEditCredentialDialog {
-  static const double contentHeight = 12;
+  static const double selectorGap = 12;
   static const double contentWidth = 420;
 }
 
@@ -2384,13 +2384,13 @@ abstract final class DsFramePainter {
 }
 
 abstract final class DsGatewayRecoveryNotification {
-  static const double dimension = 20;
+  static const double spinnerExtent = 20;
   static const double fontSize = 12.5;
   static const FontWeight fontWeight = FontWeight.w600;
-  static const double size = 20;
-  static const double strokeWidth = 2;
-  static const double width = 8;
-  static const double width2 = 10;
+  static const double warningIconSize = 20;
+  static const double spinnerStrokeWidth = 2;
+  static const double actionGap = 8;
+  static const double messageGap = 10;
 }
 
 abstract final class DsGeneralSettings {
@@ -2474,40 +2474,35 @@ abstract final class DsLayoutSelectorStatus {
 }
 
 abstract final class DsLlmGatewayCard {
-  static const double controlsHeight = 10;
-  static const double controlsHeight2 = 12;
-  static const double controlsHeight3 = 14;
-  static const double controlsHeight4 = 16;
-  static const double controlsIconDimension = 16;
-  static const double controlsIconSize = 18;
-  static const double controlsIconStrokeWidth = 2;
-  static const EdgeInsets controlsPadding = EdgeInsets.fromLTRB(0, 10, 0, 0);
-  static const EdgeInsets controlsPadding2 = EdgeInsets.fromLTRB(
-    20,
-    20,
-    20,
-    20,
-  );
+  static const double recoveryGap = 10;
+  static const double actionsGap = 12;
+  static const double statusGap = 14;
+  static const double urlGap = 16;
+  static const double busySpinnerExtent = 16;
+  static const double startIconSize = 18;
+  static const double busySpinnerStrokeWidth = 2;
+  static const EdgeInsets noticePadding = EdgeInsets.fromLTRB(0, 10, 0, 0);
+  static const EdgeInsets panelPadding = EdgeInsets.fromLTRB(20, 20, 20, 20);
   static const double controlsRunSpacing = 10;
   static const double controlsSpacing = 10;
-  static const double controlsWidth = 10;
-  static const double height = 16;
+  static const double titleGap = 10;
+  static const double belowDividerGap = 16;
 }
 
 abstract final class DsLlmGatewayCredentialsCard {
-  static const double height = 16;
-  static const double iconDimension = 16;
-  static const double iconSize = 18;
-  static const double iconSize2 = 18;
-  static const double iconStrokeWidth = 2;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 10, 0, 0);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(0, 10, 0, 0);
-  static const EdgeInsets padding3 = EdgeInsets.fromLTRB(20, 20, 20, 20);
-  static const double runSpacing = 8;
-  static const double runSpacing2 = 12;
-  static const double spacing = 8;
-  static const double spacing2 = 16;
-  static const double width = 10;
+  static const double tableGap = 16;
+  static const double busySpinnerExtent = 16;
+  static const double fingerprintIconSize = 18;
+  static const double keyIconSize = 18;
+  static const double busySpinnerStrokeWidth = 2;
+  static const EdgeInsets tablePadding = EdgeInsets.fromLTRB(0, 10, 0, 0);
+  static const EdgeInsets noticePadding = EdgeInsets.fromLTRB(0, 10, 0, 0);
+  static const EdgeInsets cardPadding = EdgeInsets.fromLTRB(20, 20, 20, 20);
+  static const double actionsRunSpacing = 8;
+  static const double headerRunSpacing = 12;
+  static const double actionsSpacing = 8;
+  static const double headerSpacing = 16;
+  static const double titleGap = 10;
 }
 
 abstract final class DsLoadingEffectSelector {
@@ -2520,21 +2515,21 @@ abstract final class DsLoadingRow {
 }
 
 abstract final class DsManualTargetDialog {
-  static const double contentHeight = 12;
-  static const double contentHeight2 = 12;
-  static const double contentHeight3 = 12;
-  static const double contentHeight4 = 12;
-  static const double contentHeight5 = 12;
-  static const double contentHeight6 = 12;
-  static const double contentHeight7 = 12;
-  static const double contentHeight8 = 12;
-  static const double contentHeight9 = 12;
+  static const double historyGap = 12;
+  static const double binaryGap = 12;
+  static const double configGap = 12;
+  static const double workingDirectoryGap = 12;
+  static const double remoteExecutableGap = 12;
+  static const double userGap = 12;
+  static const double portGap = 12;
+  static const double hostGap = 12;
+  static const double locationGap = 12;
   static const double contentWidth = 420;
 }
 
 abstract final class DsManualTargetSelectField {
   static const double fontSize = 12;
-  static const double height = 4;
+  static const double selectorGap = 4;
 }
 
 abstract final class DsMemoryRingBlock {
@@ -2558,9 +2553,9 @@ abstract final class DsMenuCaption {
 }
 
 abstract final class DsNewCredentialDialog {
-  static const double contentHeight = 12;
-  static const double contentHeight2 = 12;
-  static const double contentHeight3 = 12;
+  static const double selectionGap = 12;
+  static const double valueGap = 12;
+  static const double labelGap = 12;
   static const double contentWidth = 420;
 }
 
@@ -2569,12 +2564,12 @@ abstract final class DsNoticeRow {
 }
 
 abstract final class DsOfferedCode {
-  static const double fontSize = 12;
-  static const double fontSize2 = 12;
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const FontWeight fontWeight2 = FontWeight.w600;
-  static const double height = 6;
-  static const double height2 = 4;
+  static const double hintFontSize = 12;
+  static const double labelFontSize = 12;
+  static const FontWeight codeFontWeight = FontWeight.w700;
+  static const FontWeight labelFontWeight = FontWeight.w600;
+  static const double hintGap = 6;
+  static const double codeGap = 4;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 10, 6, 10);
   static const int strokeAlphaByte = 80;
 }
@@ -2761,17 +2756,17 @@ abstract final class DsPackageFactsRow {
 }
 
 abstract final class DsPairingRow {
-  static const double leadingSize = 20;
+  static const double leadingIconSize = 20;
 }
 
 abstract final class DsPairingTile {
   static const double fontSize = 12;
   static const FontWeight fontWeight = FontWeight.w600;
-  static const double height = 4;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 10, 12, 10);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(0, 0, 0, 8);
+  static const double subtitleGap = 4;
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(12, 10, 12, 10);
+  static const EdgeInsets outerPadding = EdgeInsets.fromLTRB(0, 0, 0, 8);
   static const int strokeAlphaByte = 110;
-  static const double width = 8;
+  static const double secondaryActionGap = 8;
 }
 
 abstract final class DsParticipants {
@@ -2959,12 +2954,12 @@ abstract final class DsRemoveControl {
 abstract final class DsResultTile {
   static const double fontSize = 12;
   static const FontWeight fontWeight = FontWeight.w600;
-  static const double height = 6;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 12, 12, 12);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(0, 0, 0, 10);
-  static const double size = 16;
+  static const double outputGap = 6;
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(12, 12, 12, 12);
+  static const EdgeInsets outerPadding = EdgeInsets.fromLTRB(0, 0, 0, 10);
+  static const double iconSize = 16;
   static const int strokeAlphaByte = 80;
-  static const double width = 6;
+  static const double statusGap = 6;
 }
 
 abstract final class DsReviewLine {
@@ -3329,20 +3324,20 @@ abstract final class DsTableBody {
 }
 
 abstract final class DsTargetCard {
-  static const double agentBrandIconSize = 40;
-  static const double constraintsMaxWidth = 220;
-  static const double fontSize = 13;
-  static const double fontSize2 = 12;
-  static const double height = 12;
-  static const double iconSize = 28;
-  static const double minimumSizeHeight = 32;
-  static const double minimumSizeWidth = 80;
+  static const double brandTileSize = 40;
+  static const double kindMaxWidth = 220;
+  static const double actionFontSize = 13;
+  static const double kindFontSize = 12;
+  static const double kindAndActionsGap = 12;
+  static const double brandIconSize = 28;
+  static const double planButtonMinHeight = 32;
+  static const double planButtonMinWidth = 80;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(16, 16, 16, 16);
-  static const double runSpacing = 8;
-  static const double runSpacing2 = 10;
-  static const double spacing = 8;
-  static const double spacing2 = 12;
-  static const double width = 12;
+  static const double actionsRunSpacing = 8;
+  static const double kindAndActionsRunSpacing = 10;
+  static const double actionsSpacing = 8;
+  static const double kindAndActionsSpacing = 12;
+  static const double titleGap = 12;
 }
 
 abstract final class DsTargetProjectionCard {
@@ -3350,16 +3345,16 @@ abstract final class DsTargetProjectionCard {
 }
 
 abstract final class DsTargetTitle {
-  static const double fontSize = 12;
-  static const double fontSize2 = 16;
-  static const FontWeight fontWeight = FontWeight.w500;
-  static const double height = 8;
-  static const double width = 6;
-  static const double width2 = 8;
+  static const double configuredFontSize = 12;
+  static const double nameFontSize = 16;
+  static const FontWeight configuredFontWeight = FontWeight.w500;
+  static const double dotHeight = 8;
+  static const double labelGap = 6;
+  static const double dotWidth = 8;
 }
 
 abstract final class DsTargetsPanel {
-  static const double separatorBuilderHeight = 8;
+  static const double targetGap = 8;
 }
 
 abstract final class DsTaskCardApprovalRow {
@@ -3381,27 +3376,27 @@ abstract final class DsTaskCardStatusRow {
 }
 
 abstract final class DsTelegramChannelCard {
-  static const double height = 8;
-  static const double height10 = 14;
-  static const double height11 = 8;
-  static const double height2 = 16;
-  static const double height3 = 8;
-  static const double height4 = 16;
-  static const double height5 = 12;
-  static const double height6 = 8;
-  static const double height7 = 32;
-  static const double height8 = 12;
-  static const double height9 = 12;
-  static const double iconDimension = 18;
-  static const double iconSize = 18;
-  static const double iconStrokeWidth = 2;
+  static const double approvedListGap = 8;
+  static const double endpointGap = 14;
+  static const double hintGap = 8;
+  static const double approvedGap = 16;
+  static const double pendingListGap = 8;
+  static const double pendingGap = 16;
+  static const double pairingCodeGap = 12;
+  static const double instructionsGap = 8;
+  static const double dividerHeight = 32;
+  static const double actionsGap = 12;
+  static const double tokenGap = 12;
+  static const double busySpinnerExtent = 18;
+  static const double saveIconSize = 18;
+  static const double busySpinnerStrokeWidth = 2;
   static const double lineHeight = 1.35;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 10, 0, 0);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(20, 20, 20, 20);
+  static const EdgeInsets noticePadding = EdgeInsets.fromLTRB(0, 10, 0, 0);
+  static const EdgeInsets cardPadding = EdgeInsets.fromLTRB(20, 20, 20, 20);
   static const double runSpacing = 10;
   static const double spacing = 10;
-  static const double width = 10;
-  static const double width2 = 10;
+  static const double approveCodeButtonGap = 10;
+  static const double titleGap = 10;
 }
 
 abstract final class DsTerminalCard {

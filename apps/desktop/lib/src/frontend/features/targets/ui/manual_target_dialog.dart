@@ -119,7 +119,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     });
                   },
                 ),
-                const SizedBox(height: DsManualTargetDialog.contentHeight9),
+                const SizedBox(height: DsManualTargetDialog.locationGap),
                 KeyedSubtree(
                   key: const Key('manual-target-location'),
                   child: _ManualTargetSelectField(
@@ -149,7 +149,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                   ),
                 ),
                 if (_usesVirtualMachine) ...[
-                  const SizedBox(height: DsManualTargetDialog.contentHeight8),
+                  const SizedBox(height: DsManualTargetDialog.hostGap),
                   TextFormField(
                     key: const Key('manual-target-vm-host'),
                     controller: _hostController,
@@ -158,7 +158,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     ),
                     validator: (value) => _requiredSshValue(value, strings),
                   ),
-                  const SizedBox(height: DsManualTargetDialog.contentHeight7),
+                  const SizedBox(height: DsManualTargetDialog.portGap),
                   TextFormField(
                     key: const Key('manual-target-vm-port'),
                     controller: _portController,
@@ -173,7 +173,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                           : strings.invalidSshValue;
                     },
                   ),
-                  const SizedBox(height: DsManualTargetDialog.contentHeight6),
+                  const SizedBox(height: DsManualTargetDialog.userGap),
                   TextFormField(
                     key: const Key('manual-target-vm-user'),
                     controller: _userController,
@@ -186,7 +186,9 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                           : strings.invalidSshValue;
                     },
                   ),
-                  const SizedBox(height: DsManualTargetDialog.contentHeight5),
+                  const SizedBox(
+                    height: DsManualTargetDialog.remoteExecutableGap,
+                  ),
                   TextFormField(
                     key: const Key('manual-target-vm-executable'),
                     controller: _remoteExecutableController,
@@ -195,7 +197,9 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     ),
                     validator: (value) => _requiredRemoteValue(value, strings),
                   ),
-                  const SizedBox(height: DsManualTargetDialog.contentHeight4),
+                  const SizedBox(
+                    height: DsManualTargetDialog.workingDirectoryGap,
+                  ),
                   TextFormField(
                     key: const Key('manual-target-vm-working-directory'),
                     controller: _remoteWorkingDirectoryController,
@@ -212,7 +216,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     },
                   ),
                 ] else ...[
-                  const SizedBox(height: DsManualTargetDialog.contentHeight3),
+                  const SizedBox(height: DsManualTargetDialog.configGap),
                   DirectoryPathField(
                     title: strings.configPath,
                     label: strings.configPath,
@@ -222,7 +226,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     padding: EdgeInsets.zero,
                     onOpen: (path) => _openDirectory(p.dirname(path)),
                   ),
-                  const SizedBox(height: DsManualTargetDialog.contentHeight2),
+                  const SizedBox(height: DsManualTargetDialog.binaryGap),
                   DirectoryPathField(
                     title: strings.binaryPath,
                     label: strings.binaryPath,
@@ -232,7 +236,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     padding: EdgeInsets.zero,
                     onOpen: (path) => _openDirectory(p.dirname(path)),
                   ),
-                  const SizedBox(height: DsManualTargetDialog.contentHeight),
+                  const SizedBox(height: DsManualTargetDialog.historyGap),
                   DirectoryPathField(
                     title: strings.historyRoot,
                     label: strings.historyRoot,
@@ -363,7 +367,7 @@ final class _ManualTargetSelectField extends StatelessWidget {
             color: colors.textMuted,
           ),
         ),
-        const SizedBox(height: DsManualTargetSelectField.height),
+        const SizedBox(height: DsManualTargetSelectField.selectorGap),
         ApplePopupSelect<String>(
           key: selectKey,
           value: value,

@@ -43,23 +43,23 @@ class TargetCard extends StatelessWidget {
                   target: target,
                   selected: target.status != 'not-detected',
                   detected: target.status != 'not-detected',
-                  size: DsTargetCard.agentBrandIconSize,
-                  iconSize: DsTargetCard.iconSize,
+                  size: DsTargetCard.brandTileSize,
+                  iconSize: DsTargetCard.brandIconSize,
                 ),
-                const SizedBox(width: DsTargetCard.width),
+                const SizedBox(width: DsTargetCard.titleGap),
                 Expanded(child: _TargetTitle(target: target)),
               ],
             ),
-            const SizedBox(height: DsTargetCard.height),
+            const SizedBox(height: DsTargetCard.kindAndActionsGap),
             Wrap(
-              spacing: DsTargetCard.spacing2,
-              runSpacing: DsTargetCard.runSpacing2,
+              spacing: DsTargetCard.kindAndActionsSpacing,
+              runSpacing: DsTargetCard.kindAndActionsRunSpacing,
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(
-                    maxWidth: DsTargetCard.constraintsMaxWidth,
+                    maxWidth: DsTargetCard.kindMaxWidth,
                   ),
                   child: Text(
                     strings.targetKindLabel(target.kind),
@@ -67,13 +67,13 @@ class TargetCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontSize: DsTargetCard.fontSize2,
+                      fontSize: DsTargetCard.kindFontSize,
                     ),
                   ),
                 ),
                 Wrap(
-                  spacing: DsTargetCard.spacing,
-                  runSpacing: DsTargetCard.runSpacing,
+                  spacing: DsTargetCard.actionsSpacing,
+                  runSpacing: DsTargetCard.actionsRunSpacing,
                   children: [
                     TextButton(
                       onPressed: () => onInspect(target.target),
@@ -83,13 +83,15 @@ class TargetCard extends StatelessWidget {
                       onPressed: () => onPlan(target.target),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(
-                          DsTargetCard.minimumSizeWidth,
-                          DsTargetCard.minimumSizeHeight,
+                          DsTargetCard.planButtonMinWidth,
+                          DsTargetCard.planButtonMinHeight,
                         ),
                       ),
                       child: Text(
                         strings.plan,
-                        style: const TextStyle(fontSize: DsTargetCard.fontSize),
+                        style: const TextStyle(
+                          fontSize: DsTargetCard.actionFontSize,
+                        ),
                       ),
                     ),
                   ],
@@ -122,26 +124,26 @@ class _TargetTitle extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: DsTargetTitle.fontSize2,
+            fontSize: DsTargetTitle.nameFontSize,
           ),
         ),
         Row(
           children: [
             Container(
-              width: DsTargetTitle.width2,
-              height: DsTargetTitle.height,
+              width: DsTargetTitle.dotWidth,
+              height: DsTargetTitle.dotHeight,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: configured ? colors.success : colors.textMuted,
               ),
             ),
-            const SizedBox(width: DsTargetTitle.width),
+            const SizedBox(width: DsTargetTitle.labelGap),
             Text(
               configured ? strings.configured : strings.notConfigured,
               style: TextStyle(
                 color: configured ? colors.success : colors.textMuted,
-                fontSize: DsTargetTitle.fontSize,
-                fontWeight: DsTargetTitle.fontWeight,
+                fontSize: DsTargetTitle.configuredFontSize,
+                fontWeight: DsTargetTitle.configuredFontWeight,
               ),
             ),
           ],

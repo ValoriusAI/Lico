@@ -92,14 +92,14 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
     return Card(
       key: const Key('telegram-channel-card'),
       child: Padding(
-        padding: DsTelegramChannelCard.padding2,
+        padding: DsTelegramChannelCard.cardPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 const Icon(Icons.telegram),
-                const SizedBox(width: DsTelegramChannelCard.width2),
+                const SizedBox(width: DsTelegramChannelCard.titleGap),
                 Expanded(
                   child: Text(
                     chinese ? 'Telegram 通道' : 'Telegram Channel',
@@ -115,16 +115,17 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
                             widget.intents.send(const RefreshTelegramChannel()),
                   icon: _busy
                       ? const SizedBox.square(
-                          dimension: DsTelegramChannelCard.iconDimension,
+                          dimension: DsTelegramChannelCard.busySpinnerExtent,
                           child: LicoLoadingIndicator(
-                            strokeWidth: DsTelegramChannelCard.iconStrokeWidth,
+                            strokeWidth:
+                                DsTelegramChannelCard.busySpinnerStrokeWidth,
                           ),
                         )
                       : const Icon(Icons.refresh),
                 ),
               ],
             ),
-            const SizedBox(height: DsTelegramChannelCard.height11),
+            const SizedBox(height: DsTelegramChannelCard.hintGap),
             Text(
               chinese ? '保存令牌会重新连接 Telegram。Telegram 可以读取通过此机器人发送的消息。' : 'Saving the token reconnects Telegram. Telegram can read messages sent through this bot.',
               style: TextStyle(
@@ -132,7 +133,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
                 height: DsTelegramChannelCard.lineHeight,
               ),
             ),
-            const SizedBox(height: DsTelegramChannelCard.height10),
+            const SizedBox(height: DsTelegramChannelCard.endpointGap),
             EndpointStatusRow(
               key: const Key('telegram-channel-state'),
               label: chinese ? '状态' : 'State',
@@ -152,7 +153,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
               label: 'Bot',
               value: state.botUsername == null ? '-' : '@${state.botUsername}',
             ),
-            const SizedBox(height: DsTelegramChannelCard.height9),
+            const SizedBox(height: DsTelegramChannelCard.tokenGap),
             TextField(
               key: const Key('telegram-channel-token-field'),
               controller: _tokenController,
@@ -183,7 +184,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
               ),
               onSubmitted: (_) => _saveToken(),
             ),
-            const SizedBox(height: DsTelegramChannelCard.height8),
+            const SizedBox(height: DsTelegramChannelCard.actionsGap),
             Wrap(
               alignment: WrapAlignment.end,
               spacing: DsTelegramChannelCard.spacing,
@@ -194,7 +195,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
                   onPressed: _busy ? null : _saveToken,
                   icon: const Icon(
                     Icons.save_outlined,
-                    size: DsTelegramChannelCard.iconSize,
+                    size: DsTelegramChannelCard.saveIconSize,
                   ),
                   label: Text(chinese ? '保存并应用' : 'Save and apply'),
                 ),
@@ -212,7 +213,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
             ),
             if (message != null)
               Padding(
-                padding: DsTelegramChannelCard.padding,
+                padding: DsTelegramChannelCard.noticePadding,
                 child: Text(
                   key: const Key('telegram-channel-message'),
                   message,
@@ -221,17 +222,17 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
                   ),
                 ),
               ),
-            const Divider(height: DsTelegramChannelCard.height7),
+            const Divider(height: DsTelegramChannelCard.dividerHeight),
             Text(
               chinese ? '配对' : 'Pairing',
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            const SizedBox(height: DsTelegramChannelCard.height6),
+            const SizedBox(height: DsTelegramChannelCard.instructionsGap),
             Text(
               chinese ? '在 Telegram 私聊 bot 发送 /start，将配对码填入下方或点击批准。' : 'DM the bot with /start in Telegram, then enter the code below or tap Approve.',
               style: TextStyle(color: colors.textMuted),
             ),
-            const SizedBox(height: DsTelegramChannelCard.height5),
+            const SizedBox(height: DsTelegramChannelCard.pairingCodeGap),
             Row(
               children: [
                 Expanded(
@@ -251,7 +252,9 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
                     onSubmitted: _busy ? null : _approve,
                   ),
                 ),
-                const SizedBox(width: DsTelegramChannelCard.width),
+                const SizedBox(
+                  width: DsTelegramChannelCard.approveCodeButtonGap,
+                ),
                 FilledButton(
                   key: const Key('telegram-channel-approve-code'),
                   onPressed: _busy
@@ -261,12 +264,12 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
                 ),
               ],
             ),
-            const SizedBox(height: DsTelegramChannelCard.height4),
+            const SizedBox(height: DsTelegramChannelCard.pendingGap),
             Text(
               chinese ? '待批准' : 'Pending',
               style: Theme.of(context).textTheme.labelLarge,
             ),
-            const SizedBox(height: DsTelegramChannelCard.height3),
+            const SizedBox(height: DsTelegramChannelCard.pendingListGap),
             if (state.pairings.isEmpty)
               Text(
                 key: const Key('telegram-channel-pairings-empty'),
@@ -293,12 +296,12 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
                   onSecondary: _busy ? null : () => _revoke(pairing.chatId),
                 ),
               ),
-            const SizedBox(height: DsTelegramChannelCard.height2),
+            const SizedBox(height: DsTelegramChannelCard.approvedGap),
             Text(
               chinese ? '已批准会话' : 'Approved chats',
               style: Theme.of(context).textTheme.labelLarge,
             ),
-            const SizedBox(height: DsTelegramChannelCard.height),
+            const SizedBox(height: DsTelegramChannelCard.approvedListGap),
             if (state.chats.isEmpty)
               Text(
                 key: const Key('telegram-channel-chats-empty'),
@@ -390,9 +393,9 @@ final class _PairingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Padding(
-      padding: DsPairingTile.padding2,
+      padding: DsPairingTile.outerPadding,
       child: Container(
-        padding: DsPairingTile.padding,
+        padding: DsPairingTile.contentPadding,
         decoration: continuousHairlineDecoration(
           color: (colors.isDark
               ? LicoPaneGlass.contentInnerCardFill
@@ -412,7 +415,7 @@ final class _PairingTile extends StatelessWidget {
                       fontWeight: DsPairingTile.fontWeight,
                     ),
                   ),
-                  const SizedBox(height: DsPairingTile.height),
+                  const SizedBox(height: DsPairingTile.subtitleGap),
                   Text(
                     subtitle,
                     style: TextStyle(
@@ -439,7 +442,7 @@ final class _PairingTile extends StatelessWidget {
                 child: Text(primaryLabel),
               ),
             if (secondaryLabel != null) ...[
-              const SizedBox(width: DsPairingTile.width),
+              const SizedBox(width: DsPairingTile.secondaryActionGap),
               TextButton(
                 key: secondaryKey,
                 onPressed: onSecondary,

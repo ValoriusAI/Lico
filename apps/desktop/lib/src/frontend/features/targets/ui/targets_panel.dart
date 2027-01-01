@@ -59,9 +59,8 @@ final class TargetsPanel extends StatelessWidget {
                 )
               : ListView.separated(
                   itemCount: projection.targets.length,
-                  separatorBuilder: (_, _) => const SizedBox(
-                    height: DsTargetsPanel.separatorBuilderHeight,
-                  ),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: DsTargetsPanel.targetGap),
                   itemBuilder: (context, index) => _TargetProjectionCard(
                     target: projection.targets[index],
                     intents: binding.intents,
