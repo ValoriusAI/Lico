@@ -288,11 +288,11 @@ final class _DashboardRailButton extends StatelessWidget {
                           colors: [
                             colors.selectionInk.withValues(
                               alpha: DsDashboardRailButton
-                                  .buttonGradientColorsAlpha2,
+                                  .selectedGradientStartAlpha,
                             ),
                             colors.selectionInk.withValues(
                               alpha: DsDashboardRailButton
-                                  .buttonGradientColorsAlpha,
+                                  .selectedGradientEndAlpha,
                             ),
                           ],
                         ),
@@ -309,9 +309,9 @@ final class _DashboardRailButton extends StatelessWidget {
                             color: colors.accentGlow,
                             blurRadius: starlight
                                 ? DsDashboardRailButton
-                                      .buttonShadowsLightBlurRadius
+                                      .darkSelectedStarlightShadowBlurRadius
                                 : DsDashboardRailButton
-                                      .buttonShadowsDarkBlurRadius,
+                                      .darkSelectedDefaultShadowBlurRadius,
                           ),
                         ]
                       : null,
@@ -349,20 +349,20 @@ final class _DashboardRailButton extends StatelessWidget {
                         : DsDashboardRailButton.unselectedOpacity,
                     child: Container(
                       key: const Key('dashboard-rail-indicator'),
-                      width: DsDashboardRailButton.width,
-                      height: DsDashboardRailButton.height,
+                      width: DsDashboardRailButton.indicatorWidth,
+                      height: DsDashboardRailButton.indicatorHeight,
                       decoration: BoxDecoration(
                         color: colors.selectionInk,
                         borderRadius: const BorderRadius.horizontal(
                           right: Radius.circular(
-                            DsDashboardRailButton.borderRadiusRightRadius,
+                            DsDashboardRailButton.indicatorRightRadius,
                           ),
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: colors.accentGlow,
                             blurRadius:
-                                DsDashboardRailButton.boxShadowBlurRadius,
+                                DsDashboardRailButton.indicatorShadowBlurRadius,
                           ),
                         ],
                       ),

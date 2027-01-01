@@ -257,8 +257,8 @@ final class _DashboardCardContentCard extends StatelessWidget {
     // window-edge insets — the trailing gap belongs to the sidebar card,
     // keeping the spacing symmetric 10 | 10 | 10 in both arrangements.
     padding: (MessagingSidebarSideScope.maybeOf(context)?.onRight ?? false)
-        ? DsDashboardCardContentCard.padding2
-        : DsDashboardCardContentCard.padding,
+        ? DsDashboardCardContentCard.rightSidebarPadding
+        : DsDashboardCardContentCard.leftSidebarPadding,
     child: LicoPaneCard(
       key: const Key('dashboard-card-content-card'),
       borderRadius: BorderRadius.circular(

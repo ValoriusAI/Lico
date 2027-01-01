@@ -49,39 +49,37 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
             onTap: onPressed,
             mouseCursor: SystemMouseCursors.click,
             borderRadius: BorderRadius.circular(
-              DsDashboardDesktopComponentKit.navigationItemBorderRadius2,
+              DsDashboardDesktopComponentKit.navigationItemInkRadius,
             ),
             focusColor: colors.primary.withValues(
-              alpha:
-                  DsDashboardDesktopComponentKit.navigationItemFocusColorAlpha,
+              alpha: DsDashboardDesktopComponentKit.navigationItemFocusAlpha,
             ),
             hoverColor: colors.text.withValues(
-              alpha:
-                  DsDashboardDesktopComponentKit.navigationItemHoverColorAlpha,
+              alpha: DsDashboardDesktopComponentKit.navigationItemHoverAlpha,
             ),
             highlightColor: colors.primary.withValues(
-              alpha: DsDashboardDesktopComponentKit
-                  .navigationItemHighlightColorAlpha,
+              alpha:
+                  DsDashboardDesktopComponentKit.navigationItemHighlightAlpha,
             ),
             child: AnimatedContainer(
               duration: duration,
               curve: Curves.easeOutCubic,
               constraints: const BoxConstraints(
-                minHeight: DsDashboardDesktopComponentKit
-                    .navigationItemConstraintsMinHeight,
+                minHeight:
+                    DsDashboardDesktopComponentKit.navigationItemMinHeight,
               ),
               decoration: BoxDecoration(
                 color: selected
                     ? colors.primary.withValues(
                         alpha: colors.isDark
                             ? DsDashboardDesktopComponentKit
-                                  .navigationItemColorDarkAlpha
+                                  .selectedNavigationItemDarkAlpha
                             : DsDashboardDesktopComponentKit
-                                  .navigationItemColorLightAlpha,
+                                  .selectedNavigationItemLightAlpha,
                       )
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(
-                  DsDashboardDesktopComponentKit.navigationItemBorderRadius,
+                  DsDashboardDesktopComponentKit.navigationItemFillRadius,
                 ),
               ),
               padding: EdgeInsetsDirectional.only(
@@ -168,7 +166,7 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         side: BorderSide(
           color: colors.line.withAlpha(
-            DsDashboardDesktopComponentKit.cardShapeSideColorAlphaByte,
+            DsDashboardDesktopComponentKit.cardBorderAlphaByte,
           ),
         ),
       ),
@@ -230,8 +228,7 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
     return ConstrainedBox(
       key: key,
       constraints: const BoxConstraints(
-        maxWidth:
-            DsDashboardDesktopComponentKit.dialogSurfaceConstraintsMaxWidth,
+        maxWidth: DsDashboardDesktopComponentKit.dialogSurfaceMaxWidth,
       ),
       child: Material(
         color: colors.surface,
@@ -240,8 +237,7 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
           borderRadius: BorderRadius.circular(tokens.cardRadius + 2),
           side: BorderSide(
             color: colors.line.withAlpha(
-              DsDashboardDesktopComponentKit
-                  .dialogSurfaceShapeSideColorAlphaByte,
+              DsDashboardDesktopComponentKit.dialogSurfaceBorderAlphaByte,
             ),
           ),
         ),
@@ -276,20 +272,17 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
           ),
           top: BorderSide(
             color: colors.line.withAlpha(
-              DsDashboardDesktopComponentKit
-                  .statusSurfaceBorderTopColorAlphaByte,
+              DsDashboardDesktopComponentKit.statusSurfaceBorderTopAlphaByte,
             ),
           ),
           right: BorderSide(
             color: colors.line.withAlpha(
-              DsDashboardDesktopComponentKit
-                  .statusSurfaceBorderRightColorAlphaByte,
+              DsDashboardDesktopComponentKit.statusSurfaceBorderRightAlphaByte,
             ),
           ),
           bottom: BorderSide(
             color: colors.line.withAlpha(
-              DsDashboardDesktopComponentKit
-                  .statusSurfaceBorderBottomColorAlphaByte,
+              DsDashboardDesktopComponentKit.statusSurfaceBorderBottomAlphaByte,
             ),
           ),
         ),

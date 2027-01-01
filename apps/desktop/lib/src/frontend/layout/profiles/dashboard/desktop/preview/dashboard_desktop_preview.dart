@@ -298,9 +298,9 @@ final class DashboardPlainPreview extends StatelessWidget {
                 child: _PreviewRail(colors: colors),
               ),
               Container(
-                width: DsDashboardPlainPreview.width2,
+                width: DsDashboardPlainPreview.listDividerWidth,
                 color: colors.line.withAlpha(
-                  DsDashboardPlainPreview.colorAlphaByte2,
+                  DsDashboardPlainPreview.listDividerAlphaByte,
                 ),
               ),
               SizedBox(
@@ -308,9 +308,9 @@ final class DashboardPlainPreview extends StatelessWidget {
                 child: _PreviewFlatListColumn(colors: colors),
               ),
               Container(
-                width: DsDashboardPlainPreview.width,
+                width: DsDashboardPlainPreview.chatDividerWidth,
                 color: colors.line.withAlpha(
-                  DsDashboardPlainPreview.colorAlphaByte,
+                  DsDashboardPlainPreview.chatDividerAlphaByte,
                 ),
               ),
               Expanded(child: _PreviewChatCanvas(colors: colors)),

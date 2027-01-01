@@ -159,17 +159,17 @@ final class DashboardDesktopSettingsPresentation
 
   @override
   EdgeInsetsGeometry get sectionHeaderPadding => const EdgeInsets.fromLTRB(
-    DsDashboardDesktopSettingsPresentation.sectionHeaderPadding2,
+    DsDashboardDesktopSettingsPresentation.sectionHeaderLeftInset,
     LicoContentSpacing.item,
-    DsDashboardDesktopSettingsPresentation.sectionHeaderPadding,
+    DsDashboardDesktopSettingsPresentation.sectionHeaderRightInset,
     LicoContentSpacing.compact,
   );
 
   @override
   EdgeInsetsGeometry get rowPadding => const EdgeInsets.fromLTRB(
-    DsDashboardDesktopSettingsPresentation.rowPadding2,
+    DsDashboardDesktopSettingsPresentation.rowLeftInset,
     LicoContentSpacing.item,
-    DsDashboardDesktopSettingsPresentation.rowPadding,
+    DsDashboardDesktopSettingsPresentation.rowRightInset,
     LicoContentSpacing.item,
   );
 
@@ -177,9 +177,9 @@ final class DashboardDesktopSettingsPresentation
   EdgeInsetsGeometry get selectorGridPadding =>
       // The selector cards align with the setting rows' left edge.
       const EdgeInsets.fromLTRB(
-        DsDashboardDesktopSettingsPresentation.selectorGridPadding2,
+        DsDashboardDesktopSettingsPresentation.selectorGridLeftInset,
         LicoContentSpacing.item,
-        DsDashboardDesktopSettingsPresentation.selectorGridPadding,
+        DsDashboardDesktopSettingsPresentation.selectorGridRightInset,
         0,
       );
 

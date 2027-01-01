@@ -238,7 +238,7 @@ final class _DashboardCompactHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: DsDashboardCompactHeader.width2),
+              const SizedBox(width: DsDashboardCompactHeader.titleGap),
               Expanded(
                 child: MediaQuery.withClampedTextScaling(
                   maxScaleFactor:
@@ -263,7 +263,7 @@ final class _DashboardCompactHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: DsDashboardCompactHeader.width),
+              const SizedBox(width: DsDashboardCompactHeader.trailingGap),
             ],
           ),
         ),
@@ -308,7 +308,7 @@ final class _DashboardCompactNavigationOverlay extends StatelessWidget {
                 onTap: onDismiss,
                 child: ColoredBox(
                   color: colors.background.withAlpha(
-                    DsDashboardCompactNavigationOverlay.colorAlphaByte,
+                    DsDashboardCompactNavigationOverlay.scrimAlphaByte,
                   ),
                 ),
               ),
@@ -331,12 +331,12 @@ final class _DashboardCompactNavigationOverlay extends StatelessWidget {
                         ),
                         child: ListView.separated(
                           key: const Key('dashboard-mobile-compact-navigation'),
-                          padding: DsDashboardCompactNavigationOverlay.padding,
+                          padding:
+                              DsDashboardCompactNavigationOverlay.listPadding,
                           shrinkWrap: true,
                           itemCount: data.availableDestinations.length,
                           separatorBuilder: (_, _) => const SizedBox(
-                            height: DsDashboardCompactNavigationOverlay
-                                .separatorBuilderHeight,
+                            height: DsDashboardCompactNavigationOverlay.itemGap,
                           ),
                           itemBuilder: (context, index) {
                             final destination =
@@ -478,15 +478,14 @@ final class _DashboardMediumNavigationRail extends StatelessWidget {
             label: 'Dashboard · ${strings.features}',
             child: Column(
               children: [
-                const SizedBox(height: DsDashboardMediumNavigationRail.height2),
+                const SizedBox(height: DsDashboardMediumNavigationRail.topGap),
                 Expanded(
                   child: ListView.separated(
                     key: const Key('dashboard-mobile-medium-navigation'),
-                    padding: DsDashboardMediumNavigationRail.padding,
+                    padding: DsDashboardMediumNavigationRail.listPadding,
                     itemCount: data.availableDestinations.length,
                     separatorBuilder: (_, _) => const SizedBox(
-                      height: DsDashboardMediumNavigationRail
-                          .separatorBuilderHeight,
+                      height: DsDashboardMediumNavigationRail.itemGap,
                     ),
                     itemBuilder: (context, index) {
                       final destination = data.availableDestinations[index];
@@ -509,7 +508,9 @@ final class _DashboardMediumNavigationRail extends StatelessWidget {
                     },
                   ),
                 ),
-                const SizedBox(height: DsDashboardMediumNavigationRail.height),
+                const SizedBox(
+                  height: DsDashboardMediumNavigationRail.bottomGap,
+                ),
               ],
             ),
           ),

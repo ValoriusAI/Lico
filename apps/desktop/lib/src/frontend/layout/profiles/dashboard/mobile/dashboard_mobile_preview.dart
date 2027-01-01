@@ -74,8 +74,8 @@ final class _DashboardPreviewRail extends StatelessWidget {
     final colors = context.layoutPalette;
     return SizedBox(
       width: compact
-          ? DsDashboardPreviewRail.compactWidth2
-          : DsDashboardPreviewRail.regularWidth2,
+          ? DsDashboardPreviewRail.compactRailWidth
+          : DsDashboardPreviewRail.regularRailWidth,
       child: DecoratedBox(
         decoration: BoxDecoration(color: colors.surface),
         child: CustomPaint(
@@ -87,33 +87,35 @@ final class _DashboardPreviewRail extends StatelessWidget {
             children: [
               SizedBox(
                 height: compact
-                    ? DsDashboardPreviewRail.compactHeight2
-                    : DsDashboardPreviewRail.regularHeight2,
+                    ? DsDashboardPreviewRail.compactTopGap
+                    : DsDashboardPreviewRail.regularTopGap,
               ),
               for (var index = 0; index < 4; index++) ...[
                 Container(
                   width: compact
-                      ? DsDashboardPreviewRail.compactWidth
-                      : DsDashboardPreviewRail.regularWidth,
+                      ? DsDashboardPreviewRail.compactTileWidth
+                      : DsDashboardPreviewRail.regularTileWidth,
                   height: compact
-                      ? DsDashboardPreviewRail.compactHeight
-                      : DsDashboardPreviewRail.regularHeight,
+                      ? DsDashboardPreviewRail.compactTileHeight
+                      : DsDashboardPreviewRail.regularTileHeight,
                   decoration: BoxDecoration(
                     color: index == 0
                         ? colors.primary.withAlpha(
                             colors.isDark
-                                ? DsDashboardPreviewRail.colorDarkAlphaByte
-                                : DsDashboardPreviewRail.colorLightAlphaByte,
+                                ? DsDashboardPreviewRail
+                                      .darkSelectedTileAlphaByte
+                                : DsDashboardPreviewRail
+                                      .lightSelectedTileAlphaByte,
                           )
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(
-                      DsDashboardPreviewRail.borderRadius,
+                      DsDashboardPreviewRail.tileRadius,
                     ),
                   ),
                   alignment: Alignment.center,
                   child: Container(
-                    width: DsDashboardPreviewRail.width,
-                    height: DsDashboardPreviewRail.height2,
+                    width: DsDashboardPreviewRail.markWidth,
+                    height: DsDashboardPreviewRail.markHeight,
                     decoration: BoxDecoration(
                       color: index == 0
                           ? colors.selectionInk
@@ -122,7 +124,7 @@ final class _DashboardPreviewRail extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: DsDashboardPreviewRail.height),
+                const SizedBox(height: DsDashboardPreviewRail.tileGap),
               ],
             ],
           ),
@@ -144,8 +146,8 @@ final class _DashboardPreviewConversation extends StatelessWidget {
       children: [
         SizedBox(
           height: compact
-              ? DsDashboardPreviewConversation.compactHeight6
-              : DsDashboardPreviewConversation.regularHeight6,
+              ? DsDashboardPreviewConversation.compactHeaderHeight
+              : DsDashboardPreviewConversation.regularHeaderHeight,
           child: DecoratedBox(
             decoration: BoxDecoration(color: colors.surface),
             child: CustomPaint(
@@ -156,39 +158,45 @@ final class _DashboardPreviewConversation extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: compact
-                      ? DsDashboardPreviewConversation.compactHorizontal
-                      : DsDashboardPreviewConversation.regularHorizontal,
+                      ? DsDashboardPreviewConversation
+                            .compactHeaderHorizontalInset
+                      : DsDashboardPreviewConversation
+                            .regularHeaderHorizontalInset,
                 ),
                 child: Row(
                   children: [
                     Container(
                       width: compact
-                          ? DsDashboardPreviewConversation.compactWidth5
-                          : DsDashboardPreviewConversation.regularWidth5,
+                          ? DsDashboardPreviewConversation
+                                .compactHeaderAvatarWidth
+                          : DsDashboardPreviewConversation
+                                .regularHeaderAvatarWidth,
                       height: compact
-                          ? DsDashboardPreviewConversation.compactHeight5
-                          : DsDashboardPreviewConversation.regularHeight5,
+                          ? DsDashboardPreviewConversation
+                                .compactHeaderAvatarHeight
+                          : DsDashboardPreviewConversation
+                                .regularHeaderAvatarHeight,
                       decoration: BoxDecoration(
                         color: colors.primary.withAlpha(
                           colors.isDark
                               ? DsDashboardPreviewConversation
-                                    .colorDarkAlphaByte2
+                                    .headerAvatarDarkAlphaByte
                               : DsDashboardPreviewConversation
-                                    .colorLightAlphaByte2,
+                                    .headerAvatarLightAlphaByte,
                         ),
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(
-                      width: DsDashboardPreviewConversation.width2,
+                      width: DsDashboardPreviewConversation.headerAvatarGap,
                     ),
                     Container(
                       width: compact
-                          ? DsDashboardPreviewConversation.compactWidth4
-                          : DsDashboardPreviewConversation.regularWidth4,
-                      height: DsDashboardPreviewConversation.height6,
+                          ? DsDashboardPreviewConversation.compactTitleWidth
+                          : DsDashboardPreviewConversation.regularTitleWidth,
+                      height: DsDashboardPreviewConversation.titleHeight,
                       color: colors.text.withAlpha(
-                        DsDashboardPreviewConversation.colorAlphaByte5,
+                        DsDashboardPreviewConversation.titleAlphaByte,
                       ),
                     ),
                   ],
@@ -201,14 +209,14 @@ final class _DashboardPreviewConversation extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               compact
-                  ? DsDashboardPreviewConversation.compactPadding3
-                  : DsDashboardPreviewConversation.regularPadding3,
+                  ? DsDashboardPreviewConversation.compactLeftInset
+                  : DsDashboardPreviewConversation.regularLeftInset,
               compact
-                  ? DsDashboardPreviewConversation.compactPadding2
-                  : DsDashboardPreviewConversation.regularPadding2,
+                  ? DsDashboardPreviewConversation.compactTopInset
+                  : DsDashboardPreviewConversation.regularTopInset,
               compact
-                  ? DsDashboardPreviewConversation.compactPadding
-                  : DsDashboardPreviewConversation.regularPadding,
+                  ? DsDashboardPreviewConversation.compactRightInset
+                  : DsDashboardPreviewConversation.regularRightInset,
               0,
             ),
             child: Column(
@@ -220,29 +228,30 @@ final class _DashboardPreviewConversation extends StatelessWidget {
                     children: [
                       Container(
                         width: compact
-                            ? DsDashboardPreviewConversation.compactWidth3
-                            : DsDashboardPreviewConversation.regularWidth3,
+                            ? DsDashboardPreviewConversation.compactAvatarWidth
+                            : DsDashboardPreviewConversation.regularAvatarWidth,
                         height: compact
-                            ? DsDashboardPreviewConversation.compactHeight4
-                            : DsDashboardPreviewConversation.regularHeight4,
+                            ? DsDashboardPreviewConversation.compactAvatarHeight
+                            : DsDashboardPreviewConversation
+                                  .regularAvatarHeight,
                         decoration: BoxDecoration(
                           color: group == 1
                               ? colors.primary.withAlpha(
                                   colors.isDark
                                       ? DsDashboardPreviewConversation
-                                            .colorDarkAlphaByte
+                                            .selectedAvatarDarkAlphaByte
                                       : DsDashboardPreviewConversation
-                                            .colorLightAlphaByte,
+                                            .selectedAvatarLightAlphaByte,
                                 )
                               : colors.line.withAlpha(
                                   DsDashboardPreviewConversation
-                                      .colorAlphaByte4,
+                                      .neutralAvatarAlphaByte,
                                 ),
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(
-                        width: DsDashboardPreviewConversation.width,
+                        width: DsDashboardPreviewConversation.avatarGap,
                       ),
                       Expanded(
                         child: Column(
@@ -250,33 +259,41 @@ final class _DashboardPreviewConversation extends StatelessWidget {
                           children: [
                             Container(
                               width: compact
-                                  ? DsDashboardPreviewConversation.compactWidth2
+                                  ? DsDashboardPreviewConversation
+                                        .compactSenderWidth
                                   : DsDashboardPreviewConversation
-                                        .regularWidth2,
-                              height: DsDashboardPreviewConversation.height5,
+                                        .regularSenderWidth,
+                              height:
+                                  DsDashboardPreviewConversation.senderHeight,
                               color: colors.text.withAlpha(
-                                DsDashboardPreviewConversation.colorAlphaByte3,
+                                DsDashboardPreviewConversation.senderAlphaByte,
                               ),
                             ),
                             const SizedBox(
-                              height: DsDashboardPreviewConversation.height4,
+                              height:
+                                  DsDashboardPreviewConversation.messageBodyGap,
                             ),
                             Container(
                               width: double.infinity,
-                              height: DsDashboardPreviewConversation.height3,
+                              height: DsDashboardPreviewConversation
+                                  .messageBodyHeight,
                               color: colors.textMuted.withAlpha(
-                                DsDashboardPreviewConversation.colorAlphaByte2,
+                                DsDashboardPreviewConversation
+                                    .messageBodyAlphaByte,
                               ),
                             ),
                             const SizedBox(
-                              height: DsDashboardPreviewConversation.height2,
+                              height:
+                                  DsDashboardPreviewConversation.messageTailGap,
                             ),
                             FractionallySizedBox(
                               widthFactor: 0.7,
                               child: Container(
-                                height: DsDashboardPreviewConversation.height,
+                                height: DsDashboardPreviewConversation
+                                    .messageTailHeight,
                                 color: colors.textMuted.withAlpha(
-                                  DsDashboardPreviewConversation.colorAlphaByte,
+                                  DsDashboardPreviewConversation
+                                      .messageTailAlphaByte,
                                 ),
                               ),
                             ),
@@ -287,15 +304,15 @@ final class _DashboardPreviewConversation extends StatelessWidget {
                   ),
                   SizedBox(
                     height: compact
-                        ? DsDashboardPreviewConversation.compactHeight3
-                        : DsDashboardPreviewConversation.regularHeight3,
+                        ? DsDashboardPreviewConversation.compactGroupGap
+                        : DsDashboardPreviewConversation.regularGroupGap,
                   ),
                 ],
                 const Spacer(),
                 Container(
                   height: compact
-                      ? DsDashboardPreviewConversation.compactHeight2
-                      : DsDashboardPreviewConversation.regularHeight2,
+                      ? DsDashboardPreviewConversation.compactComposerHeight
+                      : DsDashboardPreviewConversation.regularComposerHeight,
                   decoration: continuousHairlineDecoration(
                     color: colors.surface,
                     stroke: colors.line,
@@ -306,14 +323,14 @@ final class _DashboardPreviewConversation extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Container(
-                      margin: DsDashboardPreviewConversation.margin,
+                      margin: DsDashboardPreviewConversation.sendMarkMargin,
                       width: compact
-                          ? DsDashboardPreviewConversation.compactWidth
-                          : DsDashboardPreviewConversation.regularWidth,
+                          ? DsDashboardPreviewConversation.compactSendWidth
+                          : DsDashboardPreviewConversation.regularSendWidth,
                       decoration: BoxDecoration(
                         color: colors.primary,
                         borderRadius: BorderRadius.circular(
-                          DsDashboardPreviewConversation.borderRadius,
+                          DsDashboardPreviewConversation.composerRadius,
                         ),
                       ),
                     ),
@@ -321,8 +338,8 @@ final class _DashboardPreviewConversation extends StatelessWidget {
                 ),
                 SizedBox(
                   height: compact
-                      ? DsDashboardPreviewConversation.compactHeight
-                      : DsDashboardPreviewConversation.regularHeight,
+                      ? DsDashboardPreviewConversation.compactBottomGap
+                      : DsDashboardPreviewConversation.regularBottomGap,
                 ),
               ],
             ),

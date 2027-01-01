@@ -383,21 +383,31 @@ abstract final class DsConversationVisualTokens {
 
 abstract final class DsDashboardCardContentCard {
   static const double borderRadius = 14;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 10, 10, 10);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(10, 10, 0, 10);
+  static const EdgeInsets leftSidebarPadding = EdgeInsets.fromLTRB(
+    0,
+    10,
+    10,
+    10,
+  );
+  static const EdgeInsets rightSidebarPadding = EdgeInsets.fromLTRB(
+    10,
+    10,
+    0,
+    10,
+  );
 }
 
 abstract final class DsDashboardCompactHeader {
   static const FontWeight fontWeight = FontWeight.w700;
   static const Duration iconDuration = Duration(microseconds: 120000);
-  static const double width = 10;
-  static const double width2 = 4;
+  static const double trailingGap = 10;
+  static const double titleGap = 4;
 }
 
 abstract final class DsDashboardCompactNavigationOverlay {
-  static const int colorAlphaByte = 184;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(8, 8, 8, 8);
-  static const double separatorBuilderHeight = 3;
+  static const int scrimAlphaByte = 184;
+  static const EdgeInsets listPadding = EdgeInsets.fromLTRB(8, 8, 8, 8);
+  static const double itemGap = 3;
 }
 
 abstract final class DsDashboardDesktopAgentsPresentation {
@@ -405,18 +415,19 @@ abstract final class DsDashboardDesktopAgentsPresentation {
 }
 
 abstract final class DsDashboardDesktopComponentKit {
-  static const int cardShapeSideColorAlphaByte = 110;
-  static const double dialogSurfaceConstraintsMaxWidth = 720;
-  static const int dialogSurfaceShapeSideColorAlphaByte = 130;
+  static const int cardBorderAlphaByte = 110;
+  static const double dialogSurfaceMaxWidth = 720;
+  static const int dialogSurfaceBorderAlphaByte = 130;
   static const int fieldFrameStrokeAlphaByte = 110;
-  static const double navigationItemBorderRadius = 10;
-  static const double navigationItemBorderRadius2 = 10;
-  static const double navigationItemColorDarkAlpha = 0.14;
-  static const double navigationItemColorLightAlpha = 0.1;
-  static const double navigationItemConstraintsMinHeight = 32;
-  static const double navigationItemFocusColorAlpha = 0.1;
-  static const double navigationItemHighlightColorAlpha = 0.08;
-  static const double navigationItemHoverColorAlpha = 0.04;
+  static const double navigationItemFillRadius = 10;
+  static const double navigationItemInkRadius =
+      DsDashboardDesktopComponentKit.navigationItemFillRadius;
+  static const double selectedNavigationItemDarkAlpha = 0.14;
+  static const double selectedNavigationItemLightAlpha = 0.1;
+  static const double navigationItemMinHeight = 32;
+  static const double navigationItemFocusAlpha = 0.1;
+  static const double navigationItemHighlightAlpha = 0.08;
+  static const double navigationItemHoverAlpha = 0.04;
   static const double navigationItemIconSize = 17;
   static const double navigationItemLetterSpacing = 0.05;
   static const FontWeight navigationItemSelectedFontWeight = FontWeight.w600;
@@ -425,19 +436,20 @@ abstract final class DsDashboardDesktopComponentKit {
     microseconds: 500000,
   );
   static const int panelStrokeAlphaByte = 90;
-  static const int statusSurfaceBorderBottomColorAlphaByte = 90;
+  static const int statusSurfaceBorderBottomAlphaByte = 90;
   static const double statusSurfaceBorderLeftWidth = 2;
-  static const int statusSurfaceBorderRightColorAlphaByte = 90;
-  static const int statusSurfaceBorderTopColorAlphaByte = 90;
+  static const int statusSurfaceBorderRightAlphaByte = 90;
+  static const int statusSurfaceBorderTopAlphaByte = 90;
 }
 
 abstract final class DsDashboardDesktopSettingsPresentation {
-  static const double rowPadding = 20;
-  static const double rowPadding2 = 20;
-  static const double sectionHeaderPadding = 20;
-  static const double sectionHeaderPadding2 = 20;
-  static const double selectorGridPadding = 20;
-  static const double selectorGridPadding2 = 20;
+  static const double rowRightInset = 20;
+  static const double rowLeftInset = 20;
+  static const double sectionHeaderRightInset = 20;
+  static const double sectionHeaderLeftInset = 20;
+  static const double selectorGridRightInset = 20;
+  static const double selectorGridLeftInset =
+      DsDashboardDesktopSettingsPresentation.rowLeftInset;
 }
 
 abstract final class DsDashboardDesktopTokens {
@@ -453,24 +465,24 @@ abstract final class DsDashboardDesktopTokens {
 }
 
 abstract final class DsDashboardMediumNavigationRail {
-  static const double height = 5;
-  static const double height2 = 8;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(5, 0, 5, 0);
-  static const double separatorBuilderHeight = 3;
+  static const double bottomGap = 5;
+  static const double topGap = 8;
+  static const EdgeInsets listPadding = EdgeInsets.fromLTRB(5, 0, 5, 0);
+  static const double itemGap = 3;
 }
 
 abstract final class DsDashboardMobileComponentKit {
-  static const int cardFocusColorAlphaByte = 36;
-  static const double cardShapeSideWidth = 1;
+  static const int cardFocusAlphaByte = 36;
+  static const double cardBorderWidth = 1;
   static const double dialogSurfaceElevation = 12;
-  static const int dialogSurfaceShadowColorAlphaByte = 72;
-  static const double dialogSurfaceShapeSideWidth = 1;
+  static const int dialogSurfaceShadowAlphaByte = 72;
+  static const double dialogSurfaceBorderWidth = 1;
   static const EdgeInsets fieldFramePadding = EdgeInsets.fromLTRB(9, 7, 9, 7);
-  static const int navigationItemColorDarkAlphaByte = 52;
-  static const int navigationItemColorLightAlphaByte = 34;
+  static const int selectedNavigationItemDarkAlphaByte = 52;
+  static const int selectedNavigationItemLightAlphaByte = 34;
   static const double navigationItemCompactIconSize = 19;
-  static const int navigationItemFocusColorAlphaByte = 42;
-  static const double navigationItemHeight = 3;
+  static const int navigationItemFocusAlphaByte = 42;
+  static const double stackedLabelGap = 3;
   static const double navigationItemIconSize = 18;
   static const EdgeInsets navigationItemPadding = EdgeInsets.fromLTRB(
     8,
@@ -489,17 +501,18 @@ abstract final class DsDashboardMobileComponentKit {
   static const Duration navigationItemWaitDuration = Duration(
     microseconds: 450000,
   );
-  static const double navigationItemWidth = 9;
-  static const Duration navigationItemWithoutDisableAnimationsDuration =
-      Duration(microseconds: 110000);
+  static const double inlineLabelGap = 9;
+  static const Duration navigationMotionDuration = Duration(
+    microseconds: 110000,
+  );
   static const double panelBorderBottomWidth = 1;
   static const double panelBorderLeftEmphasizedWidth = 3;
   static const double panelBorderRightWidth = 1;
   static const double panelBorderTopWidth = 1;
   static const double statusSurfaceBorderBottomWidth = 1;
   static const double statusSurfaceBorderLeftWidth = 3;
-  static const int statusSurfaceColorDarkAlphaByte = 34;
-  static const int statusSurfaceColorLightAlphaByte = 22;
+  static const int attentionStatusSurfaceDarkAlphaByte = 34;
+  static const int attentionStatusSurfaceLightAlphaByte = 22;
 }
 
 abstract final class DsDashboardMobileMetrics {
@@ -552,92 +565,93 @@ abstract final class DsDashboardPlainMetrics {
 }
 
 abstract final class DsDashboardPlainPreview {
-  static const int colorAlphaByte = 160;
-  static const int colorAlphaByte2 = 160;
-  static const double width = 0.5;
-  static const double width2 = 0.5;
+  static const int chatDividerAlphaByte = 160;
+  static const int listDividerAlphaByte = 160;
+  static const double chatDividerWidth = 0.5;
+  static const double listDividerWidth = 0.5;
 }
 
 abstract final class DsDashboardPlainSettingsPresentation {
-  static const double rowPadding = 20;
-  static const double rowPadding2 = 20;
-  static const double sectionHeaderPadding = 20;
-  static const double sectionHeaderPadding2 = 20;
-  static const double selectorGridPadding = 20;
-  static const double selectorGridPadding2 = 20;
+  static const double rowRightInset = 20;
+  static const double rowLeftInset = 20;
+  static const double sectionHeaderRightInset = 20;
+  static const double sectionHeaderLeftInset = 20;
+  static const double selectorGridRightInset = 20;
+  static const double selectorGridLeftInset =
+      DsDashboardPlainSettingsPresentation.rowLeftInset;
 }
 
 abstract final class DsDashboardPlainShell {
-  static const double shellContentForegroundPainterColorAlpha = 0.75;
+  static const double lightRightDividerAlpha = 0.75;
 }
 
 abstract final class DsDashboardPreviewConversation {
-  static const double borderRadius = 3;
-  static const int colorAlphaByte = 70;
-  static const int colorAlphaByte2 = 90;
-  static const int colorAlphaByte3 = 120;
-  static const int colorAlphaByte4 = 170;
-  static const int colorAlphaByte5 = 120;
-  static const int colorDarkAlphaByte = 52;
-  static const int colorDarkAlphaByte2 = 52;
-  static const int colorLightAlphaByte = 34;
-  static const int colorLightAlphaByte2 = 34;
-  static const double compactHeight = 5;
-  static const double compactHeight2 = 21;
-  static const double compactHeight3 = 6;
-  static const double compactHeight4 = 12;
-  static const double compactHeight5 = 12;
-  static const double compactHeight6 = 26;
-  static const double compactHorizontal = 7;
-  static const double compactPadding = 7;
-  static const double compactPadding2 = 6;
-  static const double compactPadding3 = 7;
-  static const double compactWidth = 18;
-  static const double compactWidth2 = 40;
-  static const double compactWidth3 = 12;
-  static const double compactWidth4 = 44;
-  static const double compactWidth5 = 12;
-  static const double height = 4;
-  static const double height2 = 3;
-  static const double height3 = 4;
-  static const double height4 = 3;
-  static const double height5 = 4;
-  static const double height6 = 5;
-  static const EdgeInsets margin = EdgeInsets.fromLTRB(3, 3, 3, 3);
-  static const double regularHeight = 7;
-  static const double regularHeight2 = 27;
-  static const double regularHeight3 = 8;
-  static const double regularHeight4 = 15;
-  static const double regularHeight5 = 15;
-  static const double regularHeight6 = 32;
-  static const double regularHorizontal = 10;
-  static const double regularPadding = 10;
-  static const double regularPadding2 = 8;
-  static const double regularPadding3 = 10;
-  static const double regularWidth = 22;
-  static const double regularWidth2 = 54;
-  static const double regularWidth3 = 15;
-  static const double regularWidth4 = 60;
-  static const double regularWidth5 = 15;
-  static const double width = 6;
-  static const double width2 = 6;
+  static const double composerRadius = 3;
+  static const int messageTailAlphaByte = 70;
+  static const int messageBodyAlphaByte = 90;
+  static const int senderAlphaByte = 120;
+  static const int neutralAvatarAlphaByte = 170;
+  static const int titleAlphaByte = 120;
+  static const int selectedAvatarDarkAlphaByte = 52;
+  static const int headerAvatarDarkAlphaByte = 52;
+  static const int selectedAvatarLightAlphaByte = 34;
+  static const int headerAvatarLightAlphaByte = 34;
+  static const double compactBottomGap = 5;
+  static const double compactComposerHeight = 21;
+  static const double compactGroupGap = 6;
+  static const double compactAvatarHeight = 12;
+  static const double compactHeaderAvatarHeight = 12;
+  static const double compactHeaderHeight = 26;
+  static const double compactHeaderHorizontalInset = 7;
+  static const double compactRightInset = 7;
+  static const double compactTopInset = 6;
+  static const double compactLeftInset = 7;
+  static const double compactSendWidth = 18;
+  static const double compactSenderWidth = 40;
+  static const double compactAvatarWidth = 12;
+  static const double compactTitleWidth = 44;
+  static const double compactHeaderAvatarWidth = 12;
+  static const double messageTailHeight = 4;
+  static const double messageTailGap = 3;
+  static const double messageBodyHeight = 4;
+  static const double messageBodyGap = 3;
+  static const double senderHeight = 4;
+  static const double titleHeight = 5;
+  static const EdgeInsets sendMarkMargin = EdgeInsets.fromLTRB(3, 3, 3, 3);
+  static const double regularBottomGap = 7;
+  static const double regularComposerHeight = 27;
+  static const double regularGroupGap = 8;
+  static const double regularAvatarHeight = 15;
+  static const double regularHeaderAvatarHeight = 15;
+  static const double regularHeaderHeight = 32;
+  static const double regularHeaderHorizontalInset = 10;
+  static const double regularRightInset = 10;
+  static const double regularTopInset = 8;
+  static const double regularLeftInset = 10;
+  static const double regularSendWidth = 22;
+  static const double regularSenderWidth = 54;
+  static const double regularAvatarWidth = 15;
+  static const double regularTitleWidth = 60;
+  static const double regularHeaderAvatarWidth = 15;
+  static const double avatarGap = 6;
+  static const double headerAvatarGap = 6;
 }
 
 abstract final class DsDashboardPreviewRail {
-  static const double borderRadius = 5;
-  static const int colorDarkAlphaByte = 52;
-  static const int colorLightAlphaByte = 34;
-  static const double compactHeight = 18;
-  static const double compactHeight2 = 9;
-  static const double compactWidth = 18;
-  static const double compactWidth2 = 27;
-  static const double height = 3;
-  static const double height2 = 7;
-  static const double regularHeight = 23;
-  static const double regularHeight2 = 12;
-  static const double regularWidth = 23;
-  static const double regularWidth2 = 34;
-  static const double width = 7;
+  static const double tileRadius = 5;
+  static const int darkSelectedTileAlphaByte = 52;
+  static const int lightSelectedTileAlphaByte = 34;
+  static const double compactTileHeight = 18;
+  static const double compactTopGap = 9;
+  static const double compactTileWidth = 18;
+  static const double compactRailWidth = 27;
+  static const double tileGap = 3;
+  static const double markHeight = 7;
+  static const double regularTileHeight = 23;
+  static const double regularTopGap = 12;
+  static const double regularTileWidth = 23;
+  static const double regularRailWidth = 34;
+  static const double markWidth = 7;
 }
 
 abstract final class DsDashboardRailBadge {
@@ -648,16 +662,16 @@ abstract final class DsDashboardRailBadge {
 }
 
 abstract final class DsDashboardRailButton {
-  static const double borderRadiusRightRadius = 2;
-  static const double boxShadowBlurRadius = 5;
-  static const double buttonGradientColorsAlpha = 0;
-  static const double buttonGradientColorsAlpha2 = 0.18;
-  static const double buttonShadowsDarkBlurRadius = 8;
-  static const double buttonShadowsLightBlurRadius = 10;
-  static const double height = 20;
+  static const double indicatorRightRadius = 2;
+  static const double indicatorShadowBlurRadius = 5;
+  static const double selectedGradientEndAlpha = 0;
+  static const double selectedGradientStartAlpha = 0.18;
+  static const double darkSelectedDefaultShadowBlurRadius = 8;
+  static const double darkSelectedStarlightShadowBlurRadius = 10;
+  static const double indicatorHeight = 20;
   static const double selectedOpacity = 1;
   static const double unselectedOpacity = 0;
-  static const double width = 3;
+  static const double indicatorWidth = 3;
 }
 
 abstract final class DsDesktopDesktopComponentKit {

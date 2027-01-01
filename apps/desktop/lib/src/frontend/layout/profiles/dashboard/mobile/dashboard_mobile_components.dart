@@ -44,14 +44,13 @@ final class DashboardMobileComponentKit implements LayoutComponentKit {
               DashboardMobileMetrics.controlRadius,
             ),
             focusColor: colors.primary.withAlpha(
-              DsDashboardMobileComponentKit.navigationItemFocusColorAlphaByte,
+              DsDashboardMobileComponentKit.navigationItemFocusAlphaByte,
             ),
             hoverColor: colors.hoverOverlay,
             child: AnimatedContainer(
               duration: disableAnimations
                   ? Duration.zero
-                  : DsDashboardMobileComponentKit
-                        .navigationItemWithoutDisableAnimationsDuration,
+                  : DsDashboardMobileComponentKit.navigationMotionDuration,
               curve: Curves.easeOutCubic,
               constraints: const BoxConstraints(
                 minWidth: DashboardMobileMetrics.touchTargetExtent,
@@ -62,9 +61,9 @@ final class DashboardMobileComponentKit implements LayoutComponentKit {
                     ? colors.primary.withAlpha(
                         colors.isDark
                             ? DsDashboardMobileComponentKit
-                                  .navigationItemColorDarkAlphaByte
+                                  .selectedNavigationItemDarkAlphaByte
                             : DsDashboardMobileComponentKit
-                                  .navigationItemColorLightAlphaByte,
+                                  .selectedNavigationItemLightAlphaByte,
                       )
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(
@@ -114,8 +113,7 @@ final class DashboardMobileComponentKit implements LayoutComponentKit {
                           child: icon,
                         ),
                         const SizedBox(
-                          height: DsDashboardMobileComponentKit
-                              .navigationItemHeight,
+                          height: DsDashboardMobileComponentKit.stackedLabelGap,
                         ),
                         Flexible(child: text),
                       ],
@@ -134,8 +132,7 @@ final class DashboardMobileComponentKit implements LayoutComponentKit {
                         child: icon,
                       ),
                       const SizedBox(
-                        width:
-                            DsDashboardMobileComponentKit.navigationItemWidth,
+                        width: DsDashboardMobileComponentKit.inlineLabelGap,
                       ),
                       Expanded(child: text),
                     ],
@@ -198,7 +195,7 @@ final class DashboardMobileComponentKit implements LayoutComponentKit {
       borderRadius: BorderRadius.circular(DashboardMobileMetrics.controlRadius),
       side: BorderSide(
         color: colors.line,
-        width: DsDashboardMobileComponentKit.cardShapeSideWidth,
+        width: DsDashboardMobileComponentKit.cardBorderWidth,
       ),
     );
     return Material(
@@ -213,7 +210,7 @@ final class DashboardMobileComponentKit implements LayoutComponentKit {
               child: InkWell(
                 onTap: onPressed,
                 focusColor: colors.primary.withAlpha(
-                  DsDashboardMobileComponentKit.cardFocusColorAlphaByte,
+                  DsDashboardMobileComponentKit.cardFocusAlphaByte,
                 ),
                 hoverColor: colors.hoverOverlay,
                 child: child,
@@ -262,7 +259,7 @@ final class DashboardMobileComponentKit implements LayoutComponentKit {
       color: colors.surface,
       elevation: DsDashboardMobileComponentKit.dialogSurfaceElevation,
       shadowColor: Colors.black.withAlpha(
-        DsDashboardMobileComponentKit.dialogSurfaceShadowColorAlphaByte,
+        DsDashboardMobileComponentKit.dialogSurfaceShadowAlphaByte,
       ),
       shape: ContinuousRoundedBorder(
         borderRadius: BorderRadius.circular(
@@ -270,7 +267,7 @@ final class DashboardMobileComponentKit implements LayoutComponentKit {
         ),
         side: BorderSide(
           color: colors.line,
-          width: DsDashboardMobileComponentKit.dialogSurfaceShapeSideWidth,
+          width: DsDashboardMobileComponentKit.dialogSurfaceBorderWidth,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -293,9 +290,9 @@ final class DashboardMobileComponentKit implements LayoutComponentKit {
             ? colors.warning.withAlpha(
                 colors.isDark
                     ? DsDashboardMobileComponentKit
-                          .statusSurfaceColorDarkAlphaByte
+                          .attentionStatusSurfaceDarkAlphaByte
                     : DsDashboardMobileComponentKit
-                          .statusSurfaceColorLightAlphaByte,
+                          .attentionStatusSurfaceLightAlphaByte,
               )
             : colors.surfaceLow,
         border: Border(

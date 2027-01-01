@@ -154,8 +154,7 @@ final class _DashboardPlainShellState extends State<_DashboardPlainShell> {
                       ? null
                       : ContinuousEdgeHairlinePainter(
                           color: colors.line.withValues(
-                            alpha: DsDashboardPlainShell
-                                .shellContentForegroundPainterColorAlpha,
+                            alpha: DsDashboardPlainShell.lightRightDividerAlpha,
                           ),
                           edge: AxisDirection.right,
                         ),
