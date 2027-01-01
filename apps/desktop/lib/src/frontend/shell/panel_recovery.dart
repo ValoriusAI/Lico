@@ -65,23 +65,23 @@ final class DestinationBody extends StatelessWidget {
     if (centerRecovery && footer != null) {
       return Center(
         child: SingleChildScrollView(
-          padding: DsDestinationBody.padding2,
+          padding: DsDestinationBody.centeredRecoveryPadding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
                 Icons.error_outline_rounded,
-                size: DsDestinationBody.size,
+                size: DsDestinationBody.centeredErrorIconSize,
               ),
-              const SizedBox(height: DsDestinationBody.height2),
+              const SizedBox(height: DsDestinationBody.centeredStatusGap),
               Semantics(
                 liveRegion: true,
                 child: Text(footer.message, textAlign: TextAlign.center),
               ),
-              const SizedBox(height: DsDestinationBody.height),
+              const SizedBox(height: DsDestinationBody.centeredActionGap),
               Wrap(
                 alignment: WrapAlignment.center,
-                spacing: DsDestinationBody.spacing2,
+                spacing: DsDestinationBody.centeredActionSpacing,
                 children: footer.actions,
               ),
             ],
@@ -106,10 +106,10 @@ final class DestinationBody extends StatelessWidget {
               child: SafeArea(
                 top: false,
                 child: SingleChildScrollView(
-                  padding: DsDestinationBody.padding,
+                  padding: DsDestinationBody.inlineFooterPadding,
                   child: Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: DsDestinationBody.spacing,
+                    spacing: DsDestinationBody.inlineFooterSpacing,
                     children: [
                       Semantics(liveRegion: true, child: Text(footer.message)),
                       ...footer.actions,
@@ -142,14 +142,17 @@ class _StartupAdvisoryState extends State<_StartupAdvisory> {
       color: Theme.of(context).colorScheme.secondaryContainer,
       child: Row(
         children: [
-          const SizedBox(width: DsStartupAdvisory.width),
+          const SizedBox(width: DsStartupAdvisory.messageGap),
           Expanded(
             child: Semantics(liveRegion: true, child: Text(widget.message)),
           ),
           IconButton(
             tooltip: LicoStrings.of(context).dismiss,
             onPressed: () => setState(() => _dismissed = widget.message),
-            icon: const Icon(Icons.close, size: DsStartupAdvisory.iconSize),
+            icon: const Icon(
+              Icons.close,
+              size: DsStartupAdvisory.dismissIconSize,
+            ),
           ),
         ],
       ),

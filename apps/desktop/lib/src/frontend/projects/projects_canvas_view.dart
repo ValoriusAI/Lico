@@ -158,7 +158,7 @@ final class _CanvasNode extends StatelessWidget {
                     label: 'waits on ${node.incoming.length}',
                   ),
                 ),
-                const SizedBox(width: DsCanvasNode.width2),
+                const SizedBox(width: DsCanvasNode.edgeFactGap),
                 Expanded(
                   child: _EdgeFact(
                     key: Key('project-canvas-outgoing-${facts.workItemId}'),
@@ -166,20 +166,20 @@ final class _CanvasNode extends StatelessWidget {
                   ),
                 ),
                 if (placement.movedByUser) ...<Widget>[
-                  const SizedBox(width: DsCanvasNode.width),
+                  const SizedBox(width: DsCanvasNode.movedLabelGap),
                   Text(
                     'moved',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.licoColors.textMuted,
-                      fontSize: DsCanvasNode.fontSize,
+                      fontSize: DsCanvasNode.movedLabelFontSize,
                     ),
                   ),
                 ],
               ],
             ),
-            const SizedBox(height: DsCanvasNode.height),
+            const SizedBox(height: DsCanvasNode.cardGap),
             Expanded(
               child: ProjectWorkItemCard(
                 facts: facts,

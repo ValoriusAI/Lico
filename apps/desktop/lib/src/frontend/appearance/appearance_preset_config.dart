@@ -358,7 +358,7 @@ Color _colorFromToken(String value, String fallback) {
     return parsed;
   }
   return _tryParseColor(fallback) ??
-      DsAppearancePresetConfig.colorFromTokenColor;
+      DsAppearancePresetConfig.invalidTokenFallbackColor;
 }
 
 Color? _tryParseColor(String value) {

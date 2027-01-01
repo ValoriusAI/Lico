@@ -188,9 +188,9 @@ final class _ProjectsCanvasPanelState extends State<ProjectsCanvasPanel> {
             ),
           },
         ),
-        const SizedBox(width: DsProjectsCanvasPanel.bodyWidth2),
+        const SizedBox(width: DsProjectsCanvasPanel.controlsGap),
         SizedBox(
-          width: DsProjectsCanvasPanel.bodyWidth,
+          width: DsProjectsCanvasPanel.controlsWidth,
           child: ProjectScopedControls(
             inputs: canvasInputs,
             selectedKey: _selectedKey,
@@ -272,7 +272,7 @@ final class _ViewSwitch extends StatelessWidget {
       onPressed: () => onSelect(value),
       icon: Icon(
         icon,
-        size: DsViewSwitch.iconSize,
+        size: DsViewSwitch.viewIconSize,
         color: view == value ? colors.selectionInk : colors.textMuted,
       ),
     );

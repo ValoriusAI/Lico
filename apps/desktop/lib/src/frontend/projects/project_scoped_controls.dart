@@ -76,29 +76,29 @@ final class ProjectScopedControls extends StatelessWidget {
     final preview = _preview(documentForProject?.planId ?? '');
     return SingleChildScrollView(
       key: const Key('project-scoped-controls'),
-      padding: DsProjectScopedControls.padding,
+      padding: DsProjectScopedControls.scrollPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             'Scoped controls',
             style: TextStyle(
-              fontWeight: DsProjectScopedControls.fontWeight,
+              fontWeight: DsProjectScopedControls.titleFontWeight,
               color: colors.text,
-              fontSize: DsProjectScopedControls.fontSize2,
+              fontSize: DsProjectScopedControls.titleFontSize,
             ),
           ),
-          const SizedBox(height: DsProjectScopedControls.height5),
+          const SizedBox(height: DsProjectScopedControls.selectionGap),
           Text(
             selected == null
                 ? 'Select a work item to scope these controls.'
                 : 'Selected: ${selected.workItemId}',
             style: TextStyle(
               color: colors.textSecondary,
-              fontSize: DsProjectScopedControls.fontSize,
+              fontSize: DsProjectScopedControls.selectionFontSize,
             ),
           ),
-          const SizedBox(height: DsProjectScopedControls.height4),
+          const SizedBox(height: DsProjectScopedControls.changeGap),
           _ChangeSection(
             actions: actions,
             projectId: inputs.projectId,
@@ -108,7 +108,7 @@ final class ProjectScopedControls extends StatelessWidget {
             selected: selected,
             strings: strings,
           ),
-          const SizedBox(height: DsProjectScopedControls.height3),
+          const SizedBox(height: DsProjectScopedControls.stopGap),
           _StopSection(
             facts: selected == null
                 ? inputs.facts
@@ -116,9 +116,9 @@ final class ProjectScopedControls extends StatelessWidget {
             actions: actions,
             strings: strings,
           ),
-          const SizedBox(height: DsProjectScopedControls.height2),
+          const SizedBox(height: DsProjectScopedControls.handoffGap),
           const _HandoffSection(),
-          const SizedBox(height: DsProjectScopedControls.height),
+          const SizedBox(height: DsProjectScopedControls.importGap),
           _ImportDisclosure(strings: strings),
         ],
       ),
@@ -157,22 +157,22 @@ final class _ChangeSection extends StatelessWidget {
         Text(
           'Change preview and insert',
           style: TextStyle(
-            fontWeight: DsChangeSection.fontWeight,
+            fontWeight: DsChangeSection.titleFontWeight,
             color: colors.text,
-            fontSize: DsChangeSection.fontSize5,
+            fontSize: DsChangeSection.titleFontSize,
           ),
         ),
-        const SizedBox(height: DsChangeSection.height5),
+        const SizedBox(height: DsChangeSection.conversionGap),
         if (converted case final document?) ...<Widget>[
           Text(
             'Converted document: ${document.projectId}/${document.planId} '
             '(${document.workItems.length} declared items).',
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsChangeSection.fontSize4,
+              fontSize: DsChangeSection.declaredItemsFontSize,
             ),
           ),
-          const SizedBox(height: DsChangeSection.height4),
+          const SizedBox(height: DsChangeSection.previewActionGap),
           OutlinedButton(
             key: const Key('project-preview-change'),
             onPressed: () => actions.previewImport(document),
@@ -189,10 +189,10 @@ final class _ChangeSection extends StatelessWidget {
             key: const Key('project-no-converted-document'),
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsChangeSection.fontSize3,
+              fontSize: DsChangeSection.convertedDocumentFontSize,
             ),
           ),
-        const SizedBox(height: DsChangeSection.height3),
+        const SizedBox(height: DsChangeSection.receiptHintGap),
         if (receipt == null)
           Text(
             'Insert stays unavailable until a preview reports what this '
@@ -200,7 +200,7 @@ final class _ChangeSection extends StatelessWidget {
             key: const Key('project-insert-requires-preview'),
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsChangeSection.fontSize2,
+              fontSize: DsChangeSection.previewRequiredFontSize,
             ),
           )
         else if (converted case final document?) ...<Widget>[
@@ -212,10 +212,10 @@ final class _ChangeSection extends StatelessWidget {
             key: const Key('project-change-confirmation'),
             style: TextStyle(
               color: colors.textSecondary,
-              fontSize: DsChangeSection.fontSize,
+              fontSize: DsChangeSection.confirmationFontSize,
             ),
           ),
-          const SizedBox(height: DsChangeSection.height2),
+          const SizedBox(height: DsChangeSection.affectedWorkGap),
           _AffectedWork(
             keyPrefix: 'project-change',
             title: 'Affected work',
@@ -229,7 +229,7 @@ final class _ChangeSection extends StatelessWidget {
             emptyMessage:
                 'This document names no work item this project holds.',
           ),
-          const SizedBox(height: DsChangeSection.height),
+          const SizedBox(height: DsChangeSection.confirmGap),
           FilledButton(
             key: const Key('project-confirm-insert'),
             onPressed: () => actions.applyImport(
@@ -281,9 +281,9 @@ final class _AffectedWork extends StatelessWidget {
         Text(
           title,
           style: TextStyle(
-            fontWeight: DsAffectedWork.fontWeight,
+            fontWeight: DsAffectedWork.titleFontWeight,
             color: colors.text,
-            fontSize: DsAffectedWork.fontSize3,
+            fontSize: DsAffectedWork.titleFontSize,
           ),
         ),
         if (affected.isEmpty)
@@ -291,11 +291,11 @@ final class _AffectedWork extends StatelessWidget {
             emptyMessage,
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsAffectedWork.fontSize2,
+              fontSize: DsAffectedWork.emptyFontSize,
             ),
           ),
         for (final candidate in affected) ...<Widget>[
-          const SizedBox(height: DsAffectedWork.height),
+          const SizedBox(height: DsAffectedWork.itemGap),
           Text(
             '${candidate.workItemId}: '
             '${ProjectFactLabels.blocking(candidate.blockingReason)}; '
@@ -303,7 +303,7 @@ final class _AffectedWork extends StatelessWidget {
             key: Key('$keyPrefix-affected-${candidate.workItemId}'),
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsAffectedWork.fontSize,
+              fontSize: DsAffectedWork.workItemFontSize,
             ),
           ),
           if (!candidate.dependents.observed)
@@ -348,9 +348,9 @@ final class _StopSection extends StatelessWidget {
         Text(
           'Stop',
           style: TextStyle(
-            fontWeight: DsStopSection.fontWeight,
+            fontWeight: DsStopSection.titleFontWeight,
             color: colors.text,
-            fontSize: DsStopSection.fontSize2,
+            fontSize: DsStopSection.titleFontSize,
           ),
         ),
         Text(
@@ -361,10 +361,10 @@ final class _StopSection extends StatelessWidget {
           key: const Key('project-stop-unavailable'),
           style: TextStyle(
             color: colors.textMuted,
-            fontSize: DsStopSection.fontSize,
+            fontSize: DsStopSection.unavailableFontSize,
           ),
         ),
-        const SizedBox(height: DsStopSection.height),
+        const SizedBox(height: DsStopSection.affectedWorkGap),
         _AffectedWork(
           keyPrefix: 'project-stop',
           title: 'Work this item affects',
@@ -391,9 +391,9 @@ final class _HandoffSection extends StatelessWidget {
         Text(
           'Hand off',
           style: TextStyle(
-            fontWeight: DsHandoffSection.fontWeight,
+            fontWeight: DsHandoffSection.titleFontWeight,
             color: colors.text,
-            fontSize: DsHandoffSection.fontSize2,
+            fontSize: DsHandoffSection.titleFontSize,
           ),
         ),
         Text(
@@ -403,7 +403,7 @@ final class _HandoffSection extends StatelessWidget {
           key: const Key('project-handoff-unavailable'),
           style: TextStyle(
             color: colors.textMuted,
-            fontSize: DsHandoffSection.fontSize,
+            fontSize: DsHandoffSection.unavailableFontSize,
           ),
         ),
       ],
@@ -422,7 +422,7 @@ final class _ImportDisclosure extends StatelessWidget {
     final colors = context.licoColors;
     return Container(
       key: const Key('project-import-disclosure'),
-      padding: DsImportDisclosure.padding2,
+      padding: DsImportDisclosure.panelPadding,
       decoration: continuousHairlineDecoration(
         color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(LicoRadius.chip),
@@ -433,7 +433,7 @@ final class _ImportDisclosure extends StatelessWidget {
         children: <Widget>[
           for (final line in ProjectImportDisclosure.lines(strings))
             Padding(
-              padding: DsImportDisclosure.padding,
+              padding: DsImportDisclosure.linePadding,
               child: Text(
                 line,
                 style: TextStyle(

@@ -116,9 +116,9 @@ final class ProjectWorkItemCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontWeight: DsProjectWorkItemCard.fontWeight,
+                        fontWeight: DsProjectWorkItemCard.workItemFontWeight,
                         color: colors.text,
-                        fontSize: DsProjectWorkItemCard.fontSize3,
+                        fontSize: DsProjectWorkItemCard.workItemFontSize,
                       ),
                     ),
                   ),
@@ -126,7 +126,7 @@ final class ProjectWorkItemCard extends StatelessWidget {
                     ProjectFactLabels.declaration(facts.declarationState),
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontSize: DsProjectWorkItemCard.fontSize2,
+                      fontSize: DsProjectWorkItemCard.declarationStateFontSize,
                     ),
                   ),
                 ],
@@ -138,7 +138,7 @@ final class ProjectWorkItemCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.textSecondary,
-                    fontSize: DsProjectWorkItemCard.fontSize,
+                    fontSize: DsProjectWorkItemCard.outcomeFontSize,
                   ),
                 ),
               _FactLine(
