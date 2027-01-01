@@ -60,6 +60,19 @@ abstract final class LicoGalaxyProgram {
   }
 
   static ui.FragmentShader? createShader() => _program?.fragmentShader();
+
+  static Future<ui.FragmentProgram>? _extended;
+
+  static Future<ui.FragmentShader?> createExtendedShader() async {
+    try {
+      final program = await (_extended ??= ui.FragmentProgram.fromAsset(
+        'shaders/lico_galaxy_extended.frag',
+      ));
+      return program.fragmentShader();
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 /// One closed-form critically damped spring step, exact for any [dt]:
@@ -293,6 +306,8 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
   /// Created once when the program finishes loading, disposed with the
   /// widget — the painter never owns or recreates it.
   ui.FragmentShader? _shader;
+  ui.FragmentShader? _extendedShader;
+  bool _requestedExtendedShader = false;
 
   /// Parallax spring (critically damped, ω = 6 — eases out in ≈ 1 s).
   static const parallaxOmega = 6.0;
@@ -390,6 +405,16 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
     _lastTick = tick;
     _elapsed += delta;
     final t = _elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    if (!_requestedExtendedShader && t >= LicoGalaxyPainter.splitTimeAt) {
+      _requestedExtendedShader = true;
+      LicoGalaxyProgram.createExtendedShader().then((shader) {
+        if (!mounted) {
+          shader?.dispose();
+        } else if (shader != null) {
+          setState(() => _extendedShader = shader);
+        }
+      });
+    }
     _stepMotion(delta.inMicroseconds / Duration.microsecondsPerSecond, t);
     _clock.value = t;
   }
@@ -430,6 +455,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _shader?.dispose();
+    _extendedShader?.dispose();
     _releaseAmbientClock();
     _clock.dispose();
     _demand.dispose();
@@ -458,6 +484,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy>
                   dpr: MediaQuery.devicePixelRatioOf(context),
                   fallbackColor: colors.background,
                   shader: _shader,
+                  extendedShader: _extendedShader,
                   trail: trail,
                   parallax: () => _parallax,
                 ),
@@ -518,6 +545,7 @@ final class LicoGalaxyPainter extends CustomPainter {
     this.dpr = 1,
     this.fallbackColor = DsLicoGalaxyPainter.color,
     this.shader,
+    this.extendedShader,
     required this.trail,
     required this.parallax,
   }) : super(
@@ -530,6 +558,12 @@ final class LicoGalaxyPainter extends CustomPainter {
   static const frameInterval = LicoMotion.ambientFrame;
   static const maxFramesPerSecond = 30;
 
+  // At 2^19 seconds adjacent float32 values are 62.5 ms apart. Keep the
+  // low part below 2^12 seconds (sub-millisecond spacing) and let each
+  // orbit advance its own phase; the sky has no common wrapping period.
+  static const splitTimeAt = 1 << 19;
+  static const _epochSeconds = 1 << 12;
+
   final ValueListenable<double> clock;
   final ValueListenable<bool>? retainPixels;
   final LicoWindowGroundSite? site;
@@ -540,6 +574,7 @@ final class LicoGalaxyPainter extends CustomPainter {
   /// Owned by the state: created once on load, reused every paint, and
   /// disposed there — the painter is a pure reader.
   final ui.FragmentShader? shader;
+  final ui.FragmentShader? extendedShader;
 
   /// State-owned pointer trail and parallax readout.
   final LicoGalaxyTrail trail;
@@ -549,7 +584,9 @@ final class LicoGalaxyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final shader = this.shader;
+    final time = animate ? clock.value : 0.0;
+    final extended = time >= splitTimeAt ? extendedShader : null;
+    final shader = extended ?? this.shader;
     if (shader == null) {
       // Fallback: the ground base colour only.
       canvas.drawRect(Offset.zero & size, Paint()..color = fallbackColor);
@@ -559,15 +596,19 @@ final class LicoGalaxyPainter extends CustomPainter {
     final site = this.site;
     final regions = site?.glassRegions.resolveForPaint(site.renderBox);
 
+    final epoch = extended == null
+        ? 0.0
+        : (time ~/ _epochSeconds) * _epochSeconds.toDouble();
     LicoGalaxyUniforms.packInto(
       _uniforms,
       size: size,
       dpr: dpr,
-      time: animate ? clock.value : 0,
+      time: time - epoch,
       glassRects: regions ?? const [],
       trail: animate ? trail.points : const [],
       parallax: animate ? parallax() : Offset.zero,
     );
+    _uniforms[51] = epoch;
     for (var i = 0; i < _uniforms.length; i++) {
       shader.setFloat(i, _uniforms[i]);
     }
@@ -586,6 +627,7 @@ final class LicoGalaxyPainter extends CustomPainter {
     return !identical(oldDelegate.clock, clock) ||
         !identical(oldDelegate.retainPixels, retainPixels) ||
         !identical(oldDelegate.shader, shader) ||
+        !identical(oldDelegate.extendedShader, extendedShader) ||
         oldDelegate.dpr != dpr ||
         !identical(oldDelegate.site, site) ||
         oldDelegate.animate != animate ||

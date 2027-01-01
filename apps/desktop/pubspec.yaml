@@ -107,6 +107,7 @@ flutter:
   shaders:
     - shaders/glass_lens.frag
     - shaders/lico_galaxy.frag
+    - shaders/lico_galaxy_extended.frag
 
   fonts:
     - family: Geist Sans

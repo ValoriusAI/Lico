@@ -20,7 +20,7 @@ uniform vec4 u_trail2;
 uniform vec4 u_trail3;
 uniform vec4 u_trail4;
 uniform vec4 u_trail5;
-uniform vec4 u_parallax;    // smoothed parallax offset (pt)
+uniform vec4 u_parallax;    // xy: smoothed parallax (pt), z: epoch (s)
 
 out vec4 fragColor;
 
@@ -84,6 +84,15 @@ float omegaOf(float rpx, float S) {
   return TAU / (120.0 + 780.0 * clamp(r, 0.0, 1.2));
 }
 
+// Keep the original expressions in the short-clock program. A runtime
+// branch here changes floating-point contraction even when the epoch is 0.
+#ifdef LICO_EXTENDED_CLOCK
+float motionAngle(float rate, float seconds) {
+  float offset = rate * u_parallax.z;
+  return rate * seconds + atan(sin(offset), cos(offset));
+}
+#endif
+
 // One jittered star per cell with probability `prob`; 3x3 neighbours when
 // soft so soft stars never clip at cell edges. Returns (total, goldHash).
 vec2 starLayer(vec2 px, float cell, float prob, float sizeLo, float sizeHi,
@@ -115,7 +124,11 @@ vec2 starLayer(vec2 px, float cell, float prob, float sizeLo, float sizeHi,
       } else {
         val = exp(-d2 / (2.0 * size * size));
       }
+#ifdef LICO_EXTENDED_CLOCK
+      float tw = 0.78 + 0.22 * sin(motionAngle(1.1 + 2.3 * mag, T) + rnd * 40.0);
+#else
       float tw = 0.78 + 0.22 * sin(T * (1.1 + 2.3 * mag) + rnd * 40.0);
+#endif
       float lum = (0.25 + 0.75 * mag * mag) * tw;
       total += (rnd < prob) ? val * lum : 0.0;
       if (i == 0 && j == 0) gold = hash2(ix2 + 3.0, iy2 + 29.0);
@@ -135,7 +148,11 @@ float diskStarLayer(float rpx, float th, vec2 px, float cell, float prob,
     float k = max(k0 + float(dk), 0.0);
     float n = max(6.0, floor(TAU * (k + 0.5)));
     float rRing = (k + 0.5) * cell;
+#ifdef LICO_EXTENDED_CLOCK
+    float rot = motionAngle(omegaOf(rRing, S), T);
+#else
     float rot = omegaOf(rRing, S) * T;
+#endif
     float phi = mod(th - rot, TAU);
     float j0 = floor(phi / TAU * n);
     for (int dj = -1; dj <= 1; dj++) {
@@ -187,7 +204,12 @@ vec3 galaxy(vec2 pg, vec2 pbg, bool soft) {
   float omegaP = TAU / 1800.0;
   float omega = omegaOf(r * S, S);
   float warp = WARP * (fbm(u / S * 3.0 + 5.0, v / S * 3.0, 3) - 0.5);
+#ifdef LICO_EXTENDED_CLOCK
+  float rotation = motionAngle(omegaP, u_time);
+  float phase = th - WIND * log(r + 0.02) - rotation + warp;
+#else
   float phase = th - WIND * log(r + 0.02) - omegaP * u_time + warp;
+#endif
   float arm = pow(0.5 + 0.5 * cos(2.0 * phase), SHARP);
   float dust = pow(0.5 + 0.5 * cos(2.0 * (phase - 0.40)),
                    soft ? 8.0 : DUST_POW);
@@ -195,7 +217,11 @@ vec3 galaxy(vec2 pg, vec2 pbg, bool soft) {
   // Clouds turn rigidly with the arm pattern (differential rotation
   // would wind them into rings); orbiting stars carry the inner-faster
   // motion in diskStarLayer.
+#ifdef LICO_EXTENDED_CLOCK
+  float texTh = th - rotation;
+#else
   float texTh = th - omegaP * u_time;
+#endif
   vec2 tuv = vec2(r * cos(texTh), r * sin(texTh));
   float clump;
   if (soft) {

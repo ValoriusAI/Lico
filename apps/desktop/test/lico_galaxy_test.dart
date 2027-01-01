@@ -393,6 +393,29 @@ void main() {
       check(false);
     });
 
+    testWidgets('a week-old sky advances on consecutive ambient ticks', (
+      tester,
+    ) async {
+      await tester.pumpWidget(ground());
+      await tester.runAsync(() async {
+        LicoAmbientClock.shared.value += const Duration(days: 7);
+        final loaded = await LicoGalaxyProgram.createExtendedShader();
+        loaded!.dispose();
+      });
+      await tester.pump();
+      final painter =
+          tester.widget<CustomPaint>(find.byKey(paintKey)).painter!
+              as LicoGalaxyPainter;
+      expect(painter.extendedShader, isNotNull);
+      var previous = await capture(tester);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(LicoGalaxyPainter.frameInterval);
+        final next = await capture(tester);
+        expect(listEquals(previous, next), isFalse);
+        previous = next;
+      }
+    });
+
     testWidgets('none renders no galaxy paint', (tester) async {
       await tester.pumpWidget(scene(presetId: AppearancePresetIds.taroWaffle));
       expect(find.byType(LicoGalaxy), findsOneWidget);
