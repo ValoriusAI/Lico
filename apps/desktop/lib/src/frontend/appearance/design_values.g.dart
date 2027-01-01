@@ -245,7 +245,7 @@ abstract final class DsAcativaMultiCapsuleSectionState {
 
 abstract final class DsAgentBrandIcon {
   static const double iconSize = 20;
-  static const double size = 30;
+  static const double tileSize = 30;
 }
 
 abstract final class DsAgentConversationConnectionChips {
@@ -335,11 +335,11 @@ abstract final class DsCollaborationGridPainter {
 }
 
 abstract final class DsCompactContextualNavigation {
-  static const double constraintsMinWidth = 224;
-  static const double itemBuilderSize = 20;
-  static const double itemBuilderSize2 = 22;
-  static const double size = 22;
-  static const FontWeight titleStyleFontWeight = FontWeight.w700;
+  static const double minWidth = 224;
+  static const double selectedCheckIconSize = 20;
+  static const double destinationIconSize = 22;
+  static const double activeDestinationIconSize = 22;
+  static const FontWeight titleFontWeight = FontWeight.w700;
 }
 
 abstract final class DsContinuousEdgeHairlinePainter {
@@ -1068,9 +1068,9 @@ abstract final class DsMessageMarkdownStyle {
 }
 
 abstract final class DsMessagingAgentAvatar {
-  static const double borderAllWidth = 2;
+  static const double outlineWidth = 2;
   static const double iconSize = 22;
-  static const double size = 40;
+  static const double avatarSize = 40;
 }
 
 abstract final class DsMessagingBubbleEdgeGlowPainter {
@@ -1078,7 +1078,7 @@ abstract final class DsMessagingBubbleEdgeGlowPainter {
 }
 
 abstract final class DsMessagingConversationHistoryMenu {
-  static const double messagingConversationHistoryMenuWidth = 300;
+  static const double width = 300;
 }
 
 abstract final class DsMessagingDesktopMetrics {
@@ -1209,40 +1209,40 @@ abstract final class DsPane {
 }
 
 abstract final class DsPreviewCard {
-  static const double lineColorAlpha = 0.42;
-  static const double previewLineHeight = 6;
-  static const double previewLineHeight2 = 6;
-  static const double previewLineHeight3 = 8;
+  static const double lineAlpha = 0.42;
+  static const double tailBarThickness = 6;
+  static const double bodyBarThickness = 6;
+  static const double titleBarThickness = 8;
 }
 
 abstract final class DsPreviewCardStack {
-  static const double colorAlpha = 0.58;
-  static const double outlineAlpha = 0.2;
-  static const double outlineAlpha2 = 0.64;
-  static const double outlineAlpha3 = 0.2;
+  static const double secondaryFillAlpha = 0.58;
+  static const double primaryAlpha = 0.2;
+  static const double neutralAlpha = 0.64;
+  static const double secondaryAlpha = 0.2;
 }
 
 abstract final class DsPreviewChatCanvas {
-  static const int colorAlphaByte = 120;
-  static const int colorAlphaByte2 = 180;
-  static const int colorDarkAlphaByte = 60;
-  static const int colorLightAlphaByte = 36;
+  static const int composerAlphaByte = 120;
+  static const int inactiveAvatarAlphaByte = 180;
+  static const int darkSelectedAvatarAlphaByte = 60;
+  static const int lightSelectedAvatarAlphaByte = 36;
 }
 
 abstract final class DsPreviewComposer {
-  static const double colorAlpha = 0.32;
-  static const double previewLineHeight = 7;
+  static const double inputLineAlpha = 0.32;
+  static const double inputBarThickness = 7;
   static const double strokeAlpha = 0.64;
 }
 
 abstract final class DsPreviewDot {
-  static const double dimension = 12;
+  static const double dotExtent = 12;
 }
 
 abstract final class DsPreviewFlatListColumn {
-  static const int colorAlphaByte = 140;
-  static const int colorDarkAlphaByte = 60;
-  static const int colorLightAlphaByte = 36;
+  static const int avatarAlphaByte = 140;
+  static const int darkSelectedAvatarAlphaByte = 60;
+  static const int lightSelectedAvatarAlphaByte = 36;
   static const double strokeWidth = 0.5;
 }
 
@@ -1251,25 +1251,25 @@ abstract final class DsPreviewLine {
 }
 
 abstract final class DsPreviewListColumn {
-  static const double borderRadius = 8;
-  static const int colorDarkAlphaByte = 60;
-  static const int colorLightAlphaByte = 36;
-  static const int strokeAlphaByte = 120;
-  static const double strokeWidth = 0.5;
-  static const double strokeWidth2 = 0.5;
+  static const double surfaceRadius = 8;
+  static const int darkSelectedAvatarAlphaByte = 60;
+  static const int lightSelectedAvatarAlphaByte = 36;
+  static const int surfaceStrokeAlphaByte = 120;
+  static const double innerStrokeWidth = 0.5;
+  static const double surfaceStrokeWidth = 0.5;
 }
 
 abstract final class DsPreviewNavigation {
-  static const double colorAlpha = 0.62;
-  static const double previewLineHeight = 7;
-  static const double size = 16;
+  static const double labelLineAlpha = 0.62;
+  static const double labelBarThickness = 7;
+  static const double disclosureIconSize = 16;
 }
 
 abstract final class DsPreviewRail {
-  static const int colorAlphaByte = 120;
-  static const int colorAlphaByte2 = 120;
-  static const int colorDarkAlphaByte = 60;
-  static const int colorLightAlphaByte = 36;
+  static const int footerTileAlphaByte = 120;
+  static const int inactiveTileAlphaByte = 120;
+  static const int darkSelectedTileAlphaByte = 60;
+  static const int lightSelectedTileAlphaByte = 36;
 }
 
 abstract final class DsProjectsCanvasView {
@@ -1286,16 +1286,16 @@ abstract final class DsSettingsControlMetrics {
   static const double settingsContentMaxWidth = 720;
   static const double settingsControlHeight = 36;
   static const double settingsControlWidth = 320;
-  static const FontWeight settingsRowTitleStyleFontWeight = FontWeight.w500;
-  static const double settingsRowTitleStyleLineHeight = 1.35;
+  static const FontWeight settingsRowTitleFontWeight = FontWeight.w500;
+  static const double settingsRowTitleLineHeight = 1.35;
 }
 
 abstract final class DsSidebarResizeHandle {
-  static const double animatedContainerHeight = 36;
-  static const double animatedContainerWidth = 3;
+  static const double hoverOrDragHeight = 36;
+  static const double indicatorWidth = 3;
   static const double borderRadius = 2;
-  static const int colorAlphaByte = 120;
-  static const int colorAlphaByte2 = 200;
+  static const int restingAlphaByte = 120;
+  static const int draggingAlphaByte = 200;
 }
 
 abstract final class DsSkillCardDescription {

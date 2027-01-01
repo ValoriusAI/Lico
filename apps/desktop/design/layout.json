@@ -8,7 +8,7 @@
   },
   "agentBrandIcon": {
     "iconSize": {"type": "px", "value": 20},
-    "size": {"type": "px", "value": 30}
+    "tileSize": {"type": "px", "value": 30}
   },
   "agentConversationConnectionChips": {
     "chipSpacing": {"type": "px", "value": 8},
@@ -86,11 +86,11 @@
     "spacing": {"type": "px", "value": 22}
   },
   "compactContextualNavigation": {
-    "constraintsMinWidth": {"type": "px", "value": 224},
-    "itemBuilderSize": {"type": "px", "value": 20},
-    "itemBuilderSize2": {"type": "px", "value": 22},
-    "size": {"type": "px", "value": 22},
-    "titleStyleFontWeight": {"type": "weight", "value": 700}
+    "minWidth": {"type": "px", "value": 224},
+    "selectedCheckIconSize": {"type": "px", "value": 20},
+    "destinationIconSize": {"type": "px", "value": 22},
+    "activeDestinationIconSize": {"type": "px", "value": 22},
+    "titleFontWeight": {"type": "weight", "value": 700}
   },
   "continuousEdgeHairlinePainter": {
     "width": {"type": "px", "value": 1}
@@ -726,15 +726,15 @@
     "quoteRadius": {"type": "px", "value": 6}
   },
   "messagingAgentAvatar": {
-    "borderAllWidth": {"type": "px", "value": 2},
+    "outlineWidth": {"type": "px", "value": 2},
     "iconSize": {"type": "px", "value": 22},
-    "size": {"type": "px", "value": 40}
+    "avatarSize": {"type": "px", "value": 40}
   },
   "messagingBubbleEdgeGlowPainter": {
     "opacity": {"type": "ratio", "value": 1}
   },
   "messagingConversationHistoryMenu": {
-    "messagingConversationHistoryMenuWidth": {"type": "px", "value": 300}
+    "width": {"type": "px", "value": 300}
   },
   "messagingDesktopMetrics": {
     "avatarColumnExtent": {"type": "px", "value": 56},
@@ -856,58 +856,58 @@
     "overviewPanelWidth": {"type": "px", "value": 312}
   },
   "previewCard": {
-    "lineColorAlpha": {"type": "alpha", "value": 0.42},
-    "previewLineHeight": {"type": "px", "value": 6},
-    "previewLineHeight2": {"type": "px", "value": 6},
-    "previewLineHeight3": {"type": "px", "value": 8}
+    "lineAlpha": {"type": "alpha", "value": 0.42},
+    "tailBarThickness": {"type": "px", "value": 6},
+    "bodyBarThickness": {"type": "px", "value": 6},
+    "titleBarThickness": {"type": "px", "value": 8}
   },
   "previewCardStack": {
-    "colorAlpha": {"type": "alpha", "value": 0.58},
-    "outlineAlpha": {"type": "alpha", "value": 0.2},
-    "outlineAlpha2": {"type": "alpha", "value": 0.64},
-    "outlineAlpha3": {"type": "alpha", "value": 0.2}
+    "secondaryFillAlpha": {"type": "alpha", "value": 0.58},
+    "primaryAlpha": {"type": "alpha", "value": 0.2},
+    "neutralAlpha": {"type": "alpha", "value": 0.64},
+    "secondaryAlpha": {"type": "alpha", "value": 0.2}
   },
   "previewChatCanvas": {
-    "colorAlphaByte": {"type": "byte", "value": 120},
-    "colorAlphaByte2": {"type": "byte", "value": 180},
-    "colorDarkAlphaByte": {"type": "byte", "value": 60},
-    "colorLightAlphaByte": {"type": "byte", "value": 36}
+    "composerAlphaByte": {"type": "byte", "value": 120},
+    "inactiveAvatarAlphaByte": {"type": "byte", "value": 180},
+    "darkSelectedAvatarAlphaByte": {"type": "byte", "value": 60},
+    "lightSelectedAvatarAlphaByte": {"type": "byte", "value": 36}
   },
   "previewComposer": {
-    "colorAlpha": {"type": "alpha", "value": 0.32},
-    "previewLineHeight": {"type": "px", "value": 7},
+    "inputLineAlpha": {"type": "alpha", "value": 0.32},
+    "inputBarThickness": {"type": "px", "value": 7},
     "strokeAlpha": {"type": "alpha", "value": 0.64}
   },
   "previewDot": {
-    "dimension": {"type": "px", "value": 12}
+    "dotExtent": {"type": "px", "value": 12}
   },
   "previewFlatListColumn": {
-    "colorAlphaByte": {"type": "byte", "value": 140},
-    "colorDarkAlphaByte": {"type": "byte", "value": 60},
-    "colorLightAlphaByte": {"type": "byte", "value": 36},
+    "avatarAlphaByte": {"type": "byte", "value": 140},
+    "darkSelectedAvatarAlphaByte": {"type": "byte", "value": 60},
+    "lightSelectedAvatarAlphaByte": {"type": "byte", "value": 36},
     "strokeWidth": {"type": "px", "value": 0.5}
   },
   "previewLine": {
     "widthFactor": {"type": "px", "value": 1}
   },
   "previewListColumn": {
-    "borderRadius": {"type": "px", "value": 8},
-    "colorDarkAlphaByte": {"type": "byte", "value": 60},
-    "colorLightAlphaByte": {"type": "byte", "value": 36},
-    "strokeAlphaByte": {"type": "byte", "value": 120},
-    "strokeWidth": {"type": "px", "value": 0.5},
-    "strokeWidth2": {"type": "px", "value": 0.5}
+    "surfaceRadius": {"type": "px", "value": 8},
+    "darkSelectedAvatarAlphaByte": {"type": "byte", "value": 60},
+    "lightSelectedAvatarAlphaByte": {"type": "byte", "value": 36},
+    "surfaceStrokeAlphaByte": {"type": "byte", "value": 120},
+    "innerStrokeWidth": {"type": "px", "value": 0.5},
+    "surfaceStrokeWidth": {"type": "px", "value": 0.5}
   },
   "previewNavigation": {
-    "colorAlpha": {"type": "alpha", "value": 0.62},
-    "previewLineHeight": {"type": "px", "value": 7},
-    "size": {"type": "px", "value": 16}
+    "labelLineAlpha": {"type": "alpha", "value": 0.62},
+    "labelBarThickness": {"type": "px", "value": 7},
+    "disclosureIconSize": {"type": "px", "value": 16}
   },
   "previewRail": {
-    "colorAlphaByte": {"type": "byte", "value": 120},
-    "colorAlphaByte2": {"type": "byte", "value": 120},
-    "colorDarkAlphaByte": {"type": "byte", "value": 60},
-    "colorLightAlphaByte": {"type": "byte", "value": 36}
+    "footerTileAlphaByte": {"type": "byte", "value": 120},
+    "inactiveTileAlphaByte": {"type": "byte", "value": 120},
+    "darkSelectedTileAlphaByte": {"type": "byte", "value": 60},
+    "lightSelectedTileAlphaByte": {"type": "byte", "value": 36}
   },
   "projectsCanvasView": {
     "projectsCanvasNodeHeight": {"type": "px", "value": 168},
@@ -921,15 +921,15 @@
     "settingsContentMaxWidth": {"type": "px", "value": 720},
     "settingsControlHeight": {"type": "px", "value": 36},
     "settingsControlWidth": {"type": "px", "value": 320},
-    "settingsRowTitleStyleFontWeight": {"type": "weight", "value": 500},
-    "settingsRowTitleStyleLineHeight": {"type": "ratio", "value": 1.35}
+    "settingsRowTitleFontWeight": {"type": "weight", "value": 500},
+    "settingsRowTitleLineHeight": {"type": "ratio", "value": 1.35}
   },
   "sidebarResizeHandle": {
-    "animatedContainerHeight": {"type": "px", "value": 36},
-    "animatedContainerWidth": {"type": "px", "value": 3},
+    "hoverOrDragHeight": {"type": "px", "value": 36},
+    "indicatorWidth": {"type": "px", "value": 3},
     "borderRadius": {"type": "px", "value": 2},
-    "colorAlphaByte": {"type": "byte", "value": 120},
-    "colorAlphaByte2": {"type": "byte", "value": 200}
+    "restingAlphaByte": {"type": "byte", "value": 120},
+    "draggingAlphaByte": {"type": "byte", "value": 200}
   },
   "skillCardDescription": {
     "fontSize": {"type": "sp", "value": 12},

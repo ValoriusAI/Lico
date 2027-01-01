@@ -18,7 +18,7 @@ import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 /// Width of the floating conversation-history card.
 const double messagingConversationHistoryMenuWidth =
-    DsMessagingConversationHistoryMenu.messagingConversationHistoryMenuWidth;
+    DsMessagingConversationHistoryMenu.width;
 
 /// Shows the floating conversation history list at [globalPosition].
 ///

@@ -43,7 +43,7 @@ TextStyle? settingsRowTitleStyle(BuildContext context, {Color? color}) {
   final colors = context.licoColors;
   return Theme.of(context).textTheme.bodyMedium?.copyWith(
     color: color ?? colors.text,
-    fontWeight: DsSettingsControlMetrics.settingsRowTitleStyleFontWeight,
-    height: DsSettingsControlMetrics.settingsRowTitleStyleLineHeight,
+    fontWeight: DsSettingsControlMetrics.settingsRowTitleFontWeight,
+    height: DsSettingsControlMetrics.settingsRowTitleLineHeight,
   );
 }

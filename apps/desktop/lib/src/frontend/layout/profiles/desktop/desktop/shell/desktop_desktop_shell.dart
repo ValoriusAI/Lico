@@ -1269,15 +1269,15 @@ final class _SidebarResizeHandleState extends State<_SidebarResizeHandle> {
             child: Center(
               child: AnimatedContainer(
                 duration: context.motion(LicoMotion.micro),
-                width: DsSidebarResizeHandle.animatedContainerWidth,
+                width: DsSidebarResizeHandle.indicatorWidth,
                 height: _hovered || _dragging
-                    ? DsSidebarResizeHandle.animatedContainerHeight
+                    ? DsSidebarResizeHandle.hoverOrDragHeight
                     : 0,
                 decoration: BoxDecoration(
                   color: colors.textMuted.withAlpha(
                     _dragging
-                        ? DsSidebarResizeHandle.colorAlphaByte2
-                        : DsSidebarResizeHandle.colorAlphaByte,
+                        ? DsSidebarResizeHandle.draggingAlphaByte
+                        : DsSidebarResizeHandle.restingAlphaByte,
                   ),
                   borderRadius: BorderRadius.circular(
                     DsSidebarResizeHandle.borderRadius,

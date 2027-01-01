@@ -76,15 +76,15 @@ final class _PreviewNavigation extends StatelessWidget {
           Expanded(
             child: _PreviewLine(
               color: colors.onPrimaryContainer.withValues(
-                alpha: DsPreviewNavigation.colorAlpha,
+                alpha: DsPreviewNavigation.labelLineAlpha,
               ),
-              height: DsPreviewNavigation.previewLineHeight,
+              height: DsPreviewNavigation.labelBarThickness,
             ),
           ),
           SizedBox(width: desktopMobileTokens.spacingUnit * 1.5),
           Icon(
             Icons.expand_more_rounded,
-            size: DsPreviewNavigation.size,
+            size: DsPreviewNavigation.disclosureIconSize,
             color: colors.onPrimaryContainer,
           ),
         ],
@@ -110,10 +110,10 @@ final class _PreviewCardStack extends StatelessWidget {
         bottom: 0,
         child: _PreviewCard(
           color: colors.secondaryContainer.withValues(
-            alpha: DsPreviewCardStack.colorAlpha,
+            alpha: DsPreviewCardStack.secondaryFillAlpha,
           ),
           outline: colors.secondary.withValues(
-            alpha: DsPreviewCardStack.outlineAlpha3,
+            alpha: DsPreviewCardStack.secondaryAlpha,
           ),
         ),
       ),
@@ -125,7 +125,7 @@ final class _PreviewCardStack extends StatelessWidget {
         child: _PreviewCard(
           color: colors.surfaceContainer,
           outline: colors.outlineVariant.withValues(
-            alpha: DsPreviewCardStack.outlineAlpha2,
+            alpha: DsPreviewCardStack.neutralAlpha,
           ),
         ),
       ),
@@ -135,7 +135,7 @@ final class _PreviewCardStack extends StatelessWidget {
         child: _PreviewCard(
           color: colors.surfaceContainerLowest,
           outline: colors.primary.withValues(
-            alpha: DsPreviewCardStack.outlineAlpha,
+            alpha: DsPreviewCardStack.primaryAlpha,
           ),
           foreground: colors.onSurfaceVariant,
         ),
@@ -158,7 +158,7 @@ final class _PreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lineColor =
-        foreground?.withValues(alpha: DsPreviewCard.lineColorAlpha) ?? outline;
+        foreground?.withValues(alpha: DsPreviewCard.lineAlpha) ?? outline;
     return DecoratedBox(
       decoration: continuousHairlineDecoration(
         color: color,
@@ -172,18 +172,18 @@ final class _PreviewCard extends StatelessWidget {
           children: [
             _PreviewLine(
               color: lineColor,
-              height: DsPreviewCard.previewLineHeight3,
+              height: DsPreviewCard.titleBarThickness,
               widthFactor: 0.48,
             ),
             SizedBox(height: desktopMobileTokens.spacingUnit * 1.25),
             _PreviewLine(
               color: lineColor,
-              height: DsPreviewCard.previewLineHeight2,
+              height: DsPreviewCard.bodyBarThickness,
             ),
             SizedBox(height: desktopMobileTokens.spacingUnit * 0.75),
             _PreviewLine(
               color: lineColor,
-              height: DsPreviewCard.previewLineHeight,
+              height: DsPreviewCard.tailBarThickness,
               widthFactor: 0.72,
             ),
           ],
@@ -215,9 +215,9 @@ final class _PreviewComposer extends StatelessWidget {
           Expanded(
             child: _PreviewLine(
               color: colors.onSurfaceVariant.withValues(
-                alpha: DsPreviewComposer.colorAlpha,
+                alpha: DsPreviewComposer.inputLineAlpha,
               ),
-              height: DsPreviewComposer.previewLineHeight,
+              height: DsPreviewComposer.inputBarThickness,
             ),
           ),
           SizedBox(width: desktopMobileTokens.spacingUnit),
@@ -261,6 +261,6 @@ final class _PreviewDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    child: const SizedBox.square(dimension: DsPreviewDot.dimension),
+    child: const SizedBox.square(dimension: DsPreviewDot.dotExtent),
   );
 }

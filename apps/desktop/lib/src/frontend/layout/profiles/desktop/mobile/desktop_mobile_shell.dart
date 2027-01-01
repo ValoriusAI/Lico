@@ -176,7 +176,7 @@ final class _CompactContextualNavigation extends StatelessWidget {
       color: colors.onSurface,
       fontSize:
           (baseTitleStyle.fontSize ?? 16) * desktopMobileTokens.typographyScale,
-      fontWeight: DsCompactContextualNavigation.titleStyleFontWeight,
+      fontWeight: DsCompactContextualNavigation.titleFontWeight,
     );
 
     return data.components.panel(
@@ -204,7 +204,8 @@ final class _CompactContextualNavigation extends StatelessWidget {
                     child: Icon(
                       _destinationIcon(data.activeDestination),
                       color: colors.onPrimaryContainer,
-                      size: DsCompactContextualNavigation.size,
+                      size: DsCompactContextualNavigation
+                          .activeDestinationIconSize,
                     ),
                   ),
                 ),
@@ -233,7 +234,7 @@ final class _CompactContextualNavigation extends StatelessWidget {
                   position: PopupMenuPosition.under,
                   enableFeedback: environment.hasTouch,
                   constraints: const BoxConstraints(
-                    minWidth: DsCompactContextualNavigation.constraintsMinWidth,
+                    minWidth: DsCompactContextualNavigation.minWidth,
                   ),
                   onSelected: data.onSelectDestination,
                   itemBuilder: (context) => [
@@ -251,7 +252,7 @@ final class _CompactContextualNavigation extends StatelessWidget {
                               Icon(
                                 _destinationIcon(destination),
                                 size: DsCompactContextualNavigation
-                                    .itemBuilderSize2,
+                                    .destinationIconSize,
                               ),
                               SizedBox(
                                 width: desktopMobileTokens.spacingUnit * 1.5,
@@ -267,7 +268,7 @@ final class _CompactContextualNavigation extends StatelessWidget {
                                 const Icon(
                                   Icons.check_rounded,
                                   size: DsCompactContextualNavigation
-                                      .itemBuilderSize,
+                                      .selectedCheckIconSize,
                                 ),
                             ],
                           ),

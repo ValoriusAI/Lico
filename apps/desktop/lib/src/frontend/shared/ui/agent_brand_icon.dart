@@ -40,7 +40,7 @@ class AgentBrandIcon extends StatelessWidget {
   const AgentBrandIcon({
     super.key,
     required this.target,
-    this.size = DsAgentBrandIcon.size,
+    this.size = DsAgentBrandIcon.tileSize,
     this.iconSize = DsAgentBrandIcon.iconSize,
     this.selected = false,
     this.detected = true,

@@ -16,7 +16,7 @@ class MessagingAgentAvatar extends StatelessWidget {
     super.key,
     required this.target,
     this.activity = AgentConversationTabActivity.none,
-    this.size = DsMessagingAgentAvatar.size,
+    this.size = DsMessagingAgentAvatar.avatarSize,
     this.iconSize = DsMessagingAgentAvatar.iconSize,
     this.onSolidAccent = false,
   });
@@ -88,7 +88,7 @@ class MessagingAgentAvatar extends StatelessWidget {
                   color: dotColor,
                   border: Border.all(
                     color: dotBorderColor,
-                    width: DsMessagingAgentAvatar.borderAllWidth,
+                    width: DsMessagingAgentAvatar.outlineWidth,
                   ),
                 ),
               ),
