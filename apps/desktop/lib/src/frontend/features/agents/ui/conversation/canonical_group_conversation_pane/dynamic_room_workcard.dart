@@ -183,7 +183,7 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
     final strings = LicoStrings.of(context);
     final message = widget.message;
     final work = message.workcard!;
-    final radius = BorderRadius.circular(DsDynamicRoomWorkcard.buildCardRadius);
+    final radius = BorderRadius.circular(DsDynamicRoomWorkcard.cardRadius);
     final activeRun =
         work.status == RoomWorkStatus.running &&
             liveRun != null &&
@@ -286,14 +286,14 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: colors.text,
-            fontWeight: DsDynamicRoomWorkcard.buildCardInfoFontWeight2,
-            fontSize: DsDynamicRoomWorkcard.buildCardInfoFontSize3,
+            fontWeight: DsDynamicRoomWorkcard.participantFontWeight,
+            fontSize: DsDynamicRoomWorkcard.participantFontSize,
           ),
         ),
-        const SizedBox(height: DsDynamicRoomWorkcard.buildCardInfoHeight),
+        const SizedBox(height: DsDynamicRoomWorkcard.runtimeStatusGap),
         Wrap(
-          spacing: DsDynamicRoomWorkcard.buildCardInfoSpacing,
-          runSpacing: DsDynamicRoomWorkcard.buildCardInfoRunSpacing,
+          spacing: DsDynamicRoomWorkcard.infoSpacing,
+          runSpacing: DsDynamicRoomWorkcard.infoRunSpacing,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (showModel) _workcardChip(prettyRuntime.modelLabel, colors),
@@ -304,22 +304,22 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
                 if (icon == null)
                   LicoStatusDot(
                     color: tone,
-                    size: DsDynamicRoomWorkcard.buildCardInfoSize2,
+                    size: DsDynamicRoomWorkcard.statusDotSize,
                     pulsing: true,
                   )
                 else
                   Icon(
                     icon,
                     color: tone,
-                    size: DsDynamicRoomWorkcard.buildCardInfoSize,
+                    size: DsDynamicRoomWorkcard.statusIconSize,
                   ),
-                const SizedBox(width: DsDynamicRoomWorkcard.buildCardInfoWidth),
+                const SizedBox(width: DsDynamicRoomWorkcard.statusGap),
                 Flexible(
                   child: Text(
                     statusTitle,
                     style: TextStyle(
-                      fontSize: DsDynamicRoomWorkcard.buildCardInfoFontSize2,
-                      fontWeight: DsDynamicRoomWorkcard.buildCardInfoFontWeight,
+                      fontSize: DsDynamicRoomWorkcard.statusFontSize,
+                      fontWeight: DsDynamicRoomWorkcard.statusFontWeight,
                       color: tone,
                     ),
                   ),
@@ -343,14 +343,14 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
         ),
         if (commentary.isNotEmpty)
           Padding(
-            padding: DsDynamicRoomWorkcard.buildCardInfoPadding,
+            padding: DsDynamicRoomWorkcard.commentaryPadding,
             child: Text.rich(
               _commentaryInlineMarkdownSpan(
                 commentary,
                 TextStyle(
                   color: colors.text,
-                  fontSize: DsDynamicRoomWorkcard.buildCardInfoFontSize,
-                  height: DsDynamicRoomWorkcard.buildCardInfoLineHeight2,
+                  fontSize: DsDynamicRoomWorkcard.commentaryFontSize,
+                  height: DsDynamicRoomWorkcard.commentaryLineHeight,
                 ),
                 colors,
               ),
@@ -363,8 +363,8 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
           Padding(
             padding: EdgeInsets.only(
               top: commentary.isNotEmpty
-                  ? DsDynamicRoomWorkcard.buildCardInfoNotEmptyTop
-                  : DsDynamicRoomWorkcard.buildCardInfoWithoutNotEmptyTop,
+                  ? DsDynamicRoomWorkcard.summaryWithCommentaryTopInset
+                  : DsDynamicRoomWorkcard.summaryOnlyTopInset,
             ),
             child: Text(
               distinctSummary.isNotEmpty
@@ -380,10 +380,9 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
                     ? colors.textMuted
                     : colors.textSecondary,
                 fontSize: commentary.isNotEmpty
-                    ? DsDynamicRoomWorkcard.buildCardInfoNotEmptyFontSize
-                    : DsDynamicRoomWorkcard
-                          .buildCardInfoWithoutNotEmptyFontSize,
-                height: DsDynamicRoomWorkcard.buildCardInfoLineHeight,
+                    ? DsDynamicRoomWorkcard.summaryWithCommentaryFontSize
+                    : DsDynamicRoomWorkcard.summaryOnlyFontSize,
+                height: DsDynamicRoomWorkcard.summaryLineHeight,
               ),
             ),
           ),
@@ -395,7 +394,7 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
       onTap: hasDetails ? _toggleExpanded : null,
       excludeFromSemantics: true,
       child: Padding(
-        padding: DsDynamicRoomWorkcard.buildCardHeaderPadding,
+        padding: DsDynamicRoomWorkcard.headerPadding,
         child: Row(
           children: [
             Expanded(
@@ -415,24 +414,19 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
                           TargetCandidate.synthesizedHistory(
                             message.participantAgentId,
                           ),
-                      size: DsDynamicRoomWorkcard
-                          .buildCardHeaderAgentBrandIconSize,
-                      iconSize: DsDynamicRoomWorkcard.buildCardHeaderIconSize,
+                      size: DsDynamicRoomWorkcard.agentTileSize,
+                      iconSize: DsDynamicRoomWorkcard.agentIconSize,
                     ),
-                    const SizedBox(
-                      width: DsDynamicRoomWorkcard.buildCardHeaderWidth3,
-                    ),
+                    const SizedBox(width: DsDynamicRoomWorkcard.infoGap),
                     Expanded(child: info),
                   ],
                 ),
               ),
             ),
             if (activeRun != null) ...[
-              const SizedBox(
-                width: DsDynamicRoomWorkcard.buildCardHeaderWidth2,
-              ),
+              const SizedBox(width: DsDynamicRoomWorkcard.cancelGap),
               _cancelButton(context, activeRun, conversationId, runId),
-              const SizedBox(width: DsDynamicRoomWorkcard.buildCardHeaderWidth),
+              const SizedBox(width: DsDynamicRoomWorkcard.afterCancelGap),
             ],
             if (hasDetails)
               AnimatedRotation(
@@ -441,7 +435,7 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
                 curve: LicoMotion.standard,
                 child: Icon(
                   Icons.expand_more,
-                  size: DsDynamicRoomWorkcard.buildCardHeaderSize,
+                  size: DsDynamicRoomWorkcard.disclosureIconSize,
                   color: colors.textMuted,
                 ),
               ),
@@ -565,15 +559,15 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
         backgroundColor: colors.isDark
             ? LicoPaneGlass.contentInnerCardRim
             : colors.text.withValues(
-                alpha: DsDynamicRoomWorkcard.cancelButtonBackgroundColorAlpha,
+                alpha: DsDynamicRoomWorkcard.lightCancelButtonBackgroundAlpha,
               ),
         textStyle: const TextStyle(
           fontSize: DsDynamicRoomWorkcard.cancelButtonFontSize,
           fontWeight: DsDynamicRoomWorkcard.cancelButtonFontWeight,
         ),
         minimumSize: const Size(
-          DsDynamicRoomWorkcard.cancelButtonMinimumSizeWidth,
-          DsDynamicRoomWorkcard.cancelButtonMinimumSizeHeight,
+          DsDynamicRoomWorkcard.cancelButtonMinWidth,
+          DsDynamicRoomWorkcard.cancelButtonMinHeight,
         ),
         padding: DsDynamicRoomWorkcard.cancelButtonPadding,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -583,7 +577,7 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
           : null,
       child: liveRun.cancelRequested
           ? LicoLoadingIndicator(
-              size: DsDynamicRoomWorkcard.cancelButtonSize,
+              size: DsDynamicRoomWorkcard.cancelPendingSpinnerSize,
               color: colors.textMuted,
               semanticsLabel: strings.dynamicRoomCancelling,
             )
@@ -603,14 +597,14 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
     final dividerColor = colors.isDark
         ? LicoPaneGlass.contentInnerCardRim
         : colors.line.withAlpha(
-            DsDynamicRoomWorkcard.buildDetailsDividerColorAlphaByte,
+            DsDynamicRoomWorkcard.lightDetailsDividerAlphaByte,
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Divider(
-          height: DsDynamicRoomWorkcard.buildDetailsHeight2,
+          height: DsDynamicRoomWorkcard.detailsDividerHeight,
           color: dividerColor,
         ),
         if (hasMarkdown)
@@ -618,7 +612,7 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
             key: Key(
               'dynamic-room-workcard-markdown-body-${widget.message.id}',
             ),
-            padding: DsDynamicRoomWorkcard.buildDetailsPadding,
+            padding: DsDynamicRoomWorkcard.detailsPadding,
             child: RoomMarkdown(
               data: widget.message.text,
               identity: 'workcard:${widget.message.id}',
@@ -632,7 +626,7 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
           ),
         if (hasMarkdown && hasActivity)
           Divider(
-            height: DsDynamicRoomWorkcard.buildDetailsHeight,
+            height: DsDynamicRoomWorkcard.activityDividerHeight,
             color: dividerColor,
           ),
         if (hasActivity)
@@ -684,7 +678,7 @@ class _PrismCommentaryTimelineSection extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: DsPrismCommentaryTimelineSection.padding2,
+          padding: DsPrismCommentaryTimelineSection.panelPadding,
           child: SelectionArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -693,26 +687,27 @@ class _PrismCommentaryTimelineSection extends ConsumerWidget {
                   isZh ? '阶段进展摘要' : 'Milestone Progress',
                   style: TextStyle(
                     color: colors.textSecondary,
-                    fontSize: DsPrismCommentaryTimelineSection.fontSize2,
-                    fontWeight: DsPrismCommentaryTimelineSection.fontWeight,
+                    fontSize: DsPrismCommentaryTimelineSection.titleFontSize,
+                    fontWeight:
+                        DsPrismCommentaryTimelineSection.titleFontWeight,
                   ),
                 ),
                 const SizedBox(
-                  height: DsPrismCommentaryTimelineSection.height4,
+                  height: DsPrismCommentaryTimelineSection.listGap,
                 ),
                 for (var i = 0; i < items.length; i++) ...[
                   if (i > 0)
                     const SizedBox(
-                      height: DsPrismCommentaryTimelineSection.height3,
+                      height: DsPrismCommentaryTimelineSection.entryGap,
                     ),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: DsPrismCommentaryTimelineSection.padding,
+                        padding: DsPrismCommentaryTimelineSection.markerPadding,
                         child: Container(
-                          width: DsPrismCommentaryTimelineSection.width2,
-                          height: DsPrismCommentaryTimelineSection.height2,
+                          width: DsPrismCommentaryTimelineSection.markerWidth,
+                          height: DsPrismCommentaryTimelineSection.markerHeight,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: i == items.length - 1
@@ -722,7 +717,7 @@ class _PrismCommentaryTimelineSection extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(
-                        width: DsPrismCommentaryTimelineSection.width,
+                        width: DsPrismCommentaryTimelineSection.textGap,
                       ),
                       Expanded(
                         child: Text.rich(
@@ -732,10 +727,10 @@ class _PrismCommentaryTimelineSection extends ConsumerWidget {
                               color: i == items.length - 1
                                   ? colors.text
                                   : colors.textSecondary,
-                              fontSize:
-                                  DsPrismCommentaryTimelineSection.fontSize,
-                              height:
-                                  DsPrismCommentaryTimelineSection.lineHeight,
+                              fontSize: DsPrismCommentaryTimelineSection
+                                  .entryFontSize,
+                              height: DsPrismCommentaryTimelineSection
+                                  .entryLineHeight,
                             ),
                             colors,
                           ),
@@ -749,7 +744,7 @@ class _PrismCommentaryTimelineSection extends ConsumerWidget {
           ),
         ),
         Divider(
-          height: DsPrismCommentaryTimelineSection.height,
+          height: DsPrismCommentaryTimelineSection.dividerHeight,
           color: dividerColor,
         ),
       ],
@@ -791,8 +786,7 @@ TextSpan _commentaryInlineMarkdownSpan(
         TextSpan(
           text: boldText,
           style: baseStyle.copyWith(
-            fontWeight:
-                DsDynamicRoomWorkcard.commentaryInlineMarkdownSpanFontWeight,
+            fontWeight: DsDynamicRoomWorkcard.commentaryBoldFontWeight,
             color: colors.text,
           ),
         ),
@@ -818,7 +812,7 @@ Widget _workcardChip(String label, LicoThemeColors colors) => DecoratedBox(
     color: colors.isDark
         ? LicoPaneGlass.contentInnerCardRim
         : colors.text.withValues(
-            alpha: DsDynamicRoomWorkcard.workcardChipColorAlpha,
+            alpha: DsDynamicRoomWorkcard.lightWorkcardChipAlpha,
           ),
     borderRadius: BorderRadius.circular(
       DsDynamicRoomWorkcard.workcardChipBorderRadius,
@@ -976,26 +970,26 @@ class _PrismActivityUnavailable extends StatelessWidget {
             strings.dynamicRoomNativeActivity,
             style: TextStyle(
               color: colors.textSecondary,
-              fontSize: DsPrismActivityUnavailable.fontSize3,
-              fontWeight: DsPrismActivityUnavailable.fontWeight2,
+              fontSize: DsPrismActivityUnavailable.titleFontSize,
+              fontWeight: DsPrismActivityUnavailable.titleFontWeight,
             ),
           ),
-          const SizedBox(height: DsPrismActivityUnavailable.height2),
+          const SizedBox(height: DsPrismActivityUnavailable.unavailableGap),
           Text(
             strings.dynamicRoomActivityUnavailable,
             style: TextStyle(
               color: colors.text,
-              fontSize: DsPrismActivityUnavailable.fontSize2,
-              fontWeight: DsPrismActivityUnavailable.fontWeight,
+              fontSize: DsPrismActivityUnavailable.unavailableFontSize,
+              fontWeight: DsPrismActivityUnavailable.unavailableFontWeight,
             ),
           ),
-          const SizedBox(height: DsPrismActivityUnavailable.height),
+          const SizedBox(height: DsPrismActivityUnavailable.detailGap),
           Text(
             strings.dynamicRoomActivityUnavailableDetail,
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsPrismActivityUnavailable.fontSize,
-              height: DsPrismActivityUnavailable.lineHeight,
+              fontSize: DsPrismActivityUnavailable.detailFontSize,
+              height: DsPrismActivityUnavailable.detailLineHeight,
             ),
           ),
         ],
@@ -1042,7 +1036,7 @@ class _PrismActivitySectionState extends State<PrismActivitySection> {
               size: LicoIconButtonSize.compact,
               icon: const Icon(
                 Icons.refresh_rounded,
-                size: DsPrismActivitySection.buildHeaderActionIconSize,
+                size: DsPrismActivitySection.expandedRefreshIconSize,
               ),
               onPressed: onRefresh,
             )
@@ -1152,9 +1146,9 @@ class _PrismActivityProviderBodyState
         header,
         if (async.isLoading && data != null)
           const Padding(
-            padding: DsPrismActivityProviderBody.padding,
+            padding: DsPrismActivityProviderBody.refreshProgressPadding,
             child: LinearProgressIndicator(
-              minHeight: DsPrismActivityProviderBody.minHeight,
+              minHeight: DsPrismActivityProviderBody.refreshProgressMinHeight,
             ),
           ),
         if (async.isLoading && !async.hasValue)
@@ -1172,21 +1166,21 @@ class _PrismActivityProviderBodyState
   Widget _loadingState(LicoStrings strings, LicoThemeColors colors) {
     return Padding(
       key: const Key('prism-tree-loading'),
-      padding: DsPrismActivityProviderBody.loadingStatePadding,
+      padding: DsPrismActivityProviderBody.initialLoadingPadding,
       child: Row(
         children: [
           LicoLoadingIndicator(
-            size: DsPrismActivityProviderBody.loadingStateSize,
-            strokeWidth: DsPrismActivityProviderBody.loadingStateStrokeWidth,
+            size: DsPrismActivityProviderBody.initialSpinnerSize,
+            strokeWidth: DsPrismActivityProviderBody.initialSpinnerStrokeWidth,
             color: colors.textMuted,
           ),
-          const SizedBox(width: DsPrismActivityProviderBody.loadingStateWidth),
+          const SizedBox(width: DsPrismActivityProviderBody.loadingLabelGap),
           Expanded(
             child: Text(
               strings.dynamicRoomActivityLoading,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: DsPrismActivityProviderBody.loadingStateFontSize,
+                fontSize: DsPrismActivityProviderBody.initialLoadingFontSize,
               ),
             ),
           ),
@@ -1204,7 +1198,7 @@ class _PrismActivityProviderBodyState
     if (code == 'prism_context_unavailable') {
       return Padding(
         key: const Key('prism-tree-unavailable'),
-        padding: DsPrismActivityProviderBody.errorStatePadding2,
+        padding: DsPrismActivityProviderBody.errorUnavailablePadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -1213,23 +1207,27 @@ class _PrismActivityProviderBodyState
               strings.dynamicRoomActivityUnavailable,
               style: TextStyle(
                 color: colors.text,
-                fontSize: DsPrismActivityProviderBody.errorStateFontSize3,
-                fontWeight: DsPrismActivityProviderBody.errorStateFontWeight,
+                fontSize:
+                    DsPrismActivityProviderBody.errorUnavailableTitleFontSize,
+                fontWeight:
+                    DsPrismActivityProviderBody.errorUnavailableTitleFontWeight,
               ),
             ),
             const SizedBox(
-              height: DsPrismActivityProviderBody.errorStateHeight3,
+              height: DsPrismActivityProviderBody.errorUnavailableDetailGap,
             ),
             Text(
               strings.dynamicRoomActivityUnavailableDetail,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: DsPrismActivityProviderBody.errorStateFontSize2,
-                height: DsPrismActivityProviderBody.errorStateLineHeight,
+                fontSize:
+                    DsPrismActivityProviderBody.errorUnavailableDetailFontSize,
+                height: DsPrismActivityProviderBody
+                    .errorUnavailableDetailLineHeight,
               ),
             ),
             const SizedBox(
-              height: DsPrismActivityProviderBody.errorStateHeight2,
+              height: DsPrismActivityProviderBody.unavailableRetryGap,
             ),
             TextButton(
               key: const Key('prism-tree-retry'),
@@ -1242,7 +1240,7 @@ class _PrismActivityProviderBodyState
     }
     return Padding(
       key: const Key('prism-tree-error'),
-      padding: DsPrismActivityProviderBody.errorStatePadding,
+      padding: DsPrismActivityProviderBody.failurePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -1251,10 +1249,10 @@ class _PrismActivityProviderBodyState
             strings.dynamicRoomActivityFailed,
             style: TextStyle(
               color: colors.error,
-              fontSize: DsPrismActivityProviderBody.errorStateFontSize,
+              fontSize: DsPrismActivityProviderBody.failureFontSize,
             ),
           ),
-          const SizedBox(height: DsPrismActivityProviderBody.errorStateHeight),
+          const SizedBox(height: DsPrismActivityProviderBody.retryGap),
           TextButton(
             key: const Key('prism-tree-retry'),
             onPressed: () => ref.invalidate(prismTreeProvider(_treeKey)),
@@ -1274,7 +1272,7 @@ class _PrismActivityProviderBodyState
     if (coverage == 'unavailable') {
       return Padding(
         key: const Key('prism-tree-unavailable'),
-        padding: DsPrismActivityProviderBody.dataStatePadding6,
+        padding: DsPrismActivityProviderBody.unavailablePadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -1283,19 +1281,20 @@ class _PrismActivityProviderBodyState
               strings.dynamicRoomActivityUnavailable,
               style: TextStyle(
                 color: colors.text,
-                fontSize: DsPrismActivityProviderBody.dataStateFontSize5,
-                fontWeight: DsPrismActivityProviderBody.dataStateFontWeight,
+                fontSize: DsPrismActivityProviderBody.unavailableTitleFontSize,
+                fontWeight:
+                    DsPrismActivityProviderBody.unavailableTitleFontWeight,
               ),
             ),
             const SizedBox(
-              height: DsPrismActivityProviderBody.dataStateHeight2,
+              height: DsPrismActivityProviderBody.unavailableDetailGap,
             ),
             Text(
               strings.dynamicRoomActivityUnavailableDetail,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: DsPrismActivityProviderBody.dataStateFontSize4,
-                height: DsPrismActivityProviderBody.dataStateLineHeight,
+                fontSize: DsPrismActivityProviderBody.unavailableDetailFontSize,
+                height: DsPrismActivityProviderBody.unavailableDetailLineHeight,
               ),
             ),
           ],
@@ -1305,12 +1304,12 @@ class _PrismActivityProviderBodyState
     if (data.nodes.isEmpty) {
       return Padding(
         key: const Key('prism-tree-empty'),
-        padding: DsPrismActivityProviderBody.dataStatePadding5,
+        padding: DsPrismActivityProviderBody.emptyPadding,
         child: Text(
           strings.dynamicRoomActivityEmpty,
           style: TextStyle(
             color: colors.textMuted,
-            fontSize: DsPrismActivityProviderBody.dataStateFontSize3,
+            fontSize: DsPrismActivityProviderBody.emptyFontSize,
           ),
         ),
       );
@@ -1330,7 +1329,7 @@ class _PrismActivityProviderBodyState
       physics: needsInnerTreeScroll
           ? const ClampingScrollPhysics()
           : const NeverScrollableScrollPhysics(),
-      padding: DsPrismActivityProviderBody.dataStateTreeListPadding,
+      padding: DsPrismActivityProviderBody.treePadding,
       children: [
         for (final row in rows)
           _PrismNodeRow(
@@ -1357,10 +1356,10 @@ class _PrismActivityProviderBodyState
       children: [
         if (hasValidRollup)
           Padding(
-            padding: DsPrismActivityProviderBody.dataStatePadding4,
+            padding: DsPrismActivityProviderBody.coveragePadding,
             child: Wrap(
-              spacing: DsPrismActivityProviderBody.dataStateSpacing,
-              runSpacing: DsPrismActivityProviderBody.dataStateRunSpacing,
+              spacing: DsPrismActivityProviderBody.coverageSpacing,
+              runSpacing: DsPrismActivityProviderBody.coverageRunSpacing,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 _coverageBadge(strings, colors, data.coverage),
@@ -1382,23 +1381,25 @@ class _PrismActivityProviderBodyState
           treeList,
         if (data.loadingMore)
           Padding(
-            padding: DsPrismActivityProviderBody.dataStatePadding3,
+            padding: DsPrismActivityProviderBody.loadMoreProgressPadding,
             child: Row(
               key: const Key('prism-tree-load-more-loading'),
               children: [
                 LicoLoadingIndicator(
-                  size: DsPrismActivityProviderBody.dataStateSize,
-                  strokeWidth: DsPrismActivityProviderBody.dataStateStrokeWidth,
+                  size: DsPrismActivityProviderBody.loadMoreSpinnerSize,
+                  strokeWidth:
+                      DsPrismActivityProviderBody.loadMoreSpinnerStrokeWidth,
                   color: colors.textMuted,
                 ),
                 const SizedBox(
-                  width: DsPrismActivityProviderBody.dataStateWidth,
+                  width: DsPrismActivityProviderBody.loadMoreLabelGap,
                 ),
                 Text(
                   strings.dynamicRoomActivityLoading,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsPrismActivityProviderBody.dataStateFontSize2,
+                    fontSize:
+                        DsPrismActivityProviderBody.loadMoreProgressFontSize,
                   ),
                 ),
               ],
@@ -1406,7 +1407,7 @@ class _PrismActivityProviderBodyState
           )
         else if (data.loadMoreFailure.isNotEmpty)
           Padding(
-            padding: DsPrismActivityProviderBody.dataStatePadding2,
+            padding: DsPrismActivityProviderBody.loadMoreErrorPadding,
             child: Row(
               key: const Key('prism-tree-load-more-error'),
               children: [
@@ -1415,7 +1416,8 @@ class _PrismActivityProviderBodyState
                     strings.dynamicRoomActivityLoadMoreFailed,
                     style: TextStyle(
                       color: colors.error,
-                      fontSize: DsPrismActivityProviderBody.dataStateFontSize,
+                      fontSize:
+                          DsPrismActivityProviderBody.loadMoreErrorFontSize,
                     ),
                   ),
                 ),
@@ -1433,7 +1435,7 @@ class _PrismActivityProviderBodyState
           )
         else if (data.hasMore)
           Padding(
-            padding: DsPrismActivityProviderBody.dataStatePadding,
+            padding: DsPrismActivityProviderBody.loadMoreActionPadding,
             child: Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
@@ -1447,7 +1449,7 @@ class _PrismActivityProviderBodyState
               ),
             ),
           ),
-        const SizedBox(height: DsPrismActivityProviderBody.dataStateHeight),
+        const SizedBox(height: DsPrismActivityProviderBody.loadMoreBottomGap),
       ],
     );
   }
@@ -1464,7 +1466,7 @@ class _PrismActivityProviderBodyState
         key: const Key('prism-tree-coverage'),
         decoration: BoxDecoration(
           color: tone.withValues(
-            alpha: DsPrismActivityProviderBody.coverageBadgeColorAlpha,
+            alpha: DsPrismActivityProviderBody.coverageBadgeAlpha,
           ),
           borderRadius: BorderRadius.circular(
             DsPrismActivityProviderBody.coverageBadgeBorderRadius,
@@ -1474,7 +1476,7 @@ class _PrismActivityProviderBodyState
           padding: DsPrismActivityProviderBody.coverageBadgePadding,
           child: Icon(
             Icons.equalizer_rounded,
-            size: DsPrismActivityProviderBody.coverageBadgeSize,
+            size: DsPrismActivityProviderBody.coverageBadgeIconSize,
             color: tone,
           ),
         ),
@@ -1553,9 +1555,9 @@ class _PrismStructuredUsageBar extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: colors.isDark
-                  ? DsPrismStructuredUsageBar.darkColor
+                  ? DsPrismStructuredUsageBar.darkFillColor
                   : colors.text.withValues(
-                      alpha: DsPrismStructuredUsageBar.colorAlpha,
+                      alpha: DsPrismStructuredUsageBar.lightFillAlpha,
                     ),
               borderRadius: BorderRadius.circular(
                 DsPrismStructuredUsageBar.borderRadius,
@@ -1564,9 +1566,9 @@ class _PrismStructuredUsageBar extends StatelessWidget {
                 color: colors.isDark
                     ? DsPrismStructuredUsageBar.borderDarkColor
                     : colors.line.withValues(
-                        alpha: DsPrismStructuredUsageBar.borderColorAlpha,
+                        alpha: DsPrismStructuredUsageBar.lightBorderAlpha,
                       ),
-                width: DsPrismStructuredUsageBar.borderAllWidth,
+                width: DsPrismStructuredUsageBar.outlineWidth,
               ),
             ),
             child: Padding(
@@ -1576,25 +1578,25 @@ class _PrismStructuredUsageBar extends StatelessWidget {
                 children: [
                   Icon(
                     item.icon,
-                    size: DsPrismStructuredUsageBar.size,
+                    size: DsPrismStructuredUsageBar.iconSize,
                     color: colors.textMuted,
                   ),
-                  const SizedBox(width: DsPrismStructuredUsageBar.width2),
+                  const SizedBox(width: DsPrismStructuredUsageBar.labelGap),
                   Text(
                     item.label,
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontSize: DsPrismStructuredUsageBar.fontSize2,
-                      fontWeight: DsPrismStructuredUsageBar.fontWeight2,
+                      fontSize: DsPrismStructuredUsageBar.labelFontSize,
+                      fontWeight: DsPrismStructuredUsageBar.labelFontWeight,
                     ),
                   ),
-                  const SizedBox(width: DsPrismStructuredUsageBar.width),
+                  const SizedBox(width: DsPrismStructuredUsageBar.countGap),
                   Text(
                     _formatTokenNumber(item.count),
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: DsPrismStructuredUsageBar.fontSize,
-                      fontWeight: DsPrismStructuredUsageBar.fontWeight,
+                      fontSize: DsPrismStructuredUsageBar.countFontSize,
+                      fontWeight: DsPrismStructuredUsageBar.countFontWeight,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -1751,14 +1753,14 @@ class _PrismNodeRow extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.only(
                 left: 10 + row.depth * 16,
-                right: DsPrismNodeRow.right,
-                top: DsPrismNodeRow.top,
-                bottom: DsPrismNodeRow.bottom,
+                right: DsPrismNodeRow.rowRightInset,
+                top: DsPrismNodeRow.rowTopInset,
+                bottom: DsPrismNodeRow.rowBottomInset,
               ),
               child: Row(
                 children: [
                   SizedBox(
-                    width: DsPrismNodeRow.width3,
+                    width: DsPrismNodeRow.disclosureSlotWidth,
                     child: row.hasChildren
                         ? GestureDetector(
                             onTap: onToggle,
@@ -1766,7 +1768,7 @@ class _PrismNodeRow extends StatelessWidget {
                               expanded
                                   ? Icons.expand_more_rounded
                                   : Icons.chevron_right_rounded,
-                              size: DsPrismNodeRow.size3,
+                              size: DsPrismNodeRow.childrenIconSize,
                               color: colors.textMuted,
                             ),
                           )
@@ -1775,20 +1777,20 @@ class _PrismNodeRow extends StatelessWidget {
                             detailExpanded
                                 ? Icons.expand_more_rounded
                                 : Icons.chevron_right_rounded,
-                            size: DsPrismNodeRow.size2,
+                            size: DsPrismNodeRow.detailIconSize,
                             color: colors.textMuted,
                           )
                         : const SizedBox.shrink(),
                   ),
                   Container(
-                    width: DsPrismNodeRow.width2,
-                    height: DsPrismNodeRow.height5,
+                    width: DsPrismNodeRow.statusDotWidth,
+                    height: DsPrismNodeRow.statusDotHeight,
                     decoration: BoxDecoration(
                       color: tone,
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(width: DsPrismNodeRow.width),
+                  const SizedBox(width: DsPrismNodeRow.contentGap),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1800,11 +1802,11 @@ class _PrismNodeRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.text,
-                            fontSize: DsPrismNodeRow.fontSize6,
-                            fontWeight: DsPrismNodeRow.fontWeight4,
+                            fontSize: DsPrismNodeRow.titleFontSize,
+                            fontWeight: DsPrismNodeRow.titleFontWeight,
                           ),
                         ),
-                        const SizedBox(height: DsPrismNodeRow.height4),
+                        const SizedBox(height: DsPrismNodeRow.stateGap),
                         Wrap(
                           spacing: DsPrismNodeRow.spacing,
                           runSpacing: DsPrismNodeRow.runSpacing,
@@ -1814,15 +1816,15 @@ class _PrismNodeRow extends StatelessWidget {
                               stateLabel,
                               style: TextStyle(
                                 color: tone,
-                                fontSize: DsPrismNodeRow.fontSize5,
-                                fontWeight: DsPrismNodeRow.fontWeight3,
+                                fontSize: DsPrismNodeRow.stateFontSize,
+                                fontWeight: DsPrismNodeRow.stateFontWeight,
                               ),
                             ),
                             Tooltip(
                               message: coverageLabel,
                               child: Icon(
                                 Icons.equalizer_rounded,
-                                size: DsPrismNodeRow.size,
+                                size: DsPrismNodeRow.coverageIconSize,
                                 color: coverageTone,
                               ),
                             ),
@@ -1847,29 +1849,29 @@ class _PrismNodeRow extends StatelessWidget {
             key: Key('prism-node-detail-${node.id}'),
             padding: EdgeInsets.fromLTRB(
               32 + row.depth * 16,
-              DsPrismNodeRow.padding4,
-              DsPrismNodeRow.padding3,
-              DsPrismNodeRow.padding2,
+              DsPrismNodeRow.detailTopInset,
+              DsPrismNodeRow.detailRightInset,
+              DsPrismNodeRow.detailBottomInset,
             ),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: colors.isDark
-                    ? DsPrismNodeRow.darkColor
+                    ? DsPrismNodeRow.darkDetailFillColor
                     : colors.surfaceSunken,
                 borderRadius: BorderRadius.circular(
-                  DsPrismNodeRow.borderRadius,
+                  DsPrismNodeRow.expandedDetailRadius,
                 ),
                 border: Border.all(
                   color: colors.isDark
-                      ? DsPrismNodeRow.borderDarkColor
+                      ? DsPrismNodeRow.darkDetailBorderColor
                       : colors.line.withValues(
-                          alpha: DsPrismNodeRow.borderColorAlpha,
+                          alpha: DsPrismNodeRow.lightDetailBorderAlpha,
                         ),
-                  width: DsPrismNodeRow.borderAllWidth,
+                  width: DsPrismNodeRow.expandedDetailBorderWidth,
                 ),
               ),
               child: Padding(
-                padding: DsPrismNodeRow.padding,
+                padding: DsPrismNodeRow.detailPadding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -1879,39 +1881,39 @@ class _PrismNodeRow extends StatelessWidget {
                         strings.isChinese ? '执行命令 / 参数' : 'Input / Arguments',
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: DsPrismNodeRow.fontSize4,
-                          fontWeight: DsPrismNodeRow.fontWeight2,
+                          fontSize: DsPrismNodeRow.inputLabelFontSize,
+                          fontWeight: DsPrismNodeRow.inputLabelFontWeight,
                         ),
                       ),
-                      const SizedBox(height: DsPrismNodeRow.height3),
+                      const SizedBox(height: DsPrismNodeRow.inputGap),
                       SelectableText(
                         detail!.input.trim(),
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: DsPrismNodeRow.fontSize3,
-                          height: DsPrismNodeRow.lineHeight2,
+                          fontSize: DsPrismNodeRow.inputFontSize,
+                          height: DsPrismNodeRow.inputLineHeight,
                           fontFamily: 'Menlo',
                         ),
                       ),
                     ],
                     if (detail!.output?.trim().isNotEmpty ?? false) ...[
                       if (detail!.input.trim().isNotEmpty)
-                        const SizedBox(height: DsPrismNodeRow.height2),
+                        const SizedBox(height: DsPrismNodeRow.outputLabelGap),
                       Text(
                         strings.isChinese ? '明文输出' : 'Output',
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: DsPrismNodeRow.fontSize2,
-                          fontWeight: DsPrismNodeRow.fontWeight,
+                          fontSize: DsPrismNodeRow.outputLabelFontSize,
+                          fontWeight: DsPrismNodeRow.outputLabelFontWeight,
                         ),
                       ),
-                      const SizedBox(height: DsPrismNodeRow.height),
+                      const SizedBox(height: DsPrismNodeRow.outputGap),
                       SelectableText(
                         detail!.output!.trim(),
                         style: TextStyle(
                           color: colors.textSecondary,
-                          fontSize: DsPrismNodeRow.fontSize,
-                          height: DsPrismNodeRow.lineHeight,
+                          fontSize: DsPrismNodeRow.outputFontSize,
+                          height: DsPrismNodeRow.outputLineHeight,
                           fontFamily: 'Menlo',
                         ),
                       ),
@@ -1959,15 +1961,17 @@ class _PrismPlaintextTranscriptSectionState
           key: const Key('prism-plaintext-transcript-toggle'),
           onTap: () => setState(() => _open = !_open),
           child: Padding(
-            padding: DsPrismPlaintextTranscriptSection.padding4,
+            padding: DsPrismPlaintextTranscriptSection.headerPadding,
             child: Row(
               children: [
                 Icon(
                   Icons.notes_rounded,
-                  size: DsPrismPlaintextTranscriptSection.size2,
+                  size: DsPrismPlaintextTranscriptSection.notesIconSize,
                   color: colors.textMuted,
                 ),
-                const SizedBox(width: DsPrismPlaintextTranscriptSection.width),
+                const SizedBox(
+                  width: DsPrismPlaintextTranscriptSection.titleGap,
+                ),
                 Expanded(
                   child: Text(
                     zh
@@ -1975,8 +1979,9 @@ class _PrismPlaintextTranscriptSectionState
                         : 'Full plaintext transcript (${widget.records.length})',
                     style: TextStyle(
                       color: colors.textSecondary,
-                      fontSize: DsPrismPlaintextTranscriptSection.fontSize3,
-                      fontWeight: DsPrismPlaintextTranscriptSection.fontWeight2,
+                      fontSize: DsPrismPlaintextTranscriptSection.titleFontSize,
+                      fontWeight:
+                          DsPrismPlaintextTranscriptSection.titleFontWeight,
                     ),
                   ),
                 ),
@@ -1984,7 +1989,7 @@ class _PrismPlaintextTranscriptSectionState
                   _open
                       ? Icons.expand_less_rounded
                       : Icons.chevron_right_rounded,
-                  size: DsPrismPlaintextTranscriptSection.size,
+                  size: DsPrismPlaintextTranscriptSection.disclosureIconSize,
                   color: colors.textMuted,
                 ),
               ],
@@ -1993,35 +1998,37 @@ class _PrismPlaintextTranscriptSectionState
         ),
         if (_open)
           Padding(
-            padding: DsPrismPlaintextTranscriptSection.padding3,
+            padding: DsPrismPlaintextTranscriptSection.bodyPadding,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final record in widget.records)
                   Padding(
-                    padding: DsPrismPlaintextTranscriptSection.padding2,
+                    padding: DsPrismPlaintextTranscriptSection.cardPadding,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: colors.isDark
-                            ? DsPrismPlaintextTranscriptSection.darkColor
+                            ? DsPrismPlaintextTranscriptSection
+                                  .darkRecordFillColor
                             : colors.surfaceSunken,
                         borderRadius: BorderRadius.circular(
-                          DsPrismPlaintextTranscriptSection.borderRadius,
+                          DsPrismPlaintextTranscriptSection.recordRadius,
                         ),
                         border: Border.all(
                           color: colors.isDark
                               ? DsPrismPlaintextTranscriptSection
-                                    .borderDarkColor
+                                    .darkRecordBorderColor
                               : colors.line.withValues(
                                   alpha: DsPrismPlaintextTranscriptSection
-                                      .borderColorAlpha,
+                                      .lightRecordBorderAlpha,
                                 ),
-                          width:
-                              DsPrismPlaintextTranscriptSection.borderAllWidth,
+                          width: DsPrismPlaintextTranscriptSection
+                              .recordBorderWidth,
                         ),
                       ),
                       child: Padding(
-                        padding: DsPrismPlaintextTranscriptSection.padding,
+                        padding:
+                            DsPrismPlaintextTranscriptSection.recordPadding,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -2039,23 +2046,24 @@ class _PrismPlaintextTranscriptSectionState
                                   'assistant' => colors.success,
                                   _ => colors.textMuted,
                                 },
-                                fontSize:
-                                    DsPrismPlaintextTranscriptSection.fontSize2,
+                                fontSize: DsPrismPlaintextTranscriptSection
+                                    .stateFontSize,
                                 fontWeight: DsPrismPlaintextTranscriptSection
-                                    .fontWeight,
+                                    .stateFontWeight,
                               ),
                             ),
                             const SizedBox(
-                              height: DsPrismPlaintextTranscriptSection.height,
+                              height:
+                                  DsPrismPlaintextTranscriptSection.recordGap,
                             ),
                             SelectableText(
                               record.text.trim(),
                               style: TextStyle(
                                 color: colors.text,
-                                fontSize:
-                                    DsPrismPlaintextTranscriptSection.fontSize,
+                                fontSize: DsPrismPlaintextTranscriptSection
+                                    .recordFontSize,
                                 height: DsPrismPlaintextTranscriptSection
-                                    .lineHeight,
+                                    .recordLineHeight,
                                 fontFamily: record.kind.startsWith('tool-')
                                     ? 'Menlo'
                                     : null,

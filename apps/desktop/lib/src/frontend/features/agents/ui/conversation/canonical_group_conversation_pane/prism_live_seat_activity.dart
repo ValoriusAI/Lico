@@ -105,7 +105,7 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
             children: [
               for (var i = 0; i < items.length; i++) ...[
                 if (i > 0)
-                  const SizedBox(height: DsPrismRoomLiveActivity.height),
+                  const SizedBox(height: DsPrismRoomLiveActivity.seatGap),
                 _PrismLiveSeatCard(
                   key: ValueKey<String>('prism-live-seat-${items[i].id}'),
                   item: items[i],
@@ -479,12 +479,12 @@ final class _PrismLiveSeatCardState extends State<_PrismLiveSeatCard> {
       leading: item.target != null
           ? MessagingAgentAvatar(
               target: item.target!,
-              size: DsPrismLiveSeatCard.leadingMessagingAgentAvatarSize,
-              iconSize: DsPrismLiveSeatCard.leadingIconSize,
+              size: DsPrismLiveSeatCard.agentAvatarSize,
+              iconSize: DsPrismLiveSeatCard.avatarIconSize,
             )
           : const Icon(
               Icons.auto_awesome_rounded,
-              size: DsPrismLiveSeatCard.leadingSize,
+              size: DsPrismLiveSeatCard.fallbackIconSize,
             ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -499,24 +499,24 @@ final class _PrismLiveSeatCardState extends State<_PrismLiveSeatCard> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.text,
-                    fontSize: DsPrismLiveSeatCard.fontSize6,
-                    fontWeight: DsPrismLiveSeatCard.fontWeight6,
+                    fontSize: DsPrismLiveSeatCard.participantFontSize,
+                    fontWeight: DsPrismLiveSeatCard.participantFontWeight,
                   ),
                 ),
               ),
               if (item.modelLabel.isNotEmpty) ...[
-                const SizedBox(width: DsPrismLiveSeatCard.width7),
+                const SizedBox(width: DsPrismLiveSeatCard.modelGap),
                 Flexible(
                   child: Container(
-                    padding: DsPrismLiveSeatCard.padding3,
+                    padding: DsPrismLiveSeatCard.modelPadding,
                     decoration: BoxDecoration(
                       color: colors.isDark
                           ? Colors.white.withValues(
-                              alpha: DsPrismLiveSeatCard.colorAlpha2,
+                              alpha: DsPrismLiveSeatCard.darkModelAlpha,
                             )
                           : colors.surfaceRaised,
                       borderRadius: BorderRadius.circular(
-                        DsPrismLiveSeatCard.borderRadius2,
+                        DsPrismLiveSeatCard.modelRadius,
                       ),
                     ),
                     child: Text(
@@ -525,31 +525,31 @@ final class _PrismLiveSeatCardState extends State<_PrismLiveSeatCard> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize: DsPrismLiveSeatCard.fontSize5,
-                        fontWeight: DsPrismLiveSeatCard.fontWeight5,
+                        fontSize: DsPrismLiveSeatCard.modelFontSize,
+                        fontWeight: DsPrismLiveSeatCard.modelFontWeight,
                       ),
                     ),
                   ),
                 ),
               ],
-              const SizedBox(width: DsPrismLiveSeatCard.width6),
+              const SizedBox(width: DsPrismLiveSeatCard.statusDotGap),
               LicoStatusDot(
                 color: statusColor,
-                size: DsPrismLiveSeatCard.size2,
+                size: DsPrismLiveSeatCard.statusDotSize,
                 pulsing: true,
               ),
-              const SizedBox(width: DsPrismLiveSeatCard.width5),
+              const SizedBox(width: DsPrismLiveSeatCard.statusTextGap),
               Text(
                 statusText,
                 maxLines: 1,
                 style: TextStyle(
                   color: statusColor,
-                  fontSize: DsPrismLiveSeatCard.fontSize4,
-                  fontWeight: DsPrismLiveSeatCard.fontWeight4,
+                  fontSize: DsPrismLiveSeatCard.statusFontSize,
+                  fontWeight: DsPrismLiveSeatCard.statusFontWeight,
                 ),
               ),
               if (item.startedAtUnixMs > 0) ...[
-                const SizedBox(width: DsPrismLiveSeatCard.width4),
+                const SizedBox(width: DsPrismLiveSeatCard.clockGap),
                 _LiveSeatElapsedClock(startedAtUnixMs: item.startedAtUnixMs),
               ],
               const Spacer(),
@@ -557,11 +557,11 @@ final class _PrismLiveSeatCardState extends State<_PrismLiveSeatCard> {
                 InkWell(
                   key: Key('prism-live-seat-expand-${item.id}'),
                   borderRadius: BorderRadius.circular(
-                    DsPrismLiveSeatCard.borderRadius,
+                    DsPrismLiveSeatCard.expandInkRadius,
                   ),
                   onTap: () => setState(() => _expanded = !_expanded),
                   child: Padding(
-                    padding: DsPrismLiveSeatCard.padding2,
+                    padding: DsPrismLiveSeatCard.expandPadding,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -571,17 +571,19 @@ final class _PrismLiveSeatCardState extends State<_PrismLiveSeatCard> {
                               : '${steps.length} steps',
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: DsPrismLiveSeatCard.fontSize3,
-                            fontWeight: DsPrismLiveSeatCard.fontWeight3,
+                            fontSize: DsPrismLiveSeatCard.stepCountFontSize,
+                            fontWeight: DsPrismLiveSeatCard.stepCountFontWeight,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
-                        const SizedBox(width: DsPrismLiveSeatCard.width3),
+                        const SizedBox(
+                          width: DsPrismLiveSeatCard.disclosureGap,
+                        ),
                         Icon(
                           _expanded
                               ? Icons.keyboard_arrow_up_rounded
                               : Icons.keyboard_arrow_down_rounded,
-                          size: DsPrismLiveSeatCard.size,
+                          size: DsPrismLiveSeatCard.disclosureIconSize,
                           color: colors.textMuted,
                         ),
                       ],
@@ -592,7 +594,7 @@ final class _PrismLiveSeatCardState extends State<_PrismLiveSeatCard> {
           ),
           if (currentStep.isNotEmpty &&
               (currentStep != statusText || canExpand)) ...[
-            const SizedBox(height: DsPrismLiveSeatCard.height2),
+            const SizedBox(height: DsPrismLiveSeatCard.stepsGap),
             _expanded && steps.length > 1
                 ? Column(
                     key: Key('prism-live-seat-trail-${item.id}'),
@@ -604,28 +606,30 @@ final class _PrismLiveSeatCardState extends State<_PrismLiveSeatCard> {
                           padding: EdgeInsets.only(
                             bottom: i == steps.length - 1
                                 ? 0
-                                : DsPrismLiveSeatCard.bottom,
+                                : DsPrismLiveSeatCard.earlierStepBottomInset,
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: DsPrismLiveSeatCard.padding,
+                                padding: DsPrismLiveSeatCard.stepDotPadding,
                                 child: Container(
-                                  width: DsPrismLiveSeatCard.width2,
-                                  height: DsPrismLiveSeatCard.height,
+                                  width: DsPrismLiveSeatCard.stepDotWidth,
+                                  height: DsPrismLiveSeatCard.stepDotHeight,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: i == steps.length - 1
                                         ? statusColor
                                         : colors.textMuted.withValues(
-                                            alpha:
-                                                DsPrismLiveSeatCard.colorAlpha,
+                                            alpha: DsPrismLiveSeatCard
+                                                .earlierStepAlpha,
                                           ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: DsPrismLiveSeatCard.width),
+                              const SizedBox(
+                                width: DsPrismLiveSeatCard.stepTextGap,
+                              ),
                               Expanded(
                                 child: Text(
                                   steps[i],
@@ -636,12 +640,17 @@ final class _PrismLiveSeatCardState extends State<_PrismLiveSeatCard> {
                                         ? colors.text
                                         : colors.textMuted,
                                     fontSize: i == steps.length - 1
-                                        ? DsPrismLiveSeatCard.fontSize2
-                                        : DsPrismLiveSeatCard.fontSize,
+                                        ? DsPrismLiveSeatCard
+                                              .currentStepFontSize
+                                        : DsPrismLiveSeatCard
+                                              .earlierStepFontSize,
                                     fontWeight: i == steps.length - 1
-                                        ? DsPrismLiveSeatCard.fontWeight2
-                                        : DsPrismLiveSeatCard.fontWeight,
-                                    height: DsPrismLiveSeatCard.lineHeight,
+                                        ? DsPrismLiveSeatCard
+                                              .currentStepFontWeight
+                                        : DsPrismLiveSeatCard
+                                              .earlierStepFontWeight,
+                                    height: DsPrismLiveSeatCard
+                                        .expandedStepLineHeight,
                                   ),
                                 ),
                               ),
@@ -694,10 +703,10 @@ final class _RollingSubtitleViewport extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.textMuted.withValues(
-                  alpha: DsRollingSubtitleViewport.contentColorAlpha,
+                  alpha: DsRollingSubtitleViewport.previousStepAlpha,
                 ),
-                fontSize: DsRollingSubtitleViewport.contentFontSize2,
-                height: DsRollingSubtitleViewport.contentLineHeight2,
+                fontSize: DsRollingSubtitleViewport.previousStepFontSize,
+                height: DsRollingSubtitleViewport.previousStepLineHeight,
               ),
             ),
           ),
@@ -707,9 +716,9 @@ final class _RollingSubtitleViewport extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: colors.text,
-            fontSize: DsRollingSubtitleViewport.contentFontSize,
-            fontWeight: DsRollingSubtitleViewport.contentFontWeight,
-            height: DsRollingSubtitleViewport.contentLineHeight,
+            fontSize: DsRollingSubtitleViewport.currentStepFontSize,
+            fontWeight: DsRollingSubtitleViewport.currentStepFontWeight,
+            height: DsRollingSubtitleViewport.currentStepLineHeight,
           ),
         ),
       ],

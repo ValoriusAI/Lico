@@ -29,7 +29,7 @@ class PrismDisclosureHeader extends StatelessWidget {
         onTap: onToggle,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minHeight: DsPrismDisclosureHeader.constraintsMinHeight,
+            minHeight: DsPrismDisclosureHeader.minHeight,
           ),
           child: Padding(
             padding: DsPrismDisclosureHeader.padding,
@@ -37,10 +37,10 @@ class PrismDisclosureHeader extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  size: DsPrismDisclosureHeader.size2,
+                  size: DsPrismDisclosureHeader.leadingIconSize,
                   color: colors.textMuted,
                 ),
-                const SizedBox(width: DsPrismDisclosureHeader.width),
+                const SizedBox(width: DsPrismDisclosureHeader.labelGap),
                 Expanded(
                   child: Text(
                     label,
@@ -58,7 +58,7 @@ class PrismDisclosureHeader extends StatelessWidget {
                   expanded
                       ? Icons.expand_more_rounded
                       : Icons.chevron_right_rounded,
-                  size: DsPrismDisclosureHeader.size,
+                  size: DsPrismDisclosureHeader.disclosureIconSize,
                   color: colors.textMuted,
                 ),
               ],

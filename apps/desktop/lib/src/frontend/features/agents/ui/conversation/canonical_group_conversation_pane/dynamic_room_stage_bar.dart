@@ -49,17 +49,17 @@ final class DynamicRoomStageBar extends StatelessWidget {
                   style: TextButton.styleFrom(
                     minimumSize: const Size(
                       0,
-                      DsDynamicRoomStageBar.minimumSizeHeight,
+                      DsDynamicRoomStageBar.parallelButtonMinHeight,
                     ),
-                    padding: DsDynamicRoomStageBar.padding,
+                    padding: DsDynamicRoomStageBar.parallelButtonPadding,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     foregroundColor: context.licoColors.selectionInk,
                   ),
                   child: Text(
                     strings.prismParallelCount(stage.parallelCount),
                     style: const TextStyle(
-                      fontSize: DsDynamicRoomStageBar.fontSize,
-                      fontWeight: DsDynamicRoomStageBar.fontWeight,
+                      fontSize: DsDynamicRoomStageBar.parallelCountFontSize,
+                      fontWeight: DsDynamicRoomStageBar.parallelCountFontWeight,
                     ),
                   ),
                 ),
@@ -68,7 +68,7 @@ final class DynamicRoomStageBar extends StatelessWidget {
                   padding: EdgeInsets.only(
                     right:
                         index < activeTargets.length - 1 || recentCastCount > 0
-                        ? DsDynamicRoomStageBar.right
+                        ? DsDynamicRoomStageBar.followingSeatRightInset
                         : 0,
                   ),
                   child: _DynamicRoomActiveSeatPill(
@@ -138,18 +138,18 @@ final class _DynamicRoomActiveSeatPill extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(
-          DsDynamicRoomActiveSeatPill.borderRadius2,
+          DsDynamicRoomActiveSeatPill.inkRadius,
         ),
         child: Container(
           decoration: continuousHairlineDecoration(
             color: dotColor.withValues(
-              alpha: DsDynamicRoomActiveSeatPill.colorAlpha,
+              alpha: DsDynamicRoomActiveSeatPill.backgroundAlpha,
             ),
             stroke: dotColor.withValues(
               alpha: DsDynamicRoomActiveSeatPill.strokeAlpha,
             ),
             borderRadius: BorderRadius.circular(
-              DsDynamicRoomActiveSeatPill.borderRadius,
+              DsDynamicRoomActiveSeatPill.surfaceRadius,
             ),
           ),
           padding: DsDynamicRoomActiveSeatPill.padding,
@@ -159,13 +159,13 @@ final class _DynamicRoomActiveSeatPill extends StatelessWidget {
               MessagingAgentAvatar(
                 target: target,
                 size: DsDynamicRoomActiveSeatPill.messagingAgentAvatarSize,
-                iconSize: DsDynamicRoomActiveSeatPill.iconSize,
+                iconSize: DsDynamicRoomActiveSeatPill.avatarIconSize,
               ),
-              const SizedBox(width: DsDynamicRoomActiveSeatPill.width3),
+              const SizedBox(width: DsDynamicRoomActiveSeatPill.identityGap),
               if (!compact || parallel != null)
                 ConstrainedBox(
                   constraints: const BoxConstraints(
-                    maxWidth: DsDynamicRoomActiveSeatPill.constraintsMaxWidth,
+                    maxWidth: DsDynamicRoomActiveSeatPill.labelMaxWidth,
                   ),
                   child: Text(
                     parallel == null
@@ -175,18 +175,18 @@ final class _DynamicRoomActiveSeatPill extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: DsDynamicRoomActiveSeatPill.fontSize,
-                      fontWeight: DsDynamicRoomActiveSeatPill.fontWeight,
+                      fontSize: DsDynamicRoomActiveSeatPill.labelFontSize,
+                      fontWeight: DsDynamicRoomActiveSeatPill.labelFontWeight,
                     ),
                   ),
                 ),
               if (!compact || parallel != null)
-                const SizedBox(width: DsDynamicRoomActiveSeatPill.width2),
+                const SizedBox(width: DsDynamicRoomActiveSeatPill.runningGap),
               if (running)
                 LicoStatusDot(color: colors.selectionInk, pulsing: true),
               if (queued > 0) ...[
                 if (running)
-                  const SizedBox(width: DsDynamicRoomActiveSeatPill.width),
+                  const SizedBox(width: DsDynamicRoomActiveSeatPill.warningGap),
                 LicoStatusDot(color: colors.warning, pulsing: true),
               ],
             ],

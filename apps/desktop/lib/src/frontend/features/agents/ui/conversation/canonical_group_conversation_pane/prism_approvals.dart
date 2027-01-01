@@ -143,9 +143,9 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.isDark
-            ? colors.text.withValues(alpha: DsPrismDecisionTrail.colorAlpha2)
+            ? colors.text.withValues(alpha: DsPrismDecisionTrail.darkFillAlpha)
             : colors.accentSurface.withValues(
-                alpha: DsPrismDecisionTrail.colorAlpha,
+                alpha: DsPrismDecisionTrail.lightFillAlpha,
               ),
         borderRadius: BorderRadius.circular(LicoRadius.floating),
       ),
@@ -165,7 +165,7 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
               onTap: () => setState(() => _open = !_open),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: DsPrismDecisionTrail.horizontal,
+                  horizontal: DsPrismDecisionTrail.summaryHorizontalInset,
                   vertical: LicoContentSpacing.compact,
                 ),
                 child: Row(
@@ -176,7 +176,7 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                       decision: latest,
                       ink: ink,
                     ),
-                    const SizedBox(width: DsPrismDecisionTrail.width2),
+                    const SizedBox(width: DsPrismDecisionTrail.labelGap),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,9 +190,10 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                                 label,
                                 style: TextStyle(
                                   color: colors.text,
-                                  fontSize: DsPrismDecisionTrail.fontSize4,
-                                  fontWeight: DsPrismDecisionTrail.fontWeight2,
-                                  height: DsPrismDecisionTrail.lineHeight2,
+                                  fontSize: DsPrismDecisionTrail.labelFontSize,
+                                  fontWeight:
+                                      DsPrismDecisionTrail.labelFontWeight,
+                                  height: DsPrismDecisionTrail.labelLineHeight,
                                 ),
                               ),
                               if (latest.lowRisk)
@@ -202,7 +203,8 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                                   strings.prismDecisionCount(delegated.length),
                                   style: TextStyle(
                                     color: colors.textMuted,
-                                    fontSize: DsPrismDecisionTrail.fontSize3,
+                                    fontSize:
+                                        DsPrismDecisionTrail.countFontSize,
                                   ),
                                 ),
                             ],
@@ -214,22 +216,22 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                               overflow: _open ? null : TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: colors.textSecondary,
-                                fontSize: DsPrismDecisionTrail.fontSize2,
-                                height: DsPrismDecisionTrail.lineHeight,
+                                fontSize: DsPrismDecisionTrail.detailFontSize,
+                                height: DsPrismDecisionTrail.detailLineHeight,
                               ),
                             ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: DsPrismDecisionTrail.width),
+                    const SizedBox(width: DsPrismDecisionTrail.toggleGap),
                     Text(
                       _open
                           ? strings.prismDecisionHide
                           : strings.prismDecisionShow,
                       style: TextStyle(
                         color: colors.selectionInk,
-                        fontSize: DsPrismDecisionTrail.fontSize,
-                        fontWeight: DsPrismDecisionTrail.fontWeight,
+                        fontSize: DsPrismDecisionTrail.toggleFontSize,
+                        fontWeight: DsPrismDecisionTrail.toggleFontWeight,
                       ),
                     ),
                   ],
@@ -260,18 +262,21 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
     final agent =
         agentProductDisplayName(widget.run.agentId) ?? widget.run.agentId;
     return Padding(
-      padding: DsPrismDecisionTrail.pathPadding2,
+      padding: DsPrismDecisionTrail.bodyPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final decision in decisions.reversed) ...[
             Divider(
-              height: DsPrismDecisionTrail.pathHeight2,
+              height: DsPrismDecisionTrail.decisionDividerHeight,
               color: colors.line,
             ),
             _DecisionSteps(agent: agent, decision: decision),
           ],
-          Divider(height: DsPrismDecisionTrail.pathHeight, color: colors.line),
+          Divider(
+            height: DsPrismDecisionTrail.footerDividerHeight,
+            color: colors.line,
+          ),
           Row(
             children: [
               Expanded(
@@ -281,13 +286,13 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                       : strings.prismDecisionStopNote,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsPrismDecisionTrail.pathFontSize,
-                    height: DsPrismDecisionTrail.pathLineHeight,
+                    fontSize: DsPrismDecisionTrail.footerNoteFontSize,
+                    height: DsPrismDecisionTrail.footerNoteLineHeight,
                   ),
                 ),
               ),
               if (widget.onStop != null) ...[
-                const SizedBox(width: DsPrismDecisionTrail.pathWidth),
+                const SizedBox(width: DsPrismDecisionTrail.actionGap),
                 OutlinedButton(
                   key: Key('prism-decisions-stop-${widget.run.runId}'),
                   onPressed: widget.onStop,
@@ -295,9 +300,9 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                     foregroundColor: colors.error,
                     minimumSize: const Size(
                       0,
-                      DsPrismDecisionTrail.pathMinimumSizeHeight,
+                      DsPrismDecisionTrail.stopButtonMinHeight,
                     ),
-                    padding: DsPrismDecisionTrail.pathPadding,
+                    padding: DsPrismDecisionTrail.stopButtonPadding,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(strings.prismDecisionStop),
@@ -312,9 +317,7 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
 
   static Widget _chip(String label, LicoThemeColors colors) => DecoratedBox(
     decoration: BoxDecoration(
-      color: colors.success.withValues(
-        alpha: DsPrismDecisionTrail.chipColorAlpha,
-      ),
+      color: colors.success.withValues(alpha: DsPrismDecisionTrail.chipAlpha),
       borderRadius: BorderRadius.circular(LicoRadius.well),
     ),
     child: Padding(
@@ -397,12 +400,12 @@ final class _Step extends StatelessWidget {
         dot: _assistantInk(colors),
         rail: last
             ? null
-            : colors.lineStrong.withValues(alpha: DsStep.painterRailAlpha),
+            : colors.lineStrong.withValues(alpha: DsStep.nonFinalRailAlpha),
       ),
       child: Padding(
         padding: EdgeInsets.only(
-          left: DsStep.left,
-          bottom: last ? 0 : DsStep.withoutLastBottom,
+          left: DsStep.railLeftInset,
+          bottom: last ? 0 : DsStep.nonFinalStepBottomInset,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +418,7 @@ final class _Step extends StatelessWidget {
                       text: '$title  ',
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontWeight: DsStep.fontWeight,
+                        fontWeight: DsStep.titleFontWeight,
                       ),
                     ),
                     TextSpan(
@@ -425,20 +428,20 @@ final class _Step extends StatelessWidget {
                   ],
                 ),
                 style: const TextStyle(
-                  fontSize: DsStep.fontSize2,
-                  height: DsStep.lineHeight2,
+                  fontSize: DsStep.bodyFontSize,
+                  height: DsStep.bodyLineHeight,
                 ),
               ),
             ),
             if (time.isNotEmpty)
               Padding(
-                padding: DsStep.padding,
+                padding: DsStep.timePadding,
                 child: Text(
                   time,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsStep.fontSize,
-                    height: DsStep.lineHeight,
+                    fontSize: DsStep.timeFontSize,
+                    height: DsStep.timeLineHeight,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),

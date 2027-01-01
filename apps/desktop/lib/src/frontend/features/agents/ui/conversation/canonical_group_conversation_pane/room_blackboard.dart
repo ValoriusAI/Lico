@@ -163,9 +163,9 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
         children: [
           const Icon(
             Icons.dashboard_customize_outlined,
-            size: DsRoomBlackboardDialog.titleSize,
+            size: DsRoomBlackboardDialog.titleIconSize,
           ),
-          const SizedBox(width: DsRoomBlackboardDialog.titleWidth),
+          const SizedBox(width: DsRoomBlackboardDialog.titleGap),
           Expanded(child: Text(strings.sharedBlackboard)),
           IconButton(
             key: const Key('room-board-refresh'),
@@ -173,7 +173,7 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
             tooltip: strings.refresh,
             icon: const Icon(
               Icons.refresh,
-              size: DsRoomBlackboardDialog.titleIconSize2,
+              size: DsRoomBlackboardDialog.refreshIconSize,
             ),
           ),
           IconButton(
@@ -181,7 +181,7 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
             tooltip: strings.close,
             icon: const Icon(
               Icons.close,
-              size: DsRoomBlackboardDialog.titleIconSize,
+              size: DsRoomBlackboardDialog.closeIconSize,
             ),
           ),
         ],
@@ -196,11 +196,11 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
               Text(
                 strings.boardRevision(board.revision, assistant),
                 style: TextStyle(
-                  fontSize: DsRoomBlackboardDialog.contentFontSize,
+                  fontSize: DsRoomBlackboardDialog.revisionFontSize,
                   color: colors.textMuted,
                 ),
               ),
-              const SizedBox(height: DsRoomBlackboardDialog.contentHeight),
+              const SizedBox(height: DsRoomBlackboardDialog.afterRevisionGap),
               Flexible(
                 child: _editing
                     ? TextField(

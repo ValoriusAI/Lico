@@ -176,7 +176,7 @@ final class PrismCapsule extends StatelessWidget {
             onEdit: onEdit,
           ),
         ),
-        const SizedBox(width: DsPrismCapsule.width2),
+        const SizedBox(width: DsPrismCapsule.capsuleGap),
         AppleGlassSurface(
           borderRadius: kComposerCapsuleBorderRadius,
           fillAlpha: colors.isDark ? 22 : 10,
@@ -191,7 +191,7 @@ final class PrismCapsule extends StatelessWidget {
                 onTap: () => onOpen(selectedRevision),
                 borderRadius: kComposerCapsuleBorderRadius,
                 child: SizedBox(
-                  height: DsPrismCapsule.height,
+                  height: DsPrismCapsule.controlHeight,
                   child: Padding(
                     padding: DsPrismCapsule.padding,
                     child: Row(
@@ -206,10 +206,10 @@ final class PrismCapsule extends StatelessWidget {
                             selectedRevision == null
                                 ? Icons.diamond_outlined
                                 : Icons.diamond,
-                            size: DsPrismCapsule.size,
+                            size: DsPrismCapsule.iconSize,
                           ),
                         ),
-                        const SizedBox(width: DsPrismCapsule.width),
+                        const SizedBox(width: DsPrismCapsule.labelGap),
                         Text(
                           strings.acativa,
                           style: TextStyle(
@@ -398,22 +398,22 @@ final class AssistantToggleButton extends StatelessWidget {
 List<Color> _prismSpectrum(Color baseColor, {required bool isDark}) => isDark
     ? [
         baseColor,
-        DsStrategy.prismSpectrumColor12,
-        DsStrategy.prismSpectrumColor11,
-        DsStrategy.prismSpectrumColor10,
-        DsStrategy.prismSpectrumColor9,
-        DsStrategy.prismSpectrumColor8,
-        DsStrategy.prismSpectrumColor7,
+        DsStrategy.darkSkyColor,
+        DsStrategy.darkIndigoColor,
+        DsStrategy.darkVioletColor,
+        DsStrategy.darkRoseColor,
+        DsStrategy.darkAmberColor,
+        DsStrategy.darkYellowColor,
         baseColor,
       ]
     : [
         baseColor,
-        DsStrategy.prismSpectrumColor6,
-        DsStrategy.prismSpectrumColor5,
-        DsStrategy.prismSpectrumColor4,
-        DsStrategy.prismSpectrumColor3,
-        DsStrategy.prismSpectrumColor2,
-        DsStrategy.prismSpectrumColor,
+        DsStrategy.lightSkyColor,
+        DsStrategy.lightIndigoColor,
+        DsStrategy.lightVioletColor,
+        DsStrategy.lightRoseColor,
+        DsStrategy.lightAmberColor,
+        DsStrategy.lightOchreColor,
         baseColor,
       ];
 
@@ -421,7 +421,7 @@ const _prismStops = [0.0, 0.18, 0.32, 0.46, 0.60, 0.72, 0.82, 1.0];
 
 List<Color> _prismLoop({required bool isDark}) {
   final chroma = _prismSpectrum(
-    DsStrategy.prismLoopChromaColor,
+    DsStrategy.loopEndpointPlaceholderColor,
     isDark: isDark,
   ).sublist(1, 7);
   return [...chroma, chroma.first];
@@ -449,7 +449,7 @@ final class _PrismRimState extends State<_PrismRim>
     with SingleTickerProviderStateMixin {
   late final AnimationController _light = AnimationController(
     vsync: this,
-    duration: DsPrismRim.light,
+    duration: DsPrismRim.lightCycleDuration,
   );
 
   @override

@@ -5215,93 +5215,82 @@ abstract final class DsDiscreteEffortSlider {
 }
 
 abstract final class DsDynamicRoomActiveSeatPill {
-  static const double borderRadius = 999;
-  static const double borderRadius2 = 999;
-  static const double colorAlpha = 0.08;
-  static const double constraintsMaxWidth = 130;
-  static const double fontSize = 11;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const double iconSize = 13;
+  static const double surfaceRadius = 999;
+  static const double inkRadius = 999;
+  static const double backgroundAlpha = 0.08;
+  static const double labelMaxWidth = 130;
+  static const double labelFontSize = 11;
+  static const FontWeight labelFontWeight = FontWeight.w600;
+  static const double avatarIconSize = 13;
   static const double messagingAgentAvatarSize = 18;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(7, 4, 7, 4);
   static const double strokeAlpha = 0.28;
-  static const double width = 3;
-  static const double width2 = 5;
-  static const double width3 = 5;
+  static const double warningGap = 3;
+  static const double runningGap = 5;
+  static const double identityGap = 5;
 }
 
 abstract final class DsDynamicRoomStageBar {
-  static const double fontSize = 12;
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const double minimumSizeHeight = 28;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(7, 0, 7, 0);
-  static const double right = 8;
+  static const double parallelCountFontSize = 12;
+  static const FontWeight parallelCountFontWeight = FontWeight.w700;
+  static const double parallelButtonMinHeight = 28;
+  static const EdgeInsets parallelButtonPadding = EdgeInsets.fromLTRB(
+    7,
+    0,
+    7,
+    0,
+  );
+  static const double followingSeatRightInset = 8;
 }
 
 abstract final class DsDynamicRoomWorkcard {
   static const EdgeInsets bandPadding = EdgeInsets.fromLTRB(16, 0, 16, 14);
-  static const double buildCardHeaderAgentBrandIconSize = 32;
-  static const double buildCardHeaderIconSize = 24;
-  static const EdgeInsets buildCardHeaderPadding = EdgeInsets.fromLTRB(
-    16,
-    14,
-    16,
-    14,
-  );
-  static const double buildCardHeaderSize = 18;
-  static const double buildCardHeaderWidth = 16;
-  static const double buildCardHeaderWidth2 = 10;
-  static const double buildCardHeaderWidth3 = 12;
-  static const double buildCardInfoFontSize = 12.5;
-  static const double buildCardInfoFontSize2 = 11;
-  static const double buildCardInfoFontSize3 = 14;
-  static const FontWeight buildCardInfoFontWeight = FontWeight.w600;
-  static const FontWeight buildCardInfoFontWeight2 = FontWeight.w600;
-  static const double buildCardInfoHeight = 4;
-  static const double buildCardInfoLineHeight = 1.35;
-  static const double buildCardInfoLineHeight2 = 1.42;
-  static const double buildCardInfoNotEmptyFontSize = 11;
-  static const double buildCardInfoNotEmptyTop = 3;
-  static const EdgeInsets buildCardInfoPadding = EdgeInsets.fromLTRB(
-    0,
-    6,
-    0,
-    0,
-  );
-  static const double buildCardInfoRunSpacing = 4;
-  static const double buildCardInfoSize = 13;
-  static const double buildCardInfoSize2 = 7;
-  static const double buildCardInfoSpacing = 6;
-  static const double buildCardInfoWidth = 4;
-  static const double buildCardInfoWithoutNotEmptyFontSize = 12;
-  static const double buildCardInfoWithoutNotEmptyTop = 6;
-  static const double buildCardRadius = 16;
-  static const int buildDetailsDividerColorAlphaByte = 100;
-  static const double buildDetailsHeight = 1;
-  static const double buildDetailsHeight2 = 1;
-  static const EdgeInsets buildDetailsPadding = EdgeInsets.fromLTRB(
-    16,
-    16,
-    16,
-    16,
-  );
-  static const double cancelButtonBackgroundColorAlpha = 0.06;
+  static const double agentTileSize = 32;
+  static const double agentIconSize = 24;
+  static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(16, 14, 16, 14);
+  static const double disclosureIconSize = 18;
+  static const double afterCancelGap = 16;
+  static const double cancelGap = 10;
+  static const double infoGap = 12;
+  static const double commentaryFontSize = 12.5;
+  static const double statusFontSize = 11;
+  static const double participantFontSize = 14;
+  static const FontWeight statusFontWeight = FontWeight.w600;
+  static const FontWeight participantFontWeight = FontWeight.w600;
+  static const double runtimeStatusGap = 4;
+  static const double summaryLineHeight = 1.35;
+  static const double commentaryLineHeight = 1.42;
+  static const double summaryWithCommentaryFontSize = 11;
+  static const double summaryWithCommentaryTopInset = 3;
+  static const EdgeInsets commentaryPadding = EdgeInsets.fromLTRB(0, 6, 0, 0);
+  static const double infoRunSpacing = 4;
+  static const double statusIconSize = 13;
+  static const double statusDotSize = 7;
+  static const double infoSpacing = 6;
+  static const double statusGap = 4;
+  static const double summaryOnlyFontSize = 12;
+  static const double summaryOnlyTopInset = 6;
+  static const double cardRadius = 16;
+  static const int lightDetailsDividerAlphaByte = 100;
+  static const double activityDividerHeight = 1;
+  static const double detailsDividerHeight = 1;
+  static const EdgeInsets detailsPadding = EdgeInsets.fromLTRB(16, 16, 16, 16);
+  static const double lightCancelButtonBackgroundAlpha = 0.06;
   static const double cancelButtonFontSize = 12;
   static const FontWeight cancelButtonFontWeight = FontWeight.w600;
-  static const double cancelButtonMinimumSizeHeight = 30;
-  static const double cancelButtonMinimumSizeWidth = 56;
+  static const double cancelButtonMinHeight = 30;
+  static const double cancelButtonMinWidth = 56;
   static const EdgeInsets cancelButtonPadding = EdgeInsets.fromLTRB(
     10,
     0,
     10,
     0,
   );
-  static const double cancelButtonSize = 14;
-  static const FontWeight commentaryInlineMarkdownSpanFontWeight =
-      FontWeight.w700;
+  static const double cancelPendingSpinnerSize = 14;
+  static const FontWeight commentaryBoldFontWeight = FontWeight.w700;
   static const double prismRunDurationFontSize = 11;
   static const double workcardChipBorderRadius = 6;
-  static const double workcardChipColorAlpha = 0.06;
+  static const double lightWorkcardChipAlpha = 0.06;
   static const double workcardChipFontSize = 11;
   static const EdgeInsets workcardChipPadding = EdgeInsets.fromLTRB(6, 2, 6, 2);
 }
@@ -5427,331 +5416,332 @@ abstract final class DsPermissionModeOptionRow {
 
 abstract final class DsPrismActivityProviderBody {
   static const double coverageBadgeBorderRadius = 6;
-  static const double coverageBadgeColorAlpha = 0.14;
+  static const double coverageBadgeAlpha = 0.14;
   static const EdgeInsets coverageBadgePadding = EdgeInsets.fromLTRB(
     4,
     4,
     4,
     4,
   );
-  static const double coverageBadgeSize = 13;
-  static const double dataStateFontSize = 11;
-  static const double dataStateFontSize2 = 11;
-  static const double dataStateFontSize3 = 12;
-  static const double dataStateFontSize4 = 11;
-  static const double dataStateFontSize5 = 12;
-  static const FontWeight dataStateFontWeight = FontWeight.w500;
-  static const double dataStateHeight = 6;
-  static const double dataStateHeight2 = 2;
-  static const double dataStateLineHeight = 1.35;
-  static const EdgeInsets dataStatePadding = EdgeInsets.fromLTRB(8, 0, 8, 6);
-  static const EdgeInsets dataStatePadding2 = EdgeInsets.fromLTRB(16, 4, 16, 8);
-  static const EdgeInsets dataStatePadding3 = EdgeInsets.fromLTRB(
-    16,
-    6,
-    16,
-    10,
-  );
-  static const EdgeInsets dataStatePadding4 = EdgeInsets.fromLTRB(16, 2, 16, 8);
-  static const EdgeInsets dataStatePadding5 = EdgeInsets.fromLTRB(
-    16,
-    6,
-    16,
-    14,
-  );
-  static const EdgeInsets dataStatePadding6 = EdgeInsets.fromLTRB(
-    16,
-    6,
-    16,
-    14,
-  );
-  static const double dataStateRunSpacing = 6;
-  static const double dataStateSize = 14;
-  static const double dataStateSpacing = 6;
-  static const double dataStateStrokeWidth = 2;
-  static const EdgeInsets dataStateTreeListPadding = EdgeInsets.fromLTRB(
+  static const double coverageBadgeIconSize = 13;
+  static const double loadMoreErrorFontSize = 11;
+  static const double loadMoreProgressFontSize = 11;
+  static const double emptyFontSize = 12;
+  static const double unavailableDetailFontSize = 11;
+  static const double unavailableTitleFontSize = 12;
+  static const FontWeight unavailableTitleFontWeight = FontWeight.w500;
+  static const double loadMoreBottomGap = 6;
+  static const double unavailableDetailGap = 2;
+  static const double unavailableDetailLineHeight = 1.35;
+  static const EdgeInsets loadMoreActionPadding = EdgeInsets.fromLTRB(
+    8,
     0,
-    0,
-    0,
+    8,
+    6,
+  );
+  static const EdgeInsets loadMoreErrorPadding = EdgeInsets.fromLTRB(
+    16,
     4,
+    16,
+    8,
   );
-  static const double dataStateWidth = 8;
-  static const double errorStateFontSize = 12;
-  static const double errorStateFontSize2 = 11;
-  static const double errorStateFontSize3 = 12;
-  static const FontWeight errorStateFontWeight = FontWeight.w500;
-  static const double errorStateHeight = 6;
-  static const double errorStateHeight2 = 6;
-  static const double errorStateHeight3 = 2;
-  static const double errorStateLineHeight = 1.35;
-  static const EdgeInsets errorStatePadding = EdgeInsets.fromLTRB(
+  static const EdgeInsets loadMoreProgressPadding = EdgeInsets.fromLTRB(
+    16,
+    6,
+    16,
+    10,
+  );
+  static const EdgeInsets coveragePadding = EdgeInsets.fromLTRB(16, 2, 16, 8);
+  static const EdgeInsets emptyPadding = EdgeInsets.fromLTRB(16, 6, 16, 14);
+  static const EdgeInsets unavailablePadding = EdgeInsets.fromLTRB(
     16,
     6,
     16,
     14,
   );
-  static const EdgeInsets errorStatePadding2 = EdgeInsets.fromLTRB(
+  static const double coverageRunSpacing = 6;
+  static const double loadMoreSpinnerSize = 14;
+  static const double coverageSpacing = 6;
+  static const double loadMoreSpinnerStrokeWidth = 2;
+  static const EdgeInsets treePadding = EdgeInsets.fromLTRB(0, 0, 0, 4);
+  static const double loadMoreLabelGap = 8;
+  static const double failureFontSize = 12;
+  static const double errorUnavailableDetailFontSize = 11;
+  static const double errorUnavailableTitleFontSize = 12;
+  static const FontWeight errorUnavailableTitleFontWeight = FontWeight.w500;
+  static const double retryGap = 6;
+  static const double unavailableRetryGap = 6;
+  static const double errorUnavailableDetailGap = 2;
+  static const double errorUnavailableDetailLineHeight = 1.35;
+  static const EdgeInsets failurePadding = EdgeInsets.fromLTRB(16, 6, 16, 14);
+  static const EdgeInsets errorUnavailablePadding = EdgeInsets.fromLTRB(
     16,
     6,
     16,
     14,
   );
-  static const double loadingStateFontSize = 12;
-  static const EdgeInsets loadingStatePadding = EdgeInsets.fromLTRB(
+  static const double initialLoadingFontSize = 12;
+  static const EdgeInsets initialLoadingPadding = EdgeInsets.fromLTRB(
     16,
     10,
     16,
     14,
   );
-  static const double loadingStateSize = 16;
-  static const double loadingStateStrokeWidth = 2;
-  static const double loadingStateWidth = 8;
-  static const double minHeight = 2;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(16, 0, 16, 0);
+  static const double initialSpinnerSize = 16;
+  static const double initialSpinnerStrokeWidth = 2;
+  static const double loadingLabelGap = 8;
+  static const double refreshProgressMinHeight = 2;
+  static const EdgeInsets refreshProgressPadding = EdgeInsets.fromLTRB(
+    16,
+    0,
+    16,
+    0,
+  );
 }
 
 abstract final class DsPrismActivitySection {
-  static const double buildHeaderActionIconSize = 15;
+  static const double expandedRefreshIconSize = 15;
 }
 
 abstract final class DsPrismActivityUnavailable {
-  static const double fontSize = 11;
-  static const double fontSize2 = 12;
-  static const double fontSize3 = 12;
-  static const FontWeight fontWeight = FontWeight.w500;
-  static const FontWeight fontWeight2 = FontWeight.w600;
-  static const double height = 2;
-  static const double height2 = 4;
-  static const double lineHeight = 1.35;
+  static const double detailFontSize = 11;
+  static const double unavailableFontSize = 12;
+  static const double titleFontSize = 12;
+  static const FontWeight unavailableFontWeight = FontWeight.w500;
+  static const FontWeight titleFontWeight = FontWeight.w600;
+  static const double detailGap = 2;
+  static const double unavailableGap = 4;
+  static const double detailLineHeight = 1.35;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(16, 12, 16, 14);
 }
 
 abstract final class DsPrismCapsule {
   static const double fontSize = 12;
   static const FontWeight fontWeight = FontWeight.w600;
-  static const double height = 32;
+  static const double controlHeight = 32;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 0, 12, 0);
-  static const double size = 16;
-  static const double width = 5;
-  static const double width2 = 8;
+  static const double iconSize = 16;
+  static const double labelGap = 5;
+  static const double capsuleGap = 8;
 }
 
 abstract final class DsPrismCommentaryTimelineSection {
-  static const double fontSize = 12.5;
-  static const double fontSize2 = 11.5;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const double height = 1;
-  static const double height2 = 5;
-  static const double height3 = 6;
-  static const double height4 = 8;
-  static const double lineHeight = 1.42;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 6, 0, 0);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(16, 12, 16, 12);
-  static const double width = 8;
-  static const double width2 = 5;
+  static const double entryFontSize = 12.5;
+  static const double titleFontSize = 11.5;
+  static const FontWeight titleFontWeight = FontWeight.w600;
+  static const double dividerHeight = 1;
+  static const double markerHeight =
+      DsPrismCommentaryTimelineSection.markerWidth;
+  static const double entryGap = 6;
+  static const double listGap = 8;
+  static const double entryLineHeight = 1.42;
+  static const EdgeInsets markerPadding = EdgeInsets.fromLTRB(0, 6, 0, 0);
+  static const EdgeInsets panelPadding = EdgeInsets.fromLTRB(16, 12, 16, 12);
+  static const double textGap = 8;
+  static const double markerWidth = 5;
 }
 
 abstract final class DsPrismDecisionTrail {
-  static const double chipColorAlpha = 0.12;
+  static const double chipAlpha = 0.12;
   static const double chipFontSize = 11;
   static const FontWeight chipFontWeight = FontWeight.w600;
   static const EdgeInsets chipPadding = EdgeInsets.fromLTRB(6, 1, 6, 1);
-  static const double colorAlpha = 0.55;
-  static const double colorAlpha2 = 0.05;
-  static const double fontSize = 12;
-  static const double fontSize2 = 12;
-  static const double fontSize3 = 11;
-  static const double fontSize4 = 12.5;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const FontWeight fontWeight2 = FontWeight.w600;
-  static const double horizontal = 12;
-  static const double lineHeight = 1.4;
-  static const double lineHeight2 = 1.4;
-  static const double pathFontSize = 11.5;
-  static const double pathHeight = 17;
-  static const double pathHeight2 = 17;
-  static const double pathLineHeight = 1.4;
-  static const double pathMinimumSizeHeight = 30;
-  static const EdgeInsets pathPadding = EdgeInsets.fromLTRB(12, 0, 12, 0);
-  static const EdgeInsets pathPadding2 = EdgeInsets.fromLTRB(12, 0, 12, 12);
-  static const double pathWidth = 12;
+  static const double lightFillAlpha = 0.55;
+  static const double darkFillAlpha = 0.05;
+  static const double toggleFontSize = 12;
+  static const double detailFontSize = 12;
+  static const double countFontSize = 11;
+  static const double labelFontSize = 12.5;
+  static const FontWeight toggleFontWeight = FontWeight.w600;
+  static const FontWeight labelFontWeight = FontWeight.w600;
+  static const double summaryHorizontalInset = 12;
+  static const double detailLineHeight = 1.4;
+  static const double labelLineHeight = 1.4;
+  static const double footerNoteFontSize = 11.5;
+  static const double footerDividerHeight = 17;
+  static const double decisionDividerHeight = 17;
+  static const double footerNoteLineHeight = 1.4;
+  static const double stopButtonMinHeight = 30;
+  static const EdgeInsets stopButtonPadding = EdgeInsets.fromLTRB(12, 0, 12, 0);
+  static const EdgeInsets bodyPadding = EdgeInsets.fromLTRB(12, 0, 12, 12);
+  static const double actionGap = 12;
   static const double runSpacing = 2;
   static const double spacing = 6;
-  static const double width = 8;
-  static const double width2 = 10;
+  static const double toggleGap = 8;
+  static const double labelGap = 10;
 }
 
 abstract final class DsPrismDisclosureHeader {
-  static const double constraintsMinHeight = 36;
+  static const double minHeight = 36;
   static const double fontSize = 12;
   static const FontWeight fontWeight = FontWeight.w600;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 4, 12, 4);
-  static const double size = 16;
-  static const double size2 = 16;
-  static const double width = 8;
+  static const double disclosureIconSize = 16;
+  static const double leadingIconSize = 16;
+  static const double labelGap = 8;
 }
 
 abstract final class DsPrismLiveSeatCard {
-  static const double borderRadius = 6;
-  static const double borderRadius2 = 6;
-  static const double bottom = 3;
-  static const double colorAlpha = 0.45;
-  static const double colorAlpha2 = 0.08;
-  static const double fontSize = 11;
-  static const double fontSize2 = 12;
-  static const double fontSize3 = 10.5;
-  static const double fontSize4 = 11.5;
-  static const double fontSize5 = 10.5;
-  static const double fontSize6 = 12.5;
-  static const FontWeight fontWeight = FontWeight.w400;
-  static const FontWeight fontWeight2 = FontWeight.w500;
-  static const FontWeight fontWeight3 = FontWeight.w500;
-  static const FontWeight fontWeight4 = FontWeight.w600;
-  static const FontWeight fontWeight5 = FontWeight.w500;
-  static const FontWeight fontWeight6 = FontWeight.w600;
-  static const double height = 4.5;
-  static const double height2 = 5;
-  static const double leadingIconSize = 13;
-  static const double leadingMessagingAgentAvatarSize = 20;
-  static const double leadingSize = 16;
-  static const double lineHeight = 1.32;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 5, 0, 0);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(5, 2, 5, 2);
-  static const EdgeInsets padding3 = EdgeInsets.fromLTRB(6, 1.5, 6, 1.5);
-  static const double size = 14;
-  static const double size2 = 6;
-  static const double width = 7;
-  static const double width2 = 4.5;
-  static const double width3 = 2;
-  static const double width4 = 6;
-  static const double width5 = 5;
-  static const double width6 = 8;
-  static const double width7 = 6;
+  static const double expandInkRadius = 6;
+  static const double modelRadius = 6;
+  static const double earlierStepBottomInset = 3;
+  static const double earlierStepAlpha = 0.45;
+  static const double darkModelAlpha = 0.08;
+  static const double earlierStepFontSize = 11;
+  static const double currentStepFontSize = 12;
+  static const double stepCountFontSize = 10.5;
+  static const double statusFontSize = 11.5;
+  static const double modelFontSize = 10.5;
+  static const double participantFontSize = 12.5;
+  static const FontWeight earlierStepFontWeight = FontWeight.w400;
+  static const FontWeight currentStepFontWeight = FontWeight.w500;
+  static const FontWeight stepCountFontWeight = FontWeight.w500;
+  static const FontWeight statusFontWeight = FontWeight.w600;
+  static const FontWeight modelFontWeight = FontWeight.w500;
+  static const FontWeight participantFontWeight = FontWeight.w600;
+  static const double stepDotHeight = DsPrismLiveSeatCard.stepDotWidth;
+  static const double stepsGap = 5;
+  static const double avatarIconSize = 13;
+  static const double agentAvatarSize = 20;
+  static const double fallbackIconSize = 16;
+  static const double expandedStepLineHeight = 1.32;
+  static const EdgeInsets stepDotPadding = EdgeInsets.fromLTRB(0, 5, 0, 0);
+  static const EdgeInsets expandPadding = EdgeInsets.fromLTRB(5, 2, 5, 2);
+  static const EdgeInsets modelPadding = EdgeInsets.fromLTRB(6, 1.5, 6, 1.5);
+  static const double disclosureIconSize = 14;
+  static const double statusDotSize = 6;
+  static const double stepTextGap = 7;
+  static const double stepDotWidth = 4.5;
+  static const double disclosureGap = 2;
+  static const double clockGap = 6;
+  static const double statusTextGap = 5;
+  static const double statusDotGap = 8;
+  static const double modelGap = 6;
 }
 
 abstract final class DsPrismNodeRow {
-  static const double borderAllWidth = 0.75;
-  static const double borderColorAlpha = 0.6;
-  static const Color borderDarkColor = Color(0x1AFFFFFF);
-  static const double borderRadius = 8;
-  static const double bottom = 5;
-  static const Color darkColor = Color(0x33000000);
-  static const double fontSize = 11;
-  static const double fontSize2 = 10;
-  static const double fontSize3 = 11;
-  static const double fontSize4 = 10;
-  static const double fontSize5 = 10;
-  static const double fontSize6 = 12;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const FontWeight fontWeight2 = FontWeight.w600;
-  static const FontWeight fontWeight3 = FontWeight.w600;
-  static const FontWeight fontWeight4 = FontWeight.w500;
-  static const double height = 4;
-  static const double height2 = 8;
-  static const double height3 = 4;
-  static const double height4 = 2;
-  static const double height5 = 7;
-  static const double lineHeight = 1.4;
-  static const double lineHeight2 = 1.4;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(10, 10, 10, 10);
-  static const double padding2 = 8;
-  static const double padding3 = 16;
-  static const double padding4 = 2;
-  static const double right = 12;
+  static const double expandedDetailBorderWidth = 0.75;
+  static const double lightDetailBorderAlpha = 0.6;
+  static const Color darkDetailBorderColor = Color(0x1AFFFFFF);
+  static const double expandedDetailRadius = 8;
+  static const double rowBottomInset = 5;
+  static const Color darkDetailFillColor = Color(0x33000000);
+  static const double outputFontSize = 11;
+  static const double outputLabelFontSize = 10;
+  static const double inputFontSize = 11;
+  static const double inputLabelFontSize = 10;
+  static const double stateFontSize = 10;
+  static const double titleFontSize = 12;
+  static const FontWeight outputLabelFontWeight = FontWeight.w600;
+  static const FontWeight inputLabelFontWeight = FontWeight.w600;
+  static const FontWeight stateFontWeight = FontWeight.w600;
+  static const FontWeight titleFontWeight = FontWeight.w500;
+  static const double outputGap = 4;
+  static const double outputLabelGap = 8;
+  static const double inputGap = 4;
+  static const double stateGap = 2;
+  static const double statusDotHeight = 7;
+  static const double outputLineHeight = 1.4;
+  static const double inputLineHeight = 1.4;
+  static const EdgeInsets detailPadding = EdgeInsets.fromLTRB(10, 10, 10, 10);
+  static const double detailBottomInset = 8;
+  static const double detailRightInset = 16;
+  static const double detailTopInset = 2;
+  static const double rowRightInset = 12;
   static const double runSpacing = 2;
-  static const double size = 11;
-  static const double size2 = 16;
-  static const double size3 = 17;
+  static const double coverageIconSize = 11;
+  static const double detailIconSize = 16;
+  static const double childrenIconSize = 17;
   static const double spacing = 6;
-  static const double top = 5;
-  static const double width = 8;
-  static const double width2 = 7;
-  static const double width3 = 22;
+  static const double rowTopInset = 5;
+  static const double contentGap = 8;
+  static const double statusDotWidth = 7;
+  static const double disclosureSlotWidth = 22;
 }
 
 abstract final class DsPrismParallelOverviewPane {
   static const double borderLeftWidth = 0.5;
-  static const double borderRadius = 999;
-  static const double colorAlpha = 0.08;
-  static const double fontSize = 12;
-  static const double fontSize2 = 11.5;
-  static const double fontSize3 = 14;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const FontWeight fontWeight2 = FontWeight.w600;
-  static const FontWeight fontWeight3 = FontWeight.w700;
-  static const double height = 1;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(4, 14, 4, 8);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(12, 0, 12, 12);
-  static const EdgeInsets padding3 = EdgeInsets.fromLTRB(8, 3, 8, 3);
-  static const EdgeInsets padding4 = EdgeInsets.fromLTRB(16, 0, 16, 10);
-  static const EdgeInsets padding5 = EdgeInsets.fromLTRB(16, 10, 10, 8);
+  static const double phaseRadius = 999;
+  static const double phaseFillAlpha = 0.08;
+  static const double groupFontSize = 12;
+  static const double phaseFontSize = 11.5;
+  static const double titleFontSize = 14;
+  static const FontWeight groupFontWeight = FontWeight.w600;
+  static const FontWeight phaseFontWeight = FontWeight.w600;
+  static const FontWeight titleFontWeight = FontWeight.w700;
+  static const double dividerHeight = 1;
+  static const EdgeInsets groupPadding = EdgeInsets.fromLTRB(4, 14, 4, 8);
+  static const EdgeInsets listPadding = EdgeInsets.fromLTRB(12, 0, 12, 12);
+  static const EdgeInsets phasePadding = EdgeInsets.fromLTRB(8, 3, 8, 3);
+  static const EdgeInsets legendPadding = EdgeInsets.fromLTRB(16, 0, 16, 10);
+  static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(16, 10, 10, 8);
   static const double runSpacing = 6;
   static const double spacing = 8;
-  static const double strokeAlpha = 0.2;
+  static const double phaseStrokeAlpha = 0.2;
 }
 
 abstract final class DsPrismPlaintextTranscriptSection {
-  static const double borderAllWidth = 0.75;
-  static const double borderColorAlpha = 0.5;
-  static const Color borderDarkColor = Color(0x16FFFFFF);
-  static const double borderRadius = 8;
-  static const Color darkColor = Color(0x28000000);
-  static const double fontSize = 11;
-  static const double fontSize2 = 10;
-  static const double fontSize3 = 11.5;
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const FontWeight fontWeight2 = FontWeight.w600;
-  static const double height = 3;
-  static const double lineHeight = 1.4;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(8, 8, 8, 8);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(0, 0, 0, 6);
-  static const EdgeInsets padding3 = EdgeInsets.fromLTRB(16, 2, 16, 8);
-  static const EdgeInsets padding4 = EdgeInsets.fromLTRB(16, 6, 12, 6);
-  static const double size = 16;
-  static const double size2 = 14;
-  static const double width = 6;
+  static const double recordBorderWidth = 0.75;
+  static const double lightRecordBorderAlpha = 0.5;
+  static const Color darkRecordBorderColor = Color(0x16FFFFFF);
+  static const double recordRadius = 8;
+  static const Color darkRecordFillColor = Color(0x28000000);
+  static const double recordFontSize = 11;
+  static const double stateFontSize = 10;
+  static const double titleFontSize = 11.5;
+  static const FontWeight stateFontWeight = FontWeight.w700;
+  static const FontWeight titleFontWeight = FontWeight.w600;
+  static const double recordGap = 3;
+  static const double recordLineHeight = 1.4;
+  static const EdgeInsets recordPadding = EdgeInsets.fromLTRB(8, 8, 8, 8);
+  static const EdgeInsets cardPadding = EdgeInsets.fromLTRB(0, 0, 0, 6);
+  static const EdgeInsets bodyPadding = EdgeInsets.fromLTRB(16, 2, 16, 8);
+  static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(16, 6, 12, 6);
+  static const double disclosureIconSize = 16;
+  static const double notesIconSize = 14;
+  static const double titleGap = 6;
 }
 
 abstract final class DsPrismPromptSection {
   static const double actionIconSize = 13;
-  static const double borderRadius = 10;
-  static const double colorAlpha = 0.6;
-  static const double colorDarkAlpha = 0.55;
-  static const double colorLightAlpha = 0.75;
-  static const double constraintsMaxHeight = 220;
-  static const double fontSize = 11.5;
-  static const double height = 1;
-  static const double lineHeight = 1.45;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(10, 10, 10, 10);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(12, 0, 12, 10);
+  static const double expandedRadius = 10;
+  static const double dividerAlpha = 0.6;
+  static const double darkExpandedFillAlpha = 0.55;
+  static const double lightExpandedFillAlpha = 0.75;
+  static const double expandedMaxHeight = 220;
+  static const double expandedFontSize = 11.5;
+  static const double dividerHeight = 1;
+  static const double expandedLineHeight = 1.45;
+  static const EdgeInsets scrollPadding = EdgeInsets.fromLTRB(10, 10, 10, 10);
+  static const EdgeInsets outerPadding = EdgeInsets.fromLTRB(12, 0, 12, 10);
 }
 
 abstract final class DsPrismRim {
-  static const Duration light = Duration(microseconds: 4000000);
+  static const Duration lightCycleDuration = Duration(microseconds: 4000000);
 }
 
 abstract final class DsPrismRoomLiveActivity {
-  static const double height = 6;
+  static const double seatGap = 6;
   static const double padding = 8;
 }
 
 abstract final class DsPrismStructuredUsageBar {
-  static const double borderAllWidth = 0.75;
-  static const double borderColorAlpha = 0.5;
+  static const double outlineWidth = 0.75;
+  static const double lightBorderAlpha = 0.5;
   static const Color borderDarkColor = Color(0x1AFFFFFF);
   static const double borderRadius = 6;
-  static const double colorAlpha = 0.05;
-  static const Color darkColor = Color(0x14FFFFFF);
-  static const double fontSize = 11;
-  static const double fontSize2 = 10.5;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const FontWeight fontWeight2 = FontWeight.w500;
+  static const double lightFillAlpha = 0.05;
+  static const Color darkFillColor = Color(0x14FFFFFF);
+  static const double countFontSize = 11;
+  static const double labelFontSize = 10.5;
+  static const FontWeight countFontWeight = FontWeight.w600;
+  static const FontWeight labelFontWeight = FontWeight.w500;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(7, 3, 7, 3);
   static const double runSpacing = 4;
-  static const double size = 11;
+  static const double iconSize = 11;
   static const double spacing = 6;
-  static const double width = 4;
-  static const double width2 = 3;
+  static const double countGap = 4;
+  static const double labelGap = 3;
 }
 
 abstract final class DsRecommendedPluginsDisclosure {
@@ -5761,24 +5751,24 @@ abstract final class DsRecommendedPluginsDisclosure {
 }
 
 abstract final class DsRollingSubtitleViewport {
-  static const double contentColorAlpha = 0.72;
-  static const double contentFontSize = 12;
-  static const double contentFontSize2 = 11;
-  static const FontWeight contentFontWeight = FontWeight.w500;
-  static const double contentLineHeight = 1.3;
-  static const double contentLineHeight2 = 1.25;
+  static const double previousStepAlpha = 0.72;
+  static const double currentStepFontSize = 12;
+  static const double previousStepFontSize = 11;
+  static const FontWeight currentStepFontWeight = FontWeight.w500;
+  static const double currentStepLineHeight = 1.3;
+  static const double previousStepLineHeight = 1.25;
   static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(0, 0, 0, 2);
 }
 
 abstract final class DsRoomBlackboardDialog {
-  static const double contentFontSize = 12;
-  static const double contentHeight = 12;
+  static const double revisionFontSize = 12;
+  static const double afterRevisionGap = 12;
   static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(0, 12, 0, 0);
   static const double contentWidth = 500;
-  static const double titleIconSize = 18;
-  static const double titleIconSize2 = 18;
-  static const double titleSize = 20;
-  static const double titleWidth = 10;
+  static const double closeIconSize = 18;
+  static const double refreshIconSize = 18;
+  static const double titleIconSize = 20;
+  static const double titleGap = 10;
 }
 
 abstract final class DsRoster {
@@ -5786,39 +5776,44 @@ abstract final class DsRoster {
 }
 
 abstract final class DsRunCard {
-  static const double borderRadius = 14;
-  static const double borderRadius2 = 6;
-  static const double colorAlpha = 0.07;
-  static const double confirmUndoConfirmedContentHeight = 8;
-  static const double fontSize = 12;
-  static const double fontSize2 = 12;
-  static const double fontSize3 = 11.5;
-  static const double fontSize4 = 12.5;
-  static const double fontSize5 = 13;
-  static const double fontSize6 = 11;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const FontWeight fontWeight2 = FontWeight.w500;
-  static const double height = 8;
-  static const double height2 = 7;
-  static const double iconSize = 17;
-  static const double lineHeight = 1.3;
-  static const double lineHeight2 = 1.4;
+  static const double surfaceRadius = 14;
+  static const double badgeRadius = 6;
+  static const double badgeFillAlpha = 0.07;
+  static const double undoSummaryGap = 8;
+  static const double undoneFontSize = 12;
+  static const double failureFontSize = 12;
+  static const double secondaryStepFontSize = 11.5;
+  static const double summaryFontSize = 12.5;
+  static const double titleFontSize = 13;
+  static const double badgeFontSize = 11;
+  static const FontWeight titleFontWeight = FontWeight.w600;
+  static const FontWeight badgeFontWeight = FontWeight.w500;
+  static const double summaryGap = 8;
+  static const double capsulesGap = 7;
+  static const double avatarIconSize = 17;
+  static const double secondaryStepLineHeight = 1.3;
+  static const double summaryLineHeight = 1.4;
   static const EdgeInsets margin = EdgeInsets.fromLTRB(0, 0, 0, 8);
-  static const double menuChildrenLeadingIconSize = 16;
-  static const double menuChildrenLeadingIconSize2 = 16;
+  static const double undoIconSize = 16;
+  static const double stopIconSize = 16;
   static const double messagingAgentAvatarSize = 24;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 4, 0, 0);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(0, 3, 0, 0);
-  static const EdgeInsets padding3 = EdgeInsets.fromLTRB(4, 4, 4, 4);
-  static const EdgeInsets padding4 = EdgeInsets.fromLTRB(12, 12, 12, 4);
-  static const EdgeInsets padding5 = EdgeInsets.fromLTRB(6, 2.5, 6, 2.5);
+  static const EdgeInsets failurePadding = EdgeInsets.fromLTRB(0, 4, 0, 0);
+  static const EdgeInsets secondaryStepPadding = EdgeInsets.fromLTRB(
+    0,
+    3,
+    0,
+    0,
+  );
+  static const EdgeInsets menuPadding = EdgeInsets.fromLTRB(4, 4, 4, 4);
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(12, 12, 12, 4);
+  static const EdgeInsets badgePadding = EdgeInsets.fromLTRB(6, 2.5, 6, 2.5);
   static const double runSpacing = 5;
-  static const double shapeBorderRadius = 10;
+  static const double menuRadius = 10;
   static const double spacing = 6;
-  static const double strokeAlpha = 0.18;
-  static const double width = 4;
-  static const double width2 = 8;
-  static const double width3 = 8;
+  static const double badgeStrokeAlpha = 0.18;
+  static const double menuGap = 4;
+  static const double statusGap = 8;
+  static const double titleGap = 8;
 }
 
 abstract final class DsRuntimeCapsuleTrigger {
@@ -5907,31 +5902,31 @@ abstract final class DsSearchResults {
 }
 
 abstract final class DsStep {
-  static const double fontSize = 11;
-  static const double fontSize2 = 12;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const double left = 18;
-  static const double lineHeight = 1.6;
-  static const double lineHeight2 = 1.5;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(8, 0, 0, 0);
-  static const double painterRailAlpha = 0.5;
-  static const double withoutLastBottom = 10;
+  static const double timeFontSize = 11;
+  static const double bodyFontSize = 12;
+  static const FontWeight titleFontWeight = FontWeight.w600;
+  static const double railLeftInset = 18;
+  static const double timeLineHeight = 1.6;
+  static const double bodyLineHeight = 1.5;
+  static const EdgeInsets timePadding = EdgeInsets.fromLTRB(8, 0, 0, 0);
+  static const double nonFinalRailAlpha = 0.5;
+  static const double nonFinalStepBottomInset = 10;
 }
 
 abstract final class DsStrategy {
-  static const Color prismLoopChromaColor = Color(0x00000000);
-  static const Color prismSpectrumColor = Color(0xFFB45309);
-  static const Color prismSpectrumColor10 = Color(0xFFC084FC);
-  static const Color prismSpectrumColor11 = Color(0xFF818CF8);
-  static const Color prismSpectrumColor12 = Color(0xFF38BDF8);
-  static const Color prismSpectrumColor2 = Color(0xFFD97706);
-  static const Color prismSpectrumColor3 = Color(0xFFDB2777);
-  static const Color prismSpectrumColor4 = Color(0xFF9333EA);
-  static const Color prismSpectrumColor5 = Color(0xFF4F46E5);
-  static const Color prismSpectrumColor6 = Color(0xFF0284C7);
-  static const Color prismSpectrumColor7 = Color(0xFFFDE047);
-  static const Color prismSpectrumColor8 = Color(0xFFFBBF24);
-  static const Color prismSpectrumColor9 = Color(0xFFF472B6);
+  static const Color loopEndpointPlaceholderColor = Color(0x00000000);
+  static const Color lightOchreColor = Color(0xFFB45309);
+  static const Color darkVioletColor = Color(0xFFC084FC);
+  static const Color darkIndigoColor = Color(0xFF818CF8);
+  static const Color darkSkyColor = Color(0xFF38BDF8);
+  static const Color lightAmberColor = Color(0xFFD97706);
+  static const Color lightRoseColor = Color(0xFFDB2777);
+  static const Color lightVioletColor = Color(0xFF9333EA);
+  static const Color lightIndigoColor = Color(0xFF4F46E5);
+  static const Color lightSkyColor = Color(0xFF0284C7);
+  static const Color darkYellowColor = Color(0xFFFDE047);
+  static const Color darkAmberColor = Color(0xFFFBBF24);
+  static const Color darkRoseColor = Color(0xFFF472B6);
 }
 
 abstract final class DsSubagentChildList {
