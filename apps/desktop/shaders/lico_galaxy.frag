@@ -143,6 +143,7 @@ float diskStarLayer(float rpx, float th, vec2 px, float cell, float prob,
       float hx = k * 977.0 + seed * 131.0;
       float hy = j + seed * 71.0;
       float rnd = hash2(hx, hy);
+      if (rnd >= prob) continue;
       float jr = hash2(hx + 91.0, hy + 7.0);
       float jp = hash2(hx + 13.0, hy + 57.0);
       float sr = (k + jr) * cell;
@@ -165,7 +166,7 @@ float diskStarLayer(float rpx, float th, vec2 px, float cell, float prob,
         val = exp(-d2 / (2.0 * size * size));
       }
       float lum = 0.25 + 0.75 * mag * mag;
-      total += (rnd < prob) ? val * lum : 0.0;
+      total += val * lum;
     }
   }
   return total;
@@ -237,10 +238,12 @@ vec3 galaxy(vec2 pg, vec2 pbg, bool soft) {
   }
   float knotW = clamp((arm - 0.45) / 0.4, 0.0, 1.0) *
                 clamp(env / 0.08, 0.0, 1.0);
-  float knots = diskStarLayer(r * S, th, pg, soft ? 16.0 : 12.0, 0.12, 1.0,
-                              2.4, soft, 2.0, S, u_time, ca, sa, core);
-  col += knots * knotW * vec3(0.88, 0.70, 1.00) *
-         (soft ? 0.68 : 0.9) * KNOTS;
+  if (knotW > 0.0) {
+    float knots = diskStarLayer(r * S, th, pg, soft ? 16.0 : 12.0, 0.12, 1.0,
+                                2.4, soft, 2.0, S, u_time, ca, sa, core);
+    col += knots * knotW * vec3(0.88, 0.70, 1.00) *
+           (soft ? 0.68 : 0.9) * KNOTS;
+  }
 
   vec2 bg = starLayer(pbg, 13.0, (soft ? 0.10 : BG_PROB) * BG_STARS, 0.30,
                       soft ? 1.5 : BG_HI, soft, 3.0, u_time);
