@@ -113,7 +113,7 @@ final class _AgentUsageChartsState extends State<AgentUsageCharts> {
             loading: widget.loading,
             failed: widget.failed,
           ),
-          const SizedBox(height: DsAgentUsageCharts.height3),
+          const SizedBox(height: DsAgentUsageCharts.emptyShareSectionGap),
           AgentUsageBarSection(
             key: const ValueKey('agent-usage-token-share'),
             valueHeader: strings.tokenConsumption,
@@ -163,7 +163,7 @@ final class _AgentUsageChartsState extends State<AgentUsageCharts> {
             loading: widget.loading,
             failed: widget.failed,
           ),
-          const SizedBox(height: DsAgentUsageCharts.height2),
+          const SizedBox(height: DsAgentUsageCharts.shareSectionGap),
           Builder(
             builder: (context) => _buildShareSection(
               context,
@@ -174,14 +174,14 @@ final class _AgentUsageChartsState extends State<AgentUsageCharts> {
           ),
         ],
         if (warnings.isNotEmpty) ...[
-          const SizedBox(height: DsAgentUsageCharts.height),
+          const SizedBox(height: DsAgentUsageCharts.warningsGap),
           Text(
             warnings.join(' · '),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: context.licoColors.textMuted,
-              fontSize: DsAgentUsageCharts.fontSize,
+              fontSize: DsAgentUsageCharts.warningsFontSize,
             ),
           ),
         ],
@@ -335,15 +335,15 @@ final class _AgentUsageWorkflowSectionState
             ),
           ],
         ),
-        const SizedBox(height: DsAgentUsageWorkflowSection.height3),
+        const SizedBox(height: DsAgentUsageWorkflowSection.bodyGap),
         if (workflows.isEmpty)
           Text(
             strings.noWorkflowUsage,
             key: const ValueKey('agent-usage-workflow-empty'),
             style: TextStyle(
               color: context.licoColors.textMuted,
-              fontSize: DsAgentUsageWorkflowSection.fontSize,
-              fontWeight: DsAgentUsageWorkflowSection.fontWeight,
+              fontSize: DsAgentUsageWorkflowSection.emptyFontSize,
+              fontWeight: DsAgentUsageWorkflowSection.emptyFontWeight,
             ),
           )
         else ...[
@@ -352,7 +352,7 @@ final class _AgentUsageWorkflowSectionState
             runCount: workflows.length,
             commandCount: commandCount,
           ),
-          const SizedBox(height: DsAgentUsageWorkflowSection.height2),
+          const SizedBox(height: DsAgentUsageWorkflowSection.runsGap),
           for (var index = 0; index < workflows.length; index += 1) ...[
             _WorkflowRunCard(
               key: ValueKey('agent-usage-workflow-run-$index'),
@@ -364,7 +364,7 @@ final class _AgentUsageWorkflowSectionState
               }),
             ),
             if (index < workflows.length - 1)
-              const SizedBox(height: DsAgentUsageWorkflowSection.height),
+              const SizedBox(height: DsAgentUsageWorkflowSection.workflowGap),
           ],
         ],
       ],
@@ -436,14 +436,14 @@ class _WorkflowTotalsHeader extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: DsWorkflowTotalsHeader.height),
+        const SizedBox(height: DsWorkflowTotalsHeader.componentsGap),
         Row(
           children: [
             _WorkflowComponentValue(
               label: strings.workflowPrompt,
               value: formatAgentUsageNumber(totals.promptTokens),
             ),
-            const SizedBox(width: DsWorkflowTotalsHeader.width),
+            const SizedBox(width: DsWorkflowTotalsHeader.componentGap),
             _WorkflowComponentValue(
               label: strings.workflowCompletion,
               value: formatAgentUsageNumber(totals.completionTokens),
@@ -470,9 +470,7 @@ class _WorkflowMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Container(
-      constraints: const BoxConstraints(
-        minWidth: DsWorkflowMetric.constraintsMinWidth,
-      ),
+      constraints: const BoxConstraints(minWidth: DsWorkflowMetric.minWidth),
       padding: DsWorkflowMetric.padding,
       decoration: continuousHairlineDecoration(
         color: (colors.isDark
@@ -491,18 +489,18 @@ class _WorkflowMetric extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: DsWorkflowMetric.fontSize2,
+              fontSize: DsWorkflowMetric.labelFontSize,
             ),
           ),
-          const SizedBox(height: DsWorkflowMetric.height),
+          const SizedBox(height: DsWorkflowMetric.valueGap),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: accent ?? colors.text,
-              fontSize: DsWorkflowMetric.fontSize,
-              fontWeight: DsWorkflowMetric.fontWeight,
+              fontSize: DsWorkflowMetric.valueFontSize,
+              fontWeight: DsWorkflowMetric.valueFontWeight,
             ),
           ),
         ],
@@ -527,15 +525,15 @@ class _WorkflowComponentValue extends StatelessWidget {
           '$label ',
           style: TextStyle(
             color: colors.textMuted,
-            fontSize: DsWorkflowComponentValue.fontSize2,
+            fontSize: DsWorkflowComponentValue.labelFontSize,
           ),
         ),
         Text(
           value,
           style: TextStyle(
             color: colors.text,
-            fontSize: DsWorkflowComponentValue.fontSize,
-            fontWeight: DsWorkflowComponentValue.fontWeight,
+            fontSize: DsWorkflowComponentValue.valueFontSize,
+            fontWeight: DsWorkflowComponentValue.valueFontWeight,
           ),
         ),
       ],
@@ -569,8 +567,8 @@ class _WorkflowRunCard extends StatelessWidget {
                     : colors.surfaceLow)
                 .withAlpha(
                   colors.isDark
-                      ? DsWorkflowRunCard.colorDarkAlphaByte
-                      : DsWorkflowRunCard.colorLightAlphaByte,
+                      ? DsWorkflowRunCard.darkFillAlphaByte
+                      : DsWorkflowRunCard.lightFillAlphaByte,
                 ),
         borderRadius: BorderRadius.circular(LicoRadius.card),
         stroke: colors.line.withAlpha(DsWorkflowRunCard.strokeAlphaByte),
@@ -588,7 +586,7 @@ class _WorkflowRunCard extends StatelessWidget {
           ),
           if (expanded) ...[
             Padding(
-              padding: DsWorkflowRunCard.padding,
+              padding: DsWorkflowRunCard.expandedPadding,
               child: Wrap(
                 spacing: DsWorkflowRunCard.spacing,
                 runSpacing: DsWorkflowRunCard.runSpacing,
@@ -643,10 +641,10 @@ class _WorkflowDisclosureRow extends StatelessWidget {
           children: [
             Icon(
               expanded ? Icons.expand_more : Icons.chevron_right,
-              size: DsWorkflowDisclosureRow.size,
+              size: DsWorkflowDisclosureRow.disclosureIconSize,
               color: colors.textMuted,
             ),
-            const SizedBox(width: DsWorkflowDisclosureRow.width2),
+            const SizedBox(width: DsWorkflowDisclosureRow.titleGap),
             Expanded(
               child: Text(
                 title,
@@ -654,18 +652,18 @@ class _WorkflowDisclosureRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: DsWorkflowDisclosureRow.fontSize2,
-                  fontWeight: DsWorkflowDisclosureRow.fontWeight2,
+                  fontSize: DsWorkflowDisclosureRow.titleFontSize,
+                  fontWeight: DsWorkflowDisclosureRow.titleFontWeight,
                 ),
               ),
             ),
-            const SizedBox(width: DsWorkflowDisclosureRow.width),
+            const SizedBox(width: DsWorkflowDisclosureRow.trailingGap),
             Text(
               trailing,
               style: TextStyle(
                 color: colors.text,
-                fontSize: DsWorkflowDisclosureRow.fontSize,
-                fontWeight: DsWorkflowDisclosureRow.fontWeight,
+                fontSize: DsWorkflowDisclosureRow.trailingFontSize,
+                fontWeight: DsWorkflowDisclosureRow.trailingFontWeight,
               ),
             ),
           ],
@@ -754,8 +752,8 @@ class _WorkflowFactRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: DsWorkflowFactRow.fontSize2,
-                      fontWeight: DsWorkflowFactRow.fontWeight2,
+                      fontSize: DsWorkflowFactRow.labelFontSize,
+                      fontWeight: DsWorkflowFactRow.labelFontWeight,
                     ),
                   ),
                 ),
@@ -763,13 +761,13 @@ class _WorkflowFactRow extends StatelessWidget {
                   formatAgentUsageNumber(totals.totalTokens),
                   style: TextStyle(
                     color: colors.text,
-                    fontSize: DsWorkflowFactRow.fontSize,
-                    fontWeight: DsWorkflowFactRow.fontWeight,
+                    fontSize: DsWorkflowFactRow.totalFontSize,
+                    fontWeight: DsWorkflowFactRow.totalFontWeight,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: DsWorkflowFactRow.height),
+            const SizedBox(height: DsWorkflowFactRow.breakdownGap),
             Wrap(
               spacing: DsWorkflowFactRow.spacing,
               runSpacing: DsWorkflowFactRow.runSpacing,

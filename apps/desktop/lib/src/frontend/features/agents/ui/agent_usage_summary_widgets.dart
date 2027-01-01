@@ -36,8 +36,8 @@ class AgentUsagePanelHeader extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.text,
-                fontWeight: DsAgentUsagePanelHeader.fontWeight,
-                fontSize: DsAgentUsagePanelHeader.fontSize,
+                fontWeight: DsAgentUsagePanelHeader.headingFontWeight,
+                fontSize: DsAgentUsagePanelHeader.headingFontSize,
               ),
             ),
           )
@@ -61,7 +61,7 @@ class AgentUsageLoadingState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const LicoLoadingIndicator(),
-            const SizedBox(height: DsAgentUsageLoadingState.height),
+            const SizedBox(height: DsAgentUsageLoadingState.labelGap),
             Semantics(
               liveRegion: true,
               child: Text(
@@ -130,15 +130,15 @@ class AgentUsageBarSection extends StatelessWidget {
             title!,
             style: TextStyle(
               color: colors.text,
-              fontWeight: DsAgentUsageBarSection.fontWeight,
-              fontSize: DsAgentUsageBarSection.fontSize2,
+              fontWeight: DsAgentUsageBarSection.titleFontWeight,
+              fontSize: DsAgentUsageBarSection.titleFontSize,
             ),
           ),
-          const SizedBox(height: DsAgentUsageBarSection.height3),
+          const SizedBox(height: DsAgentUsageBarSection.titleGap),
         ],
         if ((rows.isNotEmpty || loading) && valueHeader != null) ...[
           _UsageBarHeader(valueHeader: valueHeader!),
-          const SizedBox(height: DsAgentUsageBarSection.height2),
+          const SizedBox(height: DsAgentUsageBarSection.headerGap),
         ],
         if (rows.isEmpty && loading)
           const SizedBox.shrink()
@@ -149,7 +149,7 @@ class AgentUsageBarSection extends StatelessWidget {
                   emptyLabel,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsAgentUsageBarSection.fontSize,
+                    fontSize: DsAgentUsageBarSection.emptyFontSize,
                   ),
                 )
         else
@@ -160,7 +160,7 @@ class AgentUsageBarSection extends StatelessWidget {
               reserveDisclosure: rows.any((row) => row.expandable),
             ),
             if (row != rows.last)
-              const SizedBox(height: DsAgentUsageBarSection.height),
+              const SizedBox(height: DsAgentUsageBarSection.rowGap),
           ],
       ],
     );
@@ -176,8 +176,8 @@ class _UsageBarHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(
       color: context.licoColors.textMuted,
-      fontSize: DsUsageBarHeader.styleFontSize,
-      fontWeight: DsUsageBarHeader.styleFontWeight,
+      fontSize: DsUsageBarHeader.columnTitleFontSize,
+      fontWeight: DsUsageBarHeader.columnTitleFontWeight,
     );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -186,18 +186,20 @@ class _UsageBarHeader extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(valueHeader, style: style),
-              const SizedBox(width: DsUsageBarHeader.width7),
+              const SizedBox(
+                width: DsUsageBarHeader.compactTrailingReserveWidth,
+              ),
             ],
           );
         }
         return Row(
           children: [
-            const SizedBox(width: DsUsageBarHeader.width6),
-            const SizedBox(width: DsUsageBarHeader.width5),
+            const SizedBox(width: DsUsageBarHeader.labelReserveWidth),
+            const SizedBox(width: DsUsageBarHeader.progressGap),
             const Expanded(child: SizedBox.shrink()),
-            const SizedBox(width: DsUsageBarHeader.width4),
+            const SizedBox(width: DsUsageBarHeader.valueGap),
             SizedBox(
-              width: DsUsageBarHeader.width3,
+              width: DsUsageBarHeader.valueWidth,
               child: Text(
                 valueHeader,
                 maxLines: 1,
@@ -206,8 +208,8 @@ class _UsageBarHeader extends StatelessWidget {
                 style: style,
               ),
             ),
-            const SizedBox(width: DsUsageBarHeader.width2),
-            const SizedBox(width: DsUsageBarHeader.width),
+            const SizedBox(width: DsUsageBarHeader.trailingGap),
+            const SizedBox(width: DsUsageBarHeader.trailingReserveWidth),
           ],
         );
       },
@@ -239,7 +241,10 @@ class _UsageBarRowState extends State<_UsageBarRow> {
     Widget summary = _UsageBarSummary(data: data);
     if (!expandable) {
       if (widget.reserveDisclosure) {
-        summary = Padding(padding: DsUsageBarRow.padding2, child: summary);
+        summary = Padding(
+          padding: DsUsageBarRow.disclosureReservePadding,
+          child: summary,
+        );
       }
       return data.sources.isEmpty
           ? summary
@@ -261,7 +266,7 @@ class _UsageBarRowState extends State<_UsageBarRow> {
               borderRadius: BorderRadius.circular(LicoRadius.chip),
               onTap: () => setState(() => _expanded = !_expanded),
               child: Padding(
-                padding: DsUsageBarRow.padding,
+                padding: DsUsageBarRow.expandableRowPadding,
                 child: Row(
                   children: [
                     AnimatedRotation(
@@ -271,11 +276,11 @@ class _UsageBarRowState extends State<_UsageBarRow> {
                       curve: LicoMotion.standard,
                       child: Icon(
                         Icons.chevron_right,
-                        size: DsUsageBarRow.size,
+                        size: DsUsageBarRow.disclosureIconSize,
                         color: context.licoColors.textMuted,
                       ),
                     ),
-                    const SizedBox(width: DsUsageBarRow.width),
+                    const SizedBox(width: DsUsageBarRow.summaryGap),
                     Expanded(child: summary),
                   ],
                 ),
@@ -319,9 +324,9 @@ class _UsageModelBreakdown extends StatelessWidget {
           _UsageBreakdownCaption(agentUsageSourcesCaption(strings)),
           _UsageModelSources(model: model, sources: sources),
           if (variants.isNotEmpty) ...[
-            const SizedBox(height: DsUsageModelBreakdown.height2),
+            const SizedBox(height: DsUsageModelBreakdown.captionGap),
             _UsageBreakdownCaption(agentUsageVariantsCaption(strings)),
-            const SizedBox(height: DsUsageModelBreakdown.height),
+            const SizedBox(height: DsUsageModelBreakdown.variantsGap),
             _UsageModelVariants(model: model, variants: variants),
           ],
         ],
@@ -371,7 +376,7 @@ class _UsageModelVariants extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: DsUsageModelVariants.width3,
+                  width: DsUsageModelVariants.labelWidth,
                   child: Text(
                     variant.isUnspecified
                         ? agentUsageUnspecifiedVariantLabel(strings)
@@ -380,17 +385,17 @@ class _UsageModelVariants extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontSize: DsUsageModelVariants.fontSize2,
+                      fontSize: DsUsageModelVariants.labelFontSize,
                     ),
                   ),
                 ),
-                const SizedBox(width: DsUsageModelVariants.width2),
+                const SizedBox(width: DsUsageModelVariants.progressGap),
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
-                        maxWidth: DsUsageModelVariants.constraintsMaxWidth,
+                        maxWidth: DsUsageModelVariants.progressMaxWidth,
                       ),
                       child: SizedBox(
                         width: double.infinity,
@@ -407,7 +412,7 @@ class _UsageModelVariants extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: DsUsageModelVariants.width),
+                const SizedBox(width: DsUsageModelVariants.tokensGap),
                 Text(
                   variant.totalTokens > 0
                       ? '${formatAgentUsageNumber(variant.totalTokens)} · ${formatAgentUsagePercent(variant.totalTokens, total)}'
@@ -416,8 +421,8 @@ class _UsageModelVariants extends StatelessWidget {
                         ),
                   style: TextStyle(
                     color: colors.text,
-                    fontSize: DsUsageModelVariants.fontSize,
-                    fontWeight: DsUsageModelVariants.fontWeight,
+                    fontSize: DsUsageModelVariants.requestsFontSize,
+                    fontWeight: DsUsageModelVariants.requestsFontWeight,
                   ),
                 ),
               ],
@@ -486,7 +491,7 @@ class _UsageModelSources extends StatelessWidget {
           if (tokenSources.isNotEmpty)
             ClipRRect(
               borderRadius: BorderRadius.circular(
-                DsUsageModelSources.borderRadius,
+                DsUsageModelSources.sourceTrackRadius,
               ),
               child: Row(
                 children: [
@@ -501,7 +506,7 @@ class _UsageModelSources extends StatelessWidget {
                         ),
                         source: source,
                         child: SizedBox(
-                          height: DsUsageModelSources.height3,
+                          height: DsUsageModelSources.trackHeight,
                           child: ColoredBox(
                             key: ValueKey(
                               'usage-source-segment-$model-${source.agentId}',
@@ -514,7 +519,7 @@ class _UsageModelSources extends StatelessWidget {
                 ],
               ),
             ),
-          const SizedBox(height: DsUsageModelSources.height2),
+          const SizedBox(height: DsUsageModelSources.legendGap),
           Wrap(
             spacing: DsUsageModelSources.spacing,
             runSpacing: DsUsageModelSources.runSpacing,
@@ -526,22 +531,22 @@ class _UsageModelSources extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: DsUsageModelSources.width3,
-                        height: DsUsageModelSources.height,
+                        width: DsUsageModelSources.swatchWidth,
+                        height: DsUsageModelSources.swatchHeight,
                         decoration: BoxDecoration(
                           color: agentUsageSeriesColor(colors, source.label),
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: DsUsageModelSources.width2),
+                      const SizedBox(width: DsUsageModelSources.labelGap),
                       Text(
                         source.label,
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: DsUsageModelSources.fontSize2,
+                          fontSize: DsUsageModelSources.labelFontSize,
                         ),
                       ),
-                      const SizedBox(width: DsUsageModelSources.width),
+                      const SizedBox(width: DsUsageModelSources.labelValueGap),
                       Text(
                         source.usage.totalTokens > 0
                             ? '${formatAgentUsageNumber(source.usage.totalTokens)} · ${formatAgentUsagePercent(source.usage.totalTokens, total)}'
@@ -551,8 +556,8 @@ class _UsageModelSources extends StatelessWidget {
                                   ),
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: DsUsageModelSources.fontSize,
-                          fontWeight: DsUsageModelSources.fontWeight,
+                          fontSize: DsUsageModelSources.requestsFontSize,
+                          fontWeight: DsUsageModelSources.requestsFontWeight,
                         ),
                       ),
                     ],
@@ -587,13 +592,13 @@ class _UsageBarSummary extends StatelessWidget {
     final value = _UsageBarValue(
       value: data.value,
       color: colors.text,
-      width: DsUsageBarSummary.valueUsageBarValueWidth,
+      width: DsUsageBarSummary.valueWidth,
       weight: FontWeight.w800,
     );
     final trailing = _UsageBarValue(
       value: data.trailing,
       color: colors.textMuted,
-      width: DsUsageBarSummary.trailingUsageBarValueWidth,
+      width: DsUsageBarSummary.trailingWidth,
       weight: FontWeight.w400,
     );
     return LayoutBuilder(
@@ -612,13 +617,13 @@ class _UsageBarSummary extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: label),
-                  const SizedBox(width: DsUsageBarSummary.width6),
+                  const SizedBox(width: DsUsageBarSummary.compactValueGap),
                   value,
-                  const SizedBox(width: DsUsageBarSummary.width5),
+                  const SizedBox(width: DsUsageBarSummary.compactTrailingGap),
                   trailing,
                 ],
               ),
-              const SizedBox(height: DsUsageBarSummary.height),
+              const SizedBox(height: DsUsageBarSummary.compactProgressGap),
               FractionallySizedBox(
                 widthFactor: 0.72,
                 alignment: Alignment.centerLeft,
@@ -629,22 +634,22 @@ class _UsageBarSummary extends StatelessWidget {
         }
         return Row(
           children: [
-            SizedBox(width: DsUsageBarSummary.width4, child: label),
-            const SizedBox(width: DsUsageBarSummary.width3),
+            SizedBox(width: DsUsageBarSummary.labelWidth, child: label),
+            const SizedBox(width: DsUsageBarSummary.progressGap),
             Expanded(
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    maxWidth: DsUsageBarSummary.constraintsMaxWidth,
+                    maxWidth: DsUsageBarSummary.progressMaxWidth,
                   ),
                   child: SizedBox(width: double.infinity, child: progress),
                 ),
               ),
             ),
-            const SizedBox(width: DsUsageBarSummary.width2),
+            const SizedBox(width: DsUsageBarSummary.valueGap),
             value,
-            const SizedBox(width: DsUsageBarSummary.width),
+            const SizedBox(width: DsUsageBarSummary.trailingGap),
             trailing,
           ],
         );
@@ -669,24 +674,24 @@ class _UsageProgressBar extends StatelessWidget {
           children: [
             Container(
               key: const ValueKey('usage-progress-track'),
-              height: DsUsageProgressBar.height2,
+              height: DsUsageProgressBar.trackHeight,
               decoration: BoxDecoration(
                 color: (colors.isDark
                     ? LicoPaneGlass.contentInnerCardFill
                     : colors.surfaceLow),
                 borderRadius: BorderRadius.circular(
-                  DsUsageProgressBar.borderRadius2,
+                  DsUsageProgressBar.trackRadius,
                 ),
               ),
             ),
             Container(
               key: const ValueKey('usage-progress-fill'),
               width: fillWidth,
-              height: DsUsageProgressBar.height,
+              height: DsUsageProgressBar.fillHeight,
               decoration: BoxDecoration(
                 color: accent,
                 borderRadius: BorderRadius.circular(
-                  DsUsageProgressBar.borderRadius,
+                  DsUsageProgressBar.fillRadius,
                 ),
               ),
             ),

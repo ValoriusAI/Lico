@@ -35,17 +35,17 @@ abstract class AgentUsageHoverCard extends StatelessWidget {
     final borderRadius = BorderRadius.circular(LicoRadius.card);
     final headerStyle = TextStyle(
       color: colors.text,
-      fontSize: DsAgentUsageHoverCard.headerStyleFontSize,
-      fontWeight: DsAgentUsageHoverCard.headerStyleFontWeight,
+      fontSize: DsAgentUsageHoverCard.headerFontSize,
+      fontWeight: DsAgentUsageHoverCard.headerFontWeight,
     );
     final labelStyle = TextStyle(
       color: colors.textSecondary,
-      fontSize: DsAgentUsageHoverCard.labelStyleFontSize,
+      fontSize: DsAgentUsageHoverCard.labelFontSize,
     );
     final amountStyle = TextStyle(
       color: colors.text,
-      fontSize: DsAgentUsageHoverCard.amountStyleFontSize,
-      fontWeight: DsAgentUsageHoverCard.amountStyleFontWeight,
+      fontSize: DsAgentUsageHoverCard.amountFontSize,
+      fontWeight: DsAgentUsageHoverCard.amountFontWeight,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Semantics(
@@ -58,11 +58,11 @@ abstract class AgentUsageHoverCard extends StatelessWidget {
             BoxShadow(
               color: Colors.black.withValues(
                 alpha: colors.isDark
-                    ? DsAgentUsageHoverCard.boxShadowColorDarkAlpha
-                    : DsAgentUsageHoverCard.boxShadowColorLightAlpha,
+                    ? DsAgentUsageHoverCard.shadowDarkAlpha
+                    : DsAgentUsageHoverCard.shadowLightAlpha,
               ),
-              blurRadius: DsAgentUsageHoverCard.boxShadowBlurRadius,
-              spreadRadius: DsAgentUsageHoverCard.boxShadowSpreadRadius,
+              blurRadius: DsAgentUsageHoverCard.shadowBlurRadius,
+              spreadRadius: DsAgentUsageHoverCard.shadowSpreadRadius,
               offset: const Offset(0, 10),
             ),
           ],
@@ -81,8 +81,8 @@ abstract class AgentUsageHoverCard extends StatelessWidget {
                         : colors.surfaceRaised)
                     .withValues(
                       alpha: colors.isDark
-                          ? DsAgentUsageHoverCard.colorDarkAlpha
-                          : DsAgentUsageHoverCard.colorLightAlpha,
+                          ? DsAgentUsageHoverCard.darkFillAlpha
+                          : DsAgentUsageHoverCard.lightFillAlpha,
                     ),
             child: Padding(
               padding: DsAgentUsageHoverCard.padding,
@@ -102,7 +102,9 @@ abstract class AgentUsageHoverCard extends StatelessWidget {
                         ),
                       ),
                       if (!totalBelowDivider) ...[
-                        const SizedBox(width: DsAgentUsageHoverCard.width5),
+                        const SizedBox(
+                          width: DsAgentUsageHoverCard.inlineTotalGap,
+                        ),
                         Text(
                           formatAgentUsageTooltipNumber(totalTokens),
                           style: amountStyle,
@@ -111,22 +113,22 @@ abstract class AgentUsageHoverCard extends StatelessWidget {
                     ],
                   ),
                   if (rows.isNotEmpty)
-                    const SizedBox(height: DsAgentUsageHoverCard.height6),
+                    const SizedBox(height: DsAgentUsageHoverCard.rowsGap),
                   for (final (index, row) in rows.indexed) ...[
                     Row(
                       key: ValueKey('$tooltipKeyPrefix-row-${row.seriesKey}'),
                       children: [
                         Container(
-                          width: DsAgentUsageHoverCard.width4,
-                          height: DsAgentUsageHoverCard.height5,
+                          width: DsAgentUsageHoverCard.swatchWidth,
+                          height: DsAgentUsageHoverCard.swatchHeight,
                           decoration: BoxDecoration(
                             color: row.color,
                             borderRadius: BorderRadius.circular(
-                              DsAgentUsageHoverCard.borderRadius,
+                              DsAgentUsageHoverCard.swatchRadius,
                             ),
                           ),
                         ),
-                        const SizedBox(width: DsAgentUsageHoverCard.width3),
+                        const SizedBox(width: DsAgentUsageHoverCard.labelGap),
                         Expanded(
                           child: Text(
                             row.label,
@@ -135,7 +137,7 @@ abstract class AgentUsageHoverCard extends StatelessWidget {
                             style: labelStyle,
                           ),
                         ),
-                        const SizedBox(width: DsAgentUsageHoverCard.width2),
+                        const SizedBox(width: DsAgentUsageHoverCard.valueGap),
                         Text(
                           formatAgentUsageTooltipNumber(row.totalTokens),
                           style: amountStyle,
@@ -143,12 +145,14 @@ abstract class AgentUsageHoverCard extends StatelessWidget {
                       ],
                     ),
                     if (index < rows.length - 1)
-                      const SizedBox(height: DsAgentUsageHoverCard.height4),
+                      const SizedBox(height: DsAgentUsageHoverCard.rowGap),
                   ],
                   if (totalBelowDivider) ...[
-                    const SizedBox(height: DsAgentUsageHoverCard.height3),
+                    const SizedBox(
+                      height: DsAgentUsageHoverCard.beforeDividerGap,
+                    ),
                     const _HairlineDivider(),
-                    const SizedBox(height: DsAgentUsageHoverCard.height2),
+                    const SizedBox(height: DsAgentUsageHoverCard.totalRowGap),
                     Row(
                       key: ValueKey('$tooltipKeyPrefix-total'),
                       children: [
@@ -160,7 +164,7 @@ abstract class AgentUsageHoverCard extends StatelessWidget {
                             style: labelStyle,
                           ),
                         ),
-                        const SizedBox(width: DsAgentUsageHoverCard.width),
+                        const SizedBox(width: DsAgentUsageHoverCard.totalGap),
                         Text(
                           formatAgentUsageTooltipNumber(totalTokens),
                           style: amountStyle,
@@ -169,12 +173,12 @@ abstract class AgentUsageHoverCard extends StatelessWidget {
                     ),
                   ],
                   if (footer != null) ...[
-                    const SizedBox(height: DsAgentUsageHoverCard.height),
+                    const SizedBox(height: DsAgentUsageHoverCard.footerGap),
                     Text(
                       footer,
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize: DsAgentUsageHoverCard.fontSize,
+                        fontSize: DsAgentUsageHoverCard.footerFontSize,
                       ),
                     ),
                   ],

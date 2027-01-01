@@ -3686,34 +3686,34 @@ abstract final class DsAgentRuntimeModelList {
 }
 
 abstract final class DsAgentUsageBarSection {
-  static const double fontSize = 12;
-  static const double fontSize2 = 13;
-  static const FontWeight fontWeight = FontWeight.w800;
-  static const double height = 8;
-  static const double height2 = 6;
-  static const double height3 = 8;
+  static const double emptyFontSize = 12;
+  static const double titleFontSize = 13;
+  static const FontWeight titleFontWeight = FontWeight.w800;
+  static const double rowGap = 8;
+  static const double headerGap = 6;
+  static const double titleGap = 8;
 }
 
 abstract final class DsAgentUsageChartLegend {
-  static const double borderRadius = 99;
-  static const double constraintsMaxWidth = 130;
-  static const double fontSize = 12;
-  static const double fontSize2 = 12;
-  static const FontWeight fontWeight = FontWeight.w600;
-  static const FontWeight fontWeight2 = FontWeight.w500;
-  static const double height = 8;
+  static const double swatchRadius = 99;
+  static const double labelMaxWidth = 130;
+  static const double totalFontSize = 12;
+  static const double labelFontSize = 12;
+  static const FontWeight totalFontWeight = FontWeight.w600;
+  static const FontWeight labelFontWeight = FontWeight.w500;
+  static const double swatchHeight = 8;
   static const double runSpacing = 8;
   static const double spacing = 14;
-  static const double width = 6;
-  static const double width2 = 7;
-  static const double width3 = 8;
+  static const double totalGap = 6;
+  static const double labelGap = 7;
+  static const double swatchWidth = 8;
 }
 
 abstract final class DsAgentUsageCharts {
-  static const double fontSize = 12;
-  static const double height = 10;
-  static const double height2 = 16;
-  static const double height3 = 16;
+  static const double warningsFontSize = 12;
+  static const double warningsGap = 10;
+  static const double shareSectionGap = 16;
+  static const double emptyShareSectionGap = 16;
 }
 
 abstract final class DsAgentUsageEmptyState {
@@ -3722,109 +3722,109 @@ abstract final class DsAgentUsageEmptyState {
 }
 
 abstract final class DsAgentUsageHoverCard {
-  static const double amountStyleFontSize = 12;
-  static const FontWeight amountStyleFontWeight = FontWeight.w600;
+  static const double amountFontSize = 12;
+  static const FontWeight amountFontWeight = FontWeight.w600;
   static const double blurSigma = 24;
-  static const double borderRadius = 2;
-  static const double boxShadowBlurRadius = 28;
-  static const double boxShadowColorDarkAlpha = 0.42;
-  static const double boxShadowColorLightAlpha = 0.18;
-  static const double boxShadowSpreadRadius = -4;
-  static const double colorDarkAlpha = 0.72;
-  static const double colorLightAlpha = 0.84;
-  static const double fontSize = 11;
-  static const double headerStyleFontSize = 12;
-  static const FontWeight headerStyleFontWeight = FontWeight.w600;
-  static const double height = 8;
-  static const double height2 = 10;
-  static const double height3 = 10;
-  static const double height4 = 6;
-  static const double height5 = 7;
-  static const double height6 = 10;
-  static const double labelStyleFontSize = 12;
+  static const double swatchRadius = 2;
+  static const double shadowBlurRadius = 28;
+  static const double shadowDarkAlpha = 0.42;
+  static const double shadowLightAlpha = 0.18;
+  static const double shadowSpreadRadius = -4;
+  static const double darkFillAlpha = 0.72;
+  static const double lightFillAlpha = 0.84;
+  static const double footerFontSize = 11;
+  static const double headerFontSize = 12;
+  static const FontWeight headerFontWeight = FontWeight.w600;
+  static const double footerGap = 8;
+  static const double totalRowGap = 10;
+  static const double beforeDividerGap = 10;
+  static const double rowGap = 6;
+  static const double swatchHeight = 7;
+  static const double rowsGap = 10;
+  static const double labelFontSize = 12;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 12, 12, 12);
-  static const double width = 10;
-  static const double width2 = 10;
-  static const double width3 = 8;
-  static const double width4 = 7;
-  static const double width5 = 10;
+  static const double totalGap = 10;
+  static const double valueGap = 10;
+  static const double labelGap = 8;
+  static const double swatchWidth = 7;
+  static const double inlineTotalGap = 10;
 }
 
 abstract final class DsAgentUsageInlineLoading {
-  static const double borderColorAlpha = 0.45;
+  static const double borderAlpha = 0.45;
   static const double borderRadius = 999;
-  static const double colorAlpha = 0.9;
+  static const double backgroundAlpha = 0.9;
   static const double fontSize = 11;
   static const FontWeight fontWeight = FontWeight.w600;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 8, 14, 8);
-  static const double size = 18;
-  static const double strokeWidth = 2.2;
-  static const double width = 8;
+  static const double spinnerSize = 18;
+  static const double spinnerStrokeWidth = 2.2;
+  static const double labelGap = 8;
 }
 
 abstract final class DsAgentUsageLoadingState {
   static const double fontSize = 14;
-  static const double height = 16;
+  static const double labelGap = 16;
 }
 
 abstract final class DsAgentUsagePanel {
-  static const double iconSize = 16;
+  static const double refreshIconSize = 16;
 }
 
 abstract final class DsAgentUsagePanelHeader {
-  static const double fontSize = 13;
-  static const FontWeight fontWeight = FontWeight.w800;
+  static const double headingFontSize = 13;
+  static const FontWeight headingFontWeight = FontWeight.w800;
 }
 
 abstract final class DsAgentUsageSegment {
-  static const double borderAllWidth = 0.5;
-  static const double borderColorAlpha = 0.1;
-  static const double colorAlpha = 0.14;
-  static const int colorAlphaByte = 8;
-  static const double constraintsMinHeight = 32;
-  static const Duration duration = Duration(microseconds: 140000);
+  static const double selectedBorderWidth = 0.5;
+  static const double darkSelectedBorderAlpha = 0.1;
+  static const double darkSelectedFillAlpha = 0.14;
+  static const int darkHoverFillAlphaByte = 8;
+  static const double minHeight = 32;
+  static const Duration transitionDuration = Duration(microseconds: 140000);
   static const double fontSize = 12.5;
   static const double lineHeight = 1;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 4, 14, 4);
+  static const EdgeInsets segmentPadding = EdgeInsets.fromLTRB(14, 4, 14, 4);
   static const FontWeight selectedFontWeight = FontWeight.w700;
   static const FontWeight unselectedFontWeight = FontWeight.w500;
 }
 
 abstract final class DsAgentUsageSegmentedTrack {
-  static const double borderRadius = 9;
-  static const int colorAlphaByte = 90;
-  static const int colorAlphaByte2 = 8;
-  static const double height = 16;
-  static const int strokeAlphaByte = 70;
-  static const double strokeWidth = 0.5;
-  static const double width = 0.5;
+  static const double trackRadius = 9;
+  static const int dividerAlphaByte = 90;
+  static const int darkTrackAlphaByte = 8;
+  static const double dividerHeight = 16;
+  static const int darkTrackStrokeAlphaByte = 70;
+  static const double trackStrokeWidth = 0.5;
+  static const double dividerWidth = 0.5;
 }
 
 abstract final class DsAgentUsageSeriesColorPolicy {
-  static const Color additionalColors = Color(0xFFB76BAF);
-  static const Color additionalColors2 = Color(0xFF4E9FC9);
-  static const Color additionalColors3 = Color(0xFF8B7BD8);
-  static const Color additionalColors4 = Color(0xFFB08A45);
-  static const Color additionalColors5 = Color(0xFF7FA05A);
-  static const Color additionalColors6 = Color(0xFFC4708F);
-  static const Color agentColors = Color(0xFF6366F1);
-  static const Color agentColors10 = Color(0xFFD8C13A);
-  static const Color agentColors11 = Color(0xFFB36BE8);
-  static const Color agentColors12 = Color(0xFFB36BE8);
-  static const Color agentColors13 = Color(0xFF3A9AE0);
-  static const Color agentColors14 = Color(0xFF3A9AE0);
-  static const Color agentColors15 = Color(0xFF8459F0);
-  static const Color agentColors2 = Color(0xFFC2A252);
-  static const Color agentColors3 = Color(0xFFC2A252);
-  static const Color agentColors4 = Color(0xFF37A9B5);
-  static const Color agentColors5 = Color(0xFFE0526B);
-  static const Color agentColors6 = Color(0xFFD96F4E);
-  static const Color agentColors7 = Color(0xFFD96F4E);
-  static const Color agentColors8 = Color(0xFF2FAE8C);
-  static const Color agentColors9 = Color(0xFFE1845B);
-  static const Color agentUsageSeriesColorBaseColor = Color(0xFF9991BF);
-  static const Color agentUsageSeriesColorBaseColor2 = Color(0xFFA594BE);
-  static const Color agentUsageSeriesColorBaseColor3 = Color(0xFF7A9EC8);
+  static const Color fallbackOrchidColor = Color(0xFFB76BAF);
+  static const Color fallbackSkyColor = Color(0xFF4E9FC9);
+  static const Color fallbackLilacColor = Color(0xFF8B7BD8);
+  static const Color fallbackOchreColor = Color(0xFFB08A45);
+  static const Color fallbackLeafColor = Color(0xFF7FA05A);
+  static const Color fallbackRoseColor = Color(0xFFC4708F);
+  static const Color deepSeekHarnessColor = Color(0xFF6366F1);
+  static const Color kiloCodeColor = Color(0xFFD8C13A);
+  static const Color copilotColor = Color(0xFFB36BE8);
+  static const Color githubCopilotColor = Color(0xFFB36BE8);
+  static const Color kimiCodeColor = Color(0xFF3A9AE0);
+  static const Color kimiColor = DsAgentUsageSeriesColorPolicy.kimiCodeColor;
+  static const Color antigravityColor = Color(0xFF8459F0);
+  static const Color piColor = Color(0xFFC2A252);
+  static const Color piAgentColor = Color(0xFFC2A252);
+  static const Color openCodeColor = Color(0xFF37A9B5);
+  static const Color openClawColor = Color(0xFFE0526B);
+  static const Color hermesColor = Color(0xFFD96F4E);
+  static const Color hermesAgentColor = Color(0xFFD96F4E);
+  static const Color codexColor = Color(0xFF2FAE8C);
+  static const Color claudeCodeColor = Color(0xFFE1845B);
+  static const Color qwenColor = Color(0xFF9991BF);
+  static const Color grokColor = Color(0xFFA594BE);
+  static const Color geminiColor = Color(0xFF7A9EC8);
 }
 
 abstract final class DsAgentUsageSourceHover {
@@ -3839,37 +3839,37 @@ abstract final class DsAgentUsageWaveChartPainter {
   static const double hairline = 0.5;
   static const double markerHaloWidth = 1.5;
   static const double markerRadius = 1.75;
-  static const double paintGridAlpha = 0.5;
-  static const double paintGridGridPaintAlpha = 0.28;
-  static const double paintHoverIndicatorAlpha = 0.35;
-  static const double paintSingleStackAlpha = 0.95;
-  static const double paintSingleStackAlpha2 = 0.05;
-  static const double paintSingleStackAlpha3 = 0.34;
-  static const double paintSingleStackRectRadius = 2;
-  static const double paintStackedAreasAlpha = 0.95;
-  static const double paintStackedAreasAlpha2 = 0.3;
-  static const double paintStackedAreasAlpha3 = 0.05;
-  static const double paintStackedAreasAlpha4 = 0.34;
-  static const double paintXAxisLabelsPainterMaxWidth = 88;
+  static const double baselineAlpha = 0.5;
+  static const double gridRuleAlpha = 0.28;
+  static const double hoverLineAlpha = 0.35;
+  static const double barTopEdgeAlpha = 0.95;
+  static const double barFillBottomAlpha = 0.05;
+  static const double barFillTopAlpha = 0.34;
+  static const double singleBarRadius = 2;
+  static const double bandTopEdgeAlpha = 0.95;
+  static const double bandBloomAlpha = 0.3;
+  static const double bandFillBottomAlpha = 0.05;
+  static const double bandFillTopAlpha = 0.34;
+  static const double dateLabelMaxWidth = 88;
 }
 
 abstract final class DsAgentUsageWaveOverview {
-  static const double fontSize = 12;
-  static const double fontSize2 = 12;
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const FontWeight fontWeight2 = FontWeight.w700;
-  static const double framePainterLabelStyleFontSize = 10;
-  static const FontWeight framePainterLabelStyleFontWeight = FontWeight.w500;
-  static const double height = 8;
-  static const double height2 = 10;
+  static const double failureFontSize = 12;
+  static const double emptyFontSize = 12;
+  static const FontWeight failureFontWeight = FontWeight.w700;
+  static const FontWeight emptyFontWeight = FontWeight.w700;
+  static const double axisLabelFontSize = 10;
+  static const FontWeight axisLabelFontWeight = FontWeight.w500;
+  static const double legendGap = 8;
+  static const double contentGap = 10;
 }
 
 abstract final class DsAgentUsageWorkflowSection {
-  static const double fontSize = 12;
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 10;
-  static const double height2 = 16;
-  static const double height3 = 12;
+  static const double emptyFontSize = 12;
+  static const FontWeight emptyFontWeight = FontWeight.w700;
+  static const double workflowGap = 10;
+  static const double runsGap = 16;
+  static const double bodyGap = 12;
 }
 
 abstract final class DsAgentsToolbar {
@@ -4276,36 +4276,47 @@ abstract final class DsSourceSegmentedPill {
 }
 
 abstract final class DsUsageBarHeader {
-  static const double styleFontSize = 10;
-  static const FontWeight styleFontWeight = FontWeight.w700;
-  static const double width = 64;
-  static const double width2 = 10;
-  static const double width3 = 96;
-  static const double width4 = 10;
-  static const double width5 = 10;
-  static const double width6 = 150;
-  static const double width7 = 64;
+  static const double columnTitleFontSize = 10;
+  static const FontWeight columnTitleFontWeight = FontWeight.w700;
+  static const double trailingReserveWidth = DsUsageBarSummary.trailingWidth;
+  static const double trailingGap = DsUsageBarSummary.trailingGap;
+  static const double valueWidth = DsUsageBarSummary.valueWidth;
+  static const double valueGap = DsUsageBarSummary.valueGap;
+  static const double progressGap = DsUsageBarSummary.progressGap;
+  static const double labelReserveWidth = DsUsageBarSummary.labelWidth;
+  static const double compactTrailingReserveWidth =
+      DsUsageBarSummary.trailingWidth;
 }
 
 abstract final class DsUsageBarRow {
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 6, 0, 6);
-  static const EdgeInsets padding2 = EdgeInsets.fromLTRB(20, 6, 0, 6);
-  static const double size = 16;
-  static const double width = 4;
+  static const EdgeInsets expandableRowPadding = EdgeInsets.fromLTRB(
+    0,
+    6,
+    0,
+    6,
+  );
+  static const EdgeInsets disclosureReservePadding = EdgeInsets.fromLTRB(
+    20,
+    6,
+    0,
+    6,
+  );
+  static const double disclosureIconSize = 16;
+  static const double summaryGap = 4;
 }
 
 abstract final class DsUsageBarSummary {
-  static const double constraintsMaxWidth = 460;
-  static const double height = 5;
+  static const double progressMaxWidth = 460;
+  static const double compactProgressGap = 5;
   static const double labelFontSize = 12;
-  static const double trailingUsageBarValueWidth = 64;
-  static const double valueUsageBarValueWidth = 96;
-  static const double width = 10;
-  static const double width2 = 10;
-  static const double width3 = 10;
-  static const double width4 = 150;
-  static const double width5 = 8;
-  static const double width6 = 8;
+  static const double trailingWidth = 64;
+  static const double valueWidth = 96;
+  static const double trailingGap = 10;
+  static const double valueGap = 10;
+  static const double progressGap = 10;
+  static const double labelWidth = 150;
+  static const double compactTrailingGap = 8;
+  static const double compactValueGap = 8;
 }
 
 abstract final class DsUsageBarValue {
@@ -4323,43 +4334,43 @@ abstract final class DsUsageMiniBar {
 }
 
 abstract final class DsUsageModelBreakdown {
-  static const double height = 6;
-  static const double height2 = 10;
+  static const double variantsGap = 6;
+  static const double captionGap = 10;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(20, 4, 0, 10);
 }
 
 abstract final class DsUsageModelSources {
-  static const double borderRadius = 999;
-  static const double fontSize = 11;
-  static const double fontSize2 = 11;
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 6;
-  static const double height2 = 8;
-  static const double height3 = 14;
+  static const double sourceTrackRadius = 999;
+  static const double requestsFontSize = 11;
+  static const double labelFontSize = 11;
+  static const FontWeight requestsFontWeight = FontWeight.w700;
+  static const double swatchHeight = 6;
+  static const double legendGap = 8;
+  static const double trackHeight = 14;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 6, 0, 0);
   static const double runSpacing = 8;
   static const double spacing = 18;
-  static const double width = 7;
-  static const double width2 = 6;
-  static const double width3 = 6;
+  static const double labelValueGap = 7;
+  static const double labelGap = 6;
+  static const double swatchWidth = 6;
 }
 
 abstract final class DsUsageModelVariants {
-  static const double constraintsMaxWidth = 240;
-  static const double fontSize = 11;
-  static const double fontSize2 = 11;
-  static const FontWeight fontWeight = FontWeight.w700;
+  static const double progressMaxWidth = 240;
+  static const double requestsFontSize = 11;
+  static const double labelFontSize = 11;
+  static const FontWeight requestsFontWeight = FontWeight.w700;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(0, 0, 0, 5);
-  static const double width = 8;
-  static const double width2 = 8;
-  static const double width3 = 130;
+  static const double tokensGap = 8;
+  static const double progressGap = 8;
+  static const double labelWidth = 130;
 }
 
 abstract final class DsUsageProgressBar {
-  static const double borderRadius = 999;
-  static const double borderRadius2 = 999;
-  static const double height = 10;
-  static const double height2 = 10;
+  static const double fillRadius = 999;
+  static const double trackRadius = 999;
+  static const double fillHeight = DsUsageProgressBar.trackHeight;
+  static const double trackHeight = 10;
 }
 
 abstract final class DsWorkflowCommandRow {
@@ -4367,28 +4378,28 @@ abstract final class DsWorkflowCommandRow {
 }
 
 abstract final class DsWorkflowComponentValue {
-  static const double fontSize = 11;
-  static const double fontSize2 = 11;
-  static const FontWeight fontWeight = FontWeight.w800;
+  static const double valueFontSize = 11;
+  static const double labelFontSize = 11;
+  static const FontWeight valueFontWeight = FontWeight.w800;
 }
 
 abstract final class DsWorkflowDisclosureRow {
   static const double borderRadius = 11;
-  static const double fontSize = 12;
-  static const double fontSize2 = 12;
-  static const FontWeight fontWeight = FontWeight.w800;
-  static const FontWeight fontWeight2 = FontWeight.w800;
+  static const double trailingFontSize = 12;
+  static const double titleFontSize = 12;
+  static const FontWeight trailingFontWeight = FontWeight.w800;
+  static const FontWeight titleFontWeight = FontWeight.w800;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 11, 12, 11);
-  static const double size = 17;
-  static const double width = 10;
-  static const double width2 = 7;
+  static const double disclosureIconSize = 17;
+  static const double trailingGap = 10;
+  static const double titleGap = 7;
 }
 
 abstract final class DsWorkflowEdgePainter {
-  static const double drawEventLabelPainterMaxWidth = 140;
-  static const double drawEventLabelPainterTextFontSize = 10;
-  static const FontWeight drawEventLabelPainterTextFontWeight = FontWeight.w600;
-  static const int paintAlphaByte = 150;
+  static const double eventLabelMaxWidth = 140;
+  static const double eventLabelFontSize = 10;
+  static const FontWeight eventLabelFontWeight = FontWeight.w600;
+  static const int inactiveEdgeAlphaByte = 150;
 }
 
 abstract final class DsWorkflowFactLabel {
@@ -4397,11 +4408,11 @@ abstract final class DsWorkflowFactLabel {
 
 abstract final class DsWorkflowFactRow {
   static const double borderRadius = 9;
-  static const double fontSize = 11;
-  static const double fontSize2 = 11;
-  static const FontWeight fontWeight = FontWeight.w800;
-  static const FontWeight fontWeight2 = FontWeight.w800;
-  static const double height = 4;
+  static const double totalFontSize = 11;
+  static const double labelFontSize = 11;
+  static const FontWeight totalFontWeight = FontWeight.w800;
+  static const FontWeight labelFontWeight = FontWeight.w800;
+  static const double breakdownGap = 4;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(10, 8, 10, 8);
   static const double runSpacing = 3;
   static const double spacing = 10;
@@ -4410,11 +4421,11 @@ abstract final class DsWorkflowFactRow {
 }
 
 abstract final class DsWorkflowMetric {
-  static const double constraintsMinWidth = 122;
-  static const double fontSize = 14;
-  static const double fontSize2 = 10;
-  static const FontWeight fontWeight = FontWeight.w800;
-  static const double height = 3;
+  static const double minWidth = 122;
+  static const double valueFontSize = 14;
+  static const double labelFontSize = 10;
+  static const FontWeight valueFontWeight = FontWeight.w800;
+  static const double valueGap = 3;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 9, 12, 9);
   static const int strokeAlphaByte = 80;
   static const double strokeWidth = 0.5;
@@ -4422,18 +4433,18 @@ abstract final class DsWorkflowMetric {
 
 abstract final class DsWorkflowNode {
   static const double activeStrokeWidth = 2;
-  static const double fontSize = 11;
-  static const double fontSize2 = 13;
-  static const FontWeight fontWeight = FontWeight.w700;
-  static const double height = 4;
+  static const double kindFontSize = 11;
+  static const double labelFontSize = 13;
+  static const FontWeight labelFontWeight = FontWeight.w700;
+  static const double kindGap = 4;
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 9, 12, 9);
-  static const double withoutActiveStrokeWidth = 1;
+  static const double inactiveStrokeWidth = 1;
 }
 
 abstract final class DsWorkflowRunCard {
-  static const int colorDarkAlphaByte = 90;
-  static const int colorLightAlphaByte = 120;
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(37, 0, 12, 8);
+  static const int darkFillAlphaByte = 90;
+  static const int lightFillAlphaByte = 120;
+  static const EdgeInsets expandedPadding = EdgeInsets.fromLTRB(37, 0, 12, 8);
   static const double runSpacing = 3;
   static const double spacing = 10;
   static const int strokeAlphaByte = 80;
@@ -4441,10 +4452,10 @@ abstract final class DsWorkflowRunCard {
 }
 
 abstract final class DsWorkflowTotalsHeader {
-  static const double height = 8;
+  static const double componentsGap = 8;
   static const double runSpacing = 8;
   static const double spacing = 8;
-  static const double width = 16;
+  static const double componentGap = 16;
 }
 
 abstract final class DsAgentConversationActivePane {

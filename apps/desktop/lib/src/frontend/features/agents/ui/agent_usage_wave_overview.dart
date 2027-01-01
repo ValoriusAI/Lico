@@ -182,7 +182,7 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
             ),
           ],
         ),
-        const SizedBox(height: DsAgentUsageWaveOverview.height2),
+        const SizedBox(height: DsAgentUsageWaveOverview.contentGap),
         if (widget.timeline.isEmpty && !widget.loading && !widget.failed)
           SizedBox(
             height: agentUsageChartHeight,
@@ -191,8 +191,8 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
                 emptyLabel,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: DsAgentUsageWaveOverview.fontSize2,
-                  fontWeight: DsAgentUsageWaveOverview.fontWeight2,
+                  fontSize: DsAgentUsageWaveOverview.emptyFontSize,
+                  fontWeight: DsAgentUsageWaveOverview.emptyFontWeight,
                 ),
               ),
             ),
@@ -209,10 +209,9 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
                     labelStyle: Theme.of(context).textTheme.labelSmall!
                         .copyWith(
                           color: colors.textMuted,
-                          fontSize: DsAgentUsageWaveOverview
-                              .framePainterLabelStyleFontSize,
-                          fontWeight: DsAgentUsageWaveOverview
-                              .framePainterLabelStyleFontWeight,
+                          fontSize: DsAgentUsageWaveOverview.axisLabelFontSize,
+                          fontWeight:
+                              DsAgentUsageWaveOverview.axisLabelFontWeight,
                         ),
                     timeline: widget.timeline,
                     colors: colors,
@@ -244,9 +243,10 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: colors.textMuted,
-                                  fontSize: DsAgentUsageWaveOverview.fontSize,
-                                  fontWeight:
-                                      DsAgentUsageWaveOverview.fontWeight,
+                                  fontSize:
+                                      DsAgentUsageWaveOverview.failureFontSize,
+                                  fontWeight: DsAgentUsageWaveOverview
+                                      .failureFontWeight,
                                 ),
                               ),
                       ),
@@ -256,7 +256,7 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
               },
             ),
           ),
-          const SizedBox(height: DsAgentUsageWaveOverview.height),
+          const SizedBox(height: DsAgentUsageWaveOverview.legendGap),
           AgentUsageChartLegend(timeline: widget.timeline),
         ],
       ],
@@ -275,14 +275,14 @@ final class _AgentUsageInlineLoading extends StatelessWidget {
       padding: DsAgentUsageInlineLoading.padding,
       decoration: BoxDecoration(
         color: colors.surfaceRaised.withValues(
-          alpha: DsAgentUsageInlineLoading.colorAlpha,
+          alpha: DsAgentUsageInlineLoading.backgroundAlpha,
         ),
         borderRadius: BorderRadius.circular(
           DsAgentUsageInlineLoading.borderRadius,
         ),
         border: Border.all(
           color: colors.line.withValues(
-            alpha: DsAgentUsageInlineLoading.borderColorAlpha,
+            alpha: DsAgentUsageInlineLoading.borderAlpha,
           ),
         ),
       ),
@@ -290,11 +290,11 @@ final class _AgentUsageInlineLoading extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           LicoLoadingIndicator(
-            size: DsAgentUsageInlineLoading.size,
-            strokeWidth: DsAgentUsageInlineLoading.strokeWidth,
+            size: DsAgentUsageInlineLoading.spinnerSize,
+            strokeWidth: DsAgentUsageInlineLoading.spinnerStrokeWidth,
             color: colors.primary,
           ),
-          const SizedBox(width: DsAgentUsageInlineLoading.width),
+          const SizedBox(width: DsAgentUsageInlineLoading.labelGap),
           Text(
             strings.usageLoading,
             style: TextStyle(

@@ -161,7 +161,7 @@ final class _WorkflowNode extends StatelessWidget {
         stroke: active ? colors.selectionInk : colors.line,
         strokeWidth: active
             ? DsWorkflowNode.activeStrokeWidth
-            : DsWorkflowNode.withoutActiveStrokeWidth,
+            : DsWorkflowNode.inactiveStrokeWidth,
       ),
       child: Padding(
         padding: DsWorkflowNode.padding,
@@ -175,18 +175,18 @@ final class _WorkflowNode extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.text,
-                fontWeight: DsWorkflowNode.fontWeight,
-                fontSize: DsWorkflowNode.fontSize2,
+                fontWeight: DsWorkflowNode.labelFontWeight,
+                fontSize: DsWorkflowNode.labelFontSize,
               ),
             ),
-            const SizedBox(height: DsWorkflowNode.height),
+            const SizedBox(height: DsWorkflowNode.kindGap),
             Text(
               initial ? '● ${state.kind}' : state.kind,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: DsWorkflowNode.fontSize,
+                fontSize: DsWorkflowNode.kindFontSize,
               ),
             ),
           ],
@@ -219,7 +219,7 @@ final class _WorkflowEdgePainter extends CustomPainter {
       final paint = Paint()
         ..color = active
             ? activeColor
-            : lineColor.withAlpha(DsWorkflowEdgePainter.paintAlphaByte)
+            : lineColor.withAlpha(DsWorkflowEdgePainter.inactiveEdgeAlphaByte)
         ..style = PaintingStyle.stroke
         ..strokeWidth = active ? 2.2 : 1.4
         ..strokeJoin = StrokeJoin.round
@@ -272,13 +272,13 @@ final class _WorkflowEdgePainter extends CustomPainter {
         text: event,
         style: TextStyle(
           color: labelColor,
-          fontSize: DsWorkflowEdgePainter.drawEventLabelPainterTextFontSize,
-          fontWeight: DsWorkflowEdgePainter.drawEventLabelPainterTextFontWeight,
+          fontSize: DsWorkflowEdgePainter.eventLabelFontSize,
+          fontWeight: DsWorkflowEdgePainter.eventLabelFontWeight,
         ),
       ),
       maxLines: 1,
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: DsWorkflowEdgePainter.drawEventLabelPainterMaxWidth);
+    )..layout(maxWidth: DsWorkflowEdgePainter.eventLabelMaxWidth);
     painter.paint(
       canvas,
       Offset(anchor.dx - painter.width / 2, anchor.dy - painter.height / 2),

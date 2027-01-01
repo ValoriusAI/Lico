@@ -97,7 +97,7 @@ class _AgentUsagePanelState extends State<AgentUsagePanel> {
                       onPressed: _refresh,
                       icon: const Icon(
                         Icons.refresh,
-                        size: DsAgentUsagePanel.iconSize,
+                        size: DsAgentUsagePanel.refreshIconSize,
                       ),
                       label: Text(strings.retry),
                     ),

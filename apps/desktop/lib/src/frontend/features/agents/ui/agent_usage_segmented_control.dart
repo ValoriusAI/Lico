@@ -21,15 +21,19 @@ final class AgentUsageSegmentedTrack extends StatelessWidget {
     return Container(
       decoration: continuousHairlineDecoration(
         color: colors.isDark
-            ? Colors.white.withAlpha(DsAgentUsageSegmentedTrack.colorAlphaByte2)
+            ? Colors.white.withAlpha(
+                DsAgentUsageSegmentedTrack.darkTrackAlphaByte,
+              )
             : colors.surfaceLow,
         borderRadius: BorderRadius.circular(
-          DsAgentUsageSegmentedTrack.borderRadius,
+          DsAgentUsageSegmentedTrack.trackRadius,
         ),
         stroke: colors.isDark
-            ? colors.line.withAlpha(DsAgentUsageSegmentedTrack.strokeAlphaByte)
+            ? colors.line.withAlpha(
+                DsAgentUsageSegmentedTrack.darkTrackStrokeAlphaByte,
+              )
             : colors.line,
-        strokeWidth: DsAgentUsageSegmentedTrack.strokeWidth,
+        strokeWidth: DsAgentUsageSegmentedTrack.trackStrokeWidth,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -38,10 +42,10 @@ final class AgentUsageSegmentedTrack extends StatelessWidget {
             Flexible(child: children[index]),
             if (index < children.length - 1)
               Container(
-                width: DsAgentUsageSegmentedTrack.width,
-                height: DsAgentUsageSegmentedTrack.height,
+                width: DsAgentUsageSegmentedTrack.dividerWidth,
+                height: DsAgentUsageSegmentedTrack.dividerHeight,
                 color: colors.line.withAlpha(
-                  DsAgentUsageSegmentedTrack.colorAlphaByte,
+                  DsAgentUsageSegmentedTrack.dividerAlphaByte,
                 ),
               ),
           ],
@@ -83,22 +87,22 @@ final class _AgentUsageSegmentState extends State<AgentUsageSegment> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: DsAgentUsageSegment.duration,
+          duration: DsAgentUsageSegment.transitionDuration,
           constraints: const BoxConstraints(
-            minHeight: DsAgentUsageSegment.constraintsMinHeight,
+            minHeight: DsAgentUsageSegment.minHeight,
           ),
-          padding: DsAgentUsageSegment.padding,
+          padding: DsAgentUsageSegment.segmentPadding,
           decoration: BoxDecoration(
             color: widget.selected
                 ? (colors.isDark
                       ? Colors.white.withValues(
-                          alpha: DsAgentUsageSegment.colorAlpha,
+                          alpha: DsAgentUsageSegment.darkSelectedFillAlpha,
                         )
                       : colors.selectedSurface)
                 : _hovered && enabled
                 ? (colors.isDark
                       ? Colors.white.withAlpha(
-                          DsAgentUsageSegment.colorAlphaByte,
+                          DsAgentUsageSegment.darkHoverFillAlphaByte,
                         )
                       : colors.hoverOverlay)
                 : Colors.transparent,
@@ -107,10 +111,10 @@ final class _AgentUsageSegmentState extends State<AgentUsageSegment> {
                 ? Border.all(
                     color: colors.isDark
                         ? Colors.white.withValues(
-                            alpha: DsAgentUsageSegment.borderColorAlpha,
+                            alpha: DsAgentUsageSegment.darkSelectedBorderAlpha,
                           )
                         : colors.brandBorder,
-                    width: DsAgentUsageSegment.borderAllWidth,
+                    width: DsAgentUsageSegment.selectedBorderWidth,
                   )
                 : null,
           ),

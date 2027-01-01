@@ -129,8 +129,8 @@ final class AgentUsageChartLegend extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: DsAgentUsageChartLegend.width3,
-                height: DsAgentUsageChartLegend.height,
+                width: DsAgentUsageChartLegend.swatchWidth,
+                height: DsAgentUsageChartLegend.swatchHeight,
                 decoration: BoxDecoration(
                   color: agentUsageSeriesColor(
                     colors,
@@ -139,14 +139,14 @@ final class AgentUsageChartLegend extends StatelessWidget {
                     displayName: timeline.displayNameFor(series.label),
                   ),
                   borderRadius: BorderRadius.circular(
-                    DsAgentUsageChartLegend.borderRadius,
+                    DsAgentUsageChartLegend.swatchRadius,
                   ),
                 ),
               ),
-              const SizedBox(width: DsAgentUsageChartLegend.width2),
+              const SizedBox(width: DsAgentUsageChartLegend.labelGap),
               ConstrainedBox(
                 constraints: const BoxConstraints(
-                  maxWidth: DsAgentUsageChartLegend.constraintsMaxWidth,
+                  maxWidth: DsAgentUsageChartLegend.labelMaxWidth,
                 ),
                 child: Text(
                   timeline.displayNameFor(series.label),
@@ -154,18 +154,18 @@ final class AgentUsageChartLegend extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.textSecondary,
-                    fontSize: DsAgentUsageChartLegend.fontSize2,
-                    fontWeight: DsAgentUsageChartLegend.fontWeight2,
+                    fontSize: DsAgentUsageChartLegend.labelFontSize,
+                    fontWeight: DsAgentUsageChartLegend.labelFontWeight,
                   ),
                 ),
               ),
-              const SizedBox(width: DsAgentUsageChartLegend.width),
+              const SizedBox(width: DsAgentUsageChartLegend.totalGap),
               Text(
                 formatAgentUsageNumber(timeline.totalFor(series.label)),
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: DsAgentUsageChartLegend.fontSize,
-                  fontWeight: DsAgentUsageChartLegend.fontWeight,
+                  fontSize: DsAgentUsageChartLegend.totalFontSize,
+                  fontWeight: DsAgentUsageChartLegend.totalFontWeight,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
