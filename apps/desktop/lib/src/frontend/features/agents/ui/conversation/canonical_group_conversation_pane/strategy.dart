@@ -297,7 +297,7 @@ final class AssistantToggleButton extends StatelessWidget {
                     child: Padding(
                       padding: DsAssistantToggleButton.padding,
                       child: SizedBox(
-                        height: DsAssistantToggleButton.height2,
+                        height: DsAssistantToggleButton.capsuleHeight,
                         child: Center(
                           widthFactor: 1,
                           child: Row(
@@ -318,18 +318,18 @@ final class AssistantToggleButton extends StatelessWidget {
                                           GroupAssistantStatusLight.waiting
                                       ? colors.warning
                                       : colors.success,
-                                  size: DsAssistantToggleButton.size,
+                                  size: DsAssistantToggleButton.statusDotSize,
                                   pulsing: true,
                                 ),
                                 const SizedBox(
-                                  width: DsAssistantToggleButton.width2,
+                                  width: DsAssistantToggleButton.identityGap,
                                 ),
                               ],
                               Flexible(
                                 child: ConstrainedBox(
                                   constraints: const BoxConstraints(
-                                    maxWidth: DsAssistantToggleButton
-                                        .constraintsMaxWidth,
+                                    maxWidth:
+                                        DsAssistantToggleButton.nameMaxWidth,
                                   ),
                                   child: _AssistantNameLight(
                                     active: enabled,
@@ -363,10 +363,10 @@ final class AssistantToggleButton extends StatelessWidget {
             ),
             Padding(
               padding: EdgeInsets.only(
-                left: DsAssistantToggleButton.left,
+                left: DsAssistantToggleButton.toggleLeftInset,
                 right: strategy == null
-                    ? DsAssistantToggleButton.right2
-                    : DsAssistantToggleButton.right,
+                    ? DsAssistantToggleButton.standaloneRightInset
+                    : DsAssistantToggleButton.withStrategyRightInset,
               ),
               child: _AssistantParticipationToggle(
                 key: const Key('canonical-group-assistant-toggle'),
@@ -382,8 +382,8 @@ final class AssistantToggleButton extends StatelessWidget {
             ),
             if (strategy != null) ...[
               SizedBox(
-                width: DsAssistantToggleButton.width,
-                height: DsAssistantToggleButton.height,
+                width: DsAssistantToggleButton.strategyDividerWidth,
+                height: DsAssistantToggleButton.strategyDividerHeight,
                 child: ColoredBox(color: colors.line),
               ),
               strategy!,
@@ -595,10 +595,10 @@ final class _AssistantParticipationToggle extends StatelessWidget {
         ? (colors.isDark ? colors.accent : colors.primaryStrong)
         : (colors.isDark
               ? Colors.white.withValues(
-                  alpha: DsAssistantParticipationToggle.trackAlpha,
+                  alpha: DsAssistantParticipationToggle.darkDisabledTrackAlpha,
                 )
               : colors.textMuted.withAlpha(
-                  DsAssistantParticipationToggle.trackAlphaByte,
+                  DsAssistantParticipationToggle.lightDisabledTrackAlphaByte,
                 ));
     final duration = context.motion(LicoMotion.micro);
     return Semantics(
@@ -614,15 +614,15 @@ final class _AssistantParticipationToggle extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: SizedBox(
-            width: DsAssistantParticipationToggle.width2,
-            height: DsAssistantParticipationToggle.height2,
+            width: DsAssistantParticipationToggle.hitTargetWidth,
+            height: DsAssistantParticipationToggle.hitTargetHeight,
             child: Center(
               child: AnimatedContainer(
                 duration: duration,
                 curve: LicoMotion.standard,
-                width: DsAssistantParticipationToggle.animatedContainerWidth,
-                height: DsAssistantParticipationToggle.animatedContainerHeight,
-                padding: DsAssistantParticipationToggle.padding,
+                width: DsAssistantParticipationToggle.trackWidth,
+                height: DsAssistantParticipationToggle.trackHeight,
+                padding: DsAssistantParticipationToggle.trackPadding,
                 decoration: BoxDecoration(
                   color: track.withValues(
                     alpha: interactive ? track.a : track.a * 0.5,
@@ -641,16 +641,17 @@ final class _AssistantParticipationToggle extends StatelessWidget {
                       borderRadius: BorderRadius.circular(LicoRadius.well),
                       boxShadow: const [
                         BoxShadow(
-                          color: DsAssistantParticipationToggle.boxShadowColor,
+                          color:
+                              DsAssistantParticipationToggle.thumbShadowColor,
                           blurRadius: DsAssistantParticipationToggle
-                              .boxShadowBlurRadius,
+                              .thumbShadowBlurRadius,
                           offset: Offset(0, 1),
                         ),
                       ],
                     ),
                     child: const SizedBox(
-                      width: DsAssistantParticipationToggle.width,
-                      height: DsAssistantParticipationToggle.height,
+                      width: DsAssistantParticipationToggle.thumbWidth,
+                      height: DsAssistantParticipationToggle.thumbHeight,
                     ),
                   ),
                 ),
@@ -725,42 +726,48 @@ final class AssistantModelReadout extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: DsAssistantModelReadout.fontSize3,
-                          fontWeight: DsAssistantModelReadout.fontWeight3,
+                          fontSize: DsAssistantModelReadout.modelFontSize,
+                          fontWeight: DsAssistantModelReadout.modelFontWeight,
                         ),
                       ),
                     ),
                     if (effortLabel.isNotEmpty) ...[
-                      const SizedBox(width: DsAssistantModelReadout.width3),
+                      const SizedBox(width: DsAssistantModelReadout.effortGap),
                       Text(
                         effortLabel,
                         maxLines: 1,
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: DsAssistantModelReadout.fontSize2,
-                          fontWeight: DsAssistantModelReadout.fontWeight2,
+                          fontSize: DsAssistantModelReadout.effortFontSize,
+                          fontWeight: DsAssistantModelReadout.effortFontWeight,
                         ),
                       ),
                     ],
                     if (permissionLabel.isNotEmpty) ...[
-                      const SizedBox(width: DsAssistantModelReadout.width2),
+                      const SizedBox(
+                        width: DsAssistantModelReadout.permissionHintGap,
+                      ),
                       Tooltip(
                         message: permissionLabel,
                         child: Icon(
                           Icons.shield_outlined,
-                          size: DsAssistantModelReadout.size,
+                          size: DsAssistantModelReadout.shieldIconSize,
                           color: colors.textMuted,
                         ),
                       ),
                       if (!compact) ...[
-                        const SizedBox(width: DsAssistantModelReadout.width),
+                        const SizedBox(
+                          width: DsAssistantModelReadout.permissionGap,
+                        ),
                         Text(
                           permissionLabel,
                           maxLines: 1,
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: DsAssistantModelReadout.fontSize,
-                            fontWeight: DsAssistantModelReadout.fontWeight,
+                            fontSize:
+                                DsAssistantModelReadout.permissionFontSize,
+                            fontWeight:
+                                DsAssistantModelReadout.permissionFontWeight,
                           ),
                         ),
                       ],
@@ -793,7 +800,7 @@ final class _AssistantNameLightState extends State<_AssistantNameLight>
     with SingleTickerProviderStateMixin {
   late final AnimationController _light = AnimationController(
     vsync: this,
-    duration: DsAssistantNameLight.light,
+    duration: DsAssistantNameLight.lightCycleDuration,
   );
   @override
   void didChangeDependencies() {
@@ -1030,27 +1037,28 @@ final class _AssistantActionCircleState extends State<_AssistantActionCircle> {
             child: Center(
               child: Icon(
                 widget.icon,
-                size: DsAssistantActionCircle.contentSize,
+                size: DsAssistantActionCircle.actionIconSize,
                 color: enabled
                     ? (_hovering ? colors.text : colors.textMuted)
                     : colors.textMuted.withAlpha(
-                        DsAssistantActionCircle.contentColorAlphaByte,
+                        DsAssistantActionCircle.disabledIconAlphaByte,
                       ),
               ),
             ),
           ),
           if (_hovering)
             Padding(
-              padding: DsAssistantActionCircle.contentPadding,
+              padding: DsAssistantActionCircle.hoverLabelPadding,
               child: Text(
                 widget.label,
                 maxLines: 1,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: DsAssistantActionCircle.contentFontSize,
-                  fontWeight: DsAssistantActionCircle.contentFontWeight,
-                  letterSpacing: DsAssistantActionCircle.contentLetterSpacing,
-                  height: DsAssistantActionCircle.contentLineHeight,
+                  fontSize: DsAssistantActionCircle.hoverLabelFontSize,
+                  fontWeight: DsAssistantActionCircle.hoverLabelFontWeight,
+                  letterSpacing:
+                      DsAssistantActionCircle.hoverLabelLetterSpacing,
+                  height: DsAssistantActionCircle.hoverLabelLineHeight,
                 ),
               ),
             ),

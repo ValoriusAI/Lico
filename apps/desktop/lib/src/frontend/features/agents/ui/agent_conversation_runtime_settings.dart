@@ -131,8 +131,8 @@ class _RuntimeModelSelect extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minWidth: DsRuntimeModelSelect.constraintsMinWidth,
-        maxWidth: DsRuntimeModelSelect.constraintsMaxWidth,
+        minWidth: DsRuntimeModelSelect.minWidth,
+        maxWidth: DsRuntimeModelSelect.maxWidth,
       ),
       child: ApplePopupSelect<String>(
         value: selectedOptionValue,
@@ -177,8 +177,8 @@ class _RuntimeSettingSelect extends StatelessWidget {
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minWidth: DsRuntimeSettingSelect.constraintsMinWidth,
-        maxWidth: DsRuntimeSettingSelect.constraintsMaxWidth,
+        minWidth: DsRuntimeSettingSelect.minWidth,
+        maxWidth: DsRuntimeSettingSelect.maxWidth,
       ),
       child: ApplePopupSelect<String>(
         value: value,
@@ -227,16 +227,16 @@ class ConversationWorkingDirectoryControl extends StatelessWidget {
         : '${strings.workingDirectoryFixedForSession}\n$normalized';
     final textColor = canChoose
         ? colors.text.withAlpha(
-            DsConversationWorkingDirectoryControl.textColorAlphaByte2,
+            DsConversationWorkingDirectoryControl.enabledTextAlphaByte,
           )
         : colors.textMuted.withAlpha(
-            DsConversationWorkingDirectoryControl.textColorAlphaByte,
+            DsConversationWorkingDirectoryControl.disabledTextAlphaByte,
           );
 
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minWidth: DsConversationWorkingDirectoryControl.constraintsMinWidth,
-        maxWidth: DsConversationWorkingDirectoryControl.constraintsMaxWidth,
+        minWidth: DsConversationWorkingDirectoryControl.minWidth,
+        maxWidth: DsConversationWorkingDirectoryControl.maxWidth,
       ),
       child: Tooltip(
         message: tooltip,
@@ -263,16 +263,17 @@ class ConversationWorkingDirectoryControl extends StatelessWidget {
                       canChoose
                           ? Icons.folder_open_outlined
                           : Icons.folder_outlined,
-                      size: DsConversationWorkingDirectoryControl.size2,
+                      size:
+                          DsConversationWorkingDirectoryControl.folderIconSize,
                       color: canChoose
                           ? colors.primaryStrong
                           : colors.textMuted.withAlpha(
                               DsConversationWorkingDirectoryControl
-                                  .colorAlphaByte2,
+                                  .disabledFolderAlphaByte,
                             ),
                     ),
                     const SizedBox(
-                      width: DsConversationWorkingDirectoryControl.width2,
+                      width: DsConversationWorkingDirectoryControl.pathGap,
                     ),
                     Expanded(
                       child: Text(
@@ -294,13 +295,14 @@ class ConversationWorkingDirectoryControl extends StatelessWidget {
                     ),
                     if (!canChoose) ...[
                       const SizedBox(
-                        width: DsConversationWorkingDirectoryControl.width,
+                        width: DsConversationWorkingDirectoryControl.lockGap,
                       ),
                       Icon(
                         Icons.lock_outline_rounded,
-                        size: DsConversationWorkingDirectoryControl.size,
+                        size:
+                            DsConversationWorkingDirectoryControl.lockIconSize,
                         color: colors.textMuted.withAlpha(
-                          DsConversationWorkingDirectoryControl.colorAlphaByte,
+                          DsConversationWorkingDirectoryControl.lockAlphaByte,
                         ),
                       ),
                     ],

@@ -768,16 +768,16 @@ class _ConversationSendFailureRow extends StatelessWidget {
     final colors = context.licoColors;
     return Padding(
       key: const Key('conversation-send-failed'),
-      padding: DsConversationSendFailureRow.padding2,
+      padding: DsConversationSendFailureRow.rowPadding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(
             Icons.error_outline_rounded,
-            size: DsConversationSendFailureRow.size,
+            size: DsConversationSendFailureRow.errorIconSize,
             color: colors.error,
           ),
-          const SizedBox(width: DsConversationSendFailureRow.width),
+          const SizedBox(width: DsConversationSendFailureRow.messageGap),
           Expanded(
             child: Text(
               message,
@@ -786,9 +786,9 @@ class _ConversationSendFailureRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.error,
-                fontSize: DsConversationSendFailureRow.fontSize2,
-                fontWeight: DsConversationSendFailureRow.fontWeight2,
-                height: DsConversationSendFailureRow.lineHeight,
+                fontSize: DsConversationSendFailureRow.reasonFontSize,
+                fontWeight: DsConversationSendFailureRow.reasonFontWeight,
+                height: DsConversationSendFailureRow.reasonLineHeight,
               ),
             ),
           ),
@@ -799,10 +799,10 @@ class _ConversationSendFailureRow extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: colors.selectionInk,
                 visualDensity: VisualDensity.compact,
-                padding: DsConversationSendFailureRow.padding,
+                padding: DsConversationSendFailureRow.actionPadding,
                 textStyle: const TextStyle(
-                  fontSize: DsConversationSendFailureRow.fontSize,
-                  fontWeight: DsConversationSendFailureRow.fontWeight,
+                  fontSize: DsConversationSendFailureRow.actionFontSize,
+                  fontWeight: DsConversationSendFailureRow.actionFontWeight,
                 ),
               ),
               child: Text(actionLabel!),
@@ -873,16 +873,16 @@ class _ConversationSendUnavailableRow extends StatelessWidget {
     final strings = LicoStrings.of(context);
     return Padding(
       key: const Key('conversation-send-unavailable'),
-      padding: DsConversationSendUnavailableRow.padding2,
+      padding: DsConversationSendUnavailableRow.rowPadding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(
             Icons.warning_amber_rounded,
-            size: DsConversationSendUnavailableRow.size,
+            size: DsConversationSendUnavailableRow.warningIconSize,
             color: colors.warning,
           ),
-          const SizedBox(width: DsConversationSendUnavailableRow.width),
+          const SizedBox(width: DsConversationSendUnavailableRow.reasonGap),
           Expanded(
             child: Text(
               copy.reasonLabel,
@@ -891,9 +891,9 @@ class _ConversationSendUnavailableRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: DsConversationSendUnavailableRow.fontSize2,
-                fontWeight: DsConversationSendUnavailableRow.fontWeight2,
-                height: DsConversationSendUnavailableRow.lineHeight,
+                fontSize: DsConversationSendUnavailableRow.reasonFontSize,
+                fontWeight: DsConversationSendUnavailableRow.reasonFontWeight,
+                height: DsConversationSendUnavailableRow.reasonLineHeight,
               ),
             ),
           ),
@@ -904,10 +904,10 @@ class _ConversationSendUnavailableRow extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: colors.selectionInk,
                 visualDensity: VisualDensity.compact,
-                padding: DsConversationSendUnavailableRow.padding,
+                padding: DsConversationSendUnavailableRow.actionPadding,
                 textStyle: const TextStyle(
-                  fontSize: DsConversationSendUnavailableRow.fontSize,
-                  fontWeight: DsConversationSendUnavailableRow.fontWeight,
+                  fontSize: DsConversationSendUnavailableRow.actionFontSize,
+                  fontWeight: DsConversationSendUnavailableRow.actionFontWeight,
                 ),
               ),
               child: Text(copy.unblockLabel ?? strings.refreshAgents),
@@ -936,11 +936,11 @@ class _ConversationSendResolvingRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           LicoLoadingIndicator(
-            size: DsConversationSendResolvingRow.size,
-            strokeWidth: DsConversationSendResolvingRow.strokeWidth,
+            size: DsConversationSendResolvingRow.spinnerSize,
+            strokeWidth: DsConversationSendResolvingRow.spinnerStrokeWidth,
             color: colors.textMuted,
           ),
-          const SizedBox(width: DsConversationSendResolvingRow.width),
+          const SizedBox(width: DsConversationSendResolvingRow.labelGap),
           Expanded(
             child: Text(
               strings.conversationSendResolving,
