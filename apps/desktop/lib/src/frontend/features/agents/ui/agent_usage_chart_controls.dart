@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_formatters.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_segmented_control.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_timeline_data.dart';
@@ -118,16 +119,16 @@ final class AgentUsageChartLegend extends StatelessWidget {
         return byTotal != 0 ? byTotal : a.label.compareTo(b.label);
       });
     return Wrap(
-      spacing: 14,
-      runSpacing: 8,
+      spacing: DsAgentUsageChartLegend.spacing,
+      runSpacing: DsAgentUsageChartLegend.runSpacing,
       children: [
         for (final series in ranked)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 8,
-                height: 8,
+                width: DsAgentUsageChartLegend.width3,
+                height: DsAgentUsageChartLegend.height,
                 decoration: BoxDecoration(
                   color: agentUsageSeriesColor(
                     colors,
@@ -135,30 +136,34 @@ final class AgentUsageChartLegend extends StatelessWidget {
                     grouping: timeline.grouping,
                     displayName: timeline.displayNameFor(series.label),
                   ),
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(
+                    DsAgentUsageChartLegend.borderRadius,
+                  ),
                 ),
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: DsAgentUsageChartLegend.width2),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 130),
+                constraints: const BoxConstraints(
+                  maxWidth: DsAgentUsageChartLegend.constraintsMaxWidth,
+                ),
                 child: Text(
                   timeline.displayNameFor(series.label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                    fontSize: DsAgentUsageChartLegend.fontSize2,
+                    fontWeight: DsAgentUsageChartLegend.fontWeight2,
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: DsAgentUsageChartLegend.width),
               Text(
                 formatAgentUsageNumber(timeline.totalFor(series.label)),
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontSize: DsAgentUsageChartLegend.fontSize,
+                  fontWeight: DsAgentUsageChartLegend.fontWeight,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),

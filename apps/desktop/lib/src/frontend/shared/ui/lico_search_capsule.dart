@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_glass.dart';
@@ -51,7 +52,7 @@ final class LicoSearchChrome extends StatelessWidget {
 
   /// Matches [LicoIconButtonSize.medium.extent] so title-bar search lines up
   /// with [LicoPaneRefreshButton].
-  static const double extent = 32;
+  static const double extent = DsLicoSearchChrome.extent;
 
   final Widget child;
   final LicoSearchCapsuleColors? colors;
@@ -118,7 +119,7 @@ final class LicoSearchCapsule extends StatelessWidget {
             children: [
               Icon(
                 Icons.search_rounded,
-                size: 15,
+                size: DsLicoSearchCapsule.size,
                 color: resolved.icon,
                 applyTextScaling: false,
               ),
@@ -130,9 +131,9 @@ final class LicoSearchCapsule extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: resolved.hint,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w400,
-                    height: 1.0,
+                    fontSize: DsLicoSearchCapsule.fontSize,
+                    fontWeight: DsLicoSearchCapsule.fontWeight,
+                    height: DsLicoSearchCapsule.lineHeight,
                   ),
                 ),
               ),
@@ -176,7 +177,7 @@ final class LicoSearchField extends StatelessWidget {
         children: [
           Icon(
             Icons.search_rounded,
-            size: 15,
+            size: DsLicoSearchField.size,
             color: resolved.icon,
             applyTextScaling: false,
           ),
@@ -190,9 +191,9 @@ final class LicoSearchField extends StatelessWidget {
               cursorColor: resolved.text,
               style: TextStyle(
                 color: resolved.text,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w400,
-                height: 1.0,
+                fontSize: DsLicoSearchField.fontSize,
+                fontWeight: DsLicoSearchField.fontWeight,
+                height: DsLicoSearchField.lineHeight,
               ),
               decoration: InputDecoration(
                 isDense: true,
@@ -208,9 +209,9 @@ final class LicoSearchField extends StatelessWidget {
                 hintText: hintText ?? strings.sidebarSearchHint,
                 hintStyle: TextStyle(
                   color: resolved.hint,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  height: 1.0,
+                  fontSize: DsLicoSearchField.hintStyleFontSize,
+                  fontWeight: DsLicoSearchField.hintStyleFontWeight,
+                  height: DsLicoSearchField.hintStyleLineHeight,
                 ),
               ),
             ),
@@ -225,7 +226,11 @@ final class LicoSearchField extends StatelessWidget {
               size: LicoIconButtonSize.small,
               shape: LicoIconButtonShape.circle,
               tone: LicoIconButtonTone.ghost,
-              icon: Icon(Icons.close, size: 14, color: resolved.icon),
+              icon: Icon(
+                Icons.close,
+                size: DsLicoSearchField.iconSize,
+                color: resolved.icon,
+              ),
             ),
         ],
       ),

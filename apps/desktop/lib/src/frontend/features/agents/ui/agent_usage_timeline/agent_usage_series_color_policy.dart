@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 import 'agent_usage_timeline_models.dart';
@@ -9,30 +10,30 @@ import 'agent_usage_timeline_models.dart';
 /// the same color. Luminance alternates deliberately across the ring so
 /// adjacent ranks differ even at one hue.
 const _agentColors = <String, Color>{
-  'antigravity': Color(0xFF8459F0),
-  'kimi': Color(0xFF3A9AE0),
-  'kimicode': Color(0xFF3A9AE0),
-  'githubcopilot': Color(0xFFB36BE8),
-  'copilot': Color(0xFFB36BE8),
-  'kilocode': Color(0xFFD8C13A),
-  'claudecode': Color(0xFFE1845B),
-  'codex': Color(0xFF2FAE8C),
-  'hermesagent': Color(0xFFD96F4E),
-  'hermes': Color(0xFFD96F4E),
-  'openclaw': Color(0xFFE0526B),
-  'opencode': Color(0xFF37A9B5),
-  'piagent': Color(0xFFC2A252),
-  'pi': Color(0xFFC2A252),
-  'deepseekharness': Color(0xFF6366F1),
+  'antigravity': DsAgentUsageSeriesColorPolicy.agentColors15,
+  'kimi': DsAgentUsageSeriesColorPolicy.agentColors14,
+  'kimicode': DsAgentUsageSeriesColorPolicy.agentColors13,
+  'githubcopilot': DsAgentUsageSeriesColorPolicy.agentColors12,
+  'copilot': DsAgentUsageSeriesColorPolicy.agentColors11,
+  'kilocode': DsAgentUsageSeriesColorPolicy.agentColors10,
+  'claudecode': DsAgentUsageSeriesColorPolicy.agentColors9,
+  'codex': DsAgentUsageSeriesColorPolicy.agentColors8,
+  'hermesagent': DsAgentUsageSeriesColorPolicy.agentColors7,
+  'hermes': DsAgentUsageSeriesColorPolicy.agentColors6,
+  'openclaw': DsAgentUsageSeriesColorPolicy.agentColors5,
+  'opencode': DsAgentUsageSeriesColorPolicy.agentColors4,
+  'piagent': DsAgentUsageSeriesColorPolicy.agentColors3,
+  'pi': DsAgentUsageSeriesColorPolicy.agentColors2,
+  'deepseekharness': DsAgentUsageSeriesColorPolicy.agentColors,
 };
 
 const _additionalColors = [
-  Color(0xFFC4708F),
-  Color(0xFF7FA05A),
-  Color(0xFFB08A45),
-  Color(0xFF8B7BD8),
-  Color(0xFF4E9FC9),
-  Color(0xFFB76BAF),
+  DsAgentUsageSeriesColorPolicy.additionalColors6,
+  DsAgentUsageSeriesColorPolicy.additionalColors5,
+  DsAgentUsageSeriesColorPolicy.additionalColors4,
+  DsAgentUsageSeriesColorPolicy.additionalColors3,
+  DsAgentUsageSeriesColorPolicy.additionalColors2,
+  DsAgentUsageSeriesColorPolicy.additionalColors,
 ];
 
 Color agentUsageSeriesColor(
@@ -54,12 +55,15 @@ Color agentUsageSeriesColor(
     _ when lower.startsWith('claude') => _agentColors['claudecode']!,
     _ when lower.startsWith('gpt') || RegExp(r'^o[134]\b').hasMatch(lower) =>
       _agentColors['codex']!,
-    _ when lower.startsWith('gemini') => const Color(0xFF7A9EC8),
+    _ when lower.startsWith('gemini') =>
+      DsAgentUsageSeriesColorPolicy.agentUsageSeriesColorBaseColor3,
     _ when lower.startsWith('kimi') => _agentColors['kimi']!,
     _ when lower.startsWith('deepseek') => _agentColors['deepseekharness']!,
-    _ when lower.startsWith('grok') => const Color(0xFFA594BE),
+    _ when lower.startsWith('grok') =>
+      DsAgentUsageSeriesColorPolicy.agentUsageSeriesColorBaseColor2,
     _ when lower.startsWith('glm') => _agentColors['opencode']!,
-    _ when lower.startsWith('qwen') => const Color(0xFF9991BF),
+    _ when lower.startsWith('qwen') =>
+      DsAgentUsageSeriesColorPolicy.agentUsageSeriesColorBaseColor,
     _ => _additionalColors[_stableIndex(key)],
   };
   final tier = switch (lower) {

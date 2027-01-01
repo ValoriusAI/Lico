@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
 
@@ -19,7 +21,7 @@ class MessagingHoverPopover extends StatefulWidget {
     this.frostedPopover = false,
     this.width,
     this.maxWidth,
-    this.maxHeight = 420,
+    this.maxHeight = DsMessagingHoverPopover.maxHeight,
     this.borderRadius,
     this.targetAnchor = Alignment.bottomRight,
     this.followerAnchor = Alignment.topRight,
@@ -27,7 +29,7 @@ class MessagingHoverPopover extends StatefulWidget {
     this.popoverKey,
     this.anchorToWindowTopRight = false,
     this.windowTopInset = 0,
-    this.windowEdgeInset = 10,
+    this.windowEdgeInset = DsMessagingHoverPopover.windowEdgeInset,
   });
 
   /// Builds the trigger; [open] reflects hover/tap visibility and [toggle] /

@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/application/features/models/controller/llm_provider_labels.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_popup_select.dart';
@@ -25,7 +26,7 @@ final class _CredentialSelectField<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
-    this.menuMaxHeight = 320,
+    this.menuMaxHeight = DsCredentialSelectField.menuMaxHeight,
   });
 
   final String label;
@@ -41,8 +42,14 @@ final class _CredentialSelectField<T> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: TextStyle(fontSize: 12, color: colors.textMuted)),
-        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: DsCredentialSelectField.fontSize,
+            color: colors.textMuted,
+          ),
+        ),
+        const SizedBox(height: DsCredentialSelectField.height),
         ApplePopupSelect<T>(
           value: value,
           isExpanded: true,
@@ -105,21 +112,21 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
     final messageIsError = notice?.severity == PresentationNoticeSeverity.error;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: DsLlmGatewayCredentialsCard.padding3,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 16,
-              runSpacing: 12,
+              spacing: DsLlmGatewayCredentialsCard.spacing2,
+              runSpacing: DsLlmGatewayCredentialsCard.runSpacing2,
               children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.key_outlined),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: DsLlmGatewayCredentialsCard.width),
                     Flexible(
                       child: Text(
                         strings.isChinese ? '模型 API 密钥' : 'Model API keys',
@@ -129,8 +136,8 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
                   ],
                 ),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: DsLlmGatewayCredentialsCard.spacing,
+                  runSpacing: DsLlmGatewayCredentialsCard.runSpacing,
                   children: [
                     if (migrationPending)
                       OutlinedButton.icon(
@@ -138,7 +145,10 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
                         onPressed: _actionsLocked
                             ? null
                             : () => unawaited(_migrate(context)),
-                        icon: const Icon(Icons.key_outlined, size: 18),
+                        icon: const Icon(
+                          Icons.key_outlined,
+                          size: DsLlmGatewayCredentialsCard.iconSize2,
+                        ),
                         label: Text(chinese ? '迁移旧密钥' : 'Migrate legacy keys'),
                       ),
                     FilledButton.tonalIcon(
@@ -161,10 +171,17 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
                             ),
                       icon: _busy
                           ? const SizedBox.square(
-                              dimension: 16,
-                              child: LicoLoadingIndicator(strokeWidth: 2),
+                              dimension:
+                                  DsLlmGatewayCredentialsCard.iconDimension,
+                              child: LicoLoadingIndicator(
+                                strokeWidth:
+                                    DsLlmGatewayCredentialsCard.iconStrokeWidth,
+                              ),
                             )
-                          : const Icon(Icons.fingerprint, size: 18),
+                          : const Icon(
+                              Icons.fingerprint,
+                              size: DsLlmGatewayCredentialsCard.iconSize,
+                            ),
                       label: Text(chinese ? '授权' : 'Authorize'),
                     ),
                   ],
@@ -173,7 +190,7 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
             ),
             if (message != null)
               Padding(
-                padding: const EdgeInsets.only(top: 10),
+                padding: DsLlmGatewayCredentialsCard.padding2,
                 child: Text(
                   message,
                   style: TextStyle(
@@ -185,7 +202,7 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
               ),
             if (!credentialsSupported)
               Padding(
-                padding: const EdgeInsets.only(top: 10),
+                padding: DsLlmGatewayCredentialsCard.padding,
                 child: Text(
                   chinese
                       ? '当前构建未获得钥匙串保护授权，密钥管理不可用。'
@@ -193,7 +210,7 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: DsLlmGatewayCredentialsCard.height),
             _CredentialsTable(
               credentials: credentials,
               busy: _busy,
@@ -357,7 +374,7 @@ final class _CredentialsTable extends StatelessWidget {
       key: const ValueKey<String>('credentials-table'),
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          padding: DsCredentialsTable.tablePadding2,
           child: Row(
             children: [
               headerCell(chinese ? '模型服务商' : 'Provider'),
@@ -376,11 +393,11 @@ final class _CredentialsTable extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1),
+        const Divider(height: DsCredentialsTable.tableHeight),
         if (credentials.isEmpty)
           Padding(
             key: const ValueKey<String>('credentials-empty'),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+            padding: DsCredentialsTable.tablePadding,
             child: Row(
               children: [
                 Expanded(
@@ -460,7 +477,7 @@ final class _CredentialRow extends StatelessWidget {
         ? (chinese ? '撤销此密钥授权' : 'Revoke this key authorization')
         : (chinese ? '授权此密钥' : 'Authorize this key');
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: DsCredentialRow.padding,
       child: Row(
         children: [
           Expanded(child: Text(_providerLabel(credential.providerLabel))),
@@ -505,12 +522,12 @@ final class _CredentialRow extends StatelessWidget {
                 IconButton(
                   key: ValueKey<String>('credential-edit-${credential.id}'),
                   tooltip: chinese ? '编辑' : 'Edit',
-                  iconSize: 18,
+                  iconSize: DsCredentialRow.iconSize2,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints.tightFor(
-                    width: 34,
-                    height: 34,
+                    width: DsCredentialRow.constraintsTightForWidth2,
+                    height: DsCredentialRow.constraintsTightForHeight2,
                   ),
                   onPressed: busy ? null : () => onEdit(credential),
                   icon: const Icon(Icons.edit_outlined),
@@ -518,12 +535,12 @@ final class _CredentialRow extends StatelessWidget {
                 IconButton(
                   key: ValueKey<String>('credential-delete-${credential.id}'),
                   tooltip: chinese ? '删除' : 'Delete',
-                  iconSize: 18,
+                  iconSize: DsCredentialRow.iconSize,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints.tightFor(
-                    width: 34,
-                    height: 34,
+                    width: DsCredentialRow.constraintsTightForWidth,
+                    height: DsCredentialRow.constraintsTightForHeight,
                   ),
                   onPressed: busy ? null : () => onDelete(credential.id),
                   icon: const Icon(Icons.delete_outline),
@@ -558,7 +575,7 @@ final class _AuthorizeSwitch extends StatelessWidget {
       onChanged: onChanged,
       thumbColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return const Color(0xFFFFFFFF);
+          return DsAuthorizeSwitch.thumbColor;
         }
         return colors.textMuted;
       }),
@@ -566,7 +583,7 @@ final class _AuthorizeSwitch extends StatelessWidget {
         if (states.contains(WidgetState.selected)) {
           final green = colors.success;
           return states.contains(WidgetState.disabled)
-              ? green.withValues(alpha: 0.45)
+              ? green.withValues(alpha: DsAuthorizeSwitch.trackColorAlpha)
               : green;
         }
         return (colors.isDark
@@ -575,7 +592,9 @@ final class _AuthorizeSwitch extends StatelessWidget {
       }),
       trackOutlineColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return colors.success.withValues(alpha: 0.85);
+          return colors.success.withValues(
+            alpha: DsAuthorizeSwitch.trackOutlineColorAlpha,
+          );
         }
         return colors.line;
       }),
@@ -632,7 +651,7 @@ final class _NewCredentialDialogState extends State<_NewCredentialDialog> {
       key: const Key('new-credential-dialog'),
       title: Text(chinese ? '添加模型 API 密钥' : 'Add model API key'),
       content: SizedBox(
-        width: 420,
+        width: DsNewCredentialDialog.contentWidth,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -673,7 +692,7 @@ final class _NewCredentialDialogState extends State<_NewCredentialDialog> {
               ],
               onChanged: (value) => setState(() => _provider = value),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsNewCredentialDialog.contentHeight3),
             TextField(
               key: const Key('new-key-label'),
               controller: _label,
@@ -681,7 +700,7 @@ final class _NewCredentialDialogState extends State<_NewCredentialDialog> {
                 labelText: chinese ? '密钥名称' : 'Key name',
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsNewCredentialDialog.contentHeight2),
             TextField(
               key: const Key('new-key-value'),
               controller: _apiKey,
@@ -690,7 +709,7 @@ final class _NewCredentialDialogState extends State<_NewCredentialDialog> {
               autocorrect: false,
               decoration: const InputDecoration(labelText: 'API Key'),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsNewCredentialDialog.contentHeight),
             _CredentialSelectField<int>(
               key: const ValueKey<String>('new-key-validity'),
               label: chinese ? '存储有效期' : 'Storage period',
@@ -778,7 +797,7 @@ final class _EditCredentialDialogState extends State<_EditCredentialDialog> {
       key: const Key('edit-credential-dialog'),
       title: Text(chinese ? '编辑密钥' : 'Edit API key'),
       content: SizedBox(
-        width: 420,
+        width: DsEditCredentialDialog.contentWidth,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -789,7 +808,7 @@ final class _EditCredentialDialogState extends State<_EditCredentialDialog> {
                 labelText: chinese ? '密钥名称' : 'Key name',
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsEditCredentialDialog.contentHeight),
             _CredentialSelectField<int>(
               key: const ValueKey<String>('edit-key-extend'),
               label: _hasExpiry

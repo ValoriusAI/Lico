@@ -310,6 +310,24 @@ void main() {
       expect(repaints, greaterThan(0));
     });
 
+    testWidgets(
+      'an ambient tick between layout invalidation and repaint is safe',
+      (tester) async {
+        await tester.pumpWidget(
+          scene(presetId: AppearancePresetIds.starlitGold, reduced: false),
+        );
+        final clock = LicoAmbientClock.shared;
+        expect(clock.isRunning, isTrue);
+        tester
+            .renderObject<RenderBox>(find.byType(LicoGalaxy))
+            .markNeedsLayout();
+        clock.value += const Duration(milliseconds: 34);
+        expect(tester.takeException(), isNull);
+        await tester.pump();
+        expect(tester.getSize(find.byKey(paintKey)), isNot(Size.zero));
+      },
+    );
+
     testWidgets('the same size reproduces the same sky', (tester) async {
       await tester.pumpWidget(scene(presetId: AppearancePresetIds.starlitGold));
       final first = await capture(tester);

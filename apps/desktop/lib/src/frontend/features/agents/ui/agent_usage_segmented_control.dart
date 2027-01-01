@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -19,10 +20,16 @@ final class AgentUsageSegmentedTrack extends StatelessWidget {
     final colors = context.licoColors;
     return Container(
       decoration: continuousHairlineDecoration(
-        color: colors.isDark ? Colors.white.withAlpha(8) : colors.surfaceLow,
-        borderRadius: BorderRadius.circular(9),
-        stroke: colors.isDark ? colors.line.withAlpha(70) : colors.line,
-        strokeWidth: 0.5,
+        color: colors.isDark
+            ? Colors.white.withAlpha(DsAgentUsageSegmentedTrack.colorAlphaByte2)
+            : colors.surfaceLow,
+        borderRadius: BorderRadius.circular(
+          DsAgentUsageSegmentedTrack.borderRadius,
+        ),
+        stroke: colors.isDark
+            ? colors.line.withAlpha(DsAgentUsageSegmentedTrack.strokeAlphaByte)
+            : colors.line,
+        strokeWidth: DsAgentUsageSegmentedTrack.strokeWidth,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -31,9 +38,11 @@ final class AgentUsageSegmentedTrack extends StatelessWidget {
             Flexible(child: children[index]),
             if (index < children.length - 1)
               Container(
-                width: 0.5,
-                height: 16,
-                color: colors.line.withAlpha(90),
+                width: DsAgentUsageSegmentedTrack.width,
+                height: DsAgentUsageSegmentedTrack.height,
+                color: colors.line.withAlpha(
+                  DsAgentUsageSegmentedTrack.colorAlphaByte,
+                ),
               ),
           ],
         ],
@@ -74,26 +83,34 @@ final class _AgentUsageSegmentState extends State<AgentUsageSegment> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          constraints: const BoxConstraints(minHeight: 32),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          duration: DsAgentUsageSegment.duration,
+          constraints: const BoxConstraints(
+            minHeight: DsAgentUsageSegment.constraintsMinHeight,
+          ),
+          padding: DsAgentUsageSegment.padding,
           decoration: BoxDecoration(
             color: widget.selected
                 ? (colors.isDark
-                      ? Colors.white.withValues(alpha: 0.14)
+                      ? Colors.white.withValues(
+                          alpha: DsAgentUsageSegment.colorAlpha,
+                        )
                       : colors.selectedSurface)
                 : _hovered && enabled
                 ? (colors.isDark
-                      ? Colors.white.withAlpha(8)
+                      ? Colors.white.withAlpha(
+                          DsAgentUsageSegment.colorAlphaByte,
+                        )
                       : colors.hoverOverlay)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(LicoRadius.chip),
             border: widget.selected
                 ? Border.all(
                     color: colors.isDark
-                        ? Colors.white.withValues(alpha: 0.10)
+                        ? Colors.white.withValues(
+                            alpha: DsAgentUsageSegment.borderColorAlpha,
+                          )
                         : colors.brandBorder,
-                    width: 0.5,
+                    width: DsAgentUsageSegment.borderAllWidth,
                   )
                 : null,
           ),
@@ -105,9 +122,11 @@ final class _AgentUsageSegmentState extends State<AgentUsageSegment> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: widget.selected ? colors.text : colors.textMuted,
-                fontSize: 12.5,
-                fontWeight: widget.selected ? FontWeight.w700 : FontWeight.w500,
-                height: 1,
+                fontSize: DsAgentUsageSegment.fontSize,
+                fontWeight: widget.selected
+                    ? DsAgentUsageSegment.selectedFontWeight
+                    : DsAgentUsageSegment.unselectedFontWeight,
+                height: DsAgentUsageSegment.lineHeight,
               ),
             ),
           ),

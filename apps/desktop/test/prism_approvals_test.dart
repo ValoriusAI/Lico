@@ -9,6 +9,7 @@ import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane/dynamic_room_workcard.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane/prism_approvals.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_prompt_bubble.dart';
 import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
 
 /// Host responses in their wire form, held open between the ones the test
@@ -174,6 +175,20 @@ void main() {
     );
     await pump(tester, host);
     expect(find.byType(PrismRoomApprovals), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PrismRoomApprovals),
+        matching: find.byWidgetPredicate((w) => w is LicoPromptBubble),
+      ),
+      findsNWidgets(2),
+    );
+    final deny = key('prism-approval-deny-run-1:a1');
+    final allow = key('prism-approval-allow-run-1:a1');
+    expect(tester.getCenter(deny).dy, closeTo(tester.getCenter(allow).dy, 0.5));
+    expect(
+      tester.getRect(allow).left - tester.getRect(deny).right,
+      greaterThanOrEqualTo(8),
+    );
     expect(find.textContaining('credential'), findsNothing);
 
     await tester.tap(key('prism-approval-allow-run-1:a1'));

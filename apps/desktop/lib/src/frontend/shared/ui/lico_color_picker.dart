@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -91,7 +92,7 @@ final class _LicoColorPickerState extends State<LicoColorPicker> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: 132,
+          height: DsLicoColorPicker.height2,
           child: _DragField(
             key: const Key('color-picker-shade'),
             label: widget.shadeLabel,
@@ -104,7 +105,10 @@ final class _LicoColorPickerState extends State<LicoColorPicker> {
               const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x00000000), Color(0xFF000000)],
+                colors: [
+                  DsLicoColorPicker.gradientsColorsColor2,
+                  DsLicoColorPicker.gradientsColorsColor,
+                ],
               ),
             ],
             onChanged: (at) => _change(_shadeAt(at)),
@@ -115,7 +119,7 @@ final class _LicoColorPickerState extends State<LicoColorPicker> {
           children: [
             Expanded(
               child: SizedBox(
-                height: 16,
+                height: DsLicoColorPicker.height,
                 child: _DragField(
                   key: const Key('color-picker-hue'),
                   label: widget.hueLabel,
@@ -138,7 +142,7 @@ final class _LicoColorPickerState extends State<LicoColorPicker> {
             ),
             const SizedBox(width: LicoContentSpacing.item),
             SizedBox(
-              width: 116,
+              width: DsLicoColorPicker.width,
               child: TextField(
                 key: const Key('color-picker-hex'),
                 controller: _hex,
@@ -324,7 +328,7 @@ final class _DragFieldPainter extends CustomPainter {
         center.translate(0, 1),
         _thumbRadius + 0.5,
         Paint()
-          ..color = const Color(0x55000000)
+          ..color = DsDragFieldPainter.paintColor
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
       )
       ..drawCircle(center, _thumbRadius, Paint()..color = Colors.white)
@@ -351,7 +355,7 @@ final class LicoColorSwatch extends StatefulWidget {
     this.child,
   });
 
-  static const double size = 36;
+  static const double size = DsLicoColorSwatch.size;
 
   final String label;
   final bool selected;
@@ -403,11 +407,11 @@ final class _LicoColorSwatchState extends State<LicoColorSwatch> {
                   stroke: widget.selected || _focused
                       ? colors.selectionInk
                       : Colors.transparent,
-                  strokeWidth: 2,
+                  strokeWidth: DsLicoColorSwatch.strokeWidth,
                   borderRadius: BorderRadius.circular(LicoColorSwatch.size),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(4),
+                  padding: DsLicoColorSwatch.padding,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,

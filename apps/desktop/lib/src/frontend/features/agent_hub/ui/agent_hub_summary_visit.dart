@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 /// Truncates [summary] to [maxLines] and keeps the visit control on the last
@@ -20,8 +21,8 @@ final class AgentHubSummaryVisit extends StatelessWidget {
   });
 
   static const int maxLines = 3;
-  static const double fontSize = 12;
-  static const double lineHeight = 1.4;
+  static const double fontSize = DsAgentHubSummaryVisit.fontSize;
+  static const double lineHeight = DsAgentHubSummaryVisit.lineHeight;
   static const double reservedHeight = fontSize * lineHeight * maxLines;
 
   final Key summaryKey;
@@ -50,7 +51,7 @@ final class AgentHubSummaryVisit extends StatelessWidget {
         );
     final visitStyle = summaryStyle.copyWith(
       color: colors.error,
-      fontWeight: FontWeight.w600,
+      fontWeight: DsAgentHubSummaryVisit.visitStyleFontWeight,
     );
     final iconSize = fontSize;
     const gap = 4.0;

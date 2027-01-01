@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/loading_effects/loading_loop.dart';
 
 /// Two comets circle a twinkling four-point star.
@@ -68,7 +69,7 @@ class StarsLoadingPainter extends LoadingLoopPainter {
           ..shader = ui.Gradient.sweep(
             Offset.zero,
             [
-              color.withValues(alpha: 0),
+              color.withValues(alpha: DsStarsLoadingPainter.paintCometAlpha),
               color.withValues(alpha: color.a * 0.8),
             ],
             const [0, 1],

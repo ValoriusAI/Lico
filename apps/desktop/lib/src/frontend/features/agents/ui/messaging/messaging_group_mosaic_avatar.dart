@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/shared/messaging/messaging_self_avatar.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
@@ -137,17 +138,17 @@ final class MessagingGroupMosaicAvatar extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: cells[0]),
-              const SizedBox(width: 1),
+              const SizedBox(width: DsMessagingGroupMosaicAvatar.gridWidth2),
               Expanded(child: cells[1]),
             ],
           ),
         ),
-        const SizedBox(height: 1),
+        const SizedBox(height: DsMessagingGroupMosaicAvatar.gridHeight),
         Expanded(
           child: Row(
             children: [
               Expanded(child: cells[2]),
-              const SizedBox(width: 1),
+              const SizedBox(width: DsMessagingGroupMosaicAvatar.gridWidth),
               Expanded(child: cells[3]),
             ],
           ),

@@ -42,6 +42,8 @@ jobs:
         working-directory: apps/desktop
         run: |
           flutter pub get
+          npm --prefix ../.. run design:check
+          npm --prefix ../.. run design:audit
           dart format --output=none --set-exit-if-changed lib test
           flutter analyze
 
@@ -88,6 +90,8 @@ jobs:
         run: |
           cd apps/desktop
           flutter pub get
+          npm --prefix ../.. run design:check
+          npm --prefix ../.. run design:audit
           dart format --output=none --set-exit-if-changed lib test
           flutter analyze
           cd ../..

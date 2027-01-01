@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 
@@ -98,35 +99,41 @@ class _CanonicalGroupFailureCapsuleState
         _scheduleAutoDismiss(CanonicalGroupFailureCapsule._hoverResumeDelay);
       },
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
+        constraints: const BoxConstraints(
+          maxWidth: DsCanonicalGroupFailureCapsule.constraintsMaxWidth,
+        ),
         child: DecoratedBox(
           key: const Key('canonical-group-failure'),
           decoration: continuousHairlineDecoration(
             color: colors.surfaceRaised,
             borderRadius: BorderRadius.circular(radius),
-            stroke: colors.error.withValues(alpha: 0.72),
-            strokeWidth: 1,
+            stroke: colors.error.withValues(
+              alpha: DsCanonicalGroupFailureCapsule.strokeAlpha,
+            ),
+            strokeWidth: DsCanonicalGroupFailureCapsule.strokeWidth,
             shadows: [
               BoxShadow(
                 color: Colors.black.withValues(
-                  alpha: colors.isDark ? 0.34 : 0.10,
+                  alpha: colors.isDark
+                      ? DsCanonicalGroupFailureCapsule.shadowsColorDarkAlpha
+                      : DsCanonicalGroupFailureCapsule.shadowsColorLightAlpha,
                 ),
-                blurRadius: 14,
+                blurRadius: DsCanonicalGroupFailureCapsule.shadowsBlurRadius,
                 offset: const Offset(0, 4),
               ),
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+            padding: DsCanonicalGroupFailureCapsule.padding,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.error_outline_rounded,
-                  size: 16,
+                  size: DsCanonicalGroupFailureCapsule.size,
                   color: colors.error,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: DsCanonicalGroupFailureCapsule.width3),
                 Flexible(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -141,27 +148,29 @@ class _CanonicalGroupFailureCapsuleState
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.error,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontSize: DsCanonicalGroupFailureCapsule.fontSize2,
+                          fontWeight: DsCanonicalGroupFailureCapsule.fontWeight,
                         ),
                       ),
                       if (guidance.isNotEmpty) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(
+                          height: DsCanonicalGroupFailureCapsule.height,
+                        ),
                         Text(
                           guidance,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: 11,
-                            height: 1.25,
+                            fontSize: DsCanonicalGroupFailureCapsule.fontSize,
+                            height: DsCanonicalGroupFailureCapsule.lineHeight,
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: DsCanonicalGroupFailureCapsule.width2),
                 LicoIconButton(
                   key: const Key('canonical-group-failure-copy'),
                   icon: Icon(Icons.copy_outlined, color: colors.error),
@@ -172,7 +181,7 @@ class _CanonicalGroupFailureCapsuleState
                   onPressed: () => unawaited(widget.onCopy(widget.copyBlob)),
                 ),
                 if (widget.onDismiss != null) ...[
-                  const SizedBox(width: 2),
+                  const SizedBox(width: DsCanonicalGroupFailureCapsule.width),
                   LicoIconButton(
                     key: const Key('canonical-group-failure-dismiss'),
                     icon: Icon(Icons.close_rounded, color: colors.textMuted),
@@ -208,8 +217,12 @@ class CanonicalGroupLoadingOrEmpty extends StatelessWidget {
           if (loading)
             const LicoLoadingIndicator()
           else
-            Icon(Icons.groups_2_outlined, size: 30, color: colors.textMuted),
-          const SizedBox(height: 12),
+            Icon(
+              Icons.groups_2_outlined,
+              size: DsCanonicalGroupLoadingOrEmpty.size,
+              color: colors.textMuted,
+            ),
+          const SizedBox(height: DsCanonicalGroupLoadingOrEmpty.height),
           Text(
             loading
                 ? strings.loadingNativeHistories

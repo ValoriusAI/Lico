@@ -109,7 +109,11 @@ final class ShellProjectionProducer {
   ) {
     final tokens = [
       for (final entry in config.tokens.entries)
-        AppearanceTokenProjection(name: entry.key, value: entry.value),
+        AppearanceTokenProjection(
+          name: entry.key,
+          value: entry.value,
+          source: config.sourceOf(entry.key),
+        ),
     ]..sort((left, right) => left.name.compareTo(right.name));
     return AppearancePresetProjection(
       id: config.id,

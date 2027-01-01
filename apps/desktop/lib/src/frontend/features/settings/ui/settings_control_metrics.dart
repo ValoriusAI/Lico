@@ -13,15 +13,19 @@ library;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
-const double settingsControlHeight = 36;
-const double settingsControlWidth = 320;
+const double settingsControlHeight =
+    DsSettingsControlMetrics.settingsControlHeight;
+const double settingsControlWidth =
+    DsSettingsControlMetrics.settingsControlWidth;
 
 /// Widest a settings column grows, so a row's label and its trailing control
 /// stay close enough to read as one line in a wide window.
-const double settingsContentMaxWidth = 720;
+const double settingsContentMaxWidth =
+    DsSettingsControlMetrics.settingsContentMaxWidth;
 
 /// Style for a settings [FilledButton] that is not its card's primary action:
 /// in light it takes the secondary surface at the shared control height, so a
@@ -39,7 +43,7 @@ TextStyle? settingsRowTitleStyle(BuildContext context, {Color? color}) {
   final colors = context.licoColors;
   return Theme.of(context).textTheme.bodyMedium?.copyWith(
     color: color ?? colors.text,
-    fontWeight: FontWeight.w500,
-    height: 1.35,
+    fontWeight: DsSettingsControlMetrics.settingsRowTitleStyleFontWeight,
+    height: DsSettingsControlMetrics.settingsRowTitleStyleLineHeight,
   );
 }

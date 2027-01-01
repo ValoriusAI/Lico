@@ -1,5 +1,6 @@
 import 'package:flutter/painting.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
 
 /// Whether text placed straight on a ground this bright stays readable:
@@ -98,7 +99,7 @@ final class LicoWallpaperWash {
         ((1 - veil) * (grey + (value - grey) * _saturation) + veil * ground)
             .clamp(0, 1);
     return Color.from(
-      alpha: 1,
+      alpha: DsLicoWallpaperWash.applyAlpha,
       red: channel(color.r, ground.r),
       green: channel(color.g, ground.g),
       blue: channel(color.b, ground.b),

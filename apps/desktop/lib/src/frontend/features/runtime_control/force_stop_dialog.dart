@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/work_control_models.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
@@ -70,7 +71,7 @@ class _ForceStopDialogState extends State<ForceStopDialog> {
             ),
             for (final task in preview.affectedTasks)
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: DsForceStopDialog.contentPadding2,
                 child: Text(
                   task.taskRef.isEmpty
                       ? task.taskKind
@@ -98,7 +99,7 @@ class _ForceStopDialogState extends State<ForceStopDialog> {
             ),
             for (final risk in risks)
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: DsForceStopDialog.contentPadding,
                 child: Text(
                   risk,
                   style: textTheme.bodySmall?.copyWith(color: colors.warning),

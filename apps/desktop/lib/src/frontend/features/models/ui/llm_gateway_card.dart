@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:flutter/material.dart';
@@ -128,21 +129,21 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
     final message = _gatewayMessage(widget.notice?.reasonCode, chinese);
     final controls = Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: DsLlmGatewayCard.controlsPadding2,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 const Icon(Icons.lan_outlined),
-                const SizedBox(width: 10),
+                const SizedBox(width: DsLlmGatewayCard.controlsWidth),
                 Text(
                   'LLM Gateway',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: DsLlmGatewayCard.controlsHeight4),
             EndpointUrlField(
               key: const ValueKey('gateway-url'),
               controller: _endpoint,
@@ -154,7 +155,7 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
             ),
             if (message != null)
               Padding(
-                padding: const EdgeInsets.only(top: 10),
+                padding: DsLlmGatewayCard.controlsPadding,
                 child: Text(
                   message,
                   style: TextStyle(
@@ -166,7 +167,7 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
                   ),
                 ),
               ),
-            const SizedBox(height: 14),
+            const SizedBox(height: DsLlmGatewayCard.controlsHeight3),
             EndpointStatusRow(
               key: const ValueKey('gateway-service-status'),
               label: chinese ? '服务' : 'Service',
@@ -186,11 +187,11 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
               label: chinese ? '进程 ID' : 'Process ID',
               value: _processText,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsLlmGatewayCard.controlsHeight2),
             Wrap(
               alignment: WrapAlignment.end,
-              spacing: 10,
-              runSpacing: 10,
+              spacing: DsLlmGatewayCard.controlsSpacing,
+              runSpacing: DsLlmGatewayCard.controlsRunSpacing,
               children: [
                 FilledButton.icon(
                   key: const ValueKey('gateway-service-start'),
@@ -199,10 +200,16 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
                       : null,
                   icon: _busy
                       ? const SizedBox.square(
-                          dimension: 16,
-                          child: LicoLoadingIndicator(strokeWidth: 2),
+                          dimension: DsLlmGatewayCard.controlsIconDimension,
+                          child: LicoLoadingIndicator(
+                            strokeWidth:
+                                DsLlmGatewayCard.controlsIconStrokeWidth,
+                          ),
                         )
-                      : const Icon(Icons.play_arrow_rounded, size: 18),
+                      : const Icon(
+                          Icons.play_arrow_rounded,
+                          size: DsLlmGatewayCard.controlsIconSize,
+                        ),
                   label: Text(
                     _busy
                         ? strings.llmGatewayStarting
@@ -223,7 +230,7 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
               ],
             ),
             if (gateway.recoveryNoticeLabel.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: DsLlmGatewayCard.controlsHeight),
               _GatewayRecoveryNotification(
                 noticeLabel: gateway.recoveryNoticeLabel,
                 attempt: gateway.recoveryAttempt,
@@ -240,7 +247,11 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
     if (belowDivider == null) return controls;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [controls, const SizedBox(height: 16), belowDivider],
+      children: [
+        controls,
+        const SizedBox(height: DsLlmGatewayCard.height),
+        belowDivider,
+      ],
     );
   }
 }
@@ -299,28 +310,32 @@ final class _GatewayRecoveryNotification extends StatelessWidget {
           if (recovering)
             SizedBox.square(
               key: const Key('llm-gateway-recovery-spinner'),
-              dimension: 20,
+              dimension: DsGatewayRecoveryNotification.dimension,
               child: LicoLoadingIndicator(
-                strokeWidth: 2,
+                strokeWidth: DsGatewayRecoveryNotification.strokeWidth,
                 color: colors.selectionInk,
               ),
             )
           else
-            Icon(Icons.warning_amber_rounded, size: 20, color: colors.warning),
-          const SizedBox(width: 10),
+            Icon(
+              Icons.warning_amber_rounded,
+              size: DsGatewayRecoveryNotification.size,
+              color: colors.warning,
+            ),
+          const SizedBox(width: DsGatewayRecoveryNotification.width2),
           Expanded(
             child: Text(
               message,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
+                fontSize: DsGatewayRecoveryNotification.fontSize,
+                fontWeight: DsGatewayRecoveryNotification.fontWeight,
               ),
             ),
           ),
           if (!recovering) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: DsGatewayRecoveryNotification.width),
             TextButton(
               key: const Key('llm-gateway-restart-action'),
               onPressed: busy

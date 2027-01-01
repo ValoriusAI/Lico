@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/contracts/agent_conversation_tab_activity.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/shared/messaging/conversation_motion_surface.dart';
@@ -14,8 +16,8 @@ class MessagingAgentAvatar extends StatelessWidget {
     super.key,
     required this.target,
     this.activity = AgentConversationTabActivity.none,
-    this.size = 40,
-    this.iconSize = 22,
+    this.size = DsMessagingAgentAvatar.size,
+    this.iconSize = DsMessagingAgentAvatar.iconSize,
     this.onSolidAccent = false,
   });
 
@@ -84,7 +86,10 @@ class MessagingAgentAvatar extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: dotColor,
-                  border: Border.all(color: dotBorderColor, width: 2),
+                  border: Border.all(
+                    color: dotBorderColor,
+                    width: DsMessagingAgentAvatar.borderAllWidth,
+                  ),
                 ),
               ),
             ),

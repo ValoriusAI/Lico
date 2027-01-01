@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/presentation/prism_decision_cooling_off_preference.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -206,18 +207,27 @@ final class _PrismDecisionRequestCardState
         padding: const EdgeInsets.only(bottom: LicoContentSpacing.compact),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.isDark ? const Color(0xCC171722) : colors.surface,
+            color: colors.isDark
+                ? DsPrismDecisionRequestCard.darkColor
+                : colors.surface,
             borderRadius: BorderRadius.circular(LicoRadius.card),
             border: Border.all(
               color: resolved
                   ? (colors.isDark
-                        ? const Color(0x26FFFFFF)
-                        : colors.line.withAlpha(140))
-                  : colors.selectionInk.withAlpha(colors.isDark ? 120 : 95),
+                        ? DsPrismDecisionRequestCard.borderDarkColor
+                        : colors.line.withAlpha(
+                            DsPrismDecisionRequestCard.borderColorAlphaByte2,
+                          ))
+                  : colors.selectionInk.withAlpha(
+                      colors.isDark
+                          ? DsPrismDecisionRequestCard.borderColorDarkAlphaByte
+                          : DsPrismDecisionRequestCard
+                                .borderColorLightAlphaByte,
+                    ),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: DsPrismDecisionRequestCard.padding4,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -225,15 +235,18 @@ final class _PrismDecisionRequestCardState
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
+                      padding: DsPrismDecisionRequestCard.padding3,
                       decoration: BoxDecoration(
                         color: resolved
-                            ? colors.textMuted.withAlpha(32)
-                            : colors.selectionInk.withAlpha(36),
-                        borderRadius: BorderRadius.circular(6),
+                            ? colors.textMuted.withAlpha(
+                                DsPrismDecisionRequestCard.colorAlphaByte3,
+                              )
+                            : colors.selectionInk.withAlpha(
+                                DsPrismDecisionRequestCard.colorAlphaByte2,
+                              ),
+                        borderRadius: BorderRadius.circular(
+                          DsPrismDecisionRequestCard.borderRadius3,
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -242,19 +255,22 @@ final class _PrismDecisionRequestCardState
                             resolved
                                 ? Icons.check_circle_outline_rounded
                                 : Icons.tune_rounded,
-                            size: 13,
+                            size: DsPrismDecisionRequestCard.size2,
                             color: resolved
                                 ? colors.textSecondary
                                 : colors.selectionInk,
                           ),
-                          const SizedBox(width: 5),
+                          const SizedBox(
+                            width: DsPrismDecisionRequestCard.width5,
+                          ),
                           Text(
                             resolved
                                 ? (isZh ? '已确认决策' : 'Decision recorded')
                                 : (isZh ? '需要你的决策' : 'Needs your decision'),
                             style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
+                              fontSize: DsPrismDecisionRequestCard.fontSize8,
+                              fontWeight:
+                                  DsPrismDecisionRequestCard.fontWeight5,
                               color: resolved
                                   ? colors.textSecondary
                                   : colors.selectionInk,
@@ -264,23 +280,31 @@ final class _PrismDecisionRequestCardState
                       ),
                     ),
                     if (!resolved && coolingOff.enabled) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: DsPrismDecisionRequestCard.width4),
                       AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2.5,
-                        ),
+                        duration: DsPrismDecisionRequestCard.duration,
+                        padding: DsPrismDecisionRequestCard.padding2,
                         decoration: BoxDecoration(
                           color: _showHoldHint
                               ? colors.selectionInk.withAlpha(
-                                  colors.isDark ? 56 : 36,
+                                  colors.isDark
+                                      ? DsPrismDecisionRequestCard
+                                            .colorDarkAlphaByte
+                                      : DsPrismDecisionRequestCard
+                                            .colorLightAlphaByte,
                                 )
-                              : colors.textMuted.withAlpha(22),
-                          borderRadius: BorderRadius.circular(6),
+                              : colors.textMuted.withAlpha(
+                                  DsPrismDecisionRequestCard.colorAlphaByte,
+                                ),
+                          borderRadius: BorderRadius.circular(
+                            DsPrismDecisionRequestCard.borderRadius2,
+                          ),
                           border: _showHoldHint
                               ? Border.all(
-                                  color: colors.selectionInk.withAlpha(150),
+                                  color: colors.selectionInk.withAlpha(
+                                    DsPrismDecisionRequestCard
+                                        .borderColorAlphaByte,
+                                  ),
                                 )
                               : null,
                         ),
@@ -288,10 +312,10 @@ final class _PrismDecisionRequestCardState
                           isZh ? '冷静期 · 长按确认' : 'Cooling-off · Hold to confirm',
                           key: Key('prism-decision-cooling-off-badge-$taskId'),
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: DsPrismDecisionRequestCard.fontSize7,
                             fontWeight: _showHoldHint
-                                ? FontWeight.w600
-                                : FontWeight.w500,
+                                ? DsPrismDecisionRequestCard.fontWeight4
+                                : DsPrismDecisionRequestCard.fontWeight3,
                             color: _showHoldHint
                                 ? colors.selectionInk
                                 : colors.textSecondary,
@@ -300,14 +324,14 @@ final class _PrismDecisionRequestCardState
                       ),
                     ],
                     if (impactScope.isNotEmpty) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: DsPrismDecisionRequestCard.width3),
                       Expanded(
                         child: Text(
                           impactScope,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: DsPrismDecisionRequestCard.fontSize6,
                             color: colors.textMuted,
                           ),
                         ),
@@ -315,19 +339,18 @@ final class _PrismDecisionRequestCardState
                     ] else
                       const Spacer(),
                     if (hiddenResolvedCount > 0) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: DsPrismDecisionRequestCard.width2),
                       InkWell(
                         key: Key('prism-decision-toggle-options-$taskId'),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(
+                          DsPrismDecisionRequestCard.borderRadius,
+                        ),
                         onTap: () => setState(
                           () => _showAllResolvedOptions =
                               !_showAllResolvedOptions,
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 3,
-                          ),
+                          padding: DsPrismDecisionRequestCard.padding,
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -338,17 +361,21 @@ final class _PrismDecisionRequestCardState
                                           ? '展开其余 $hiddenResolvedCount 项'
                                           : 'Show $hiddenResolvedCount more'),
                                 style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w500,
+                                  fontSize:
+                                      DsPrismDecisionRequestCard.fontSize5,
+                                  fontWeight:
+                                      DsPrismDecisionRequestCard.fontWeight2,
                                   color: colors.textSecondary,
                                 ),
                               ),
-                              const SizedBox(width: 2),
+                              const SizedBox(
+                                width: DsPrismDecisionRequestCard.width,
+                              ),
                               Icon(
                                 _showAllResolvedOptions
                                     ? Icons.expand_less_rounded
                                     : Icons.expand_more_rounded,
-                                size: 15,
+                                size: DsPrismDecisionRequestCard.size,
                                 color: colors.textMuted,
                               ),
                             ],
@@ -358,23 +385,24 @@ final class _PrismDecisionRequestCardState
                     ],
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DsPrismDecisionRequestCard.height7),
                 Text(
                   question,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: DsPrismDecisionRequestCard.fontSize4,
+                    fontWeight: DsPrismDecisionRequestCard.fontWeight,
                     color: colors.text,
-                    height: 1.42,
+                    height: DsPrismDecisionRequestCard.lineHeight3,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: DsPrismDecisionRequestCard.height6),
                 for (
                   var row = 0;
                   row < visibleIndexedOptions.length;
                   row++
                 ) ...[
-                  if (row > 0) const SizedBox(height: 8),
+                  if (row > 0)
+                    const SizedBox(height: DsPrismDecisionRequestCard.height5),
                   _DecisionOptionTile(
                     key: Key(
                       'prism-decision-option-$taskId-${visibleIndexedOptions[row].$2.id}',
@@ -401,14 +429,17 @@ final class _PrismDecisionRequestCardState
                   ),
                 ],
                 if (!resolved && interactive) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: DsPrismDecisionRequestCard.height4),
                   SizedBox(
-                    height: 34,
+                    height: DsPrismDecisionRequestCard.height3,
                     child: TextField(
                       key: Key('prism-decision-note-$taskId'),
                       controller: _noteController,
                       enabled: _submittingOptionId == null,
-                      style: TextStyle(fontSize: 12.5, color: colors.text),
+                      style: TextStyle(
+                        fontSize: DsPrismDecisionRequestCard.fontSize3,
+                        color: colors.text,
+                      ),
                       decoration: InputDecoration(
                         isDense: true,
                         hintText: coolingOff.enabled
@@ -419,27 +450,37 @@ final class _PrismDecisionRequestCardState
                                   ? '补充备注（可选，填写后再点上方选项一并提交）'
                                   : 'Optional note before clicking an option…'),
                         hintStyle: TextStyle(
-                          fontSize: 12,
+                          fontSize:
+                              DsPrismDecisionRequestCard.hintStyleFontSize,
                           color: colors.textMuted,
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 8,
-                        ),
+                        contentPadding:
+                            DsPrismDecisionRequestCard.contentPadding,
                         filled: true,
                         fillColor: colors.isDark
-                            ? const Color(0x14FFFFFF)
+                            ? DsPrismDecisionRequestCard.fillColorDarkColor
                             : colors.surface,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(
+                            DsPrismDecisionRequestCard.borderBorderRadius,
+                          ),
                           borderSide: BorderSide(
-                            color: colors.line.withAlpha(100),
+                            color: colors.line.withAlpha(
+                              DsPrismDecisionRequestCard
+                                  .borderBorderSideColorAlphaByte,
+                            ),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(
+                            DsPrismDecisionRequestCard
+                                .enabledBorderBorderRadius,
+                          ),
                           borderSide: BorderSide(
-                            color: colors.line.withAlpha(90),
+                            color: colors.line.withAlpha(
+                              DsPrismDecisionRequestCard
+                                  .enabledBorderBorderSideColorAlphaByte,
+                            ),
                           ),
                         ),
                       ),
@@ -447,25 +488,25 @@ final class _PrismDecisionRequestCardState
                   ),
                 ],
                 if (resolved && chosenNote.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DsPrismDecisionRequestCard.height2),
                   Text(
                     isZh ? '备注：$chosenNote' : 'Note: $chosenNote',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: DsPrismDecisionRequestCard.fontSize2,
                       color: colors.textSecondary,
-                      height: 1.35,
+                      height: DsPrismDecisionRequestCard.lineHeight2,
                     ),
                   ),
                 ],
                 if (_failureCode != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DsPrismDecisionRequestCard.height),
                   Text(
                     strings.nativeApprovalNotDelivered(_failureCode!),
                     key: Key('prism-decision-error-$taskId'),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: DsPrismDecisionRequestCard.fontSize,
                       color: colors.error,
-                      height: 1.35,
+                      height: DsPrismDecisionRequestCard.lineHeight,
                     ),
                   ),
                 ],
@@ -678,12 +719,14 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
         onPointerCancel: holdMode ? _handlePointerCancel : null,
         child: AnimatedScale(
           scale: !reducedMotion && _isHolding && widget.enabled ? 0.992 : 1.0,
-          duration: const Duration(milliseconds: 140),
+          duration: DsDecisionOptionTile.duration3,
           curve: _strongEaseOut,
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(
+                DsDecisionOptionTile.borderRadius4,
+              ),
               onTap: widget.enabled && !holdMode ? widget.onConfirm : null,
               child: AnimatedBuilder(
                 animation: _holdController,
@@ -693,26 +736,39 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
                   final borderColor = widget.selected || activeGlow
                       ? colors.selectionInk.withAlpha(
                           widget.selected
-                              ? 255
+                              ? DsDecisionOptionTile
+                                    .borderColorSelectedAlphaByte
                               : (150 + (105 * progress).round()),
                         )
                       : (_hovered && widget.enabled)
-                      ? colors.selectionInk.withAlpha(150)
+                      ? colors.selectionInk.withAlpha(
+                          DsDecisionOptionTile.borderColorAlphaByte2,
+                        )
                       : (colors.isDark
-                            ? const Color(0x26FFFFFF)
-                            : colors.line.withAlpha(130));
+                            ? DsDecisionOptionTile.borderColorDarkColor
+                            : colors.line.withAlpha(
+                                DsDecisionOptionTile.borderColorAlphaByte,
+                              ));
                   final fill = widget.selected
-                      ? colors.selectionInk.withAlpha(colors.isDark ? 42 : 26)
+                      ? colors.selectionInk.withAlpha(
+                          colors.isDark
+                              ? DsDecisionOptionTile.fillDarkAlphaByte
+                              : DsDecisionOptionTile.fillLightAlphaByte,
+                        )
                       : (_hovered && widget.enabled)
                       ? (colors.isDark
-                            ? const Color(0x1FFFFFFF)
-                            : colors.selectionInk.withAlpha(14))
+                            ? DsDecisionOptionTile.fillDarkColor2
+                            : colors.selectionInk.withAlpha(
+                                DsDecisionOptionTile.fillAlphaByte,
+                              ))
                       : (colors.isDark
-                            ? const Color(0x0FFFFFFF)
+                            ? DsDecisionOptionTile.fillDarkColor
                             : colors.surface);
 
                   return ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(
+                      DsDecisionOptionTile.borderRadius3,
+                    ),
                     child: Stack(
                       children: [
                         if (activeGlow)
@@ -722,7 +778,10 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
                               widthFactor: progress,
                               child: ColoredBox(
                                 color: colors.selectionInk.withAlpha(
-                                  colors.isDark ? 38 : 24,
+                                  colors.isDark
+                                      ? DsDecisionOptionTile.colorDarkAlphaByte
+                                      : DsDecisionOptionTile
+                                            .colorLightAlphaByte,
                                 ),
                               ),
                             ),
@@ -730,32 +789,42 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
                         DecoratedBox(
                           decoration: BoxDecoration(
                             color: fill,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(
+                              DsDecisionOptionTile.borderRadius2,
+                            ),
                             border: Border.all(color: borderColor),
                           ),
                           child: Padding(
                             padding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: widget.compactResolved ? 8 : 10,
+                              horizontal: DsDecisionOptionTile.horizontal,
+                              vertical: widget.compactResolved
+                                  ? DsDecisionOptionTile.compactResolvedVertical
+                                  : DsDecisionOptionTile
+                                        .withoutCompactResolvedVertical,
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 AnimatedContainer(
-                                  duration: const Duration(milliseconds: 160),
+                                  duration: DsDecisionOptionTile.duration2,
                                   curve: _strongEaseOut,
-                                  width: 20,
-                                  height: 20,
-                                  margin: const EdgeInsets.only(top: 1),
+                                  width: DsDecisionOptionTile
+                                      .animatedContainerWidth,
+                                  height: DsDecisionOptionTile
+                                      .animatedContainerHeight,
+                                  margin: DsDecisionOptionTile.margin,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: widget.selected
                                         ? colors.selectionInk
-                                        : colors.textMuted.withAlpha(28),
+                                        : colors.textMuted.withAlpha(
+                                            DsDecisionOptionTile
+                                                .colorAlphaByte3,
+                                          ),
                                   ),
                                   child: AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 160),
+                                    duration: DsDecisionOptionTile.duration,
                                     switchInCurve: _strongEaseOut,
                                     transitionBuilder: (child, animation) =>
                                         FadeTransition(
@@ -774,7 +843,7 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
                                             key: const ValueKey<String>(
                                               'selected-index-check',
                                             ),
-                                            size: 13,
+                                            size: DsDecisionOptionTile.size,
                                             color: colors.isDark
                                                 ? colors.textOnPrimary
                                                 : Colors.white,
@@ -783,8 +852,10 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
                                             '${widget.index}',
                                             key: ValueKey<int>(widget.index),
                                             style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
+                                              fontSize: DsDecisionOptionTile
+                                                  .fontSize4,
+                                              fontWeight: DsDecisionOptionTile
+                                                  .fontWeight3,
                                               color: dimmed
                                                   ? colors.textMuted
                                                   : colors.textSecondary,
@@ -792,49 +863,61 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
                                           ),
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(
+                                  width: DsDecisionOptionTile.width2,
+                                ),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
                                       Wrap(
-                                        spacing: 6,
-                                        runSpacing: 4,
+                                        spacing: DsDecisionOptionTile.spacing,
+                                        runSpacing:
+                                            DsDecisionOptionTile.runSpacing,
                                         crossAxisAlignment:
                                             WrapCrossAlignment.center,
                                         children: [
                                           Text(
                                             widget.option.label,
                                             style: TextStyle(
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w600,
+                                              fontSize: DsDecisionOptionTile
+                                                  .fontSize3,
+                                              fontWeight: DsDecisionOptionTile
+                                                  .fontWeight2,
                                               color: dimmed
                                                   ? colors.textMuted
                                                   : colors.text,
-                                              height: 1.35,
+                                              height: DsDecisionOptionTile
+                                                  .lineHeight2,
                                             ),
                                           ),
                                           if (widget.option.recommended)
                                             Container(
                                               padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 6,
-                                                    vertical: 1.5,
-                                                  ),
+                                                  DsDecisionOptionTile.padding,
                                               decoration: BoxDecoration(
                                                 color: colors.selectionInk
-                                                    .withAlpha(34),
+                                                    .withAlpha(
+                                                      DsDecisionOptionTile
+                                                          .colorAlphaByte2,
+                                                    ),
                                                 borderRadius:
-                                                    BorderRadius.circular(4),
+                                                    BorderRadius.circular(
+                                                      DsDecisionOptionTile
+                                                          .borderRadius,
+                                                    ),
                                               ),
                                               child: Text(
                                                 widget.isChinese
                                                     ? '推荐'
                                                     : 'Recommended',
                                                 style: TextStyle(
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: DsDecisionOptionTile
+                                                      .fontSize2,
+                                                  fontWeight:
+                                                      DsDecisionOptionTile
+                                                          .fontWeight,
                                                   color: colors.selectionInk,
                                                 ),
                                               ),
@@ -842,24 +925,31 @@ final class _DecisionOptionTileState extends State<_DecisionOptionTile>
                                         ],
                                       ),
                                       if (subtitleParts.isNotEmpty) ...[
-                                        const SizedBox(height: 4),
+                                        const SizedBox(
+                                          height: DsDecisionOptionTile.height,
+                                        ),
                                         Text(
                                           subtitleParts.join(' · '),
                                           style: TextStyle(
-                                            fontSize: 12,
+                                            fontSize:
+                                                DsDecisionOptionTile.fontSize,
                                             color: dimmed
                                                 ? colors.textMuted.withAlpha(
-                                                    150,
+                                                    DsDecisionOptionTile
+                                                        .colorAlphaByte,
                                                   )
                                                 : colors.textSecondary,
-                                            height: 1.38,
+                                            height:
+                                                DsDecisionOptionTile.lineHeight,
                                           ),
                                         ),
                                       ],
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(
+                                  width: DsDecisionOptionTile.width,
+                                ),
                                 _CoolingOffHoldRing(
                                   key: Key(
                                     'prism-decision-hold-ring-${widget.taskId}-${widget.option.id}',
@@ -961,11 +1051,16 @@ final class _CoolingOffHoldRingState extends State<_CoolingOffHoldRing>
 
     if (widget.resolved && !widget.selected) {
       return Container(
-        width: 22,
-        height: 22,
+        width: DsCoolingOffHoldRing.width2,
+        height: DsCoolingOffHoldRing.height2,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: colors.textMuted.withAlpha(70), width: 1.5),
+          border: Border.all(
+            color: colors.textMuted.withAlpha(
+              DsCoolingOffHoldRing.borderColorAlphaByte,
+            ),
+            width: DsCoolingOffHoldRing.borderAllWidth,
+          ),
         ),
       );
     }
@@ -1009,8 +1104,8 @@ final class _CoolingOffHoldRingState extends State<_CoolingOffHoldRing>
                     'confirmed-ring-${widget.coolingOff.durationMs}',
                   )
                 : null,
-            width: 22,
-            height: 22,
+            width: DsCoolingOffHoldRing.width,
+            height: DsCoolingOffHoldRing.height,
             child: CustomPaint(
               painter: _HoldRingPainter(
                 progress: ringProgress,
@@ -1020,9 +1115,15 @@ final class _CoolingOffHoldRingState extends State<_CoolingOffHoldRing>
                 trackColor: widget.selected
                     ? colors.selectionInk
                     : (widget.hovered || widget.holding
-                          ? colors.selectionInk.withAlpha(105)
+                          ? colors.selectionInk.withAlpha(
+                              DsCoolingOffHoldRing.painterTrackColorAlphaByte,
+                            )
                           : colors.textMuted.withAlpha(
-                              colors.isDark ? 120 : 140,
+                              colors.isDark
+                                  ? DsCoolingOffHoldRing
+                                        .painterTrackColorDarkAlphaByte
+                                  : DsCoolingOffHoldRing
+                                        .painterTrackColorLightAlphaByte,
                             )),
                 activeColor: colors.selectionInk,
                 fillColor: fillAlpha > 0
@@ -1105,7 +1206,11 @@ final class _HoldRingPainter extends CustomPainter {
           center,
           centerDotRadius,
           Paint()
-            ..color = activeColor.withAlpha(progress > 0 ? 220 : 175)
+            ..color = activeColor.withAlpha(
+              progress > 0
+                  ? DsHoldRingPainter.paintAlphaByte2
+                  : DsHoldRingPainter.paintAlphaByte,
+            )
             ..style = PaintingStyle.fill,
         );
       }

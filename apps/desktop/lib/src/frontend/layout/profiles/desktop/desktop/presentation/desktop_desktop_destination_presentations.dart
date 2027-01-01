@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_destination_presentation.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/layout/profiles/desktop/desktop/tokens/desktop_desktop_tokens.dart';
@@ -126,24 +127,29 @@ final class DesktopDesktopSettingsPresentation
 
   @override
   EdgeInsetsGeometry get sectionHeaderPadding => const EdgeInsets.fromLTRB(
-    20,
+    DsDesktopDesktopSettingsPresentation.sectionHeaderPadding2,
     LicoContentSpacing.item,
-    20,
+    DsDesktopDesktopSettingsPresentation.sectionHeaderPadding,
     LicoContentSpacing.compact,
   );
 
   @override
   EdgeInsetsGeometry get rowPadding => const EdgeInsets.fromLTRB(
-    20,
+    DsDesktopDesktopSettingsPresentation.rowPadding2,
     LicoContentSpacing.item,
-    20,
+    DsDesktopDesktopSettingsPresentation.rowPadding,
     LicoContentSpacing.item,
   );
 
   @override
   EdgeInsetsGeometry get selectorGridPadding =>
       // The selector cards align with the setting rows' left edge.
-      const EdgeInsets.fromLTRB(20, LicoContentSpacing.item, 20, 0);
+      const EdgeInsets.fromLTRB(
+        DsDesktopDesktopSettingsPresentation.selectorGridPadding2,
+        LicoContentSpacing.item,
+        DsDesktopDesktopSettingsPresentation.selectorGridPadding,
+        0,
+      );
 
   @override
   Widget frameIndex(

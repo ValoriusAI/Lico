@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_glass.dart';
@@ -12,45 +13,54 @@ import 'package:licoup/src/frontend/shared/ui/lico_glass_region.dart';
 abstract final class LicoPaneGlass {
   /// Translucent card fill over the window ground — thin enough that the
   /// ground reads through instead of stacking into a gray haze.
-  static Color cardFill({required bool isDark}) =>
-      Color.fromARGB(isDark ? 12 : 92, 255, 255, 255);
+  static Color cardFill({required bool isDark}) => (isDark
+      ? DsLicoPaneGlass.cardFillDarkColor
+      : DsLicoPaneGlass.cardFillLightColor);
 
   /// The dark pane cards' specular rim: white 16% on the lit side fading to
   /// white 5%.
-  static const Color paneRimHi = Color(0x29FFFFFF);
-  static const Color paneRimLo = Color(0x0DFFFFFF);
+  static const Color paneRimHi = DsLicoPaneGlass.paneRimHi;
+  static const Color paneRimLo = DsLicoPaneGlass.paneRimLo;
 
   /// The dark nav-glass recipe: a light black veil (34%) — as clear as
   /// the ambient allows — with a faint specular rim. Never smoke or shadow:
   /// nav glass must not carry the foggy transfer.
-  static const Color navGlassFill = Color(0x57000000);
+  static const Color navGlassFill = DsLicoPaneGlass.navGlassFill;
 
   /// The nav glass rim: white 10% on the lit side fading to white 3%.
-  static const Color navGlassRimHi = Color(0x1AFFFFFF);
-  static const Color navGlassRimLo = Color(0x08FFFFFF);
+  static const Color navGlassRimHi = DsLicoPaneGlass.navGlassRimHi;
+  static const Color navGlassRimLo = DsLicoPaneGlass.navGlassRimLo;
 
   /// Information-bearing cards on clear glass: black transparent glass
   /// (~52%), visibly separated from the pane without a white wash; the
   /// shared card owner adds a 1 px white ~8% hairline.
-  static const Color contentInnerCardFill = Color(0x85000000);
+  static const Color contentInnerCardFill =
+      DsLicoPaneGlass.contentInnerCardFill;
 
   /// The inner card's hairline: white ~8%.
-  static const Color contentInnerCardRim = Color(0x14FFFFFF);
+  static const Color contentInnerCardRim = DsLicoPaneGlass.contentInnerCardRim;
 
   /// The dark pane recipe (Desktop work area and chat sidebar): a light
   /// black veil (~30%) — clear glass, no smoke, no fog. Desktop panes
   /// register no smoke region, so the ambient stays crisp beneath them.
-  static const Color paneGlassVeil = Color(0x4D000000);
+  static const Color paneGlassVeil = DsLicoPaneGlass.paneGlassVeil;
 
   /// Hairline rim on a floating card, resolved from the palette line color.
-  static Color cardBorder(Color line, {required bool isDark}) =>
-      line.withAlpha(isDark ? 90 : 120);
+  static Color cardBorder(Color line, {required bool isDark}) => line.withAlpha(
+    isDark
+        ? DsLicoPaneGlass.cardBorderDarkAlphaByte
+        : DsLicoPaneGlass.cardBorderLightAlphaByte,
+  );
 
   /// Soft elevation under a floating card.
   static List<BoxShadow> cardShadows({required bool isDark}) => [
     BoxShadow(
-      color: Color.fromARGB(isDark ? 115 : 20, 0, 0, 0),
-      blurRadius: isDark ? 30 : 16,
+      color: (isDark
+          ? DsLicoPaneGlass.cardShadowsDarkColor
+          : DsLicoPaneGlass.cardShadowsLightColor),
+      blurRadius: isDark
+          ? DsLicoPaneGlass.cardShadowsDarkBlurRadius
+          : DsLicoPaneGlass.cardShadowsLightBlurRadius,
       offset: isDark ? const Offset(0, 10) : const Offset(0, 4),
     ),
   ];
@@ -100,7 +110,7 @@ final class LicoPaneCard extends StatelessWidget {
         stroke: colors.isDark
             ? null
             : LicoPaneGlass.cardBorder(colors.line, isDark: false),
-        strokeWidth: colors.isDark ? 0 : 0.5,
+        strokeWidth: colors.isDark ? 0 : DsLicoPaneCard.cardLightStrokeWidth,
         shadows: colors.isDark
             ? const []
             : LicoPaneGlass.cardShadows(isDark: colors.isDark),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 
 final class OptionalCollaborationSettingsHeader extends StatelessWidget {
@@ -16,16 +17,16 @@ final class OptionalCollaborationSettingsHeader extends StatelessWidget {
       children: [
         Icon(
           Icons.hub_outlined,
-          size: 19,
+          size: DsOptionalCollaborationSettingsHeader.size,
           color: Theme.of(context).colorScheme.primary,
         ),
-        const SizedBox(width: 9),
+        const SizedBox(width: DsOptionalCollaborationSettingsHeader.width),
         Expanded(
           child: Text(
             isChinese ? '可选协作' : 'Optional Collaboration',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: DsOptionalCollaborationSettingsHeader.fontWeight,
+            ),
           ),
         ),
       ],
@@ -47,7 +48,7 @@ final class OptionalCollaborationPolicyNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(LicoRadius.floating),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: DsOptionalCollaborationPolicyNotice.padding,
         child: Text(
           isChinese
               ? '默认禁用、默认不查询、默认不加载。信任根导入、GitHub 下载、安装、组装与部署是相互独立的直接用户操作。认证逐项审批代理尚未实现，因此可选 MCP 外发保持不可用。'

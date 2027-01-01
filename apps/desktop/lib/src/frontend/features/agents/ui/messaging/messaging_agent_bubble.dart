@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_bubble_edge_glow.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/conversation_material_scope.dart';
@@ -45,11 +46,11 @@ class MessagingAgentBubble extends StatelessWidget {
     // material profiles (Dashboard) keep the solid surface fill.
     // Black mask over the ambient — slightly translucent, never a
     // white/gray wash, matching the floating-card recipe.
-    final fill = isDark ? const Color(0xB807070A) : colors.surface;
+    final fill = isDark ? DsMessagingAgentBubble.fillDarkColor : colors.surface;
     final restingBorder = opaque && isDark
-        ? colors.accent.withAlpha(46)
+        ? colors.accent.withAlpha(DsMessagingAgentBubble.restingBorderAlphaByte)
         : (isDark
-              ? const Color(0x12FFFFFF)
+              ? DsMessagingAgentBubble.restingBorderDarkColor
               : MessagingDesktopMetrics.bubbleRestingBorder(
                   colors.line,
                   isDark: isDark,

@@ -1,26 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 
 final class MessageMarkdownStyle {
   const MessageMarkdownStyle({
-    this.bodyFontSize = 14,
-    this.bodyLineHeight = 1.35,
-    this.blockSpacing = 8,
+    this.bodyFontSize = DsMessageMarkdownStyle.bodyFontSize,
+    this.bodyLineHeight = DsMessageMarkdownStyle.bodyLineHeight,
+    this.blockSpacing = DsMessageMarkdownStyle.blockSpacing,
     this.heading1FontSize = 18,
     this.heading2FontSize = 16,
     this.heading3FontSize = 15,
-    this.headingLineHeight = 1.25,
-    this.headingWeight = FontWeight.w900,
-    this.codeFontSize = 13,
-    this.codeLineHeight = 1.35,
-    this.codeRadius = 6,
-    this.codePadding = 10,
+    this.headingLineHeight = DsMessageMarkdownStyle.headingLineHeight,
+    this.headingWeight = DsMessageMarkdownStyle.headingWeight,
+    this.codeFontSize = DsMessageMarkdownStyle.codeFontSize,
+    this.codeLineHeight = DsMessageMarkdownStyle.codeLineHeight,
+    this.codeRadius = DsMessageMarkdownStyle.codeRadius,
+    this.codePadding = DsMessageMarkdownStyle.codePadding,
     this.showCodeLanguage = false,
-    this.quoteRadius = 6,
-    this.quotePaddingX = 10,
-    this.quotePaddingY = 8,
-    this.listMarkerWidth = 22,
-    this.orderedListMarkerWidth = 30,
-    this.listItemSpacing = 5,
+    this.quoteRadius = DsMessageMarkdownStyle.quoteRadius,
+    this.quotePaddingX = DsMessageMarkdownStyle.quotePaddingX,
+    this.quotePaddingY = DsMessageMarkdownStyle.quotePaddingY,
+    this.listMarkerWidth = DsMessageMarkdownStyle.listMarkerWidth,
+    this.orderedListMarkerWidth = DsMessageMarkdownStyle.orderedListMarkerWidth,
+    this.listItemSpacing = DsMessageMarkdownStyle.listItemSpacing,
     this.unorderedMarker = '-',
   });
 

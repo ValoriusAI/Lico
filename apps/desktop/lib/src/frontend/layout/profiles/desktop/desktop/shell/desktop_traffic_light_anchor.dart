@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/frontend/layout/profiles/desktop/desktop/tokens/desktop_desktop_tokens.dart';
 import 'package:licoup/src/frontend/shared/client_platform_ports.dart';
 
@@ -30,10 +32,10 @@ final class DesktopTrafficLightAnchor extends StatefulWidget {
 
   /// Band width before the host replies with the light cluster's trailing
   /// edge.
-  static const double fallbackWidth = 92;
+  static const double fallbackWidth = DsDesktopTrafficLightAnchor.fallbackWidth;
 
   /// Gap between the cluster's trailing edge and the title content.
-  static const double gapAfter = 16;
+  static const double gapAfter = DsDesktopTrafficLightAnchor.gapAfter;
 
   final double height;
 

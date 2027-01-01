@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/optional_collaboration_local_server_models.dart';
 
 final class OptionalCollaborationLocalServerCard extends StatelessWidget {
@@ -114,8 +115,8 @@ final class OptionalCollaborationLocalServerCard extends StatelessWidget {
         ),
         Wrap(
           alignment: WrapAlignment.end,
-          spacing: 8,
-          runSpacing: 8,
+          spacing: DsOptionalCollaborationLocalServerCard.spacing,
+          runSpacing: DsOptionalCollaborationLocalServerCard.runSpacing,
           children: [
             if (server.isAwaitingDeployment)
               FilledButton(
@@ -162,11 +163,11 @@ final class _Fact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: DsFact.padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 136, child: Text(label)),
+          SizedBox(width: DsFact.width, child: Text(label)),
           Expanded(child: SelectableText(value)),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/appearance/appearance_visuals.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
@@ -26,27 +27,32 @@ final class LicoProfileStatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: DsLicoProfileStatusPill.padding,
       decoration: continuousHairlineDecoration(
         color: colors.surfaceLow,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(
+          DsLicoProfileStatusPill.borderRadius,
+        ),
         stroke: colors.line,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 7,
-            height: 7,
+            width: DsLicoProfileStatusPill.width2,
+            height: DsLicoProfileStatusPill.height,
             decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: DsLicoProfileStatusPill.width),
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: colors.textSecondary),
+              style: TextStyle(
+                fontSize: DsLicoProfileStatusPill.fontSize,
+                color: colors.textSecondary,
+              ),
             ),
           ),
         ],
@@ -85,10 +91,12 @@ final class LicoProfileFactGrid extends StatelessWidget {
       children: [
         for (final (index, fact) in facts.indexed)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: DsLicoProfileFactGrid.padding,
             decoration: continuousHairlineDecoration(
               color: colors.surfaceLow,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(
+                DsLicoProfileFactGrid.borderRadius,
+              ),
               stroke: colors.line,
             ),
             child: Column(
@@ -99,17 +107,20 @@ final class LicoProfileFactGrid extends StatelessWidget {
                   fact.$1,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, color: colors.textMuted),
+                  style: TextStyle(
+                    fontSize: DsLicoProfileFactGrid.fontSize2,
+                    color: colors.textMuted,
+                  ),
                 ),
-                const SizedBox(height: 1),
+                const SizedBox(height: DsLicoProfileFactGrid.height),
                 Text(
                   fact.$2,
                   key: index == 0 ? firstValueKey : null,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontSize: DsLicoProfileFactGrid.fontSize,
+                    fontWeight: DsLicoProfileFactGrid.fontWeight,
                     color: colors.text,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -132,17 +143,20 @@ final class LicoProfileCapChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      padding: DsLicoProfileCapChip.padding,
       decoration: continuousHairlineDecoration(
         color: colors.brandSurface,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(DsLicoProfileCapChip.borderRadius),
         stroke: colors.brandBorder,
       ),
       child: Text(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 11, color: colors.selectionInk),
+        style: TextStyle(
+          fontSize: DsLicoProfileCapChip.fontSize,
+          color: colors.selectionInk,
+        ),
       ),
     );
   }
@@ -185,7 +199,10 @@ final class LicoProfileAction extends StatelessWidget {
       return FilledButton(
         key: actionKey,
         style: FilledButton.styleFrom(
-          minimumSize: const Size(88, 36),
+          minimumSize: const Size(
+            DsLicoProfileAction.minimumSizeWidth,
+            DsLicoProfileAction.minimumSizeHeight,
+          ),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           visualDensity: VisualDensity.standard,
         ),
@@ -199,20 +216,20 @@ final class LicoProfileAction extends StatelessWidget {
     if (!enabled) {
       foreground = colors.textDisabled;
       background = filled
-          ? colors.surfaceLow.withValues(alpha: 0.5)
+          ? colors.surfaceLow.withValues(alpha: DsLicoProfileAction.alpha4)
           : Colors.transparent;
-      borderColor = colors.line.withValues(alpha: 0.5);
+      borderColor = colors.line.withValues(alpha: DsLicoProfileAction.alpha3);
     } else if (kind == LicoProfileActionKind.danger) {
       foreground = colors.error;
       background = Colors.transparent;
-      borderColor = colors.error.withAlpha(120);
+      borderColor = colors.error.withAlpha(DsLicoProfileAction.alphaByte);
     } else if (filled) {
       foreground = isDark ? colors.text : colors.textOnPrimary;
       background = isDark
-          ? Colors.white.withValues(alpha: 0.14)
+          ? Colors.white.withValues(alpha: DsLicoProfileAction.alpha2)
           : colors.primary;
       borderColor = isDark
-          ? Colors.white.withValues(alpha: 0.14)
+          ? Colors.white.withValues(alpha: DsLicoProfileAction.alpha)
           : Colors.transparent;
     } else {
       foreground = colors.textSecondary;
@@ -220,7 +237,7 @@ final class LicoProfileAction extends StatelessWidget {
       borderColor = colors.line;
     }
     final borderRadius = BorderRadius.circular(
-      isDark ? 999 : LicoRadius.floating,
+      isDark ? DsLicoProfileAction.borderRadiusDarkRadius : LicoRadius.floating,
     );
     final compact = isDark && kind == LicoProfileActionKind.quiet;
     return Material(
@@ -239,18 +256,29 @@ final class LicoProfileAction extends StatelessWidget {
           child: ConstrainedBox(
             constraints: compact
                 ? const BoxConstraints()
-                : const BoxConstraints(minHeight: 36, minWidth: 88),
+                : const BoxConstraints(
+                    minHeight: DsLicoProfileAction.constraintsMinHeight,
+                    minWidth: DsLicoProfileAction.constraintsMinWidth,
+                  ),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: compact ? 12 : 16,
-                vertical: compact ? 7 : 8,
+                horizontal: compact
+                    ? DsLicoProfileAction.compactHorizontal
+                    : DsLicoProfileAction.regularHorizontal,
+                vertical: compact
+                    ? DsLicoProfileAction.compactVertical
+                    : DsLicoProfileAction.regularVertical,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, size: 13, color: foreground),
+                    Icon(
+                      icon,
+                      size: DsLicoProfileAction.size2,
+                      color: foreground,
+                    ),
                     const SizedBox(width: LicoContentSpacing.inline),
                   ],
                   Flexible(
@@ -260,21 +288,27 @@ final class LicoProfileAction extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: compact
                           ? TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              fontSize: DsLicoProfileAction.fontSize,
+                              fontWeight: DsLicoProfileAction.fontWeight2,
                               color: foreground,
                             )
                           : textTheme.labelSmall?.copyWith(
-                              fontSize: isDark ? 12 : 13,
-                              height: 1,
-                              fontWeight: FontWeight.w600,
+                              fontSize: isDark
+                                  ? DsLicoProfileAction.darkFontSize
+                                  : DsLicoProfileAction.lightFontSize,
+                              height: DsLicoProfileAction.lineHeight,
+                              fontWeight: DsLicoProfileAction.fontWeight,
                               color: foreground,
                             ),
                     ),
                   ),
                   if (trailingIcon != null) ...[
-                    const SizedBox(width: 4),
-                    Icon(trailingIcon, size: 13, color: colors.textMuted),
+                    const SizedBox(width: DsLicoProfileAction.width),
+                    Icon(
+                      trailingIcon,
+                      size: DsLicoProfileAction.size,
+                      color: colors.textMuted,
+                    ),
                   ],
                 ],
               ),

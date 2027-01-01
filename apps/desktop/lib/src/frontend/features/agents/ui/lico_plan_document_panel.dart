@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/data/plan_document_loader.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -75,19 +76,23 @@ class _LicoPlanDocumentPanelState extends State<LicoPlanDocumentPanel> {
           (colors.isDark
                   ? LicoPaneGlass.contentInnerCardFill
                   : colors.surfaceLow)
-              .withAlpha(colors.isDark ? 160 : 220),
+              .withAlpha(
+                colors.isDark
+                    ? DsLicoPlanDocumentPanel.colorDarkAlphaByte
+                    : DsLicoPlanDocumentPanel.colorLightAlphaByte,
+              ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+            padding: DsLicoPlanDocumentPanel.padding2,
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     strings.planDocumentTitle,
                     style: TextStyle(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: DsLicoPlanDocumentPanel.fontWeight,
                       color: colors.text,
                     ),
                   ),
@@ -96,14 +101,17 @@ class _LicoPlanDocumentPanelState extends State<LicoPlanDocumentPanel> {
                   key: const Key('lico-plan-doc-refresh'),
                   tooltip: strings.refresh,
                   onPressed: _reload,
-                  icon: const Icon(Icons.refresh, size: 18),
+                  icon: const Icon(
+                    Icons.refresh,
+                    size: DsLicoPlanDocumentPanel.iconSize,
+                  ),
                 ),
               ],
             ),
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              padding: DsLicoPlanDocumentPanel.padding,
               child: SelectableText(
                 _error != null
                     ? strings.planDocumentUnavailable
@@ -112,8 +120,8 @@ class _LicoPlanDocumentPanelState extends State<LicoPlanDocumentPanel> {
                           : _content),
                 style: TextStyle(
                   color: _error != null ? colors.textMuted : colors.text,
-                  fontSize: 13,
-                  height: 1.45,
+                  fontSize: DsLicoPlanDocumentPanel.fontSize,
+                  height: DsLicoPlanDocumentPanel.lineHeight,
                 ),
               ),
             ),

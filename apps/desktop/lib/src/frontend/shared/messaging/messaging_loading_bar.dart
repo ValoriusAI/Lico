@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/frontend/shared/ui/lico_skeleton.dart';
 
 /// The conversation-list loading bar: an anonymous rounded rectangle that
@@ -14,7 +16,7 @@ final class MessagingLoadingBar extends StatelessWidget {
   const MessagingLoadingBar({
     super.key,
     this.width = double.infinity,
-    this.height = 10,
+    this.height = DsMessagingLoadingBar.height,
   }) : radius = height / 2;
 
   final double width;

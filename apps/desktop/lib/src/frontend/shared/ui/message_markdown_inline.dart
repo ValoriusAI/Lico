@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/message_markdown_models.dart';
 import 'package:licoup/src/frontend/shared/ui/message_markdown_style.dart';
 
@@ -66,7 +67,10 @@ TextStyle messageMarkdownInlineRunStyle(
 }) {
   var mapped = style;
   if (run.isStrong) {
-    mapped = mapped.copyWith(fontWeight: FontWeight.w800);
+    mapped = mapped.copyWith(
+      fontWeight:
+          DsMessageMarkdownInline.messageMarkdownInlineRunStyleFontWeight,
+    );
   }
   if (run.isEmphasis) {
     mapped = mapped.copyWith(fontStyle: FontStyle.italic);

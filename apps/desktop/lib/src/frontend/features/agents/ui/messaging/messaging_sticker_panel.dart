@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -112,8 +113,8 @@ class MessagingStickerPanel extends StatefulWidget {
   final ValueChanged<String> onInsertEmoji;
   final List<StickerRecentEntry> recent;
 
-  static const double extent = 372;
-  static const double panelHeight = 320;
+  static const double extent = DsMessagingStickerPanel.extent;
+  static const double panelHeight = DsMessagingStickerPanel.panelHeight;
 
   @override
   State<MessagingStickerPanel> createState() => _MessagingStickerPanelState();
@@ -165,13 +166,13 @@ class _MessagingStickerPanelState extends State<MessagingStickerPanel> {
                   widget.recent.isEmpty
                       ? Padding(
                           key: const Key('sticker-recent-empty'),
-                          padding: const EdgeInsets.symmetric(vertical: 30),
+                          padding: DsMessagingStickerPanel.padding2,
                           child: Center(
                             child: Text(
                               strings.stickerRecentEmpty,
                               style: TextStyle(
                                 color: colors.textMuted,
-                                fontSize: 12,
+                                fontSize: DsMessagingStickerPanel.fontSize,
                               ),
                             ),
                           ),
@@ -197,13 +198,15 @@ class _MessagingStickerPanelState extends State<MessagingStickerPanel> {
             ),
             DecoratedBox(
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: colors.line, width: 1)),
+                border: Border(
+                  top: BorderSide(
+                    color: colors.line,
+                    width: DsMessagingStickerPanel.borderTopWidth,
+                  ),
+                ),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 7,
-                ),
+                padding: DsMessagingStickerPanel.padding,
                 child: Row(
                   children: [
                     _StickerTabButton(
@@ -211,31 +214,31 @@ class _MessagingStickerPanelState extends State<MessagingStickerPanel> {
                       label: 'Lico',
                       leading: MascotImage.expression(
                         'happy',
-                        size: 18,
+                        size: DsMessagingStickerPanel.leadingExpressionSize,
                         semanticLabel: chinese ? '开心' : 'Happy',
                       ),
                       onTap: () => setState(() => _tab = _StickerTab.lico),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: DsMessagingStickerPanel.width2),
                     _StickerTabButton(
                       active: _tab == _StickerTab.emoji,
                       label: 'Emoji',
                       leading: Icon(
                         Icons.emoji_emotions_outlined,
-                        size: 15,
+                        size: DsMessagingStickerPanel.leadingSize2,
                         color: _tab == _StickerTab.emoji
                             ? colors.primaryStrong
                             : colors.textMuted,
                       ),
                       onTap: () => setState(() => _tab = _StickerTab.emoji),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: DsMessagingStickerPanel.width),
                     _StickerTabButton(
                       active: _tab == _StickerTab.recent,
                       label: strings.stickerRecent,
                       leading: Icon(
                         Icons.schedule_rounded,
-                        size: 15,
+                        size: DsMessagingStickerPanel.leadingSize,
                         color: _tab == _StickerTab.recent
                             ? colors.primaryStrong
                             : colors.textMuted,
@@ -329,7 +332,7 @@ final class _StickerGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return GridView(
       primary: false,
-      padding: const EdgeInsets.all(10),
+      padding: DsStickerGrid.padding,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 5,
         mainAxisSpacing: 4,
@@ -355,7 +358,7 @@ final class _ExpressionCell extends StatefulWidget {
 }
 
 final class _ExpressionCellState extends State<_ExpressionCell> {
-  static const double _extent = 56;
+  static const double _extent = DsExpressionCellState.extent;
 
   bool _hovered = false;
 
@@ -454,7 +457,10 @@ final class _EmojiCellState extends State<_EmojiCell> {
                 child: Center(
                   child: Text(
                     widget.emoji,
-                    style: const TextStyle(fontSize: 30, height: 1),
+                    style: const TextStyle(
+                      fontSize: DsEmojiCell.fontSize,
+                      height: DsEmojiCell.lineHeight,
+                    ),
                   ),
                 ),
               ),
@@ -488,24 +494,26 @@ final class _StickerTabButton extends StatelessWidget {
       child: AnimatedContainer(
         duration: context.motion(LicoMotion.micro),
         curve: LicoMotion.standard,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        padding: DsStickerTabButton.padding,
         decoration: BoxDecoration(
           color: active ? colors.selectedSurface : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(DsStickerTabButton.borderRadius),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             leading,
-            const SizedBox(width: 6),
+            const SizedBox(width: DsStickerTabButton.width),
             Text(
               label,
               style: TextStyle(
                 color: active
                     ? (colors.isDark ? colors.primaryStrong : colors.text)
                     : colors.textMuted,
-                fontSize: 12,
-                fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                fontSize: DsStickerTabButton.fontSize,
+                fontWeight: active
+                    ? DsStickerTabButton.activeFontWeight
+                    : DsStickerTabButton.withoutActiveFontWeight,
               ),
             ),
           ],

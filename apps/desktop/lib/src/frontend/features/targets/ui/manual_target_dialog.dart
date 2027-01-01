@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_popup_select.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -87,7 +88,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
       title: Text(strings.addTarget),
       key: const Key('manual-target-dialog'),
       content: SizedBox(
-        width: 420,
+        width: DsManualTargetDialog.contentWidth,
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -118,7 +119,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     });
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: DsManualTargetDialog.contentHeight9),
                 KeyedSubtree(
                   key: const Key('manual-target-location'),
                   child: _ManualTargetSelectField(
@@ -148,7 +149,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                   ),
                 ),
                 if (_usesVirtualMachine) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DsManualTargetDialog.contentHeight8),
                   TextFormField(
                     key: const Key('manual-target-vm-host'),
                     controller: _hostController,
@@ -157,7 +158,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     ),
                     validator: (value) => _requiredSshValue(value, strings),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DsManualTargetDialog.contentHeight7),
                   TextFormField(
                     key: const Key('manual-target-vm-port'),
                     controller: _portController,
@@ -172,7 +173,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                           : strings.invalidSshValue;
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DsManualTargetDialog.contentHeight6),
                   TextFormField(
                     key: const Key('manual-target-vm-user'),
                     controller: _userController,
@@ -185,7 +186,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                           : strings.invalidSshValue;
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DsManualTargetDialog.contentHeight5),
                   TextFormField(
                     key: const Key('manual-target-vm-executable'),
                     controller: _remoteExecutableController,
@@ -194,7 +195,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     ),
                     validator: (value) => _requiredRemoteValue(value, strings),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DsManualTargetDialog.contentHeight4),
                   TextFormField(
                     key: const Key('manual-target-vm-working-directory'),
                     controller: _remoteWorkingDirectoryController,
@@ -211,7 +212,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     },
                   ),
                 ] else ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DsManualTargetDialog.contentHeight3),
                   DirectoryPathField(
                     title: strings.configPath,
                     label: strings.configPath,
@@ -221,7 +222,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     padding: EdgeInsets.zero,
                     onOpen: (path) => _openDirectory(p.dirname(path)),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DsManualTargetDialog.contentHeight2),
                   DirectoryPathField(
                     title: strings.binaryPath,
                     label: strings.binaryPath,
@@ -231,7 +232,7 @@ class _ManualTargetDialogState extends State<ManualTargetDialog> {
                     padding: EdgeInsets.zero,
                     onOpen: (path) => _openDirectory(p.dirname(path)),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DsManualTargetDialog.contentHeight),
                   DirectoryPathField(
                     title: strings.historyRoot,
                     label: strings.historyRoot,
@@ -355,8 +356,14 @@ final class _ManualTargetSelectField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: TextStyle(fontSize: 12, color: colors.textMuted)),
-        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: DsManualTargetSelectField.fontSize,
+            color: colors.textMuted,
+          ),
+        ),
+        const SizedBox(height: DsManualTargetSelectField.height),
         ApplePopupSelect<String>(
           key: selectKey,
           value: value,

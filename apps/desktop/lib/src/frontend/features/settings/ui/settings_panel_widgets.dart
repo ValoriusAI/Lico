@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/appearance/appearance_preset_config.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/features/settings/ui/settings_control_metrics.dart';
@@ -29,7 +30,7 @@ class SettingsSegmentedControl<T> extends StatelessWidget {
     required this.onChanged,
     this.disabledSegments = const {},
     this.enabled = true,
-    this.segmentMinWidth = 88,
+    this.segmentMinWidth = DsSettingsSegmentedControl.segmentMinWidth,
     this.width,
   });
 
@@ -60,9 +61,11 @@ class SettingsSegmentedControl<T> extends StatelessWidget {
           stroke: colors.line,
         ),
         child: Padding(
-          padding: const EdgeInsets.all(2),
+          padding: DsSettingsSegmentedControl.padding,
           child: Opacity(
-            opacity: enabled ? 1 : 0.55,
+            opacity: enabled
+                ? DsSettingsSegmentedControl.enabledOpacity
+                : DsSettingsSegmentedControl.disabledOpacity,
             child: SizedBox(
               height: settingsControlHeight - 4,
               child: LayoutBuilder(
@@ -87,9 +90,14 @@ class SettingsSegmentedControl<T> extends StatelessWidget {
                               boxShadow: [
                                 BoxShadow(
                                   color: colors.text.withValues(
-                                    alpha: colors.isDark ? 0.22 : 0.10,
+                                    alpha: colors.isDark
+                                        ? DsSettingsSegmentedControl
+                                              .boxShadowColorDarkAlpha
+                                        : DsSettingsSegmentedControl
+                                              .boxShadowColorLightAlpha,
                                   ),
-                                  blurRadius: 5,
+                                  blurRadius: DsSettingsSegmentedControl
+                                      .boxShadowBlurRadius,
                                   offset: const Offset(0, 1),
                                 ),
                               ],
@@ -142,7 +150,7 @@ class _SettingsSegment extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     final foreground = !enabled
-        ? colors.textMuted.withAlpha(110)
+        ? colors.textMuted.withAlpha(DsSettingsSegment.foregroundAlphaByte)
         : selected
         ? colors.selectionInk
         : colors.textSecondary;
@@ -168,10 +176,10 @@ class _SettingsSegment extends StatelessWidget {
               style: DefaultTextStyle.of(context).style.merge(
                 TextStyle(
                   color: foreground,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: -0.08,
-                  height: 1.2,
+                  fontSize: DsSettingsSegment.fontSize,
+                  fontWeight: DsSettingsSegment.fontWeight,
+                  letterSpacing: DsSettingsSegment.letterSpacing,
+                  height: DsSettingsSegment.lineHeight,
                 ),
               ),
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),

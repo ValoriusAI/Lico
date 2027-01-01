@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
@@ -184,8 +185,8 @@ class OrbWaitingPainter extends CustomPainter {
           radius * 1.5,
           [
             halo.withValues(alpha: 0.16 + 0.08 * breath),
-            halo.withValues(alpha: 0.05),
-            halo.withValues(alpha: 0),
+            halo.withValues(alpha: DsOrbWaitingPainter.paintAlpha7),
+            halo.withValues(alpha: DsOrbWaitingPainter.paintAlpha6),
           ],
           [0, 0.55, 1],
         ),
@@ -202,8 +203,8 @@ class OrbWaitingPainter extends CustomPainter {
       radius,
       Paint()
         ..shader = ui.Gradient.radial(center, radius, [
-          palette[0].withValues(alpha: 0.34),
-          palette[2].withValues(alpha: 0.16),
+          palette[0].withValues(alpha: DsOrbWaitingPainter.paintAlpha5),
+          palette[2].withValues(alpha: DsOrbWaitingPainter.paintAlpha4),
         ]),
     );
     // The three currents, added onto each other so overlaps ignite.
@@ -217,8 +218,8 @@ class OrbWaitingPainter extends CustomPainter {
           ..blendMode = BlendMode.plus
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, blobRadius * 0.28)
           ..shader = ui.Gradient.radial(blobCenter, blobRadius, [
-            palette[i].withValues(alpha: 0.7),
-            palette[i].withValues(alpha: 0),
+            palette[i].withValues(alpha: DsOrbWaitingPainter.paintAlpha3),
+            palette[i].withValues(alpha: DsOrbWaitingPainter.paintAlpha2),
           ]),
       );
     }
@@ -233,7 +234,7 @@ class OrbWaitingPainter extends CustomPainter {
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, coreRadius * 0.35)
         ..shader = ui.Gradient.radial(coreCenter, coreRadius, [
           Colors.white.withValues(alpha: 0.55 + 0.2 * breath),
-          Colors.white.withValues(alpha: 0),
+          Colors.white.withValues(alpha: DsOrbWaitingPainter.paintAlpha),
         ]),
     );
     canvas.restore();

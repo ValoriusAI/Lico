@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 /// Shared URL editor used by local and remote endpoint cards.
@@ -57,12 +58,12 @@ class EndpointStatusRow extends StatelessWidget {
     final colors = context.licoColors;
     final display = value.trim().isEmpty ? '-' : value.trim();
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: DsEndpointStatusRow.padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 112,
+            width: DsEndpointStatusRow.width,
             child: Text(label, style: TextStyle(color: colors.textMuted)),
           ),
           Expanded(

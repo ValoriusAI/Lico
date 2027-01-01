@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/collaboration/ui/collaboration_card_model.dart';
 import 'package:licoup/src/frontend/features/collaboration/ui/collaboration_flowchart_cards.dart';
 import 'package:licoup/src/frontend/features/collaboration/ui/collaboration_flowchart_paint.dart';
@@ -160,13 +161,16 @@ final class _PhaseHeader extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: colors.lineStrong, width: 1.5),
+          bottom: BorderSide(
+            color: colors.lineStrong,
+            width: DsPhaseHeader.borderBottomWidth,
+          ),
         ),
       ),
       child: Align(
         alignment: Alignment.bottomLeft,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: DsPhaseHeader.padding,
           child: Text(
             title,
             maxLines: 1,

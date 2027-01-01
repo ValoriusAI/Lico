@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_styles.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_elevation.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
@@ -46,6 +48,7 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.licoColors;
+    final styles = context.designStyles;
     final isDark = colors.isDark;
     final veiled = readabilityVeil && isDark;
     final content = veiled
@@ -53,9 +56,7 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
             fit: StackFit.passthrough,
             children: [
               Positioned.fill(
-                child: ColoredBox(
-                  color: MessagingDesktopMetrics.conversationOverlayGlassFill,
-                ),
+                child: ColoredBox(color: styles.overlayStandardFill),
               ),
               Positioned.fill(
                 child: DecoratedBox(
@@ -80,8 +81,8 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
         : veiled
         ? Colors.transparent
         : frostedPopover
-        ? const Color(0x6B0A0B10)
-        : MessagingDesktopMetrics.conversationOverlayGlassFill;
+        ? styles.overlayFrostedFill
+        : styles.overlayStandardFill;
     final shadows = !isDark && readabilityVeil
         ? LicoElevation.raised.shadows(colors)
         : MessagingDesktopMetrics.conversationOverlayGlassShadows(
@@ -95,22 +96,27 @@ class MessagingConversationOverlayGlass extends StatelessWidget {
           ? [
               BoxShadow(
                 color: isDark ? colors.accentGlow : colors.brandGlow,
-                blurRadius: 14,
+                blurRadius: DsOverlay.focusGlow,
               ),
               ...shadows,
             ]
           : shadows,
       size: LicoGlassSize.large,
       readBackdrop: true,
+      debugBlurRole: frostedPopover
+          ? 'overlay.frostedBlur'
+          : 'overlay.standardBlur',
       blurSigma: frostedPopover
-          ? 18
-          : MessagingDesktopMetrics.conversationOverlayGlassBlurSigma,
+          ? styles.overlayFrostedBlur
+          : styles.overlayStandardBlur,
       drawRim: drawRim,
       trackLight: true,
       gelPress: false,
       focused: focused,
-      focusColor: focused ? colors.selectionInk.withValues(alpha: 0.6) : null,
-      focusWidth: 1,
+      focusColor: focused
+          ? colors.selectionInk.withValues(alpha: DsOverlay.focusAlpha)
+          : null,
+      focusWidth: DsMessagingConversationOverlayGlass.focusWidth,
       child: content,
     );
   }

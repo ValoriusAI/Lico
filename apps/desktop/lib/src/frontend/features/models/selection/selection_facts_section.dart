@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/presentation/models/model_selection_projection.dart';
@@ -23,7 +24,7 @@ final class SelectionFactsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = LicoStrings.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: DsSelectionFactsSection.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -32,12 +33,12 @@ final class SelectionFactsSection extends StatelessWidget {
             key: const Key('selection-facts-title'),
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: DsSelectionFactsSection.height2),
           Text(
             strings.selectionFactsCaption(projection.agent),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: DsSelectionFactsSection.height),
           if (projection.phase == PresentationPhase.loading)
             _LoadingRow(label: strings.selectionFactsLoading)
           else if (projection.notice != null &&
@@ -66,14 +67,14 @@ final class _SelectionEntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = LicoStrings.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: DsSelectionEntryTile.padding2,
       child: DecoratedBox(
         decoration: continuousHairlineDecoration(
           stroke: context.licoColors.line,
           borderRadius: BorderRadius.circular(LicoRadius.floating),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: DsSelectionEntryTile.padding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -81,7 +82,7 @@ final class _SelectionEntryTile extends StatelessWidget {
                 entry.displayName,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: DsSelectionEntryTile.height),
               _FactRow(
                 label: strings.selectionSupport,
                 value: entry.supportLabel,
@@ -126,12 +127,12 @@ final class _FactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 2),
+      padding: DsFactRow.padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SizedBox(
-            width: 96,
+            width: DsFactRow.width,
             child: Text(label, style: theme.textTheme.bodySmall),
           ),
           Expanded(
@@ -154,7 +155,7 @@ final class _LoadingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: DsLoadingRow.padding,
     child: Text(label, key: const Key('selection-facts-loading')),
   );
 }
@@ -166,7 +167,7 @@ final class _NoticeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: DsNoticeRow.padding,
     child: Text(
       notice.reasonCode.trim().isEmpty
           ? notice.message

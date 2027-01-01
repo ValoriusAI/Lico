@@ -166,6 +166,18 @@ final class AppearanceVariables {
         'label': {'en': 'My theme', 'zh-CN': '我的主题'},
         'tokens': {'brand': '#3F6FA8', 'brand-strong': '#2C5485'},
       },
+      'materialParameters': {
+        for (final e in themeDesignParameters.entries)
+          e.key: e.value.describe(),
+      },
+      'sources': {
+        for (final preset in _presets)
+          if (preset.tokens.isNotEmpty)
+            preset.id: {
+              for (final name in preset.tokens.keys)
+                name: preset.sourceOf(name),
+            },
+      },
       'tokenChoices': {
         for (final MapEntry(:key, :value) in appearanceTokenChoices.entries)
           key: value.toList(),

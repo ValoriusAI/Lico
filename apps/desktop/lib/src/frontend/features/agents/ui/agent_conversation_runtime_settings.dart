@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_glass.dart';
@@ -59,8 +60,8 @@ class ConversationRuntimeSettingsBar extends StatelessWidget {
         ? strings.defaultModelUnavailable
         : strings.reasoningEffortOptionLabel(effortDefault, effortDefault);
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: DsConversationRuntimeSettingsBar.spacing,
+      runSpacing: DsConversationRuntimeSettingsBar.runSpacing,
       children: [
         if (modelOptions.isNotEmpty)
           _RuntimeModelSelect(
@@ -129,7 +130,10 @@ class _RuntimeModelSelect extends StatelessWidget {
     };
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 150, maxWidth: 240),
+      constraints: const BoxConstraints(
+        minWidth: DsRuntimeModelSelect.constraintsMinWidth,
+        maxWidth: DsRuntimeModelSelect.constraintsMaxWidth,
+      ),
       child: ApplePopupSelect<String>(
         value: selectedOptionValue,
         hint: strings.selectModel,
@@ -172,7 +176,10 @@ class _RuntimeSettingSelect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 150, maxWidth: 240),
+      constraints: const BoxConstraints(
+        minWidth: DsRuntimeSettingSelect.constraintsMinWidth,
+        maxWidth: DsRuntimeSettingSelect.constraintsMaxWidth,
+      ),
       child: ApplePopupSelect<String>(
         value: value,
         isExpanded: true,
@@ -219,11 +226,18 @@ class ConversationWorkingDirectoryControl extends StatelessWidget {
         ? '${strings.changeWorkingDirectory}\n$normalized'
         : '${strings.workingDirectoryFixedForSession}\n$normalized';
     final textColor = canChoose
-        ? colors.text.withAlpha(235)
-        : colors.textMuted.withAlpha(140);
+        ? colors.text.withAlpha(
+            DsConversationWorkingDirectoryControl.textColorAlphaByte2,
+          )
+        : colors.textMuted.withAlpha(
+            DsConversationWorkingDirectoryControl.textColorAlphaByte,
+          );
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 180, maxWidth: 320),
+      constraints: const BoxConstraints(
+        minWidth: DsConversationWorkingDirectoryControl.constraintsMinWidth,
+        maxWidth: DsConversationWorkingDirectoryControl.constraintsMaxWidth,
+      ),
       child: Tooltip(
         message: tooltip,
         waitDuration: LicoMotion.tooltipWait,
@@ -242,19 +256,24 @@ class ConversationWorkingDirectoryControl extends StatelessWidget {
                   ? SystemMouseCursors.click
                   : SystemMouseCursors.basic,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
+                padding: DsConversationWorkingDirectoryControl.padding,
                 child: Row(
                   children: [
                     Icon(
                       canChoose
                           ? Icons.folder_open_outlined
                           : Icons.folder_outlined,
-                      size: 15,
+                      size: DsConversationWorkingDirectoryControl.size2,
                       color: canChoose
                           ? colors.primaryStrong
-                          : colors.textMuted.withAlpha(110),
+                          : colors.textMuted.withAlpha(
+                              DsConversationWorkingDirectoryControl
+                                  .colorAlphaByte2,
+                            ),
                     ),
-                    const SizedBox(width: 7),
+                    const SizedBox(
+                      width: DsConversationWorkingDirectoryControl.width2,
+                    ),
                     Expanded(
                       child: Text(
                         '${strings.workingDirectory} · $directoryLabel',
@@ -262,19 +281,27 @@ class ConversationWorkingDirectoryControl extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: textColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: -0.08,
-                          height: 1.15,
+                          fontSize:
+                              DsConversationWorkingDirectoryControl.fontSize,
+                          fontWeight:
+                              DsConversationWorkingDirectoryControl.fontWeight,
+                          letterSpacing: DsConversationWorkingDirectoryControl
+                              .letterSpacing,
+                          height:
+                              DsConversationWorkingDirectoryControl.lineHeight,
                         ),
                       ),
                     ),
                     if (!canChoose) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(
+                        width: DsConversationWorkingDirectoryControl.width,
+                      ),
                       Icon(
                         Icons.lock_outline_rounded,
-                        size: 13,
-                        color: colors.textMuted.withAlpha(100),
+                        size: DsConversationWorkingDirectoryControl.size,
+                        color: colors.textMuted.withAlpha(
+                          DsConversationWorkingDirectoryControl.colorAlphaByte,
+                        ),
                       ),
                     ],
                   ],

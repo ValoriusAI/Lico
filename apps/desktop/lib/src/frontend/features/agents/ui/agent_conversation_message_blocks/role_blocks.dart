@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_message_blocks/disclosures.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_render_adapter.dart';
@@ -45,11 +46,14 @@ class AgentConversationUserMessageBlock extends StatelessWidget {
                     strings.you,
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontSize: DsAgentConversationUserMessageBlock.fontSize,
+                      fontWeight:
+                          DsAgentConversationUserMessageBlock.fontWeight,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(
+                    height: DsAgentConversationUserMessageBlock.height,
+                  ),
                 ],
                 AgentConversationMessageContent(
                   data: message.text,
@@ -107,11 +111,15 @@ class AgentConversationAssistantDocumentBlock extends StatelessWidget {
                   strings.agent,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    fontSize:
+                        DsAgentConversationAssistantDocumentBlock.fontSize,
+                    fontWeight:
+                        DsAgentConversationAssistantDocumentBlock.fontWeight,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(
+                  height: DsAgentConversationAssistantDocumentBlock.height,
+                ),
               ],
               AgentConversationMessageContent(
                 data: message.text,
@@ -169,7 +177,7 @@ class AgentConversationAssistantBubbleBlock extends StatelessWidget {
             stroke: colors.line,
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: DsAgentConversationAssistantBubbleBlock.padding,
             child: AgentConversationMessageContent(
               data: message.text,
               foreground: agentConversationMessageForeground(

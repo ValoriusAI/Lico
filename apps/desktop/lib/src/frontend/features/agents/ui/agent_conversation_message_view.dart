@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
@@ -392,7 +393,7 @@ class AgentConversationMessageListState
     if (!_hasMessages) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: DsAgentConversationMessageListState.padding,
           child: Text(
             strings.noMessagesInHistory,
             textAlign: TextAlign.center,
@@ -643,7 +644,7 @@ final class _ConversationEarlierPageRow extends StatelessWidget {
   /// Fixed extent for the oldest-edge slot. The row sits exactly where the
   /// reader parks while a page loads; a height swap there would shift
   /// maxScrollExtent mid-gesture and cancel the in-flight scroll.
-  static const double extent = 48;
+  static const double extent = DsConversationEarlierPageRow.extent;
 
   @override
   Widget build(BuildContext context) {
@@ -652,15 +653,20 @@ final class _ConversationEarlierPageRow extends StatelessWidget {
       child: Center(
         child: loading
             ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: LicoLoadingIndicator(strokeWidth: 2),
+                width: DsConversationEarlierPageRow.width,
+                height: DsConversationEarlierPageRow.height,
+                child: LicoLoadingIndicator(
+                  strokeWidth: DsConversationEarlierPageRow.strokeWidth,
+                ),
               )
             : errorCode.isNotEmpty
             ? TextButton.icon(
                 key: const Key('conversation-message-page-retry'),
                 onPressed: onRetry == null ? null : () => onRetry!.call(),
-                icon: const Icon(Icons.refresh_rounded, size: 17),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  size: DsConversationEarlierPageRow.iconSize,
+                ),
                 label: Text('History page failed: $errorCode'),
               )
             : const SizedBox.shrink(),
@@ -968,23 +974,28 @@ class _ConversationArtifactsPanel extends StatelessWidget {
     final colors = context.licoColors;
     return DecoratedBox(
       decoration: continuousHairlineDecoration(
-        stroke: colors.line.withAlpha(80),
+        stroke: colors.line.withAlpha(
+          DsConversationArtifactsPanel.strokeAlphaByte,
+        ),
         borderRadius: BorderRadius.circular(LicoRadius.card),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: DsConversationArtifactsPanel.padding2,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Artifacts', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
+            const SizedBox(height: DsConversationArtifactsPanel.height),
             for (final artifact in artifacts)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: DsConversationArtifactsPanel.padding,
                 child: Text(
                   '${artifact.label} (${artifact.kind})'
                   '${artifact.ref.isEmpty ? '' : ' → ${artifact.ref}'}',
-                  style: TextStyle(color: colors.textMuted, fontSize: 13),
+                  style: TextStyle(
+                    color: colors.textMuted,
+                    fontSize: DsConversationArtifactsPanel.fontSize,
+                  ),
                 ),
               ),
           ],
@@ -1011,7 +1022,9 @@ class _ConversationDiagnosticsPanel extends StatelessWidget {
     final semantic = session.semantic;
     return DecoratedBox(
       decoration: continuousHairlineDecoration(
-        stroke: colors.line.withAlpha(80),
+        stroke: colors.line.withAlpha(
+          DsConversationDiagnosticsPanel.strokeAlphaByte,
+        ),
         borderRadius: BorderRadius.circular(LicoRadius.card),
       ),
       child: Column(
@@ -1021,7 +1034,7 @@ class _ConversationDiagnosticsPanel extends StatelessWidget {
             onTap: onToggle,
             borderRadius: BorderRadius.circular(LicoRadius.card),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: DsConversationDiagnosticsPanel.padding2,
               child: Row(
                 children: [
                   Expanded(
@@ -1040,7 +1053,7 @@ class _ConversationDiagnosticsPanel extends StatelessWidget {
           ),
           if (expanded && semantic != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              padding: DsConversationDiagnosticsPanel.padding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1048,10 +1061,12 @@ class _ConversationDiagnosticsPanel extends StatelessWidget {
                     'Audit',
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: DsConversationDiagnosticsPanel.fontWeight2,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(
+                    height: DsConversationDiagnosticsPanel.height4,
+                  ),
                   Text(
                     'Adapter: ${semantic.audit.adapterId}\n'
                     'Host: ${semantic.audit.hostApp}\n'
@@ -1060,28 +1075,41 @@ class _ConversationDiagnosticsPanel extends StatelessWidget {
                     'Redaction: ${semantic.audit.redactionStatus}\n'
                     'Validation: ${semantic.audit.validationStatus}\n'
                     'Evidence: ${semantic.audit.sourceEvidence.pathRef}',
-                    style: TextStyle(color: colors.textMuted, fontSize: 12),
+                    style: TextStyle(
+                      color: colors.textMuted,
+                      fontSize: DsConversationDiagnosticsPanel.fontSize3,
+                    ),
                   ),
                   if (semantic.audit.parseWarnings.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(
+                      height: DsConversationDiagnosticsPanel.height3,
+                    ),
                     Text(
                       'Parse warnings: ${semantic.audit.parseWarnings.join('; ')}',
-                      style: TextStyle(color: colors.textMuted, fontSize: 12),
+                      style: TextStyle(
+                        color: colors.textMuted,
+                        fontSize: DsConversationDiagnosticsPanel.fontSize2,
+                      ),
                     ),
                   ],
-                  const SizedBox(height: 12),
+                  const SizedBox(
+                    height: DsConversationDiagnosticsPanel.height2,
+                  ),
                   Text(
                     'Raw evidence',
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: DsConversationDiagnosticsPanel.fontWeight,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: DsConversationDiagnosticsPanel.height),
                   for (final evidence in semantic.rawEvidence)
                     Text(
                       '${evidence.kind}: ${evidence.pathRef} (${evidence.contentHash})',
-                      style: TextStyle(color: colors.textMuted, fontSize: 12),
+                      style: TextStyle(
+                        color: colors.textMuted,
+                        fontSize: DsConversationDiagnosticsPanel.fontSize,
+                      ),
                     ),
                 ],
               ),

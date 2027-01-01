@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 /// Normalize oversize stadium radii before insetting. Insetting an
 /// unnormalized radius makes short capsule ends diverge from straight sides.
 RRect continuousStrokeRRect(
@@ -72,7 +74,7 @@ ShapeDecoration continuousHairlineDecoration({
   Gradient? gradient,
   required BorderRadiusGeometry borderRadius,
   Color? stroke,
-  double strokeWidth = 1,
+  double strokeWidth = DsContinuousStroke.strokeWidth,
   List<BoxShadow>? shadows,
 }) {
   final side = stroke == null || strokeWidth <= 0
@@ -91,7 +93,7 @@ class ContinuousStrokePainter extends CustomPainter {
   const ContinuousStrokePainter({
     required this.borderRadius,
     required this.color,
-    this.width = 1,
+    this.width = DsContinuousStrokePainter.width,
   });
 
   final BorderRadius borderRadius;
@@ -120,7 +122,7 @@ class ContinuousEdgeHairlinePainter extends CustomPainter {
   const ContinuousEdgeHairlinePainter({
     required this.color,
     required this.edge,
-    this.width = 1,
+    this.width = DsContinuousEdgeHairlinePainter.width,
   });
 
   final Color color;
@@ -289,7 +291,9 @@ class ContinuousRoundedBorder extends OutlinedBorder {
 class ContinuousOutlineInputBorder extends OutlineInputBorder {
   const ContinuousOutlineInputBorder({
     super.borderSide = const BorderSide(),
-    super.borderRadius = const BorderRadius.all(Radius.circular(4)),
+    super.borderRadius = const BorderRadius.all(
+      Radius.circular(DsContinuousOutlineInputBorder.radius),
+    ),
     super.gapPadding = 4.0,
   });
 
@@ -376,7 +380,7 @@ abstract class BaseControlSurface extends StatelessWidget {
     required this.fill,
     required this.stroke,
     required this.borderRadius,
-    this.strokeWidth = 1,
+    this.strokeWidth = DsBaseControlSurface.strokeWidth,
     this.clipBehavior = Clip.none,
   });
 

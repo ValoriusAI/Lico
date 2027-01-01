@@ -92,14 +92,26 @@ final class AppearanceFileSync {
     if (_disposed) return;
     _themeProblems = catalog.problems;
     // The theme in use keeps its last good form while its file is broken.
-    final configs = [
+    final chosen = _appearance.presets
+        .where((p) => p.id == _appearance.presetId)
+        .firstOrNull;
+    final active = {
+      _appearance.presetId,
+      ?chosen?.lightPresetId,
+      ?chosen?.darkPresetId,
+    };
+    final configs = mergeAppearancePresetConfigs([
       ...catalog.configs,
       if (catalog.problems.isNotEmpty)
         for (final preset in _appearance.presets)
-          if (preset.id == _appearance.presetId &&
-              !hasAppearancePresetConfig(preset.id, catalog.configs))
+          if (active.contains(preset.id) &&
+              preset.source == 'external' &&
+              (catalog.failedIds.contains(preset.id) ||
+                  !catalog.configs.any(
+                    (p) => p.id == preset.id && p.source == 'external',
+                  )))
             preset,
-    ];
+    ]);
     if (_signature(configs) == _signature(_appearance.presets)) return;
     _appearance.applyCatalog(
       configs: configs,
@@ -225,6 +237,8 @@ final class AppearanceFileSync {
         preset.lightPresetId,
         preset.darkPresetId,
         preset.tokens,
+        preset.source,
+        preset.tokenSources,
       ],
   ]);
 

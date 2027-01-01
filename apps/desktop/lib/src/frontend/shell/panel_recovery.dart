@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 
@@ -64,20 +65,23 @@ final class DestinationBody extends StatelessWidget {
     if (centerRecovery && footer != null) {
       return Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: DsDestinationBody.padding2,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 28),
-              const SizedBox(height: 10),
+              const Icon(
+                Icons.error_outline_rounded,
+                size: DsDestinationBody.size,
+              ),
+              const SizedBox(height: DsDestinationBody.height2),
               Semantics(
                 liveRegion: true,
                 child: Text(footer.message, textAlign: TextAlign.center),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: DsDestinationBody.height),
               Wrap(
                 alignment: WrapAlignment.center,
-                spacing: 8,
+                spacing: DsDestinationBody.spacing2,
                 children: footer.actions,
               ),
             ],
@@ -102,13 +106,10 @@ final class DestinationBody extends StatelessWidget {
               child: SafeArea(
                 top: false,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
-                  ),
+                  padding: DsDestinationBody.padding,
                   child: Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
+                    spacing: DsDestinationBody.spacing,
                     children: [
                       Semantics(liveRegion: true, child: Text(footer.message)),
                       ...footer.actions,
@@ -141,14 +142,14 @@ class _StartupAdvisoryState extends State<_StartupAdvisory> {
       color: Theme.of(context).colorScheme.secondaryContainer,
       child: Row(
         children: [
-          const SizedBox(width: 12),
+          const SizedBox(width: DsStartupAdvisory.width),
           Expanded(
             child: Semantics(liveRegion: true, child: Text(widget.message)),
           ),
           IconButton(
             tooltip: LicoStrings.of(context).dismiss,
             onPressed: () => setState(() => _dismissed = widget.message),
-            icon: const Icon(Icons.close, size: 16),
+            icon: const Icon(Icons.close, size: DsStartupAdvisory.iconSize),
           ),
         ],
       ),

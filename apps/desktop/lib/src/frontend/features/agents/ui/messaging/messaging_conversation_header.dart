@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_display_names.dart';
@@ -109,7 +110,7 @@ class MessagingConversationHeader extends StatelessWidget {
           size: MessagingDesktopMetrics.conversationAvatarExtent,
           iconSize: MessagingDesktopMetrics.conversationAvatarMarkExtent,
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: DsMessagingConversationHeader.identityWidth),
         Flexible(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -121,9 +122,9 @@ class MessagingConversationHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.text,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                  height: 1.15,
+                  fontWeight: DsMessagingConversationHeader.identityFontWeight2,
+                  fontSize: DsMessagingConversationHeader.identityFontSize2,
+                  height: DsMessagingConversationHeader.identityLineHeight2,
                 ),
               ),
               if (headerSubtitle.isNotEmpty)
@@ -133,9 +134,10 @@ class MessagingConversationHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 11,
-                    height: 1.2,
+                    fontWeight:
+                        DsMessagingConversationHeader.identityFontWeight,
+                    fontSize: DsMessagingConversationHeader.identityFontSize,
+                    height: DsMessagingConversationHeader.identityLineHeight,
                   ),
                 ),
             ],
@@ -146,7 +148,7 @@ class MessagingConversationHeader extends StatelessWidget {
 
     if (mobileClient) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: DsMessagingConversationHeader.padding,
         child: Row(
           children: [
             Expanded(child: identity),
@@ -193,7 +195,7 @@ class MessagingConversationHeader extends StatelessWidget {
 
     // True stadium: 999 clamps to half the capsule height, so the ends are
     // full semicircles at any content height.
-    final radius = BorderRadius.circular(999);
+    final radius = BorderRadius.circular(DsMessagingConversationHeader.radius);
     final identityCapsule = MessagingConversationOverlayGlass(
       key: const Key('messaging-conversation-identity-capsule'),
       borderRadius: radius,
@@ -284,7 +286,8 @@ class MessagingConversationHeader extends StatelessWidget {
                 context: context,
                 builder: (dialogContext) => Dialog(
                   child: SizedBox(
-                    width: 340,
+                    width: DsMessagingConversationHeader
+                        .menuChildrenBuilderOnPressedWidth,
                     height: MediaQuery.sizeOf(dialogContext).height * 0.7,
                     child:
                         detailsBuilder?.call(
@@ -343,14 +346,19 @@ class MessagingConversationHeader extends StatelessWidget {
     required VoidCallback onPressed,
   }) {
     return MessagingConversationOverlayGlass(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(
+        DsMessagingConversationHeader.capsuleHeaderButtonBorderRadius,
+      ),
       child: SizedBox.square(
         dimension: MessagingDesktopMetrics.conversationHeaderMenuExtent,
         child: IconButton(
           key: buttonKey,
           tooltip: tooltip,
           onPressed: onPressed,
-          icon: Icon(icon, size: 19),
+          icon: Icon(
+            icon,
+            size: DsMessagingConversationHeader.capsuleHeaderButtonIconSize,
+          ),
         ),
       ),
     );
@@ -365,7 +373,10 @@ class MessagingConversationHeader extends StatelessWidget {
         key: const Key('messaging-conversation-back-to-group'),
         tooltip: strings.backToGroup,
         onPressed: onBackToGroup!,
-        icon: const Icon(Icons.arrow_back_rounded, size: 19),
+        icon: const Icon(
+          Icons.arrow_back_rounded,
+          size: DsMessagingConversationHeader.trailingActionsIconSize3,
+        ),
       ),
     if (_showsHistory)
       Builder(
@@ -373,14 +384,20 @@ class MessagingConversationHeader extends StatelessWidget {
           key: const Key('messaging-conversation-history'),
           tooltip: strings.historyConversations,
           onPressed: () => _openHistory(buttonContext),
-          icon: const Icon(Icons.history_rounded, size: 19),
+          icon: const Icon(
+            Icons.history_rounded,
+            size: DsMessagingConversationHeader.trailingActionsIconSize2,
+          ),
         ),
       ),
     IconButton(
       key: const Key('messaging-details-toggle'),
       tooltip: strings.details,
       onPressed: () => _openDetailsSheet(context),
-      icon: const Icon(Icons.info_outline_rounded, size: 19),
+      icon: const Icon(
+        Icons.info_outline_rounded,
+        size: DsMessagingConversationHeader.trailingActionsIconSize,
+      ),
     ),
   ];
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/history_session_header.dart';
 import 'package:licoup/src/frontend/features/agents/ui/history_session_list.dart';
 import 'package:licoup/src/frontend/features/agents/ui/history_session_models.dart';
@@ -23,7 +24,7 @@ class HistorySessionPanel extends StatefulWidget {
     this.loading = false,
     this.emptyLabel,
     this.loadingLabel,
-    this.maxListHeight = 230,
+    this.maxListHeight = DsHistorySessionPanel.maxListHeight,
     this.leading,
     this.trailing,
     this.framed = true,
@@ -223,7 +224,7 @@ final class _HistorySessionPanelState extends State<HistorySessionPanel> {
             if (!_collapsed && widget.loading)
               LinearProgressIndicator(color: colors.primary)
             else if (!_collapsed)
-              const Divider(height: 1),
+              const Divider(height: DsHistorySessionPanel.contentHeight),
             if (!_collapsed)
               if (constraints.hasBoundedHeight)
                 Flexible(child: listRegion)
@@ -270,7 +271,7 @@ final class _HistorySessionEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(14),
+      padding: DsHistorySessionEmpty.padding,
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(

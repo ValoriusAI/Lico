@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/built_in_layout_spec.dart';
 import 'package:licoup/src/contracts/presentation/layout_style.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
@@ -91,9 +92,9 @@ final class _PreviewListColumn extends StatelessWidget {
     key: const ValueKey<String>('dashboard-preview-list-column'),
     decoration: continuousHairlineDecoration(
       color: colors.isDark ? colors.surface : colors.surfaceLow,
-      borderRadius: BorderRadius.circular(8),
-      stroke: colors.line.withAlpha(120),
-      strokeWidth: 0.5,
+      borderRadius: BorderRadius.circular(DsPreviewListColumn.borderRadius),
+      stroke: colors.line.withAlpha(DsPreviewListColumn.strokeAlphaByte),
+      strokeWidth: DsPreviewListColumn.strokeWidth2,
     ),
     child: LayoutBuilder(
       builder: (context, constraints) {
@@ -115,7 +116,7 @@ final class _PreviewListColumn extends StatelessWidget {
                 decoration: continuousHairlineDecoration(
                   color: colors.surfaceLow,
                   stroke: colors.line,
-                  strokeWidth: 0.5,
+                  strokeWidth: DsPreviewListColumn.strokeWidth,
                   borderRadius: BorderRadius.circular(unit * 0.6),
                 ),
               ),
@@ -127,7 +128,11 @@ final class _PreviewListColumn extends StatelessWidget {
                       height: unit * 1.6,
                       decoration: BoxDecoration(
                         color: index == 0
-                            ? colors.primary.withAlpha(colors.isDark ? 60 : 36)
+                            ? colors.primary.withAlpha(
+                                colors.isDark
+                                    ? DsPreviewListColumn.colorDarkAlphaByte
+                                    : DsPreviewListColumn.colorLightAlphaByte,
+                              )
                             : colors.line,
                         shape: BoxShape.circle,
                       ),
@@ -210,8 +215,14 @@ final class _PreviewChatCanvas extends StatelessWidget {
                       height: unit * 1.6,
                       decoration: BoxDecoration(
                         color: group == 1
-                            ? colors.primary.withAlpha(colors.isDark ? 60 : 36)
-                            : colors.line.withAlpha(180),
+                            ? colors.primary.withAlpha(
+                                colors.isDark
+                                    ? DsPreviewChatCanvas.colorDarkAlphaByte
+                                    : DsPreviewChatCanvas.colorLightAlphaByte,
+                              )
+                            : colors.line.withAlpha(
+                                DsPreviewChatCanvas.colorAlphaByte2,
+                              ),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -248,7 +259,9 @@ final class _PreviewChatCanvas extends StatelessWidget {
               Container(
                 height: unit * 1.7,
                 decoration: BoxDecoration(
-                  color: colors.line.withAlpha(120),
+                  color: colors.line.withAlpha(
+                    DsPreviewChatCanvas.colorAlphaByte,
+                  ),
                   borderRadius: BorderRadius.circular(unit * 0.5),
                 ),
               ),
@@ -284,12 +297,22 @@ final class DashboardPlainPreview extends StatelessWidget {
                 width: constraints.maxWidth * 0.1,
                 child: _PreviewRail(colors: colors),
               ),
-              Container(width: 0.5, color: colors.line.withAlpha(160)),
+              Container(
+                width: DsDashboardPlainPreview.width2,
+                color: colors.line.withAlpha(
+                  DsDashboardPlainPreview.colorAlphaByte2,
+                ),
+              ),
               SizedBox(
                 width: constraints.maxWidth * 0.32,
                 child: _PreviewFlatListColumn(colors: colors),
               ),
-              Container(width: 0.5, color: colors.line.withAlpha(160)),
+              Container(
+                width: DsDashboardPlainPreview.width,
+                color: colors.line.withAlpha(
+                  DsDashboardPlainPreview.colorAlphaByte,
+                ),
+              ),
               Expanded(child: _PreviewChatCanvas(colors: colors)),
             ],
           ),
@@ -331,8 +354,12 @@ final class _PreviewRail extends StatelessWidget {
                   height: unit * 1.2,
                   decoration: BoxDecoration(
                     color: index == 0
-                        ? colors.primary.withAlpha(colors.isDark ? 60 : 36)
-                        : colors.line.withAlpha(120),
+                        ? colors.primary.withAlpha(
+                            colors.isDark
+                                ? DsPreviewRail.colorDarkAlphaByte
+                                : DsPreviewRail.colorLightAlphaByte,
+                          )
+                        : colors.line.withAlpha(DsPreviewRail.colorAlphaByte2),
                     borderRadius: BorderRadius.circular(unit * 0.35),
                   ),
                 ),
@@ -343,7 +370,7 @@ final class _PreviewRail extends StatelessWidget {
                 width: unit * 1.2,
                 height: unit * 1.2,
                 decoration: BoxDecoration(
-                  color: colors.line.withAlpha(120),
+                  color: colors.line.withAlpha(DsPreviewRail.colorAlphaByte),
                   borderRadius: BorderRadius.circular(unit * 0.35),
                 ),
               ),
@@ -392,7 +419,9 @@ final class _PreviewFlatListColumn extends StatelessWidget {
                       width: unit * 1.0,
                       height: unit * 1.0,
                       decoration: BoxDecoration(
-                        color: colors.line.withAlpha(140),
+                        color: colors.line.withAlpha(
+                          DsPreviewFlatListColumn.colorAlphaByte,
+                        ),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -406,7 +435,7 @@ final class _PreviewFlatListColumn extends StatelessWidget {
                 decoration: continuousHairlineDecoration(
                   color: colors.surfaceLow,
                   stroke: colors.line,
-                  strokeWidth: 0.5,
+                  strokeWidth: DsPreviewFlatListColumn.strokeWidth,
                   borderRadius: BorderRadius.circular(unit * 0.6),
                 ),
               ),
@@ -418,7 +447,12 @@ final class _PreviewFlatListColumn extends StatelessWidget {
                       height: unit * 1.6,
                       decoration: BoxDecoration(
                         color: index == 0
-                            ? colors.primary.withAlpha(colors.isDark ? 60 : 36)
+                            ? colors.primary.withAlpha(
+                                colors.isDark
+                                    ? DsPreviewFlatListColumn.colorDarkAlphaByte
+                                    : DsPreviewFlatListColumn
+                                          .colorLightAlphaByte,
+                              )
                             : colors.line,
                         shape: BoxShape.circle,
                       ),

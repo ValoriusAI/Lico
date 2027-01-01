@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/base_surface.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_elevation.dart';
@@ -19,5 +20,9 @@ final class AgentHubDetailSelectorSurface extends BaseControlSurface {
     required super.child,
     required super.fill,
     required super.stroke,
-  }) : super(borderRadius: const BorderRadius.all(Radius.circular(12)));
+  }) : super(
+         borderRadius: const BorderRadius.all(
+           Radius.circular(DsAgentHubDetailSelectorSurface.borderRadius),
+         ),
+       );
 }

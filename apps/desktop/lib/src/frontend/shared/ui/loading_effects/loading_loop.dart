@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/appearance/appearance_visuals.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
@@ -77,7 +78,7 @@ class LoadingPalette {
   }
 
   /// Baked wafer, for the themes that carry no wafer tone of their own.
-  static const _caramel = Color(0xFF8A5A2B);
+  static const _caramel = DsLoadingPalette.caramel;
 
   /// Main, companion and emphatic tone.
   final List<Color> tones;

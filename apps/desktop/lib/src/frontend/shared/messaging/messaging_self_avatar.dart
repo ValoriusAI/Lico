@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/frontend/layout/layout_scope.dart';
 import 'package:licoup/src/frontend/shared/mascot/mascot_catalog.dart';
 import 'package:licoup/src/frontend/shared/mascot/self_mascot_identity.dart';
@@ -41,7 +43,8 @@ final class MessagingSelfAvatar extends StatelessWidget {
 
   /// The figure's scale inside a circular frame — small enough that the
   /// head accessory and the cone stay inside the ring.
-  static const double _figureFitInCircle = 0.82;
+  static const double _figureFitInCircle =
+      DsMessagingSelfAvatar.figureFitInCircle;
 
   @override
   Widget build(BuildContext context) {

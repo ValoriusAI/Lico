@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/presentation/plugin_management/optional_collaboration_presentation_actions.dart';
 import 'package:licoup/src/contracts/optional_collaboration_models.dart';
 import 'package:licoup/src/contracts/optional_collaboration_workflow_models.dart';
@@ -73,7 +74,9 @@ final class _OptionalCollaborationDeploymentSectionState
               choice: choice,
             ),
           ),
-        const SizedBox(height: 6),
+        const SizedBox(
+          height: DsOptionalCollaborationDeploymentSection.height3,
+        ),
         TextField(
           key: const Key('collaboration-local-destination'),
           controller: _destinationController,
@@ -84,7 +87,9 @@ final class _OptionalCollaborationDeploymentSectionState
                 : 'New absolute local assembly path',
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(
+          height: DsOptionalCollaborationDeploymentSection.height2,
+        ),
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
@@ -94,12 +99,17 @@ final class _OptionalCollaborationDeploymentSectionState
                     unawaited(_plan());
                   }
                 : null,
-            icon: const Icon(Icons.fact_check_outlined, size: 16),
+            icon: const Icon(
+              Icons.fact_check_outlined,
+              size: DsOptionalCollaborationDeploymentSection.iconSize,
+            ),
             label: Text(widget.isChinese ? '生成组装计划' : 'Create assembly plan'),
           ),
         ),
         if (plan != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(
+            height: DsOptionalCollaborationDeploymentSection.height,
+          ),
           OptionalCollaborationWorkflowPlanReview(
             plan: plan,
             confirmed: _confirmed,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/collaboration_run_models.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent_avatar.dart';
@@ -337,10 +338,10 @@ final class _FramePainter extends CustomPainter {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                ink.brand.withValues(alpha: 0),
+                ink.brand.withValues(alpha: DsFramePainter.paintColorsAlpha2),
                 ink.brand.withValues(alpha: opacity),
                 ink.accent.withValues(alpha: opacity),
-                ink.accent.withValues(alpha: 0),
+                ink.accent.withValues(alpha: DsFramePainter.paintColorsAlpha),
               ],
               stops: const [0.3, 0.46, 0.54, 0.7],
             ).createShader(rect),
@@ -525,7 +526,7 @@ final class _TaskCardHeaderRow extends StatelessWidget {
                 ? animations
                 : null,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: DsTaskCardHeaderRow.width2),
           Text(
             model.roleLabel.toUpperCase(),
             maxLines: 1,
@@ -533,7 +534,7 @@ final class _TaskCardHeaderRow extends StatelessWidget {
             style: metrics.role.copyWith(color: ink.role),
           ),
           if (modelChip != null) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: DsTaskCardHeaderRow.width),
             Expanded(
               child: Align(
                 alignment: Alignment.centerRight,
@@ -577,7 +578,11 @@ final class _TaskCardStatusRow extends StatelessWidget {
       child: Row(
         children: [
           if (model.locked)
-            Icon(Icons.lock_outline_rounded, size: 11, color: ink.accent)
+            Icon(
+              Icons.lock_outline_rounded,
+              size: DsTaskCardStatusRow.size,
+              color: ink.accent,
+            )
           else
             CollaborationStatusDot(
               color: ink.dot(status),
@@ -587,7 +592,7 @@ final class _TaskCardStatusRow extends StatelessWidget {
                   ? animations
                   : null,
             ),
-          const SizedBox(width: 6),
+          const SizedBox(width: DsTaskCardStatusRow.width),
           Expanded(
             child: Text(
               model.statusLabel,
@@ -637,7 +642,7 @@ final class _TaskCardApprovalRow extends StatelessWidget {
             ink: ink.brand,
             rim: colors.brandBorder,
           ),
-          const SizedBox(width: 7),
+          const SizedBox(width: DsTaskCardApprovalRow.width),
           Expanded(
             child: Text(
               approvedReason,
@@ -673,7 +678,7 @@ final class _TaskCardReceiptNotes extends StatelessWidget {
         for (final note in notes) ...[
           const SizedBox(height: CollaborationCardMetrics.noteGap),
           SizedBox(
-            height: 1,
+            height: DsTaskCardReceiptNotes.height,
             child: CustomPaint(painter: _DashedRulePainter(colors.line)),
           ),
           const SizedBox(height: CollaborationCardMetrics.noteInset),
@@ -725,7 +730,7 @@ final class _StackCard extends StatelessWidget {
                     ? colors.accentStrong
                     : colors.primaryStrong,
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: DsStackCard.width),
               Expanded(
                 child: Text(
                   '${model.headLabel} ${model.succeeded}/${model.steps.length}',
@@ -827,7 +832,7 @@ final class _StepRow extends StatelessWidget {
                   ),
                 ),
                 if (tag != null) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: DsStepRow.height),
                   _TagPill(tag: tag, metrics: metrics),
                 ],
                 if (step.locked) ...[
@@ -838,10 +843,10 @@ final class _StepRow extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.lock_outline_rounded,
-                          size: 10,
+                          size: DsStepRow.size,
                           color: ink.accent,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: DsStepRow.width2),
                         Flexible(
                           child: Text(
                             strings.collaborationHeldForPlan,
@@ -857,7 +862,7 @@ final class _StepRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: DsStepRow.width),
           SizedBox.square(
             dimension: CollaborationCardMetrics.stepIcon,
             child: Center(
@@ -934,7 +939,7 @@ final class _StepStatusIconState extends State<_StepStatusIcon>
       case CollaborationNodeStatus.succeeded:
         final check = Icon(
           Icons.check_rounded,
-          size: 15,
+          size: DsStepStatusIcon.checkSize,
           color: colors.success,
         );
         final curve = _popCurve;
@@ -947,13 +952,21 @@ final class _StepStatusIconState extends State<_StepStatusIcon>
           ),
         );
       case CollaborationNodeStatus.failed:
-        return Icon(Icons.close_rounded, size: 15, color: colors.error);
+        return Icon(
+          Icons.close_rounded,
+          size: DsStepStatusIcon.size2,
+          color: colors.error,
+        );
       case CollaborationNodeStatus.waitingUser:
-        return Icon(Icons.priority_high_rounded, size: 15, color: ink.gate);
+        return Icon(
+          Icons.priority_high_rounded,
+          size: DsStepStatusIcon.size,
+          color: ink.gate,
+        );
       case CollaborationNodeStatus.running:
       case CollaborationNodeStatus.retrying:
         return SizedBox.square(
-          dimension: 13,
+          dimension: DsStepStatusIcon.dimension,
           child: CustomPaint(
             painter: _SpinnerPainter(
               spin: widget.animations.spin,
@@ -1013,10 +1026,10 @@ final class _ConnectorCard extends StatelessWidget {
               CollaborationNodeKind.choice => Icons.alt_route_rounded,
               _ => Icons.arrow_forward_rounded,
             },
-            size: 14,
+            size: DsConnectorCard.size,
             color: color,
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: DsConnectorCard.width),
           Flexible(
             child: Text(
               model.label,
@@ -1064,7 +1077,7 @@ final class _TerminalCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.flag_outlined, size: 15, color: color),
+          Icon(Icons.flag_outlined, size: DsTerminalCard.size, color: color),
           Text(
             model.label,
             maxLines: 1,
@@ -1176,7 +1189,7 @@ final class CollaborationStatusDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
-      dimension: 7,
+      dimension: DsCollaborationStatusDot.dimension,
       child: CustomPaint(
         painter: _DotPainter(color: color, pulse: pulse),
       ),
@@ -1260,8 +1273,8 @@ final class CollaborationPill extends StatelessWidget {
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 10, color: ink),
-                const SizedBox(width: 4),
+                Icon(icon, size: DsCollaborationPill.size, color: ink),
+                const SizedBox(width: DsCollaborationPill.width),
                 Flexible(child: label),
               ],
             ),
@@ -1346,7 +1359,7 @@ final class _CardLinkState extends State<_CardLink> {
           decoration: BoxDecoration(
             color: _hovered
                 ? colors.brandSurface
-                : colors.brandSurface.withValues(alpha: 0),
+                : colors.brandSurface.withValues(alpha: DsCardLink.colorAlpha),
             borderRadius: BorderRadius.circular(LicoRadius.chip),
           ),
           child: Text(
@@ -1367,7 +1380,7 @@ final class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 1,
+    height: DsDivider.height,
     child: CustomPaint(
       painter: ContinuousEdgeHairlinePainter(
         color: color,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_destination_presentation.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -16,7 +17,7 @@ final class DesktopMobileSettingsPresentation
   @override
   EdgeInsetsGeometry get contentPadding => const EdgeInsets.symmetric(
     vertical: LicoContentSpacing.item,
-    horizontal: 20,
+    horizontal: DsDesktopMobileSettingsPresentation.contentPaddingHorizontal,
   );
 
   @override
@@ -55,17 +56,27 @@ final class DesktopMobileSettingsPresentation
   }) {
     final palette = context.layoutPalette;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: DsDesktopMobileSettingsPresentation.frameIndexDuration,
       curve: Curves.easeOut,
-      width: 180,
+      width:
+          DsDesktopMobileSettingsPresentation.frameIndexAnimatedContainerWidth,
       decoration: BoxDecoration(
         color: hovered
-            ? palette.surface.withAlpha(palette.isDark ? 30 : 18)
+            ? palette.surface.withAlpha(
+                palette.isDark
+                    ? DsDesktopMobileSettingsPresentation
+                          .frameIndexColorDarkAlphaByte
+                    : DsDesktopMobileSettingsPresentation
+                          .frameIndexColorLightAlphaByte,
+              )
             : Colors.transparent,
       ),
       child: CustomPaint(
         foregroundPainter: ContinuousEdgeHairlinePainter(
-          color: palette.line.withAlpha(60),
+          color: palette.line.withAlpha(
+            DsDesktopMobileSettingsPresentation
+                .frameIndexForegroundPainterColorAlphaByte,
+          ),
           edge: AxisDirection.right,
         ),
         child: child,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/contracts/agent_product_identity.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
@@ -17,11 +18,11 @@ class MessagingBubbleGlow {
 /// light — OpenCode, Codex, Kimi, and Pi are white by contract.
 const Map<String, Color> _agentBubbleGlowColors = {
   // Claude terracotta orange.
-  'claude-code': Color(0xFFD97757),
+  'claude-code': DsMessagingBubbleEdgeGlow.agentBubbleGlowColors3,
   // Kilo yellow.
-  'kilo-code': Color(0xFFFACC15),
+  'kilo-code': DsMessagingBubbleEdgeGlow.agentBubbleGlowColors2,
   // DeepSeek Harness blue.
-  'deepseek-harness': Color(0xFF4D6BFE),
+  'deepseek-harness': DsMessagingBubbleEdgeGlow.agentBubbleGlowColors,
 };
 
 /// Multicolor brands light the rim with a rainbow sweep instead of one hue.
@@ -73,13 +74,13 @@ String messagingAgentBubbleGlowKey(TargetCandidate? candidate) {
 }
 
 List<Color> _rainbowColors(int alpha) => const [
-  Color(0xFFFF6B6B),
-  Color(0xFFFFB86B),
-  Color(0xFFF9F871),
-  Color(0xFF7BD88F),
-  Color(0xFF5BC0EB),
-  Color(0xFFB28DFF),
-  Color(0xFFFF6B6B),
+  DsMessagingBubbleEdgeGlow.rainbowColorsColor7,
+  DsMessagingBubbleEdgeGlow.rainbowColorsColor6,
+  DsMessagingBubbleEdgeGlow.rainbowColorsColor5,
+  DsMessagingBubbleEdgeGlow.rainbowColorsColor4,
+  DsMessagingBubbleEdgeGlow.rainbowColorsColor3,
+  DsMessagingBubbleEdgeGlow.rainbowColorsColor2,
+  DsMessagingBubbleEdgeGlow.rainbowColorsColor,
 ].map((color) => color.withAlpha(alpha)).toList(growable: false);
 
 /// Rim-light for conversation bubbles: a thin, bright rim line and nothing
@@ -138,7 +139,7 @@ class MessagingBubbleEdgeGlowPainter extends CustomPainter {
     required this.borderRadius,
     required this.rimGradient,
     required this.strokeWidth,
-    this.opacity = 1,
+    this.opacity = DsMessagingBubbleEdgeGlowPainter.opacity,
   });
 
   final BorderRadius borderRadius;

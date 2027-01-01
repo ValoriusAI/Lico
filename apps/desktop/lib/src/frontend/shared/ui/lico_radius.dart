@@ -1,3 +1,5 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 /// Corner-radius rules for nested rounded rectangles.
 ///
 /// When a rounded shape sits inside another rounded shape with a uniform gap
@@ -48,24 +50,24 @@ abstract final class LicoRadius {
   /// Large enough to read as a soft capsule at one line, but not a true
   /// capsule — the field grows to four lines and a stadium shape at that
   /// height looks like a pill, not an input.
-  static const double composerField = 14;
+  static const double composerField = DsLicoRadius.composerField;
 
   /// Uniform gap between the composer field's edge and its inline controls.
-  static const double composerInset = 4;
+  static const double composerInset = DsLicoRadius.composerInset;
 
   /// Radius of the composer's inline controls. Concentric with
   /// [composerField] across [composerInset].
   static double get composerControl => nested(composerField, composerInset);
 
   /// Radius for a standard content card.
-  static const double card = 14;
+  static const double card = DsLicoRadius.card;
 
   /// Radius for a floating layer: menu, popover, dropdown.
-  static const double floating = 10;
+  static const double floating = DsLicoRadius.floating;
 
   /// Radius for an inline chip, badge, or pill.
-  static const double chip = 8;
+  static const double chip = DsLicoRadius.chip;
 
   /// Radius for an inset well: code block, terminal, recessed field.
-  static const double well = 6;
+  static const double well = DsLicoRadius.well;
 }

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/collaboration_run_models.dart';
 import 'package:licoup/src/frontend/binding/effect_listener.dart';
 import 'package:licoup/src/frontend/binding/projection_builder.dart';
@@ -308,7 +309,9 @@ final class _CollaborationFlowchartViewState
   }
 
   void _runPlanChange() {
-    final duration = context.motion(const Duration(milliseconds: 1500));
+    final duration = context.motion(
+      DsCollaborationFlowchartView.runPlanChangeDuration,
+    );
     if (duration <= Duration.zero) return;
     _planChange
       ..duration = duration
@@ -444,7 +447,9 @@ final class _CollaborationFlowchartViewState
     if (scene == null) {
       return switch (projection.availability) {
         CollaborationAvailability.loading => const Center(
-          child: LicoLoadingIndicator(strokeWidth: 2.5),
+          child: LicoLoadingIndicator(
+            strokeWidth: DsCollaborationFlowchartView.canvasStrokeWidth,
+          ),
         ),
         CollaborationAvailability.unavailable => LicoEmptyState(
           icon: Icons.account_tree_outlined,
@@ -466,7 +471,7 @@ final class _CollaborationFlowchartViewState
             Positioned.fill(
               child: ColoredBox(
                 color: LicoGlassRegion.hostsContent(context)
-                    ? const Color(0x00000000)
+                    ? DsCollaborationFlowchartView.canvasColor
                     : colors.isDark
                     ? colors.background
                     : colors.surfaceSunken,
@@ -474,8 +479,15 @@ final class _CollaborationFlowchartViewState
                   painter: CollaborationGridPainter(
                     transform: _view,
                     color: colors.isDark
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : const Color(0xFF966E46).withValues(alpha: 0.3),
+                        ? Colors.white.withValues(
+                            alpha: DsCollaborationFlowchartView
+                                .canvasPainterColorAlpha2,
+                          )
+                        : DsCollaborationFlowchartView.canvasPainterColor
+                              .withValues(
+                                alpha: DsCollaborationFlowchartView
+                                    .canvasPainterColorAlpha,
+                              ),
                   ),
                 ),
               ),
@@ -484,7 +496,8 @@ final class _CollaborationFlowchartViewState
               child: InteractiveViewer(
                 transformationController: _view,
                 constrained: false,
-                boundaryMargin: const EdgeInsets.all(560),
+                boundaryMargin:
+                    DsCollaborationFlowchartView.canvasBoundaryMarginPadding,
                 minScale: 0.2,
                 maxScale: 2,
                 child: CollaborationFlowchartWorld(

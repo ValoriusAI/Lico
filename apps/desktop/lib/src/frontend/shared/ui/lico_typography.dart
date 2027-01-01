@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 /// The font preferences that name no family.
 ///
 /// They ask for the platform's own interface face, which is what a first launch
@@ -178,9 +180,9 @@ abstract final class LicoTypography {
   /// verbatim.
   static TextStyle mono({
     required Color color,
-    double fontSize = 13,
-    FontWeight fontWeight = FontWeight.w400,
-    double height = 1.35,
+    double fontSize = DsLicoTypography.monoSize,
+    FontWeight fontWeight = DsLicoTypography.monoWeight,
+    double height = DsLicoTypography.monoLineHeight,
   }) {
     return TextStyle(
       fontFamily: monoFamily,
@@ -205,10 +207,10 @@ abstract final class LicoTypography {
       fontFamily: fontFamily ?? platformSansFamily,
       fontFamilyFallback: sansFallback,
       color: color,
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      height: 1.2,
-      letterSpacing: 0.4,
+      fontSize: DsLicoTypography.eyebrowFontSize,
+      fontWeight: DsLicoTypography.eyebrowFontWeight,
+      height: DsLicoTypography.eyebrowLineHeight,
+      letterSpacing: DsLicoTypography.eyebrowLetterSpacing,
     );
   }
 
@@ -222,17 +224,17 @@ abstract final class LicoTypography {
       fontFamily: fontFamily ?? platformSansFamily,
       fontFamilyFallback: sansFallback,
       color: color,
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
-      height: 1.3,
-      letterSpacing: 0.1,
+      fontSize: DsLicoTypography.actionLabelFontSize,
+      fontWeight: DsLicoTypography.actionLabelFontWeight,
+      height: DsLicoTypography.actionLabelLineHeight,
+      letterSpacing: DsLicoTypography.actionLabelLetterSpacing,
     );
   }
 
   /// The style for a large metric value in a monitoring tile.
   static TextStyle metric({
     required Color color,
-    double fontSize = 24,
+    double fontSize = DsLicoTypography.metricSize,
     String? fontFamily,
   }) {
     return TextStyle(
@@ -240,9 +242,9 @@ abstract final class LicoTypography {
       fontFamilyFallback: sansFallback,
       color: color,
       fontSize: fontSize,
-      fontWeight: FontWeight.w700,
-      height: 1.1,
-      letterSpacing: -0.4,
+      fontWeight: DsLicoTypography.metricFontWeight,
+      height: DsLicoTypography.metricLineHeight,
+      letterSpacing: DsLicoTypography.metricLetterSpacing,
       fontFeatures: tabular,
     );
   }
@@ -284,67 +286,92 @@ abstract final class LicoTypography {
       // Display: brand moments only — empty states, onboarding, the logo
       // lockup. Never used inside dense content.
       displaySmall: style(
-        32,
-        FontWeight.w700,
+        DsLicoTypography.textThemeDisplaySmallSize,
+        DsLicoTypography.textThemeDisplaySmallWeight,
         text,
-        height: 1.15,
-        letterSpacing: -0.6,
+        height: DsLicoTypography.textThemeDisplaySmallLineHeight,
+        letterSpacing: DsLicoTypography.textThemeDisplaySmallLetterSpacing,
       ),
       headlineLarge: style(
-        28,
-        FontWeight.w700,
+        DsLicoTypography.textThemeHeadlineLargeSize,
+        DsLicoTypography.textThemeHeadlineLargeWeight,
         text,
-        height: 1.2,
-        letterSpacing: -0.4,
+        height: DsLicoTypography.textThemeHeadlineLargeLineHeight,
+        letterSpacing: DsLicoTypography.textThemeHeadlineLargeLetterSpacing,
       ),
       headlineMedium: style(
-        24,
-        FontWeight.w700,
+        DsLicoTypography.textThemeHeadlineMediumSize,
+        DsLicoTypography.textThemeHeadlineMediumWeight,
         text,
-        height: 1.25,
-        letterSpacing: -0.3,
+        height: DsLicoTypography.textThemeHeadlineMediumLineHeight,
+        letterSpacing: DsLicoTypography.textThemeHeadlineMediumLetterSpacing,
       ),
       headlineSmall: style(
-        20,
-        FontWeight.w700,
+        DsLicoTypography.textThemeHeadlineSmallSize,
+        DsLicoTypography.textThemeHeadlineSmallWeight,
         text,
-        height: 1.3,
-        letterSpacing: -0.2,
+        height: DsLicoTypography.textThemeHeadlineSmallLineHeight,
+        letterSpacing: DsLicoTypography.textThemeHeadlineSmallLetterSpacing,
       ),
       titleLarge: style(
-        18,
-        FontWeight.w600,
+        DsLicoTypography.textThemeTitleLargeSize,
+        DsLicoTypography.textThemeTitleLargeWeight,
         text,
-        height: 1.3,
-        letterSpacing: -0.15,
+        height: DsLicoTypography.textThemeTitleLargeLineHeight,
+        letterSpacing: DsLicoTypography.textThemeTitleLargeLetterSpacing,
       ),
-      titleMedium: style(15, FontWeight.w600, text, height: 1.35),
-      titleSmall: style(13, FontWeight.w600, text, height: 1.4),
+      titleMedium: style(
+        DsLicoTypography.textThemeTitleMediumSize,
+        DsLicoTypography.textThemeTitleMediumWeight,
+        text,
+        height: DsLicoTypography.textThemeTitleMediumLineHeight,
+      ),
+      titleSmall: style(
+        DsLicoTypography.textThemeTitleSmallSize,
+        DsLicoTypography.textThemeTitleSmallWeight,
+        text,
+        height: DsLicoTypography.textThemeTitleSmallLineHeight,
+      ),
       // Body large is the conversation reading size. Its line height is the
       // loosest in the scale because message text is read in long runs.
-      bodyLarge: style(14, FontWeight.w400, text, height: 1.5),
-      bodyMedium: style(13, FontWeight.w400, textSecondary, height: 1.45),
-      bodySmall: style(12, FontWeight.w400, textMuted, height: 1.4),
-      labelLarge: style(
-        13,
-        FontWeight.w600,
+      bodyLarge: style(
+        DsLicoTypography.textThemeBodyLargeSize,
+        DsLicoTypography.textThemeBodyLargeWeight,
         text,
-        height: 1.3,
-        letterSpacing: 0.1,
+        height: DsLicoTypography.textThemeBodyLargeLineHeight,
+      ),
+      bodyMedium: style(
+        DsLicoTypography.textThemeBodyMediumSize,
+        DsLicoTypography.textThemeBodyMediumWeight,
+        textSecondary,
+        height: DsLicoTypography.textThemeBodyMediumLineHeight,
+      ),
+      bodySmall: style(
+        DsLicoTypography.textThemeBodySmallSize,
+        DsLicoTypography.textThemeBodySmallWeight,
+        textMuted,
+        height: DsLicoTypography.textThemeBodySmallLineHeight,
+      ),
+      labelLarge: style(
+        DsLicoTypography.textThemeLabelLargeSize,
+        DsLicoTypography.textThemeLabelLargeWeight,
+        text,
+        height: DsLicoTypography.textThemeLabelLargeLineHeight,
+        letterSpacing: DsLicoTypography.textThemeLabelLargeLetterSpacing,
       ),
       labelMedium: style(
-        12,
-        FontWeight.w500,
+        DsLicoTypography.textThemeLabelMediumSize,
+        DsLicoTypography.textThemeLabelMediumWeight,
         textSecondary,
-        height: 1.3,
+        height: DsLicoTypography.textThemeLabelMediumLineHeight,
         numeric: true,
       ),
       labelSmall: style(
-        11,
-        FontWeight.w500,
+        DsLicoTypography.textThemeLabelSmallSize,
+        DsLicoTypography.textThemeLabelSmallWeight,
         textMuted,
-        height: 1.3,
-        letterSpacing: 0.2,
+        height: DsLicoTypography.textThemeLabelSmallLineHeight,
+        letterSpacing: DsLicoTypography.textThemeLabelSmallLetterSpacing,
         numeric: true,
       ),
     );

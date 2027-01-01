@@ -4,6 +4,9 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_inspector.dart';
+import 'package:licoup/src/frontend/appearance/design_styles.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/glass_lens.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_window_ground.dart';
@@ -16,28 +19,7 @@ enum LicoGlassSize { small, large }
 
 /// Saturate + contrast with brightness held at 1. Applied after blur so the
 /// backdrop reads as luminous glass rather than a grey veil.
-const ColorFilter _glassLuminosity = ColorFilter.matrix(<double>[
-  1.247,
-  -0.260,
-  -0.026,
-  0,
-  -5.1,
-  -0.077,
-  1.075,
-  -0.026,
-  0,
-  -5.1,
-  -0.077,
-  -0.260,
-  1.308,
-  0,
-  -5.1,
-  0,
-  0,
-  0,
-  1,
-  0,
-]);
+const ColorFilter _glassLuminosity = ColorFilter.matrix(DsGlass.luminosity);
 
 /// Control-layer Liquid Glass: shadows, optional lensed blur, luminosity
 /// fill, then a thin, softly lit rim in the foreground. Content-layer
@@ -52,10 +34,13 @@ class LicoGlass extends StatefulWidget {
     required this.child,
     required this.borderRadius,
     required this.fill,
+    this.ambientFill,
     this.shadows,
     this.size = LicoGlassSize.small,
     this.readBackdrop = false,
     this.blurSigma,
+    this.debugBlurRole,
+    this.debugMaterial,
     this.drawRim = true,
     this.trackLight = false,
     this.gelPress = false,
@@ -64,16 +49,24 @@ class LicoGlass extends StatefulWidget {
     this.focused = false,
     this.allowBackdropOverAmbient = false,
     this.focusColor,
-    this.focusWidth = 2,
+    this.focusWidth = DsGlass.focusWidth,
   });
 
   final Widget child;
   final BorderRadius borderRadius;
   final Color fill;
+
+  /// Translucent wash for surfaces whose ambient ground already softens
+  /// the backdrop. Other surfaces retain the usual smoke base.
+  final Color? ambientFill;
   final List<BoxShadow>? shadows;
   final LicoGlassSize size;
   final bool readBackdrop;
   final double? blurSigma;
+  final String? debugBlurRole;
+
+  /// Diagnostic identity of a material with fill, ambientFill and blur.
+  final String? debugMaterial;
   final bool drawRim;
   final bool trackLight;
   final bool gelPress;
@@ -95,9 +88,30 @@ class LicoGlass extends StatefulWidget {
   State<LicoGlass> createState() => _LicoGlassState();
 }
 
-class _LicoGlassState extends State<LicoGlass> with TickerProviderStateMixin {
-  static const _flexX = 1.06;
-  static const _flexY = 1.03;
+class _LicoGlassState extends State<LicoGlass>
+    with TickerProviderStateMixin
+    implements DesignTraceTarget {
+  String? _blurRole;
+  String? _fillRole;
+  int? _renderedArgb;
+  double? _effectiveBlur;
+  String? _bypass;
+  @override
+  Map<String, Object>? debugDesignDecision(String id) {
+    final matchesFill = DesignStyles.uses(_fillRole, id);
+    if (!matchesFill && !DesignStyles.uses(_blurRole, id)) return null;
+    return {
+      'component': 'LicoGlass',
+      'id': id,
+      'binding': ?(matchesFill ? _fillRole : _blurRole),
+      'renderedArgb': ?_renderedArgb,
+      'effectiveBlur': ?_effectiveBlur,
+      'fallback': ?_bypass,
+    };
+  }
+
+  static const _flexX = DsGlass.flexX;
+  static const _flexY = DsGlass.flexY;
 
   late final AnimationController _light;
   late final AnimationController _press;
@@ -183,9 +197,15 @@ class _LicoGlassState extends State<LicoGlass> with TickerProviderStateMixin {
   }
 
   Color _resolvedFill({required bool liftOpacity}) {
-    if (!liftOpacity || widget.fill.a >= 0.92) return widget.fill;
+    if (!liftOpacity || widget.fill.a >= DsGlass.contrastCeiling) {
+      return widget.fill;
+    }
     return widget.fill.withValues(
-      alpha: (widget.fill.a + (0.92 - widget.fill.a) * 0.65).clamp(0.0, 0.92),
+      alpha:
+          (widget.fill.a +
+                  (DsGlass.contrastCeiling - widget.fill.a) *
+                      DsGlass.contrastLift)
+              .clamp(0.0, DsGlass.contrastCeiling),
     );
   }
 
@@ -219,20 +239,51 @@ class _LicoGlassState extends State<LicoGlass> with TickerProviderStateMixin {
     final fill = !isDark
         ? Color.alphaBlend(widget.fill, colors.surfaceRaised)
         : ambientAnimates
-        ? Color.alphaBlend(widget.fill, const Color(0xE0141419))
+        ? widget.ambientFill ??
+              Color.alphaBlend(widget.fill, DsGlass.ambientBase)
         : _resolvedFill(liftOpacity: reduceTransparency);
     final blur =
         widget.blurSigma ??
         (widget.size == LicoGlassSize.large
-            ? MessagingDesktopMetrics.conversationOverlayGlassBlurSigma
-            : 8.0);
+            ? context.designStyles.glassStandardBlur
+            : context.designStyles.glassSmallBlur);
 
     final useBackdrop =
         widget.readBackdrop &&
         blur > 0 &&
-        fill.a < 0.98 &&
+        fill.a < DsGlass.opaqueCutoff &&
         !reduceTransparency &&
         !ambientAnimates;
+    assert(() {
+      final group = widget.debugMaterial;
+      _fillRole = group == null
+          ? null
+          : ambientAnimates && widget.ambientFill != null
+          ? '$group.ambientFill'
+          : '$group.fill';
+      _renderedArgb = fill.toARGB32();
+      _blurRole = group != null
+          ? '$group.blur'
+          : widget.debugBlurRole ??
+                (widget.blurSigma != null
+                    ? null
+                    : widget.size == LicoGlassSize.large
+                    ? 'glass.standardBlur'
+                    : 'glass.smallBlur');
+      _effectiveBlur = useBackdrop ? blur : 0;
+      _bypass = useBackdrop
+          ? null
+          : !widget.readBackdrop
+          ? 'backdrop disabled'
+          : highContrast
+          ? 'high contrast'
+          : ambientAnimates
+          ? 'animated ground'
+          : blur <= 0
+          ? 'zero blur'
+          : 'opaque fill';
+      return true;
+    }());
     ImageFilter filter = ImageFilter.blur(sigmaX: 0, sigmaY: 0);
     if (useBackdrop) {
       filter = ImageFilter.blur(
@@ -247,8 +298,10 @@ class _LicoGlassState extends State<LicoGlass> with TickerProviderStateMixin {
           GlassLens.isSupported) {
         final parameters = (
           radius: _uniformRadius(widget.borderRadius, size),
-          displace: widget.size == LicoGlassSize.large ? 6.0 : 4.0,
-          chroma: widget.chroma ? 0.04 : 0.0,
+          displace: widget.size == LicoGlassSize.large
+              ? DsGlass.lensLarge
+              : DsGlass.lensSmall,
+          chroma: widget.chroma ? DsGlass.chroma : 0.0,
         );
         if (_lens == null || _lensParameters != parameters) {
           _lens?.dispose();
@@ -428,7 +481,7 @@ class GlassSpecularRimPainter extends CustomPainter {
     required this.rimHi,
     required this.rimLo,
     required this.lightAngle,
-    this.rimWidth = 1,
+    this.rimWidth = DsGlass.rimWidth,
   });
 
   final BorderRadius borderRadius;

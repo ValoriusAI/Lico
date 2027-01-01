@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/layout/layout_surface_bundle.dart';
@@ -232,12 +233,12 @@ final class _DashboardCompactHeader extends StatelessWidget {
                     duration:
                         MediaQuery.maybeOf(context)?.disableAnimations == true
                         ? Duration.zero
-                        : const Duration(milliseconds: 120),
+                        : DsDashboardCompactHeader.iconDuration,
                     child: Icon(open ? Icons.close : Icons.grid_view_rounded),
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: DsDashboardCompactHeader.width2),
               Expanded(
                 child: MediaQuery.withClampedTextScaling(
                   maxScaleFactor:
@@ -253,7 +254,7 @@ final class _DashboardCompactHeader extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontSize:
                               DashboardMobileMetrics.compactHeaderTitleFontSize,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: DsDashboardCompactHeader.fontWeight,
                           height:
                               DashboardMobileMetrics.compactHeaderTitleHeight,
                         ),
@@ -262,7 +263,7 @@ final class _DashboardCompactHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: DsDashboardCompactHeader.width),
             ],
           ),
         ),
@@ -305,7 +306,11 @@ final class _DashboardCompactNavigationOverlay extends StatelessWidget {
                 key: const Key('dashboard-mobile-overlay-barrier'),
                 behavior: HitTestBehavior.opaque,
                 onTap: onDismiss,
-                child: ColoredBox(color: colors.background.withAlpha(184)),
+                child: ColoredBox(
+                  color: colors.background.withAlpha(
+                    DsDashboardCompactNavigationOverlay.colorAlphaByte,
+                  ),
+                ),
               ),
             ),
             Align(
@@ -326,10 +331,13 @@ final class _DashboardCompactNavigationOverlay extends StatelessWidget {
                         ),
                         child: ListView.separated(
                           key: const Key('dashboard-mobile-compact-navigation'),
-                          padding: const EdgeInsets.all(8),
+                          padding: DsDashboardCompactNavigationOverlay.padding,
                           shrinkWrap: true,
                           itemCount: data.availableDestinations.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 3),
+                          separatorBuilder: (_, _) => const SizedBox(
+                            height: DsDashboardCompactNavigationOverlay
+                                .separatorBuilderHeight,
+                          ),
                           itemBuilder: (context, index) {
                             final destination =
                                 data.availableDestinations[index];
@@ -470,13 +478,16 @@ final class _DashboardMediumNavigationRail extends StatelessWidget {
             label: 'Dashboard · ${strings.features}',
             child: Column(
               children: [
-                const SizedBox(height: 8),
+                const SizedBox(height: DsDashboardMediumNavigationRail.height2),
                 Expanded(
                   child: ListView.separated(
                     key: const Key('dashboard-mobile-medium-navigation'),
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    padding: DsDashboardMediumNavigationRail.padding,
                     itemCount: data.availableDestinations.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 3),
+                    separatorBuilder: (_, _) => const SizedBox(
+                      height: DsDashboardMediumNavigationRail
+                          .separatorBuilderHeight,
+                    ),
                     itemBuilder: (context, index) {
                       final destination = data.availableDestinations[index];
                       return FocusTraversalOrder(
@@ -498,7 +509,7 @@ final class _DashboardMediumNavigationRail extends StatelessWidget {
                     },
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: DsDashboardMediumNavigationRail.height),
               ],
             ),
           ),

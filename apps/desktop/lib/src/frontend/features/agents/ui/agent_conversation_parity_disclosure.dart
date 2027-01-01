@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -101,12 +102,23 @@ class ConversationParityDisclosurePanel extends StatelessWidget {
             side: BorderSide(color: colors.line),
           ),
         ),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(10)),
-        maximumSize: WidgetStatePropertyAll(Size(compact ? 280 : 340, 360)),
+        padding: const WidgetStatePropertyAll(
+          DsConversationParityDisclosurePanel.padding2,
+        ),
+        maximumSize: WidgetStatePropertyAll(
+          Size(
+            compact
+                ? DsConversationParityDisclosurePanel.maximumSizeCompactWidth
+                : DsConversationParityDisclosurePanel.maximumSizeRegularWidth,
+            DsConversationParityDisclosurePanel.maximumSizeHeight,
+          ),
+        ),
       ),
       menuChildren: [
         SizedBox(
-          width: compact ? 260 : 320,
+          width: compact
+              ? DsConversationParityDisclosurePanel.menuChildrenCompactWidth
+              : DsConversationParityDisclosurePanel.menuChildrenRegularWidth,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -122,40 +134,54 @@ class ConversationParityDisclosurePanel extends StatelessWidget {
                   value: strings.conversationParityReason(structuralCause),
                   valueKey: const Key('conversation-parity-blocked-cause'),
                 ),
-              const SizedBox(height: 6),
+              const SizedBox(
+                height: DsConversationParityDisclosurePanel.menuChildrenHeight2,
+              ),
               Text(
                 strings.conversationParityCapabilities,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontSize:
+                      DsConversationParityDisclosurePanel.menuChildrenFontSize3,
+                  fontWeight: DsConversationParityDisclosurePanel
+                      .menuChildrenFontWeight2,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(
+                height: DsConversationParityDisclosurePanel.menuChildrenHeight,
+              ),
               KeyedSubtree(
                 key: const Key('conversation-parity-capabilities'),
                 child: matrix.isEmpty
                     ? Text(
                         strings.conversationParityCapabilitiesUnavailable,
-                        style: TextStyle(color: colors.textMuted, fontSize: 11),
+                        style: TextStyle(
+                          color: colors.textMuted,
+                          fontSize: DsConversationParityDisclosurePanel
+                              .menuChildrenFontSize2,
+                        ),
                       )
                     : Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
+                        spacing: DsConversationParityDisclosurePanel
+                            .menuChildrenSpacing,
+                        runSpacing: DsConversationParityDisclosurePanel
+                            .menuChildrenRunSpacing,
                         children: matrix.entries
                             .map((entry) {
                               final supported = entry.value == true;
                               return Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
+                                padding: DsConversationParityDisclosurePanel
+                                    .menuChildrenPadding,
                                 decoration: BoxDecoration(
                                   color:
                                       (supported
                                               ? colors.success
                                               : colors.textMuted)
-                                          .withValues(alpha: 0.12),
+                                          .withValues(
+                                            alpha:
+                                                DsConversationParityDisclosurePanel
+                                                    .menuChildrenColorAlpha,
+                                          ),
                                   borderRadius: BorderRadius.circular(
                                     LicoRadius.well,
                                   ),
@@ -164,8 +190,12 @@ class ConversationParityDisclosurePanel extends StatelessWidget {
                                   '${entry.key}:${supported ? 'yes' : 'no'}',
                                   style: TextStyle(
                                     color: colors.text,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize:
+                                        DsConversationParityDisclosurePanel
+                                            .menuChildrenFontSize,
+                                    fontWeight:
+                                        DsConversationParityDisclosurePanel
+                                            .menuChildrenFontWeight,
                                   ),
                                 ),
                               );
@@ -186,14 +216,22 @@ class ConversationParityDisclosurePanel extends StatelessWidget {
               controller.open();
             }
           },
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(
+            DsConversationParityDisclosurePanel.borderRadius2,
+          ),
           child: Container(
             key: const Key('conversation-parity-readiness'),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: DsConversationParityDisclosurePanel.padding,
             decoration: continuousHairlineDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(999),
-              stroke: color.withValues(alpha: 0.42),
+              color: color.withValues(
+                alpha: DsConversationParityDisclosurePanel.colorAlpha,
+              ),
+              borderRadius: BorderRadius.circular(
+                DsConversationParityDisclosurePanel.borderRadius,
+              ),
+              stroke: color.withValues(
+                alpha: DsConversationParityDisclosurePanel.strokeAlpha,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -202,17 +240,20 @@ class ConversationParityDisclosurePanel extends StatelessWidget {
                   strings.displayStatusValue(readiness),
                   style: TextStyle(
                     color: color,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
+                    fontSize: DsConversationParityDisclosurePanel.fontSize,
+                    fontWeight: DsConversationParityDisclosurePanel.fontWeight,
+                    letterSpacing:
+                        DsConversationParityDisclosurePanel.letterSpacing,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(
+                  width: DsConversationParityDisclosurePanel.width,
+                ),
                 Icon(
                   controller.isOpen
                       ? Icons.expand_less_rounded
                       : Icons.expand_more_rounded,
-                  size: 14,
+                  size: DsConversationParityDisclosurePanel.size,
                   color: color,
                 ),
               ],
@@ -239,18 +280,26 @@ class _DisclosureLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: DsDisclosureLine.padding,
       child: RichText(
         text: TextSpan(
-          style: TextStyle(color: colors.textMuted, fontSize: 11),
+          style: TextStyle(
+            color: colors.textMuted,
+            fontSize: DsDisclosureLine.textFontSize,
+          ),
           children: [
             TextSpan(
               text: '$label: ',
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontWeight: DsDisclosureLine.textFontWeight2,
+              ),
             ),
             TextSpan(
               text: value,
-              style: TextStyle(color: colors.text, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                color: colors.text,
+                fontWeight: DsDisclosureLine.textFontWeight,
+              ),
             ),
           ],
         ),

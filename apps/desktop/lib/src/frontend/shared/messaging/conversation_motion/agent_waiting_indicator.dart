@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/messaging/conversation_motion/orb_waiting_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_effect.dart';
 
@@ -8,7 +9,10 @@ import 'package:licoup/src/frontend/shared/ui/lico_loading_effect.dart';
 class AgentWaitingIndicator extends StatelessWidget {
   const AgentWaitingIndicator({
     super.key,
-    this.size = const Size(36, 26),
+    this.size = const Size(
+      DsAgentWaitingIndicator.width,
+      DsAgentWaitingIndicator.height,
+    ),
     this.effect,
     this.animate = true,
   });

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 /// The single empty-state recipe: a muted glyph, a bold title, an optional
@@ -20,8 +21,8 @@ class LicoEmptyState extends StatelessWidget {
     required this.title,
     this.message,
     this.action,
-    this.padding = const EdgeInsets.all(28),
-    this.iconSize = 36,
+    this.padding = DsLicoEmptyState.padding,
+    this.iconSize = DsLicoEmptyState.iconSize,
   });
 
   /// The glyph above the title, rendered in `textMuted`.
@@ -54,23 +55,26 @@ class LicoEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: colors.textMuted, size: iconSize),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsLicoEmptyState.height3),
             Text(
               title,
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: DsLicoEmptyState.fontWeight,
               ),
             ),
             if (message != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: DsLicoEmptyState.height2),
               Text(
                 message!,
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium?.copyWith(color: colors.textMuted),
               ),
             ],
-            if (action != null) ...[const SizedBox(height: 14), action!],
+            if (action != null) ...[
+              const SizedBox(height: DsLicoEmptyState.height),
+              action!,
+            ],
           ],
         ),
       ),

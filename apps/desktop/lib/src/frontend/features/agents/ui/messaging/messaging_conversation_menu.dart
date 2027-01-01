@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
@@ -93,7 +94,9 @@ class _MessagingConversationMenuState extends State<MessagingConversationMenu> {
           );
         }
         return MessagingConversationOverlayGlass(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(
+            DsMessagingConversationMenu.borderRadius,
+          ),
           child: SizedBox.square(
             dimension: MessagingDesktopMetrics.conversationHeaderMenuExtent,
             child: IconButton(
@@ -101,7 +104,10 @@ class _MessagingConversationMenuState extends State<MessagingConversationMenu> {
               focusNode: _focusNode,
               tooltip: LicoStrings.of(context).moreActions,
               onPressed: toggle,
-              icon: const Icon(Icons.more_horiz_rounded, size: 21),
+              icon: const Icon(
+                Icons.more_horiz_rounded,
+                size: DsMessagingConversationMenu.iconSize,
+              ),
             ),
           ),
         );

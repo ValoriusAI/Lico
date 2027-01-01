@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:flutter/material.dart';
 
@@ -111,7 +112,7 @@ class _ClientResourceUsageCardState extends State<ClientResourceUsageCard> {
             children: [
               Icon(
                 Icons.monitor_heart_outlined,
-                size: 18,
+                size: DsClientResourceUsageCard.buildSnapshotSize,
                 color: colors.textSecondary,
               ),
               const SizedBox(width: LicoContentSpacing.compact),
@@ -119,8 +120,9 @@ class _ClientResourceUsageCardState extends State<ClientResourceUsageCard> {
                 child: Text(
                   strings.resourceUsage,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: DsClientResourceUsageCard.buildSnapshotFontSize2,
+                    fontWeight:
+                        DsClientResourceUsageCard.buildSnapshotFontWeight2,
                     color: colors.text,
                   ),
                 ),
@@ -135,8 +137,8 @@ class _ClientResourceUsageCardState extends State<ClientResourceUsageCard> {
                   : '${strings.appTitle}  '
                         '${formatMemoryCapacity(snapshot.clientRssBytes)}',
               style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontSize: DsClientResourceUsageCard.buildSnapshotFontSize,
+                fontWeight: DsClientResourceUsageCard.buildSnapshotFontWeight,
                 color: colors.text,
               ),
             )
@@ -206,8 +208,8 @@ class _MemoryRingBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SizedBox(
-          width: 148,
-          height: 148,
+          width: DsMemoryRingBlock.width,
+          height: DsMemoryRingBlock.height2,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -220,7 +222,7 @@ class _MemoryRingBlock extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
+                padding: DsMemoryRingBlock.padding,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -230,13 +232,13 @@ class _MemoryRingBlock extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontSize: DsMemoryRingBlock.fontSize2,
+                        fontWeight: DsMemoryRingBlock.fontWeight,
                         color: colors.text,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: DsMemoryRingBlock.height),
                     Text(
                       strings.memoryOfTotal(
                         formatMemoryCapacity(totalMemoryBytes),
@@ -244,7 +246,10 @@ class _MemoryRingBlock extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10.5, color: colors.textMuted),
+                      style: TextStyle(
+                        fontSize: DsMemoryRingBlock.fontSize,
+                        color: colors.textMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -280,8 +285,8 @@ class _SegmentLegendRow extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 8,
-          height: 8,
+          width: DsSegmentLegendRow.width,
+          height: DsSegmentLegendRow.height,
           decoration: BoxDecoration(
             color: segment.color,
             shape: BoxShape.circle,
@@ -294,8 +299,8 @@ class _SegmentLegendRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontSize: DsSegmentLegendRow.fontSize3,
+              fontWeight: DsSegmentLegendRow.fontWeight2,
               color: colors.text,
             ),
           ),
@@ -304,8 +309,8 @@ class _SegmentLegendRow extends StatelessWidget {
         Text(
           formatRssBytes(segment.bytes),
           style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
+            fontSize: DsSegmentLegendRow.fontSize2,
+            fontWeight: DsSegmentLegendRow.fontWeight,
             color: colors.text,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
@@ -313,7 +318,10 @@ class _SegmentLegendRow extends StatelessWidget {
         const SizedBox(width: LicoContentSpacing.inline),
         Text(
           segment.bytes >= 1024 * 1024 * 1024 ? 'GB' : 'MB',
-          style: TextStyle(fontSize: 10, color: colors.textMuted),
+          style: TextStyle(
+            fontSize: DsSegmentLegendRow.fontSize,
+            color: colors.textMuted,
+          ),
         ),
       ],
     );

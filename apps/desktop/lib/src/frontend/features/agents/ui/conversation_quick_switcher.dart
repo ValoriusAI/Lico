@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_display_names.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent_avatar.dart';
@@ -47,7 +48,10 @@ Future<void> showConversationQuickSwitcher(
   final appItems = [for (final app in apps) _SwitcherItem.app(app: app)];
   return showDialog<void>(
     context: context,
-    barrierColor: Colors.black.withAlpha(36),
+    barrierColor: Colors.black.withAlpha(
+      DsConversationQuickSwitcher
+          .showConversationQuickSwitcherBarrierColorAlphaByte,
+    ),
     builder: (dialogContext) => _ConversationQuickSwitcher(
       conversations: [...groups, ...agentItems],
       apps: appItems,
@@ -71,7 +75,10 @@ Future<void> showNewConversationAgentPicker(
   required ValueChanged<String> onChoose,
 }) => showDialog<void>(
   context: context,
-  barrierColor: Colors.black.withAlpha(36),
+  barrierColor: Colors.black.withAlpha(
+    DsConversationQuickSwitcher
+        .showNewConversationAgentPickerBarrierColorAlphaByte,
+  ),
   builder: (_) => _ConversationQuickSwitcher(
     agentsOnly: true,
     conversations: [
@@ -198,7 +205,7 @@ final class _ConversationQuickSwitcherState
       if (items.isEmpty) return;
       rows.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+          padding: DsConversationQuickSwitcher.padding4,
           child: Text(
             label,
             style: LicoTypography.eyebrow(color: colors.textDisabled),
@@ -230,9 +237,12 @@ final class _ConversationQuickSwitcherState
       alignment: const Alignment(0, -0.6),
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      insetPadding: DsConversationQuickSwitcher.insetPadding,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 460),
+        constraints: const BoxConstraints(
+          maxWidth: DsConversationQuickSwitcher.constraintsMaxWidth,
+          maxHeight: DsConversationQuickSwitcher.constraintsMaxHeight,
+        ),
         child: MessagingGlassOptionCard(
           borderRadius: BorderRadius.circular(
             MessagingDesktopMetrics.conversationListCardCornerRadius,
@@ -243,7 +253,7 @@ final class _ConversationQuickSwitcherState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+                padding: DsConversationQuickSwitcher.padding3,
                 child: Focus(
                   onKeyEvent: (node, event) =>
                       _handleKey(node, event, ordered.length),
@@ -260,7 +270,10 @@ final class _ConversationQuickSwitcherState
                       hintText: widget.agentsOnly
                           ? strings.newConversation
                           : strings.quickSwitcherHint,
-                      prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        size: DsConversationQuickSwitcher.prefixIconSize,
+                      ),
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
@@ -269,11 +282,14 @@ final class _ConversationQuickSwitcherState
                   ),
                 ),
               ),
-              Divider(height: 1, color: colors.line),
+              Divider(
+                height: DsConversationQuickSwitcher.height,
+                color: colors.line,
+              ),
               Flexible(
                 child: ordered.isEmpty
                     ? Padding(
-                        padding: const EdgeInsets.all(28),
+                        padding: DsConversationQuickSwitcher.padding2,
                         child: Text(
                           strings.noConversationSearchResults,
                           textAlign: TextAlign.center,
@@ -282,7 +298,7 @@ final class _ConversationQuickSwitcherState
                       )
                     : ListView(
                         key: const Key('conversation-quick-switcher-results'),
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: DsConversationQuickSwitcher.padding,
                         shrinkWrap: true,
                         children: rows,
                       ),
@@ -312,16 +328,31 @@ final class _SwitcherRow extends StatelessWidget {
     final colors = context.licoColors;
     final target = item.target;
     final Widget leading = target != null
-        ? MessagingAgentAvatar(target: target, size: 24, iconSize: 14)
-        : Icon(item.icon, size: 18, color: colors.textSecondary);
+        ? MessagingAgentAvatar(
+            target: target,
+            size: DsSwitcherRow.leadingMessagingAgentAvatarSize,
+            iconSize: DsSwitcherRow.leadingIconSize,
+          )
+        : Icon(
+            item.icon,
+            size: DsSwitcherRow.leadingSize,
+            color: colors.textSecondary,
+          );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: DsSwitcherRow.padding,
       child: MessagingGlassMenuItem(
         label: item.label,
-        leading: SizedBox.square(dimension: 24, child: Center(child: leading)),
+        leading: SizedBox.square(
+          dimension: DsSwitcherRow.leadingDimension,
+          child: Center(child: leading),
+        ),
         selected: selected,
         trailing: item.kind == _SwitcherKind.app
-            ? Icon(Icons.north_east_rounded, size: 13, color: colors.textMuted)
+            ? Icon(
+                Icons.north_east_rounded,
+                size: DsSwitcherRow.trailingSize,
+                color: colors.textMuted,
+              )
             : const SizedBox.shrink(),
         onTap: onTap,
       ),

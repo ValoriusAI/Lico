@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'dart:async';
@@ -103,7 +104,7 @@ class _CreateCanonicalGroupConversationDialogState
       key: const Key('canonical-group-create-dialog'),
       title: Text(strings.newGroupConversation),
       content: SizedBox(
-        width: 440,
+        width: DsCreateCanonicalGroupConversationDialog.contentWidth,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,12 +118,16 @@ class _CreateCanonicalGroupConversationDialogState
               ),
               onChanged: (_) => setState(() {}),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(
+              height: DsCreateCanonicalGroupConversationDialog.contentHeight3,
+            ),
             Text(
               strings.selectGroupConversationAgents,
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsCreateCanonicalGroupConversationDialog.contentHeight2,
+            ),
             if (widget.candidates.isEmpty && profiles.isEmpty)
               Text(
                 strings.groupConversationNeedsAgent,
@@ -130,7 +135,10 @@ class _CreateCanonicalGroupConversationDialogState
               )
             else
               ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 280),
+                constraints: const BoxConstraints(
+                  maxHeight: DsCreateCanonicalGroupConversationDialog
+                      .contentConstraintsMaxHeight,
+                ),
                 child: ListView(
                   shrinkWrap: true,
                   children: [
@@ -145,8 +153,10 @@ class _CreateCanonicalGroupConversationDialogState
                         ),
                         secondary: MessagingAgentAvatar(
                           target: candidate,
-                          size: 32,
-                          iconSize: 18,
+                          size: DsCreateCanonicalGroupConversationDialog
+                              .contentSecondaryMessagingAgentAvatarSize,
+                          iconSize: DsCreateCanonicalGroupConversationDialog
+                              .contentSecondaryIconSize,
                         ),
                         controlAffinity: ListTileControlAffinity.trailing,
                         onChanged: (value) => setState(() {
@@ -167,7 +177,8 @@ class _CreateCanonicalGroupConversationDialogState
                           child: MascotImage.avatar(
                             profile.mascotAvatarId,
                             semanticLabel: profile.name,
-                            size: 32,
+                            size: DsCreateCanonicalGroupConversationDialog
+                                .contentSecondaryAvatarSize,
                           ),
                         ),
                         controlAffinity: ListTileControlAffinity.trailing,
@@ -181,7 +192,9 @@ class _CreateCanonicalGroupConversationDialogState
                 ),
               ),
             if (_failureCode.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(
+                height: DsCreateCanonicalGroupConversationDialog.contentHeight,
+              ),
               Text(
                 key: const Key('canonical-group-create-failure'),
                 strings.groupConversationFailure('create', _failureCode),
@@ -205,7 +218,10 @@ class _CreateCanonicalGroupConversationDialogState
                 return (colors.isDark
                         ? LicoPaneGlass.contentInnerCardFill
                         : colors.surfaceLow)
-                    .withValues(alpha: 0.5);
+                    .withValues(
+                      alpha: DsCreateCanonicalGroupConversationDialog
+                          .actionsBackgroundColorAlpha,
+                    );
               }
               if (states.contains(WidgetState.pressed) ||
                   states.contains(WidgetState.hovered)) {
@@ -221,8 +237,12 @@ class _CreateCanonicalGroupConversationDialogState
           ),
           child: _creating
               ? const SizedBox.square(
-                  dimension: 18,
-                  child: LicoLoadingIndicator(strokeWidth: 2),
+                  dimension:
+                      DsCreateCanonicalGroupConversationDialog.actionsDimension,
+                  child: LicoLoadingIndicator(
+                    strokeWidth: DsCreateCanonicalGroupConversationDialog
+                        .actionsStrokeWidth,
+                  ),
                 )
               : Text(strings.createGroupConversation),
         ),

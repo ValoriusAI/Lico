@@ -1,0 +1,106 @@
+{
+  "affectedWork": {
+    "fontSize": {"type": "sp", "value": 11},
+    "fontSize2": {"type": "sp", "value": 11},
+    "fontSize3": {"type": "sp", "value": 12},
+    "fontWeight": {"type": "weight", "value": 600},
+    "height": {"type": "px", "value": 4}
+  },
+  "appearancePresetConfig": {
+    "colorFromTokenColor": {"type": "color", "value": "#FF000000"}
+  },
+  "canvasNode": {
+    "fontSize": {"type": "sp", "value": 10},
+    "height": {"type": "px", "value": 2},
+    "width": {"type": "px", "value": 6},
+    "width2": {"type": "px", "value": 6}
+  },
+  "changeSection": {
+    "fontSize": {"type": "sp", "value": 11},
+    "fontSize2": {"type": "sp", "value": 11},
+    "fontSize3": {"type": "sp", "value": 11},
+    "fontSize4": {"type": "sp", "value": 11},
+    "fontSize5": {"type": "sp", "value": 12},
+    "fontWeight": {"type": "weight", "value": 600},
+    "height": {"type": "px", "value": 6},
+    "height2": {"type": "px", "value": 6},
+    "height3": {"type": "px", "value": 6},
+    "height4": {"type": "px", "value": 6},
+    "height5": {"type": "px", "value": 4}
+  },
+  "destinationBody": {
+    "height": {"type": "px", "value": 14},
+    "height2": {"type": "px", "value": 10},
+    "padding": {"type": "insets", "value": [12, 4, 12, 4]},
+    "padding2": {"type": "insets", "value": [24, 24, 24, 24]},
+    "size": {"type": "px", "value": 28},
+    "spacing": {"type": "px", "value": 8},
+    "spacing2": {"type": "px", "value": 8}
+  },
+  "edgeFact": {
+    "fontSize": {"type": "sp", "value": 10},
+    "lineHeight": {"type": "ratio", "value": 1.2}
+  },
+  "handoffSection": {
+    "fontSize": {"type": "sp", "value": 11},
+    "fontSize2": {"type": "sp", "value": 12},
+    "fontWeight": {"type": "weight", "value": 600}
+  },
+  "importDisclosure": {
+    "fontSize": {"type": "sp", "value": 11},
+    "padding": {"type": "insets", "value": [0, 2, 0, 2]},
+    "padding2": {"type": "insets", "value": [8, 8, 8, 8]}
+  },
+  "projectScopedControls": {
+    "fontSize": {"type": "sp", "value": 12},
+    "fontSize2": {"type": "sp", "value": 13},
+    "fontWeight": {"type": "weight", "value": 700},
+    "height": {"type": "px", "value": 12},
+    "height2": {"type": "px", "value": 12},
+    "height3": {"type": "px", "value": 12},
+    "height4": {"type": "px", "value": 10},
+    "height5": {"type": "px", "value": 6},
+    "padding": {"type": "insets", "value": [12, 12, 12, 12]}
+  },
+  "projectSelector": {
+    "fontSize": {"type": "sp", "value": 12},
+    "padding": {"type": "insets", "value": [8, 0, 8, 0]}
+  },
+  "projectWorkItemCard": {
+    "fontSize": {"type": "sp", "value": 11},
+    "fontSize2": {"type": "sp", "value": 10},
+    "fontSize3": {"type": "sp", "value": 13},
+    "fontWeight": {"type": "weight", "value": 700},
+    "padding": {"type": "insets", "value": [8, 8, 8, 8]}
+  },
+  "projectWorkItemCardFactLine": {
+    "fontSize": {"type": "sp", "value": 10},
+    "lineHeight": {"type": "ratio", "value": 1.2}
+  },
+  "projectsCanvasPanel": {
+    "bodyWidth": {"type": "px", "value": 320},
+    "bodyWidth2": {"type": "px", "value": 12}
+  },
+  "projectsListView": {
+    "fontSize": {"type": "sp", "value": 11},
+    "height": {"type": "px", "value": 8},
+    "itemBuilderFontSize": {"type": "sp", "value": 12},
+    "itemBuilderIconSize": {"type": "px", "value": 18},
+    "itemBuilderIconSize2": {"type": "px", "value": 18},
+    "itemBuilderWidth": {"type": "px", "value": 28},
+    "separatorBuilderHeight": {"type": "px", "value": 8}
+  },
+  "startupAdvisory": {
+    "iconSize": {"type": "px", "value": 16},
+    "width": {"type": "px", "value": 12}
+  },
+  "stopSection": {
+    "fontSize": {"type": "sp", "value": 11},
+    "fontSize2": {"type": "sp", "value": 12},
+    "fontWeight": {"type": "weight", "value": 600},
+    "height": {"type": "px", "value": 6}
+  },
+  "viewSwitch": {
+    "iconSize": {"type": "px", "value": 18}
+  }
+}

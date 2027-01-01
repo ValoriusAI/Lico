@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_connection_chips.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_display_names.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_layout_metrics.dart';
@@ -51,7 +52,9 @@ class ConversationPaneHeader extends StatelessWidget {
                           : state.collapseHistoryTooltip,
                       onPressed: actions.onToggleHistory,
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(
+                      width: DsConversationPaneHeader.consoleIdentityWidth,
+                    ),
                   ],
                   Expanded(
                     child: Align(
@@ -62,8 +65,10 @@ class ConversationPaneHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
+                          fontWeight: DsConversationPaneHeader
+                              .consoleIdentityFontWeight,
+                          fontSize:
+                              DsConversationPaneHeader.consoleIdentityFontSize,
                         ),
                       ),
                     ),
@@ -83,7 +88,7 @@ class ConversationPaneHeader extends StatelessWidget {
         };
 
         final content = Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: DsConversationPaneHeader.contentPadding,
           child: identity,
         );
         if (mobileClient) {

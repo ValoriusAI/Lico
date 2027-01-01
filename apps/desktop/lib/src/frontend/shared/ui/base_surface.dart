@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/appearance/appearance_visuals.dart';
 
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -133,15 +134,27 @@ abstract class BaseSurface extends StatelessWidget {
       // than a dedicated surface token, so a preset only has to declare the
       // signal color itself.
       LicoSurfaceTone.success => Color.alphaBlend(
-        colors.success.withValues(alpha: colors.isDark ? 0.12 : 0.10),
+        colors.success.withValues(
+          alpha: colors.isDark
+              ? DsBaseSurface.fillBaseDarkAlpha3
+              : DsBaseSurface.fillBaseLightAlpha3,
+        ),
         elevation.surface(colors),
       ),
       LicoSurfaceTone.warning => Color.alphaBlend(
-        colors.warning.withValues(alpha: colors.isDark ? 0.12 : 0.10),
+        colors.warning.withValues(
+          alpha: colors.isDark
+              ? DsBaseSurface.fillBaseDarkAlpha2
+              : DsBaseSurface.fillBaseLightAlpha2,
+        ),
         elevation.surface(colors),
       ),
       LicoSurfaceTone.danger => Color.alphaBlend(
-        colors.error.withValues(alpha: colors.isDark ? 0.12 : 0.10),
+        colors.error.withValues(
+          alpha: colors.isDark
+              ? DsBaseSurface.fillBaseDarkAlpha
+              : DsBaseSurface.fillBaseLightAlpha,
+        ),
         elevation.surface(colors),
       ),
     };
@@ -160,9 +173,15 @@ abstract class BaseSurface extends StatelessWidget {
     }
     return switch (tone) {
       LicoSurfaceTone.accent => colors.accentBorder,
-      LicoSurfaceTone.success => colors.success.withValues(alpha: 0.42),
-      LicoSurfaceTone.warning => colors.warning.withValues(alpha: 0.42),
-      LicoSurfaceTone.danger => colors.error.withValues(alpha: 0.42),
+      LicoSurfaceTone.success => colors.success.withValues(
+        alpha: DsBaseSurface.borderColorAlpha3,
+      ),
+      LicoSurfaceTone.warning => colors.warning.withValues(
+        alpha: DsBaseSurface.borderColorAlpha2,
+      ),
+      LicoSurfaceTone.danger => colors.error.withValues(
+        alpha: DsBaseSurface.borderColorAlpha,
+      ),
       LicoSurfaceTone.neutral ||
       LicoSurfaceTone.sunken ||
       LicoSurfaceTone.brand => colors.line,

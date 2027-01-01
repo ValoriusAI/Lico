@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/layout_environment.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
 import 'package:licoup/src/frontend/layout/layout_surface_bundle.dart';
@@ -175,7 +176,7 @@ final class _CompactContextualNavigation extends StatelessWidget {
       color: colors.onSurface,
       fontSize:
           (baseTitleStyle.fontSize ?? 16) * desktopMobileTokens.typographyScale,
-      fontWeight: FontWeight.w700,
+      fontWeight: DsCompactContextualNavigation.titleStyleFontWeight,
     );
 
     return data.components.panel(
@@ -203,7 +204,7 @@ final class _CompactContextualNavigation extends StatelessWidget {
                     child: Icon(
                       _destinationIcon(data.activeDestination),
                       color: colors.onPrimaryContainer,
-                      size: 22,
+                      size: DsCompactContextualNavigation.size,
                     ),
                   ),
                 ),
@@ -231,7 +232,9 @@ final class _CompactContextualNavigation extends StatelessWidget {
                   tooltip: activeLabel,
                   position: PopupMenuPosition.under,
                   enableFeedback: environment.hasTouch,
-                  constraints: const BoxConstraints(minWidth: 224),
+                  constraints: const BoxConstraints(
+                    minWidth: DsCompactContextualNavigation.constraintsMinWidth,
+                  ),
                   onSelected: data.onSelectDestination,
                   itemBuilder: (context) => [
                     for (final destination in data.availableDestinations)
@@ -245,7 +248,11 @@ final class _CompactContextualNavigation extends StatelessWidget {
                           selected: destination == data.activeDestination,
                           child: Row(
                             children: [
-                              Icon(_destinationIcon(destination), size: 22),
+                              Icon(
+                                _destinationIcon(destination),
+                                size: DsCompactContextualNavigation
+                                    .itemBuilderSize2,
+                              ),
                               SizedBox(
                                 width: desktopMobileTokens.spacingUnit * 1.5,
                               ),
@@ -257,7 +264,11 @@ final class _CompactContextualNavigation extends StatelessWidget {
                                 ),
                               ),
                               if (destination == data.activeDestination)
-                                const Icon(Icons.check_rounded, size: 20),
+                                const Icon(
+                                  Icons.check_rounded,
+                                  size: DsCompactContextualNavigation
+                                      .itemBuilderSize,
+                                ),
                             ],
                           ),
                         ),
@@ -348,7 +359,7 @@ final class _MediumContextualNavigation extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: colors.onSurface,
-                fontWeight: FontWeight.w700,
+                fontWeight: DsMediumContextualNavigation.fontWeight,
               ),
             ),
           ),

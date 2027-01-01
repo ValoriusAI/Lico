@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -41,9 +42,15 @@ Future<void> showConversationExecutionViewer({
     builder: (dialogContext) => Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.all(24),
+      insetPadding: DsConversationExecutionViewer
+          .showConversationExecutionViewerInsetPadding,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 880, maxHeight: 640),
+        constraints: const BoxConstraints(
+          maxWidth: DsConversationExecutionViewer
+              .showConversationExecutionViewerConstraintsMaxWidth,
+          maxHeight: DsConversationExecutionViewer
+              .showConversationExecutionViewerConstraintsMaxHeight,
+        ),
         child: ConversationExecutionViewer(
           source: source,
           agentIcon: agentIcon,
@@ -342,7 +349,11 @@ class _ConversationExecutionViewerState
         autofocus: true,
         child: ConversationExecutionSurface(
           child: Material(
-            color: colors.surface.withAlpha(colors.isDark ? 230 : 245),
+            color: colors.surface.withAlpha(
+              colors.isDark
+                  ? DsConversationExecutionViewer.colorDarkAlphaByte
+                  : DsConversationExecutionViewer.colorLightAlphaByte,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -360,7 +371,11 @@ class _ConversationExecutionViewerState
                   matchCount: _matches.length,
                   matchIndex: _matchIndex,
                 ),
-                Divider(height: 1, thickness: 1, color: colors.line),
+                Divider(
+                  height: DsConversationExecutionViewer.height,
+                  thickness: DsConversationExecutionViewer.thickness,
+                  color: colors.line,
+                ),
                 Expanded(
                   child: ExecutionViewerBody(
                     snapshot: _snapshot,

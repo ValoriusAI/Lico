@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
 import 'package:licoup/src/frontend/layout/layout_destination_presentation.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
@@ -122,7 +123,9 @@ final class DashboardDesktopAgentsPresentation
       child: LicoPaneCard(
         key: key,
         navGlass: true,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(
+          DsDashboardDesktopAgentsPresentation.frameSidebarBorderRadius,
+        ),
         child: child,
       ),
     );
@@ -156,24 +159,29 @@ final class DashboardDesktopSettingsPresentation
 
   @override
   EdgeInsetsGeometry get sectionHeaderPadding => const EdgeInsets.fromLTRB(
-    20,
+    DsDashboardDesktopSettingsPresentation.sectionHeaderPadding2,
     LicoContentSpacing.item,
-    20,
+    DsDashboardDesktopSettingsPresentation.sectionHeaderPadding,
     LicoContentSpacing.compact,
   );
 
   @override
   EdgeInsetsGeometry get rowPadding => const EdgeInsets.fromLTRB(
-    20,
+    DsDashboardDesktopSettingsPresentation.rowPadding2,
     LicoContentSpacing.item,
-    20,
+    DsDashboardDesktopSettingsPresentation.rowPadding,
     LicoContentSpacing.item,
   );
 
   @override
   EdgeInsetsGeometry get selectorGridPadding =>
       // The selector cards align with the setting rows' left edge.
-      const EdgeInsets.fromLTRB(20, LicoContentSpacing.item, 20, 0);
+      const EdgeInsets.fromLTRB(
+        DsDashboardDesktopSettingsPresentation.selectorGridPadding2,
+        LicoContentSpacing.item,
+        DsDashboardDesktopSettingsPresentation.selectorGridPadding,
+        0,
+      );
 
   @override
   Widget frameIndex(

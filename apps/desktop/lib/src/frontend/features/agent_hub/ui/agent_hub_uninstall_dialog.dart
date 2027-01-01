@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -45,13 +46,15 @@ final class _AgentHubUninstallConfirmDialogState
       key: const Key('agent-hub-uninstall-dialog'),
       title: Text(strings.agentHubUninstall),
       content: SizedBox(
-        width: 360,
+        width: DsAgentHubUninstallConfirmDialog.contentWidth,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(strings.agentHubUninstallTypeConfirm(widget.displayName)),
-            const SizedBox(height: 14),
+            const SizedBox(
+              height: DsAgentHubUninstallConfirmDialog.contentHeight,
+            ),
             TextField(
               key: const Key('agent-hub-uninstall-name-field'),
               controller: _controller,

@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 
 /// Cached Impeller fragment program for glass rim displacement.
 ///
@@ -40,7 +41,7 @@ abstract final class GlassLens {
   static GlassLensFilter? createFilter({
     required Size size,
     required double radius,
-    double displace = 4,
+    double displace = DsGlassLens.displace,
     double chroma = 0,
   }) {
     final program = _program;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_conversation_session.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_connection_chips.dart';
@@ -50,15 +51,15 @@ class MessagingDetailsPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+            padding: DsMessagingDetailsPanel.padding2,
             child: Text(
               strings.details,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: context.licoColors.text,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontSize: DsMessagingDetailsPanel.fontSize2,
+                fontWeight: DsMessagingDetailsPanel.fontWeight2,
               ),
             ),
           ),
@@ -77,7 +78,7 @@ class MessagingDetailsPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+            padding: DsMessagingDetailsPanel.padding,
             child: Row(
               children: [
                 Expanded(
@@ -87,8 +88,8 @@ class MessagingDetailsPanel extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontSize: DsMessagingDetailsPanel.fontSize,
+                      fontWeight: DsMessagingDetailsPanel.fontWeight,
                     ),
                   ),
                 ),
@@ -99,7 +100,7 @@ class MessagingDetailsPanel extends StatelessWidget {
                     onPressed: onClose,
                     icon: Icon(
                       Icons.close_rounded,
-                      size: 18,
+                      size: DsMessagingDetailsPanel.iconSize,
                       color: colors.textMuted,
                     ),
                   ),
@@ -143,7 +144,7 @@ class MessagingDetailsPanelBody extends StatelessWidget {
     return ListView(
       key: const Key('messaging-details-panel-body'),
       shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
+      padding: DsMessagingDetailsPanelBody.padding,
       children: [
         _MessagingDetailsSection(
           title: strings.runtimeSection,
@@ -163,7 +164,7 @@ class MessagingDetailsPanelBody extends StatelessWidget {
             onChooseWorkingDirectory: actions.onChooseWorkingDirectory,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: DsMessagingDetailsPanelBody.height3),
         _MessagingDetailsSection(
           title: strings.capabilitiesSection,
           child: Align(
@@ -172,14 +173,18 @@ class MessagingDetailsPanelBody extends StatelessWidget {
           ),
         ),
         if (connectionChips.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: DsMessagingDetailsPanelBody.height2),
           _MessagingDetailsSection(
             title: strings.connectionSection,
-            child: Wrap(spacing: 8, runSpacing: 8, children: connectionChips),
+            child: Wrap(
+              spacing: DsMessagingDetailsPanelBody.spacing,
+              runSpacing: DsMessagingDetailsPanelBody.runSpacing,
+              children: connectionChips,
+            ),
           ),
         ],
         if (session != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: DsMessagingDetailsPanelBody.height),
           _MessagingDetailsSection(
             title: strings.sessionSection,
             child: Column(
@@ -212,7 +217,11 @@ class MessagingDetailsPanelBody extends StatelessWidget {
             ),
           ),
         ],
-        SizedBox(height: colors.isDark ? 4 : 8),
+        SizedBox(
+          height: colors.isDark
+              ? DsMessagingDetailsPanelBody.darkHeight
+              : DsMessagingDetailsPanelBody.lightHeight,
+        ),
       ],
     );
   }
@@ -270,12 +279,12 @@ class _MessagingDetailsSection extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: colors.textMuted,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
+            fontSize: DsMessagingDetailsSection.fontSize,
+            fontWeight: DsMessagingDetailsSection.fontWeight,
+            letterSpacing: DsMessagingDetailsSection.letterSpacing,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: DsMessagingDetailsSection.height),
         child,
       ],
     );
@@ -292,7 +301,7 @@ class _MessagingDetailsInfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: DsMessagingDetailsInfoRow.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -302,19 +311,19 @@ class _MessagingDetailsInfoRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
+              fontSize: DsMessagingDetailsInfoRow.fontSize2,
+              fontWeight: DsMessagingDetailsInfoRow.fontWeight2,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: DsMessagingDetailsInfoRow.height),
           Text(
             value,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.text,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w400,
+              fontSize: DsMessagingDetailsInfoRow.fontSize,
+              fontWeight: DsMessagingDetailsInfoRow.fontWeight,
             ),
           ),
         ],
@@ -348,7 +357,7 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: DsMessagingDetailsCopyRow.padding2,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -358,11 +367,11 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
+              fontSize: DsMessagingDetailsCopyRow.fontSize2,
+              fontWeight: DsMessagingDetailsCopyRow.fontWeight2,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: DsMessagingDetailsCopyRow.height),
           Material(
             color: Colors.transparent,
             child: InkWell(
@@ -370,7 +379,7 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(LicoRadius.chip),
               onTap: () => _copy(context),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
+                padding: DsMessagingDetailsCopyRow.padding,
                 child: Row(
                   children: [
                     Expanded(
@@ -380,8 +389,8 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
+                          fontSize: DsMessagingDetailsCopyRow.fontSize,
+                          fontWeight: DsMessagingDetailsCopyRow.fontWeight,
                           fontFamily: 'Menlo',
                           fontFamilyFallback: const [
                             'Monaco',
@@ -391,10 +400,10 @@ class _MessagingDetailsCopyRow extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: DsMessagingDetailsCopyRow.width),
                     Icon(
                       Icons.copy_outlined,
-                      size: 14,
+                      size: DsMessagingDetailsCopyRow.size,
                       color: colors.textMuted,
                     ),
                   ],

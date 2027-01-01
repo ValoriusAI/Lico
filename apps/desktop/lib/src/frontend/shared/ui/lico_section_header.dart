@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_typography.dart';
@@ -48,8 +49,8 @@ class LicoSectionHeader extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.15,
+                fontWeight: DsLicoSectionHeader.fontWeight,
+                letterSpacing: DsLicoSectionHeader.letterSpacing,
               ),
             ),
           ),
@@ -80,14 +81,11 @@ class LicoGroupHeader extends StatelessWidget {
     required this.label,
     this.leading,
     this.count,
-    this.padding = const EdgeInsets.fromLTRB(12, 10, 12, 4),
+    this.padding = DsLicoGroupHeader.padding2,
     this.onToggle,
     this.expanded,
     this.toggleKey,
-    this.contentPadding = const EdgeInsets.symmetric(
-      horizontal: 6,
-      vertical: 4,
-    ),
+    this.contentPadding = DsLicoGroupHeader.padding,
   });
 
   final String label;
@@ -125,13 +123,13 @@ class LicoGroupHeader extends StatelessWidget {
             expanded ?? false
                 ? Icons.expand_more_rounded
                 : Icons.chevron_right_rounded,
-            size: 15,
+            size: DsLicoGroupHeader.labelRowSize,
             color: colors.textMuted,
           ),
           const SizedBox(width: LicoContentSpacing.inline),
         ] else if (leading != null) ...[
           leading!,
-          const SizedBox(width: 6),
+          const SizedBox(width: DsLicoGroupHeader.labelRowWidth),
         ],
         Expanded(
           child: Text(

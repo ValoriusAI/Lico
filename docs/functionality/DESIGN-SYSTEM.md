@@ -5,12 +5,48 @@
 | Product scope | [Client functionality](CLIENT-DESKTOP.md) |
 | State and presentation ownership | [Architecture](../architecture/README.md) |
 | Font files, licenses and upstream revisions | [Bundled fonts](../../apps/desktop/assets/fonts/README.md) |
-| Implementation tokens | `frontend/shared/ui/`, `frontend/appearance/` and the bundled theme catalog |
+| Implementation tokens | [Generated parameter index](DESIGN-PARAMETERS.md) and [configuration](../../apps/desktop/design/catalog.json) |
 
 This document owns the desktop client's visual and interaction system. Theme
 styles describe appearance. Layout profiles describe geometry. Named feature
 Bindings provide functional state and commands. These three owners remain
 independent when a user changes settings.
+
+## Configuration and inspection
+
+Edit the JSON dictionaries named in the catalog. Built-in preset assets remain
+the palette inputs. Run `npm run design:generate` at the repository root after
+editing either source. The compiler resolves typed references, validates
+the fixed presets and emits the startup and loaded catalogs, const Dart
+properties, typed material accessors and the parameter index. The startup
+exceptions in `startupCompatibility` preserve the existing first frame.
+The normal startup path reads no design file.
+
+The current preset, inherited tokens and published resource values reach the
+theme builder through the appearance projection. The builder resolves the
+palette and materials once per theme. Controls read `context.designStyles`
+for runtime materials and generated constants for geometry. The existing
+layout scopes, accessibility decisions, focus, gestures and commands remain
+in Flutter. For example, a prompt inside another card delegates its surface
+to the parent. The outer card still owns its backdrop.
+
+- `npm run design:trace -- overlay.frostedBlur` shows the reference chain,
+  default, writable token and Dart reads. A token such as `selected-surface`
+  shows the first frame and loaded preset values.
+- `npm run design:trace -- --component LicoPromptBubble` lists reads
+  for the class and its state. Reads from public base classes carry the
+  original declaration and file. The index comes from the current checkout and includes file and line.
+- In a debug build, query the Dart VM service extension `ext.lico.design.trace`
+  with `id=overlay.frostedBlur` on the UI isolate. The response contains
+  mounted theme snapshots and the actual glass decisions, including skipped
+  backdrop reads. No widget text, input values or absolute paths are collected.
+  A widget test can use `context.designStyles.trace(id)` for its local theme.
+- `npm run design:check` compares deterministic outputs without rewriting them.
+  `npm run design:audit` checks literal visual arguments and shared metric
+  declarations in frontend Dart using the analyzer AST. It excludes generated
+  files. It does not infer arbitrary formulas, shader code or business timing.
+  Both checks run during verification. Compare existing Flutter goldens
+  separately. The generator never writes an image.
 
 ## Theme styles
 
@@ -54,7 +90,7 @@ solid violet button. Light surfaces are flat and opaque: no gray fill and no
 translucent card. Only a primary control may carry relief, under the rule in
 [Material and depth](#material-and-depth). A theme that omits `selection-ink`
 takes it from its own `brand-strong` in light and `accent` in dark; one that
-omits `user-bubble` gets its `brand` at 20% over `bg-raised`.
+omits `user-bubble` mixes its `brand` over `bg-raised` using `paletteFallback.userBubbleMix`.
 
 Settings labels this control **Theme style / 主题风格**. The preset identifiers
 are storage identifiers; they are not product-facing names.
@@ -227,18 +263,9 @@ An unreadable resource entry refuses the document instead of being dropped or
 reinterpreted, and a kind a build does not know keeps the identity it was
 written with, so a newer client's request survives an older client's write.
 
-The optional visual tokens are intentionally bounded:
-
-| Token | Values | Effect |
-| --- | --- | --- |
-| `font-family` | `geist`, `system` | Interface typeface |
-| `icon-style` | `outlined`, `rounded` | Supported common control glyphs |
-| `motion-scale` | `0.75`, `1`, `1.25` | Shared motion durations |
-| `surface-opacity` | `0.85`, `0.9`, `0.95`, `1` | Surface fill opacity |
-| `component-finish` | `crisp`, `glass`, `silicone` | Material of surfaces and primary controls |
-| `ambient-effect` | `none`, `starfield`, `waffle` | The theme's wallpaper |
-| `loading-effect` | A style id from [Loading animation](#loading-animation), except `theme` | The style Match theme draws |
-| `composer-activity-effect` | `breathing`, `pulse` | Working composer outline; breathing is the default |
+The [generated choices](DESIGN-PARAMETERS.md#theme-choices) and
+[material bindings](DESIGN-PARAMETERS.md#material-bindings) list the
+editable visual values and the affected roles.
 
 Color tokens continue to define the semantic palette. These tokens cannot
 supply widths, spacing, component order, destinations, callbacks or commands.
@@ -266,6 +293,39 @@ Agent avatar wells tint with each agent's brand hue, and the user's own mark
 is the ink disc. The Card profile keeps its clear-glass bubbles; only the
 palette changes.
 
+### Prompt materials and variants
+
+The [primitive dictionary](../../apps/desktop/design/primitives.json) owns the
+prompt palette and measurements. [Materials](../../apps/desktop/design/materials.json)
+bind these to glass, sheen, action tint and paper texture. The
+[component dictionary](../../apps/desktop/design/components.json) assigns
+those roles to the prompt shell and its parts. A record with `$extends`
+inherits every unmentioned field. An explicit replacement takes precedence
+for that field and its descendants. The compiler rejects missing parents,
+cycles, unknown fields and unit changes. See the
+[generated variant index](DESIGN-PARAMETERS.md#component-variants).
+
+- `promptBase.smoke` feeds `glass.promptFill`, then `prompt.darkFill` and
+  `promptGlass.fill`. The high-contrast variant inherits the fill and turns
+  off sheen. The glass renderer still lifts opacity and disables live blur.
+- A moving ambient ground selects `ambientFill`. The light branch uses
+  `promptPaper`. A request embedded in a task skips the surface entirely.
+  The same state and callbacks still decide which actions are enabled.
+- `promptDarkLayout` inherits the busy indicator size. `promptDarkAction`
+  inherits the weight and line height. The light and dark variants keep
+  their own padding, icon slots and button geometry.
+
+To inspect the dependency path, use `npm run design:trace -- promptContrast.fill`.
+For downstream uses, query `promptBase.smoke`. The static index includes
+potential reads. On a debug UI isolate, `ext.lico.design.trace` with
+`id=promptBase.smoke` returns the actual glass surfaces consuming it.
+A theme can supply `glass-prompt-fill` without exposing layout settings.
+
+Run `npm run client:test -- test/prompt_surface_test.dart` for the state
+matrix. Add `--dart-define=PROMPT_CAPTURE=<absolute-output-directory>`
+to save PNG and raw RGBA samples with fixed fonts, dimensions and timing.
+Use separate output directories when comparing revisions.
+
 ### Permission requests
 
 An Agent that needs permission asks on a card docked directly above the
@@ -273,17 +333,17 @@ composer, so the request stays in view wherever the transcript is scrolled.
 `LicoApprovalCard` draws every such card, including the offer to retry a turn
 whose permission was refused.
 
-- **Look.** Light themes use a wafer-tan card with a pressed grid, a white lock
-  tile and a brown lock. Dark themes use the gold family with its glow. Refusing
-  is quiet, with red text; allowing is the card's one primary action and takes
-  the active layout's material.
+- **Look.** `LicoApprovalCard` supplies the request to `LicoPromptBubble`.
+  Light uses the pressed waffle grid and lock tile. Dark uses the prompt
+  glass fill, sheen and ambient fallback. Refusal uses the danger ink.
+  Allow once is the primary action. The embedded form uses its host surface.
 - **Copy.** The line names the Agent and what it wants in full, without
   truncation. The primary action is **Allow once / 允许一次**, because the answer
   covers this request and nothing later.
-- **Fit.** The card is at most 520 wide. Two decisions sit beside the message
+- **Fit.** The width limit is `prompt.width`. Two decisions sit beside the message
   and move below it when a third decision, a narrow pane or large text would
   crowd them. Several requests stack as separate cards and scroll once they
-  reach 40% of the window's height.
+  reach `licoPromptStack.maxHeightFraction` of the window height.
 - **State.** While an answer is being delivered the lock becomes a loading mark
   and the buttons are disabled. An answer that could not be delivered says so and
   leaves the request open.

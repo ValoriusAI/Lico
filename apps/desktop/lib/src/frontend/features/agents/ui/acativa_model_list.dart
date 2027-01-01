@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/acativa_renderer_models.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
@@ -89,8 +90,8 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
   // Fixed single-line extents: no per-row text measurement ever runs on the
   // UI thread, so opening or scrolling even a thousand-model catalog costs
   // arithmetic instead of a TextPainter layout loop.
-  static const double _headerExtent = 26.0;
-  static const double _modelExtent = 34.0;
+  static const double _headerExtent = DsAgentRuntimeModelListState.headerExtent;
+  static const double _modelExtent = DsAgentRuntimeModelListState.modelExtent;
 
   void _prepareLayout(BuildContext context, double width) {
     final inputs = (width, _rows.length);
@@ -137,10 +138,13 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
     final colors = context.licoColors;
     if (_rows.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        padding: DsAgentRuntimeModelList.padding2,
         child: Text(
           widget.emptyLabel,
-          style: TextStyle(color: colors.textMuted, fontSize: 12.5),
+          style: TextStyle(
+            color: colors.textMuted,
+            fontSize: DsAgentRuntimeModelList.fontSize,
+          ),
         ),
       );
     }
@@ -153,7 +157,7 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
           child: ListView.custom(
             key: Key('${widget.keyPrefix}-model-list'),
             controller: _scrollController,
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: DsAgentRuntimeModelList.padding,
             itemExtentBuilder: (index, _) => index < _rows.length
                 ? _offsets[index + 1] - _offsets[index]
                 : null,
@@ -167,7 +171,7 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
                 if (model == null) {
                   return Padding(
                     key: row.key,
-                    padding: const EdgeInsets.fromLTRB(12, 9, 12, 3),
+                    padding: DsAgentRuntimeModelList.childrenDelegatePadding2,
                     child: Text(
                       row.label,
                       style: _rowStyle(
@@ -184,10 +188,7 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
                   child: InkWell(
                     onTap: () => widget.onModelSelected(model),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
+                      padding: DsAgentRuntimeModelList.childrenDelegatePadding,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -206,7 +207,8 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
                           if (selected)
                             Icon(
                               Icons.check_rounded,
-                              size: 15,
+                              size:
+                                  DsAgentRuntimeModelList.childrenDelegateSize,
                               color: colors.selectionInk,
                             ),
                         ],
@@ -223,8 +225,12 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
   }
 
   static TextStyle _rowStyle(bool isHeader, bool selected) => TextStyle(
-    fontSize: isHeader ? 11 : 12.5,
-    fontWeight: isHeader || selected ? FontWeight.w600 : FontWeight.w500,
+    fontSize: isHeader
+        ? DsAgentRuntimeModelList.rowStyleHeaderFontSize
+        : DsAgentRuntimeModelList.rowStyleWithoutHeaderFontSize,
+    fontWeight: isHeader || selected
+        ? DsAgentRuntimeModelList.rowStyleHeaderSelectedFontWeight
+        : DsAgentRuntimeModelList.rowStyleWithoutHeaderSelectedFontWeight,
     height: isHeader ? 14 / 11 : null,
   );
 }

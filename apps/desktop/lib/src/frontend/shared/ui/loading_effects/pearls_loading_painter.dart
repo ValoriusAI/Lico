@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/loading_effects/loading_loop.dart';
 
 /// Three taro balls hop one after another, crouching before the jump and
@@ -80,7 +81,7 @@ class PearlsLoadingPainter extends LoadingLoopPainter {
     if (!palette.mono) {
       paint.shader = RadialGradient(
         center: const Alignment(-0.4, -0.5),
-        radius: 0.95,
+        radius: DsPearlsLoadingPainter.paintBallRadius,
         colors: [Color.lerp(color, Colors.white, 0.4)!, color],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     }
@@ -89,7 +90,10 @@ class PearlsLoadingPainter extends LoadingLoopPainter {
       canvas.drawCircle(
         center + Offset(-radius * 0.36, -radius * 0.42),
         radius * 0.2,
-        Paint()..color = Colors.white.withValues(alpha: 0.7),
+        Paint()
+          ..color = Colors.white.withValues(
+            alpha: DsPearlsLoadingPainter.paintBallAlpha,
+          ),
       );
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
@@ -35,7 +36,7 @@ class MessagingScrollToLatestButton extends StatelessWidget {
                 height: extent,
                 child: Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: 20,
+                  size: DsMessagingScrollToLatestButton.size,
                   color: colors.textMuted,
                 ),
               ),

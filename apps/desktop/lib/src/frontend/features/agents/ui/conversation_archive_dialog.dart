@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 
 const String conversationArchiveAllSelection = 'all';
@@ -81,7 +82,7 @@ final class _ConversationArchiveDialogState
     return AlertDialog(
       title: Text(strings.backupConversations),
       content: SizedBox(
-        width: 440,
+        width: DsConversationArchiveDialog.contentWidth,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,7 +105,9 @@ final class _ConversationArchiveDialogState
               },
             ),
             if (exact) ...[
-              const SizedBox(height: 14),
+              const SizedBox(
+                height: DsConversationArchiveDialog.contentHeight2,
+              ),
               TextField(
                 key: const Key('conversation-archive-exact-query'),
                 controller: _queryController,
@@ -113,7 +116,7 @@ final class _ConversationArchiveDialogState
                 decoration: InputDecoration(labelText: strings.exactKeyword),
               ),
             ],
-            const SizedBox(height: 14),
+            const SizedBox(height: DsConversationArchiveDialog.contentHeight),
             Text(
               destination.isEmpty
                   ? strings.archiveDestinationRequired

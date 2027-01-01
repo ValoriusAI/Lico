@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
@@ -28,12 +29,19 @@ final class ConversationTruncationNotice extends StatelessWidget {
       child: ExcludeSemantics(
         child: Row(
           children: [
-            Icon(Icons.info_outline_rounded, size: 16, color: colors.textMuted),
-            const SizedBox(width: 8),
+            Icon(
+              Icons.info_outline_rounded,
+              size: DsConversationTruncationNotice.size,
+              color: colors.textMuted,
+            ),
+            const SizedBox(width: DsConversationTruncationNotice.width),
             Expanded(
               child: Text(
                 message,
-                style: TextStyle(color: colors.textMuted, fontSize: 11),
+                style: TextStyle(
+                  color: colors.textMuted,
+                  fontSize: DsConversationTruncationNotice.fontSize,
+                ),
               ),
             ),
           ],

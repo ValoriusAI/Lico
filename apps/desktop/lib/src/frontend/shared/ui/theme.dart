@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/appearance/appearance_preset_config.dart';
 import 'package:licoup/src/frontend/appearance/appearance_preset_config.dart';
 import 'package:licoup/src/frontend/appearance/appearance_visuals.dart';
+import 'package:licoup/src/frontend/appearance/design_inspector.dart';
+import 'package:licoup/src/frontend/appearance/design_styles.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
@@ -19,14 +22,21 @@ ThemeData buildLicoTheme({
   Brightness platformBrightness = Brightness.dark,
   String fontPreference = LicoFontPreference.system,
   TargetPlatform? platform,
+  String? planFallbackReason,
 }) {
-  final colors = licoColorsFor(
+  assert(installDesignInspector());
+  final resolved = resolveAppearancePresetConfig(
     presetId,
-    presets: presets,
-    platformBrightness: platformBrightness,
+    presets,
+    platformBrightness,
   );
-  final visuals = AppearanceVisuals.fromTokens(
-    resolveAppearancePresetConfig(presetId, presets, platformBrightness).tokens,
+  final colors = colorsFromResolvedPreset(resolved);
+  final visuals = AppearanceVisuals.fromTokens(resolved.tokens);
+  final styles = DesignStyles.resolve(
+    resolved,
+    planFallbackReason: planFallbackReason,
+    hover: colors.hoverOverlay,
+    pressed: colors.pressedOverlay,
   );
   final base = colors.isDark
       ? ThemeData.dark(useMaterial3: true)
@@ -126,15 +136,21 @@ ThemeData buildLicoTheme({
       shadow: Colors.black,
       scrim: Colors.black,
     ),
-    extensions: [colors, visuals],
-    iconTheme: IconThemeData(color: colors.textMuted, size: 20),
-    dividerTheme: DividerThemeData(color: colors.line, thickness: 1, space: 1),
+    extensions: [colors, visuals, styles],
+    iconTheme: IconThemeData(color: colors.textMuted, size: DsTheme.iconSize),
+    dividerTheme: DividerThemeData(
+      color: colors.line,
+      thickness: DsTheme.buildLicoThemeDividerThemeThickness,
+      space: DsTheme.dividerSpace,
+    ),
     // The text selection colors are part of the interaction language: a
     // selection is an interactive state, so it uses the interaction ink rather
     // than the brand fill.
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: colors.selectionInk,
-      selectionColor: colors.selectionInk.withValues(alpha: 0.28),
+      selectionColor: colors.selectionInk.withValues(
+        alpha: DsTheme.buildLicoThemeTextSelectionThemeSelectionColorAlpha,
+      ),
       selectionHandleColor: colors.selectionInk,
     ),
     tooltipTheme: TooltipThemeData(
@@ -152,7 +168,8 @@ ThemeData buildLicoTheme({
       backgroundColor: Colors.transparent,
       contentTextStyle: textTheme.bodyMedium?.copyWith(
         color: colors.text,
-        fontWeight: FontWeight.w500,
+        fontWeight:
+            DsTheme.buildLicoThemeSnackBarThemeContentTextStyleFontWeight,
       ),
     ),
     cardTheme: CardThemeData(
@@ -169,7 +186,7 @@ ThemeData buildLicoTheme({
           color: colors.isDark
               ? LicoPaneGlass.contentInnerCardRim
               : colors.line,
-          width: 1,
+          width: DsTheme.buildLicoThemeShapeSideWidth,
         ),
       ),
     ),
@@ -215,7 +232,9 @@ ThemeData buildLicoTheme({
       }),
       trackOutlineColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return colors.selectionInk.withValues(alpha: 0.45);
+          return colors.selectionInk.withValues(
+            alpha: DsTheme.buildLicoThemeSwitchThemeTrackOutlineColorAlpha,
+          );
         }
         return colors.line;
       }),
@@ -223,7 +242,10 @@ ThemeData buildLicoTheme({
     chipTheme: ChipThemeData(
       backgroundColor: colors.surfaceLow,
       selectedColor: colors.selectedSurface,
-      side: BorderSide(color: colors.line, width: 1),
+      side: BorderSide(
+        color: colors.line,
+        width: DsTheme.buildLicoThemeChipThemeSideWidth,
+      ),
       labelStyle: textTheme.labelMedium?.copyWith(color: colors.textSecondary),
       shape: ContinuousRoundedBorder(
         borderRadius: BorderRadius.circular(LicoRadius.chip),
@@ -235,29 +257,44 @@ ThemeData buildLicoTheme({
       fillColor: colors.isDark
           ? LicoPaneGlass.contentInnerCardFill
           : colors.surfaceRaised,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      contentPadding: DsTheme.buildLicoThemeInputDecorationThemeContentPadding,
       labelStyle: textTheme.bodyMedium?.copyWith(
         color: colors.textMuted,
-        fontWeight: FontWeight.w500,
+        fontWeight:
+            DsTheme.buildLicoThemeInputDecorationThemeLabelStyleFontWeight,
       ),
       hintStyle: textTheme.bodyMedium?.copyWith(color: colors.textDisabled),
       border: _inputBorder(
-        colors.isDark ? const Color(0x1AFFFFFF) : colors.line,
+        colors.isDark
+            ? DsTheme.buildLicoThemeInputDecorationThemeBorderDarkColor
+            : colors.line,
       ),
       enabledBorder: _inputBorder(
-        colors.isDark ? const Color(0x1AFFFFFF) : colors.line,
+        colors.isDark
+            ? DsTheme.buildLicoThemeInputDecorationThemeEnabledBorderDarkColor
+            : colors.line,
       ),
       // Focus is an interaction, so the ring takes the interaction ink and is
       // two pixels wide: a one-pixel color change is not a reliable signal.
-      focusedBorder: _inputBorder(colors.selectionInk, width: 2),
-      disabledBorder: _inputBorder(colors.line.withValues(alpha: 0.5)),
+      focusedBorder: _inputBorder(
+        colors.selectionInk,
+        width: DsTheme.inputFocusWidth,
+      ),
+      disabledBorder: _inputBorder(
+        colors.line.withValues(
+          alpha: DsTheme.buildLicoThemeInputDecorationThemeDisabledBorderAlpha,
+        ),
+      ),
       errorBorder: _inputBorder(colors.error),
-      focusedErrorBorder: _inputBorder(colors.error, width: 2),
+      focusedErrorBorder: _inputBorder(
+        colors.error,
+        width: DsTheme.inputFocusWidth,
+      ),
     ),
     dropdownMenuTheme: DropdownMenuThemeData(
       textStyle: textTheme.bodyMedium?.copyWith(
         color: colors.text,
-        fontWeight: FontWeight.w500,
+        fontWeight: DsTheme.buildLicoThemeDropdownMenuThemeFontWeight,
       ),
     ),
     listTileTheme: ListTileThemeData(
@@ -265,7 +302,7 @@ ThemeData buildLicoTheme({
       visualDensity: VisualDensity.compact,
       titleTextStyle: textTheme.bodyMedium?.copyWith(
         color: colors.text,
-        fontWeight: FontWeight.w500,
+        fontWeight: DsTheme.buildLicoThemeListTileThemeTitleTextStyleFontWeight,
       ),
       subtitleTextStyle: textTheme.bodySmall,
       iconColor: colors.textMuted,
@@ -274,17 +311,24 @@ ThemeData buildLicoTheme({
     scrollbarTheme: ScrollbarThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.hovered)) {
-          return colors.textMuted.withValues(alpha: 0.62);
+          return colors.textMuted.withValues(
+            alpha: DsTheme.buildLicoThemeScrollbarThemeThumbColorAlpha2,
+          );
         }
-        return colors.textMuted.withValues(alpha: 0.38);
+        return colors.textMuted.withValues(
+          alpha: DsTheme.buildLicoThemeScrollbarThemeThumbColorAlpha,
+        );
       }),
-      thickness: const WidgetStatePropertyAll(6),
-      radius: const Radius.circular(3),
+      thickness: const WidgetStatePropertyAll(DsTheme.scrollbarWidth),
+      radius: const Radius.circular(DsTheme.buildLicoThemeScrollbarThemeRadius),
     ),
   );
 }
 
-OutlineInputBorder _inputBorder(Color color, {double width = 1}) {
+OutlineInputBorder _inputBorder(
+  Color color, {
+  double width = DsTheme.inputWidth,
+}) {
   return ContinuousOutlineInputBorder(
     borderRadius: BorderRadius.circular(LicoRadius.chip),
     borderSide: BorderSide(color: color, width: width),

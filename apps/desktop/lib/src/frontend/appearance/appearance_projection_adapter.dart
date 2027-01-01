@@ -20,6 +20,7 @@ ThemeData buildAppearanceTheme(
     presets: appearancePresetConfigsFromProjection(projection),
     platformBrightness: platformBrightness,
     fontPreference: projection.fontPreference,
+    planFallbackReason: projection.planFallbackReason,
     platform: platform,
   );
 }
@@ -66,6 +67,15 @@ List<AppearancePresetConfig> appearancePresetConfigsFromProjection(
                 ],
               )
             : null,
+        tokenSources: Map.unmodifiable({
+          for (final t in preset.tokens)
+            t.name: [
+              t.source ?? 'preset:${preset.id}',
+              if (planTokens.containsKey(t.name)) 'resource',
+            ].join(' → '),
+          for (final key in planTokens.keys)
+            if (!preset.tokens.any((t) => t.name == key)) key: 'resource',
+        }),
         tokens: Map.unmodifiable({
           for (final token in preset.tokens) token.name: token.value,
           ...planTokens,

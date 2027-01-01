@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/binding/effect_listener.dart';
 import 'package:licoup/src/frontend/features/skill_hub/ui/skill_hub_panel_catalog.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -64,7 +65,7 @@ class _SkillHubPanelState extends State<SkillHubPanel> {
             inputs.skills.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: DsSkillHubPanel.buildCatalogBodySliversPadding,
               child: Text(
                 LicoStrings.of(context).isChinese
                     ? '技能刷新失败，请重试。'

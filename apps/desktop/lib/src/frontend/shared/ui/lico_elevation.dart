@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
 
 /// The client's depth scale.
@@ -40,35 +41,55 @@ extension LicoElevationTokens on LicoElevation {
       LicoElevation.flat => const <BoxShadow>[],
       LicoElevation.card => <BoxShadow>[
         BoxShadow(
-          color: Colors.black.withValues(alpha: dark ? 0.24 : 0.06),
-          blurRadius: 16,
+          color: Colors.black.withValues(
+            alpha: dark
+                ? DsLicoElevation.shadowsColorDarkAlpha5
+                : DsLicoElevation.shadowsColorLightAlpha5,
+          ),
+          blurRadius: DsLicoElevation.shadowsBlurRadius5,
           offset: const Offset(0, 4),
-          spreadRadius: -6,
+          spreadRadius: DsLicoElevation.shadowsSpreadRadius3,
         ),
       ],
       LicoElevation.raised => <BoxShadow>[
         BoxShadow(
-          color: Colors.black.withValues(alpha: dark ? 0.34 : 0.10),
-          blurRadius: 24,
+          color: Colors.black.withValues(
+            alpha: dark
+                ? DsLicoElevation.shadowsColorDarkAlpha4
+                : DsLicoElevation.shadowsColorLightAlpha4,
+          ),
+          blurRadius: DsLicoElevation.shadowsBlurRadius4,
           offset: const Offset(0, 8),
-          spreadRadius: -4,
+          spreadRadius: DsLicoElevation.shadowsSpreadRadius2,
         ),
         BoxShadow(
-          color: Colors.black.withValues(alpha: dark ? 0.22 : 0.05),
-          blurRadius: 6,
+          color: Colors.black.withValues(
+            alpha: dark
+                ? DsLicoElevation.shadowsColorDarkAlpha3
+                : DsLicoElevation.shadowsColorLightAlpha3,
+          ),
+          blurRadius: DsLicoElevation.shadowsBlurRadius3,
           offset: const Offset(0, 2),
         ),
       ],
       LicoElevation.overlay => <BoxShadow>[
         BoxShadow(
-          color: Colors.black.withValues(alpha: dark ? 0.46 : 0.16),
-          blurRadius: 48,
+          color: Colors.black.withValues(
+            alpha: dark
+                ? DsLicoElevation.shadowsColorDarkAlpha2
+                : DsLicoElevation.shadowsColorLightAlpha2,
+          ),
+          blurRadius: DsLicoElevation.shadowsBlurRadius2,
           offset: const Offset(0, 20),
-          spreadRadius: -8,
+          spreadRadius: DsLicoElevation.shadowsSpreadRadius,
         ),
         BoxShadow(
-          color: Colors.black.withValues(alpha: dark ? 0.28 : 0.07),
-          blurRadius: 12,
+          color: Colors.black.withValues(
+            alpha: dark
+                ? DsLicoElevation.shadowsColorDarkAlpha
+                : DsLicoElevation.shadowsColorLightAlpha,
+          ),
+          blurRadius: DsLicoElevation.shadowsBlurRadius,
           offset: const Offset(0, 4),
         ),
       ],
@@ -88,5 +109,9 @@ extension LicoElevationTokens on LicoElevation {
 
 /// The scrim behind a modal layer.
 Color licoScrimColor(LicoThemeColors colors) {
-  return Colors.black.withValues(alpha: colors.isDark ? 0.62 : 0.42);
+  return Colors.black.withValues(
+    alpha: colors.isDark
+        ? DsLicoElevation.licoScrimColorDarkAlpha
+        : DsLicoElevation.licoScrimColorLightAlpha,
+  );
 }

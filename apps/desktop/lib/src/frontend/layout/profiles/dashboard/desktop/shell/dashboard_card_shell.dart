@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/layout_environment.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
 import 'package:licoup/src/frontend/layout/layout_chrome_features.dart';
@@ -256,11 +257,13 @@ final class _DashboardCardContentCard extends StatelessWidget {
     // window-edge insets — the trailing gap belongs to the sidebar card,
     // keeping the spacing symmetric 10 | 10 | 10 in both arrangements.
     padding: (MessagingSidebarSideScope.maybeOf(context)?.onRight ?? false)
-        ? const EdgeInsets.fromLTRB(10, 10, 0, 10)
-        : const EdgeInsets.fromLTRB(0, 10, 10, 10),
+        ? DsDashboardCardContentCard.padding2
+        : DsDashboardCardContentCard.padding,
     child: LicoPaneCard(
       key: const Key('dashboard-card-content-card'),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(
+        DsDashboardCardContentCard.borderRadius,
+      ),
       child: child,
     ),
   );

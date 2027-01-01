@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/presentation/plugin_management/optional_collaboration_presentation_actions.dart';
 import 'package:licoup/src/contracts/optional_collaboration_models.dart';
 import 'package:licoup/src/frontend/features/plugin_management/ui/optional_collaboration_install_plan_review.dart';
@@ -50,7 +51,7 @@ final class _OptionalCollaborationInstallSectionState
           key: const Key('collaboration-install-source'),
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: DsOptionalCollaborationInstallSection.padding,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -58,11 +59,14 @@ final class _OptionalCollaborationInstallSectionState
                   widget.isChinese
                       ? 'GitHub 精确 commit 下载来源'
                       : 'GitHub exact-commit download source',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight:
+                        DsOptionalCollaborationInstallSection.fontWeight,
+                  ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(
+                  height: DsOptionalCollaborationInstallSection.height5,
+                ),
                 TextField(
                   key: const Key('collaboration-github-url'),
                   controller: _githubUrlController,
@@ -74,7 +78,9 @@ final class _OptionalCollaborationInstallSectionState
                     hintText: 'https://github.com/owner/repository',
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(
+                  height: DsOptionalCollaborationInstallSection.height4,
+                ),
                 TextField(
                   key: const Key('collaboration-git-ref'),
                   controller: _gitRefController,
@@ -87,7 +93,9 @@ final class _OptionalCollaborationInstallSectionState
                     hintText: '0123456789abcdef0123456789abcdef01234567',
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(
+                  height: DsOptionalCollaborationInstallSection.height3,
+                ),
                 TextField(
                   key: const Key('collaboration-plugin-path'),
                   controller: _pluginPathController,
@@ -98,7 +106,9 @@ final class _OptionalCollaborationInstallSectionState
                         : 'Plugin path inside repository (optional)',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(
+                  height: DsOptionalCollaborationInstallSection.height2,
+                ),
                 CheckboxListTile(
                   key: const Key('collaboration-confirm-install-plan-download'),
                   contentPadding: EdgeInsets.zero,
@@ -120,7 +130,10 @@ final class _OptionalCollaborationInstallSectionState
                     onPressed: widget.busy || !_planConfirmed
                         ? null
                         : () => unawaited(_plan()),
-                    icon: const Icon(Icons.fact_check_outlined, size: 16),
+                    icon: const Icon(
+                      Icons.fact_check_outlined,
+                      size: DsOptionalCollaborationInstallSection.iconSize,
+                    ),
                     label: Text(
                       widget.isChinese
                           ? '下载并生成安装计划'
@@ -133,7 +146,7 @@ final class _OptionalCollaborationInstallSectionState
           ),
         ),
         if (widget.plan case final plan?) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: DsOptionalCollaborationInstallSection.height),
           OptionalCollaborationInstallPlanReview(
             plan: plan,
             confirmed: _confirmed,

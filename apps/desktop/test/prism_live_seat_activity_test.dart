@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -366,14 +367,52 @@ void main() {
       await tap('prism-run-approval-allow-r0:a');
       await tap('prism-run-approval-deny-r0:b');
       expect(port.answers, [('r0:a', true), ('r0:b', false)]);
-      await tap('prism-undo-r0');
+      Future<void> selectAction(String action) async {
+        await tap('prism-actions-r0');
+        await tester.pump(const Duration(milliseconds: 300));
+        final item = find.byKey(ValueKey('prism-$action-r0'));
+        expect(item.hitTestable(), findsOneWidget);
+        final trigger = find.byKey(const ValueKey('prism-actions-r0'));
+        expect(
+          tester.getRect(item).right,
+          lessThanOrEqualTo(tester.getRect(trigger).right + 1),
+        );
+        await tester.tap(item);
+        await pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      final menu = find.byKey(const ValueKey('prism-actions-r0'));
+      expect(
+        tester.getRect(first).right - tester.getRect(menu).right,
+        closeTo(13, 0.5), // 12 points of padding inside the 1-point border.
+      );
+      expect(find.byKey(const ValueKey('prism-undo-r0')), findsNothing);
+      await selectAction('undo');
+      expect(port.native.undoCalls, isEmpty);
+      expect(find.byKey(const Key('prism-undo-dialog-r0')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('prism-undo-dismiss-r0')));
+      await pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(port.native.undoCalls, isEmpty);
+      await selectAction('undo');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('prism-undo-dialog-r0')), findsNothing);
+      expect(port.native.undoCalls, isEmpty);
+      await selectAction('undo');
+      expect(port.native.undoCalls, isEmpty);
+      await tester.tap(find.byKey(const Key('prism-undo-confirm-r0')));
+      await pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(port.native.undoCalls.single, {
         'action': 'conversation.workspace.undo',
         'conversationId': roomId,
         'opId': 'edit-1',
       });
       expect(find.text('已撤销'), findsOneWidget);
-      await tap('prism-cancel-r0');
+      await selectAction('cancel');
       expect(
         find.byKey(const ValueKey('prism-cancel-dialog-r0')),
         findsOneWidget,
@@ -387,7 +426,7 @@ void main() {
         findsNothing,
       );
       expect(port.cancelled, isEmpty);
-      await tap('prism-cancel-r0');
+      await selectAction('cancel');
       await tester.tap(find.byKey(const ValueKey('prism-cancel-confirm-r0')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -762,6 +801,43 @@ void main() {
       );
       await tester.ensureVisible(promptToggle);
       await tester.pump();
+      final activity = find.descendant(
+        of: codexCard,
+        matching: find.byKey(const Key('prism-activity-disclosure')),
+      );
+      Finder within(Finder row, Finder target) =>
+          find.descendant(of: row, matching: target);
+      final notes = within(promptToggle, find.byIcon(Icons.notes_rounded));
+      final tree = within(activity, find.byIcon(Icons.account_tree_outlined));
+      final promptText = within(promptToggle, find.text('传入提示词'));
+      final activityText = within(activity, find.text('原生活动'));
+      expect(
+        tester.getCenter(notes).dx,
+        closeTo(tester.getCenter(tree).dx, 0.5),
+      );
+      expect(
+        tester.getTopLeft(promptText).dx,
+        closeTo(tester.getTopLeft(activityText).dx, 0.5),
+      );
+      for (final (row, icon, text) in [
+        (promptToggle, notes, promptText),
+        (activity, tree, activityText),
+      ]) {
+        final chevron = within(row, find.byIcon(Icons.chevron_right_rounded));
+        expect(
+          tester.getCenter(icon).dy,
+          closeTo(tester.getCenter(text).dy, 0.5),
+        );
+        expect(
+          tester.getCenter(icon).dy,
+          closeTo(tester.getCenter(chevron).dy, 0.5),
+        );
+        expect(tester.getSize(row).height, greaterThanOrEqualTo(36));
+      }
+      expect(
+        tester.getSize(promptToggle).height,
+        tester.getSize(activity).height,
+      );
       await tester.tap(promptToggle);
       await tester.pump();
       expect(

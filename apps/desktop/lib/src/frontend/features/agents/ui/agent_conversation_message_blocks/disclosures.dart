@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_conversation_message.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_image_attachments.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_message_display.dart';
@@ -161,7 +162,11 @@ class _MessageDetailsDisclosureState extends State<_MessageDetailsDisclosure> {
         accent: colors.selectionInk,
         codeBackground: widget.codeBackground,
         blockBackground: widget.blockBackground,
-        borderColor: Colors.white.withAlpha(colors.isDark ? 36 : 56),
+        borderColor: Colors.white.withAlpha(
+          colors.isDark
+              ? DsMessageDetailsDisclosure.borderColorDarkAlphaByte
+              : DsMessageDetailsDisclosure.borderColorLightAlphaByte,
+        ),
         renderStyle: widget.renderStyle,
       ),
     );
@@ -202,7 +207,7 @@ class _RecommendedPluginsDisclosureState
       title: '$title$countSuffix',
       leading: Icon(
         Icons.extension_outlined,
-        size: 13,
+        size: DsRecommendedPluginsDisclosure.leadingSize,
         color: colors.textMuted,
       ),
       child: MessageMarkdown(
@@ -211,7 +216,11 @@ class _RecommendedPluginsDisclosureState
         accent: colors.selectionInk,
         codeBackground: widget.codeBackground,
         blockBackground: widget.blockBackground,
-        borderColor: Colors.white.withAlpha(colors.isDark ? 36 : 56),
+        borderColor: Colors.white.withAlpha(
+          colors.isDark
+              ? DsRecommendedPluginsDisclosure.borderColorDarkAlphaByte
+              : DsRecommendedPluginsDisclosure.borderColorLightAlphaByte,
+        ),
         renderStyle: widget.renderStyle,
       ),
     );
@@ -238,11 +247,19 @@ class _DisclosureSurface extends StatelessWidget {
     final colors = context.licoColors;
     return DecoratedBox(
       decoration: continuousHairlineDecoration(
-        color: Colors.white.withAlpha(colors.isDark ? 12 : 16),
+        color: Colors.white.withAlpha(
+          colors.isDark
+              ? DsDisclosureSurface.colorDarkAlphaByte2
+              : DsDisclosureSurface.colorLightAlphaByte2,
+        ),
         borderRadius: BorderRadius.circular(
           AppleControlMetrics.controlCornerRadius,
         ),
-        stroke: Colors.white.withAlpha(colors.isDark ? 36 : 56),
+        stroke: Colors.white.withAlpha(
+          colors.isDark
+              ? DsDisclosureSurface.strokeDarkAlphaByte
+              : DsDisclosureSurface.strokeLightAlphaByte,
+        ),
         strokeWidth: AppleControlMetrics.hairline,
       ),
       child: Column(
@@ -255,7 +272,7 @@ class _DisclosureSurface extends StatelessWidget {
             ),
             onTap: onToggle,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              padding: DsDisclosureSurface.padding2,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -263,19 +280,22 @@ class _DisclosureSurface extends StatelessWidget {
                     expanded
                         ? Icons.keyboard_arrow_down_rounded
                         : Icons.keyboard_arrow_right_rounded,
-                    size: 15,
+                    size: DsDisclosureSurface.size,
                     color: colors.textMuted,
                   ),
-                  const SizedBox(width: 6),
-                  if (leading != null) ...[leading!, const SizedBox(width: 6)],
+                  const SizedBox(width: DsDisclosureSurface.width2),
+                  if (leading != null) ...[
+                    leading!,
+                    const SizedBox(width: DsDisclosureSurface.width),
+                  ],
                   Flexible(
                     child: Text(
                       title,
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: -0.04,
+                        fontSize: DsDisclosureSurface.fontSize,
+                        fontWeight: DsDisclosureSurface.fontWeight,
+                        letterSpacing: DsDisclosureSurface.letterSpacing,
                       ),
                     ),
                   ),
@@ -285,10 +305,14 @@ class _DisclosureSurface extends StatelessWidget {
           ),
           if (expanded) ...[
             Divider(
-              height: 1,
-              color: Colors.white.withAlpha(colors.isDark ? 28 : 48),
+              height: DsDisclosureSurface.height,
+              color: Colors.white.withAlpha(
+                colors.isDark
+                    ? DsDisclosureSurface.colorDarkAlphaByte
+                    : DsDisclosureSurface.colorLightAlphaByte,
+              ),
             ),
-            Padding(padding: const EdgeInsets.all(10), child: child),
+            Padding(padding: DsDisclosureSurface.padding, child: child),
           ],
         ],
       ),

@@ -1,12 +1,18 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 
-const double agentUsageChartHeight = 232;
-const double agentUsageChartLeftPadding = 44;
-const double agentUsageChartRightPadding = 10;
-const double agentUsageChartTopPadding = 8;
-const double agentUsageChartBottomPadding = 28;
+const double agentUsageChartHeight =
+    DsAgentUsageChartGeometry.agentUsageChartHeight;
+const double agentUsageChartLeftPadding =
+    DsAgentUsageChartGeometry.agentUsageChartLeftPadding;
+const double agentUsageChartRightPadding =
+    DsAgentUsageChartGeometry.agentUsageChartRightPadding;
+const double agentUsageChartTopPadding =
+    DsAgentUsageChartGeometry.agentUsageChartTopPadding;
+const double agentUsageChartBottomPadding =
+    DsAgentUsageChartGeometry.agentUsageChartBottomPadding;
 
 int? agentUsageSnapshotIndexAt({
   required Offset position,
@@ -38,8 +44,8 @@ Offset agentUsageTooltipOrigin({
   required Size screenSize,
   required double tooltipWidth,
   required double estimatedHeight,
-  double gap = 12,
-  double viewportPadding = 8,
+  double gap = DsAgentUsageChartGeometry.gap,
+  double viewportPadding = DsAgentUsageChartGeometry.viewportPadding,
 }) {
   var left = pointer.dx + gap;
   if (left + tooltipWidth > screenSize.width - viewportPadding) {

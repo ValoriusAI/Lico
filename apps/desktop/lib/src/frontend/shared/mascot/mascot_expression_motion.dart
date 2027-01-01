@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/mascot/mascot_expression_rig.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 
@@ -69,7 +70,7 @@ final class _MascotExpressionMotionState extends State<MascotExpressionMotion>
 
   late final AnimationController _idle = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2400),
+    duration: DsMascotExpressionMotion.idle,
   );
 
   @override

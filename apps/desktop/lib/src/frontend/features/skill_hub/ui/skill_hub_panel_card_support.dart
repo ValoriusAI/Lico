@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,7 @@ class SkillCardTitle extends StatelessWidget {
   const SkillCardTitle({super.key, required this.title, required this.color});
 
   static const int maxLines = 2;
-  static const double fontSize = 15;
+  static const double fontSize = DsSkillCardTitle.fontSize;
 
   final String title;
   final Color color;
@@ -44,8 +45,8 @@ class SkillCardDescription extends StatelessWidget {
   });
 
   static const int maxLines = 3;
-  static const double fontSize = 12;
-  static const double lineHeight = 1.35;
+  static const double fontSize = DsSkillCardDescription.fontSize;
+  static const double lineHeight = DsSkillCardDescription.lineHeight;
   static const double reservedHeight = fontSize * lineHeight * maxLines;
 
   final String text;
@@ -95,18 +96,18 @@ class SkillCardHeader extends StatelessWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: DsSkillCardHeader.padding,
           decoration: BoxDecoration(
             color: (skill.public ? colors.success : colors.warning).withValues(
-              alpha: 0.15,
+              alpha: DsSkillCardHeader.colorAlpha,
             ),
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(DsSkillCardHeader.borderRadius),
           ),
           child: Text(
             skill.public ? strings.publicLabel : strings.privateLabel,
             style: TextStyle(
               color: skill.public ? colors.success : colors.warning,
-              fontSize: 10,
+              fontSize: DsSkillCardHeader.fontSize,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -126,12 +127,14 @@ class SkillCardFooter extends StatelessWidget {
     final colors = context.licoColors;
     return CustomPaint(
       foregroundPainter: ContinuousEdgeHairlinePainter(
-        color: colors.line.withAlpha(40),
+        color: colors.line.withAlpha(
+          DsSkillCardFooter.foregroundPainterColorAlphaByte,
+        ),
         edge: AxisDirection.up,
       ),
       child: Container(
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        height: DsSkillCardFooter.height,
+        padding: DsSkillCardFooter.padding,
         decoration: BoxDecoration(
           color: (colors.isDark
               ? LicoPaneGlass.contentInnerCardFill
@@ -146,7 +149,7 @@ class SkillCardFooter extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final agent = skill.agents[index];
                   return Padding(
-                    padding: const EdgeInsets.only(right: 6),
+                    padding: DsSkillCardFooter.itemBuilderPadding,
                     child: Tooltip(
                       message: agent.label,
                       child: Center(
@@ -160,8 +163,8 @@ class SkillCardFooter extends StatelessWidget {
                             confidence: 1,
                             adapterStatus: 'implemented',
                           ),
-                          size: 20,
-                          iconSize: 14,
+                          size: DsSkillCardFooter.itemBuilderAgentBrandIconSize,
+                          iconSize: DsSkillCardFooter.itemBuilderIconSize,
                         ),
                       ),
                     ),
@@ -178,25 +181,32 @@ class SkillCardFooter extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.bolt_rounded, size: 13, color: colors.textMuted),
-                    const SizedBox(width: 3),
+                    Icon(
+                      Icons.bolt_rounded,
+                      size: DsSkillCardFooter.size,
+                      color: colors.textMuted,
+                    ),
+                    const SizedBox(width: DsSkillCardFooter.width2),
                     Text(
                       formatAgentUsageNumber(skill.usageCount),
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                        fontSize: DsSkillCardFooter.fontSize2,
+                        fontWeight: DsSkillCardFooter.fontWeight,
                         color: colors.textMuted,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: DsSkillCardFooter.width),
             ],
             if (skill.version.isNotEmpty && skill.version != 'local')
               Text(
                 'v${skill.version}',
-                style: TextStyle(fontSize: 11, color: colors.textMuted),
+                style: TextStyle(
+                  fontSize: DsSkillCardFooter.fontSize,
+                  color: colors.textMuted,
+                ),
               ),
           ],
         ),
@@ -216,19 +226,19 @@ class SkillScanningPlaceholder extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SizedBox(
-            width: 36,
-            height: 36,
+            width: DsSkillScanningPlaceholder.width,
+            height: DsSkillScanningPlaceholder.height2,
             child: LicoLoadingIndicator(
-              strokeWidth: 3,
+              strokeWidth: DsSkillScanningPlaceholder.strokeWidth,
               color: colors.selectionInk,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: DsSkillScanningPlaceholder.height),
           Text(
             LicoStrings.of(context).scanning,
             style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+              fontSize: DsSkillScanningPlaceholder.fontSize,
+              fontWeight: DsSkillScanningPlaceholder.fontWeight,
               color: colors.textMuted,
             ),
           ),

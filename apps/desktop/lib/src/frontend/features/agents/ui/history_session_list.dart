@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -47,7 +48,7 @@ final class HistorySessionList extends StatelessWidget {
     };
     return ListView.builder(
       controller: controller,
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+      padding: DsHistorySessionList.buildGroupedPadding,
       shrinkWrap: true,
       scrollCacheExtent: ScrollCacheExtent.pixels(
         historySessionGroupedRowHeight * 6 +
@@ -116,7 +117,12 @@ final class HistorySessionList extends StatelessWidget {
                 onDelete: onDelete,
               ),
               if (index + 1 < itemCount)
-                Divider(height: 1, color: colors.line.withAlpha(150)),
+                Divider(
+                  height: DsHistorySessionList.buildFlatItemBuilderHeight,
+                  color: colors.line.withAlpha(
+                    DsHistorySessionList.buildFlatItemBuilderColorAlphaByte,
+                  ),
+                ),
             ],
           ),
         );
@@ -145,21 +151,21 @@ final class HistorySessionLoadMoreRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return SizedBox(
-      height: 44,
+      height: DsHistorySessionLoadMoreRow.height2,
       child: Center(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (loading) ...[
               SizedBox(
-                width: 14,
-                height: 14,
+                width: DsHistorySessionLoadMoreRow.width2,
+                height: DsHistorySessionLoadMoreRow.height,
                 child: LicoLoadingIndicator(
-                  strokeWidth: 2,
+                  strokeWidth: DsHistorySessionLoadMoreRow.strokeWidth,
                   color: colors.selectionInk,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: DsHistorySessionLoadMoreRow.width),
             ],
             Flexible(
               child: Text(
@@ -168,8 +174,8 @@ final class HistorySessionLoadMoreRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontSize: DsHistorySessionLoadMoreRow.fontSize,
+                  fontWeight: DsHistorySessionLoadMoreRow.fontWeight,
                 ),
               ),
             ),
@@ -191,11 +197,15 @@ final class HistorySessionProjectHeader extends StatelessWidget {
     return SizedBox(
       height: historySessionGroupHeaderHeight,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 10, 10, 2),
+        padding: DsHistorySessionProjectHeader.padding,
         child: Row(
           children: [
-            Icon(Icons.folder_outlined, size: 15, color: colors.textMuted),
-            const SizedBox(width: 8),
+            Icon(
+              Icons.folder_outlined,
+              size: DsHistorySessionProjectHeader.size,
+              color: colors.textMuted,
+            ),
+            const SizedBox(width: DsHistorySessionProjectHeader.width),
             Expanded(
               child: Text(
                 label,
@@ -203,8 +213,8 @@ final class HistorySessionProjectHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontSize: DsHistorySessionProjectHeader.fontSize,
+                  fontWeight: DsHistorySessionProjectHeader.fontWeight,
                 ),
               ),
             ),
@@ -233,7 +243,7 @@ final class HistorySessionGroupedRow extends StatelessWidget {
     final strings = LicoStrings.of(context);
     final background = item.active ? colors.brandSurface : Colors.transparent;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      padding: DsHistorySessionGroupedRow.padding2,
       child: Material(
         key: Key('history-session-row-${item.id}'),
         color: background,
@@ -244,23 +254,28 @@ final class HistorySessionGroupedRow extends StatelessWidget {
           child: SizedBox(
             height: historySessionGroupedRowHeight,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(28, 0, 6, 0),
+              padding: DsHistorySessionGroupedRow.padding,
               child: Row(
                 children: [
                   Expanded(child: _HistorySessionTitle(item: item)),
                   if (item.running) ...[
-                    const SizedBox(width: 8),
-                    LicoSpinningRefreshIcon(size: 12, color: colors.textMuted),
+                    const SizedBox(width: DsHistorySessionGroupedRow.width2),
+                    LicoSpinningRefreshIcon(
+                      size: DsHistorySessionGroupedRow.size,
+                      color: colors.textMuted,
+                    ),
                   ] else if (item.meta.isNotEmpty) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: DsHistorySessionGroupedRow.width),
                     Text(
                       item.meta,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: colors.textMuted.withAlpha(180),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                        color: colors.textMuted.withAlpha(
+                          DsHistorySessionGroupedRow.colorAlphaByte,
+                        ),
+                        fontSize: DsHistorySessionGroupedRow.fontSize,
+                        fontWeight: DsHistorySessionGroupedRow.fontWeight,
                       ),
                     ),
                   ],
@@ -278,11 +293,16 @@ final class HistorySessionGroupedRow extends StatelessWidget {
                       ),
                       visualDensity: VisualDensity.compact,
                       constraints: const BoxConstraints(
-                        minWidth: 28,
-                        minHeight: 28,
+                        minWidth:
+                            DsHistorySessionGroupedRow.constraintsMinWidth,
+                        minHeight:
+                            DsHistorySessionGroupedRow.constraintsMinHeight,
                       ),
                       padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.delete_outline, size: 16),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        size: DsHistorySessionGroupedRow.iconSize,
+                      ),
                     ),
                 ],
               ),
@@ -321,7 +341,7 @@ final class HistorySessionRow extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(
-                width: 3,
+                width: DsHistorySessionRow.width,
                 height: double.infinity,
                 child: ColoredBox(
                   color: item.active ? colors.selectionInk : Colors.transparent,
@@ -329,12 +349,13 @@ final class HistorySessionRow extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                  padding: DsHistorySessionRow.padding2,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _HistorySessionTitle(item: item, bold: true),
-                      if (item.preview.isNotEmpty) const SizedBox(height: 2),
+                      if (item.preview.isNotEmpty)
+                        const SizedBox(height: DsHistorySessionRow.height),
                       if (item.preview.isNotEmpty)
                         Text(
                           item.preview,
@@ -342,7 +363,7 @@ final class HistorySessionRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: 12,
+                            fontSize: DsHistorySessionRow.fontSize2,
                           ),
                         ),
                       if (item.meta.isNotEmpty) const Spacer(),
@@ -352,9 +373,11 @@ final class HistorySessionRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: colors.textMuted.withAlpha(170),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
+                            color: colors.textMuted.withAlpha(
+                              DsHistorySessionRow.colorAlphaByte,
+                            ),
+                            fontSize: DsHistorySessionRow.fontSize,
+                            fontWeight: DsHistorySessionRow.fontWeight,
                           ),
                         ),
                     ],
@@ -363,9 +386,9 @@ final class HistorySessionRow extends StatelessWidget {
               ),
               if (item.running)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: DsHistorySessionRow.padding,
                   child: LicoSpinningRefreshIcon(
-                    size: 13,
+                    size: DsHistorySessionRow.size,
                     color: colors.textMuted,
                   ),
                 ),
@@ -377,7 +400,10 @@ final class HistorySessionRow extends StatelessWidget {
                       : () => onDelete?.call(item.id),
                   color: colors.textMuted,
                   hoverColor: Color.lerp(colors.surface, colors.error, 0.12),
-                  icon: const Icon(Icons.delete_outline, size: 18),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: DsHistorySessionRow.iconSize,
+                  ),
                 ),
             ],
           ),
@@ -397,8 +423,10 @@ final class _HistorySessionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(
       color: context.licoColors.text,
-      fontSize: bold ? null : 13,
-      fontWeight: bold || item.active ? FontWeight.w700 : FontWeight.w500,
+      fontSize: bold ? null : DsHistorySessionTitle.styleWithoutBoldFontSize,
+      fontWeight: bold || item.active
+          ? DsHistorySessionTitle.styleActiveFontWeight
+          : DsHistorySessionTitle.styleWithoutActiveFontWeight,
     );
     return item.running
         ? LicoShimmerText(text: item.title, enabled: true, style: style)

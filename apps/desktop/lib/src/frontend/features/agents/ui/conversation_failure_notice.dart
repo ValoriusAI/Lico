@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane/dynamic_room_workcard.dart';
 import 'package:licoup/src/contracts/persistent_turn_diagnostic.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
@@ -35,18 +36,22 @@ class ConversationFailureNotice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 2),
+          padding: DsConversationFailureNotice.padding,
           child: Icon(
             Icons.error_outline_rounded,
-            size: 16,
+            size: DsConversationFailureNotice.size,
             color: colors.error,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: DsConversationFailureNotice.width),
         Expanded(
           child: Text(
             label,
-            style: TextStyle(color: colors.error, fontSize: 13, height: 1.4),
+            style: TextStyle(
+              color: colors.error,
+              fontSize: DsConversationFailureNotice.fontSize,
+              height: DsConversationFailureNotice.lineHeight,
+            ),
           ),
         ),
         ConversationExecutionMenu(message: message, target: target),
@@ -104,20 +109,26 @@ class ConversationNotice extends StatelessWidget {
     return Center(
       child: Container(
         key: const Key('conversation-domain-notice'),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: DsConversationNotice.padding,
         decoration: continuousHairlineDecoration(
           color: colors.isDark
               ? colors.background
               : (colors.isDark
                     ? LicoPaneGlass.contentInnerCardFill
                     : colors.surfaceLow),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(
+            DsConversationNotice.borderRadius,
+          ),
           stroke: colors.line,
         ),
         child: Text(
           message.text,
           textAlign: TextAlign.center,
-          style: TextStyle(color: colors.textMuted, fontSize: 11, height: 1.4),
+          style: TextStyle(
+            color: colors.textMuted,
+            fontSize: DsConversationNotice.fontSize,
+            height: DsConversationNotice.lineHeight,
+          ),
         ),
       ),
     );

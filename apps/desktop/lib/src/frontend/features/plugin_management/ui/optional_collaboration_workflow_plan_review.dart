@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/optional_collaboration_workflow_models.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 
@@ -32,17 +33,20 @@ final class OptionalCollaborationWorkflowPlanReview extends StatelessWidget {
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(LicoRadius.floating),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: DsOptionalCollaborationWorkflowPlanReview.padding2,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               isChinese ? '精确计划核对' : 'Exact plan review',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight:
+                    DsOptionalCollaborationWorkflowPlanReview.fontWeight2,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsOptionalCollaborationWorkflowPlanReview.height4,
+            ),
             _ReviewLine(
               label: isChinese ? '选择' : 'Selection',
               value: plan.selectedIds.join(', '),
@@ -121,17 +125,22 @@ final class OptionalCollaborationWorkflowPlanReview extends StatelessWidget {
               value: plan.packageDigestSha256,
               valueKey: Key('$keyPrefix-package-digest'),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsOptionalCollaborationWorkflowPlanReview.height3,
+            ),
             Text(
               '${isChinese ? '文件变更' : 'File changes'} (${plan.fileChanges.length})',
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontWeight:
+                    DsOptionalCollaborationWorkflowPlanReview.fontWeight,
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(
+              height: DsOptionalCollaborationWorkflowPlanReview.height2,
+            ),
             for (final change in plan.fileChanges)
               Padding(
-                padding: const EdgeInsets.only(bottom: 5),
+                padding: DsOptionalCollaborationWorkflowPlanReview.padding,
                 child: SelectableText(
                   '${change.agentId.isEmpty ? '' : '${change.agentId} · '}'
                   '${change.selectionId} · ${change.destination} · '
@@ -148,7 +157,9 @@ final class OptionalCollaborationWorkflowPlanReview extends StatelessWidget {
                 value:
                     '${registration.agentId} · ${registration.destination} · ${registration.digestSha256}',
               ),
-            const SizedBox(height: 6),
+            const SizedBox(
+              height: DsOptionalCollaborationWorkflowPlanReview.height,
+            ),
             Text(
               plan.kind == OptionalCollaborationWorkflowKind.localDeployment
                   ? (isChinese
@@ -172,8 +183,8 @@ final class OptionalCollaborationWorkflowPlanReview extends StatelessWidget {
             ),
             Wrap(
               alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
+              spacing: DsOptionalCollaborationWorkflowPlanReview.spacing,
+              runSpacing: DsOptionalCollaborationWorkflowPlanReview.runSpacing,
               children: [
                 OutlinedButton(
                   key: Key('$keyPrefix-cancel'),
@@ -211,11 +222,14 @@ final class _ReviewLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: DsOptionalCollaborationWorkflowPlanReviewReviewLine.padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 128, child: Text(label)),
+          SizedBox(
+            width: DsOptionalCollaborationWorkflowPlanReviewReviewLine.width,
+            child: Text(label),
+          ),
           Expanded(child: SelectableText(value, key: valueKey)),
         ],
       ),

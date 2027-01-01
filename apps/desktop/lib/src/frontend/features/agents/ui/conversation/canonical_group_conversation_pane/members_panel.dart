@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_display_names.dart';
@@ -17,7 +18,8 @@ import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 
 /// Width of the members panel beside a group conversation.
-const double canonicalGroupMembersPanelExtent = 216;
+const double canonicalGroupMembersPanelExtent =
+    DsMembersPanel.canonicalGroupMembersPanelExtent;
 
 /// What a member is doing right now, as the members panel reports it.
 enum CanonicalGroupMemberStatus { online, working, needsApproval, offline }
@@ -128,10 +130,10 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
           color: colors.background,
           child: ListView(
             key: const Key('canonical-group-members-list'),
-            padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+            padding: DsCanonicalGroupMembersPanel.padding3,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 0, 0, 10),
+                padding: DsCanonicalGroupMembersPanel.padding2,
                 child: Row(
                   children: [
                     Expanded(
@@ -142,9 +144,10 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.24,
+                          fontSize: DsCanonicalGroupMembersPanel.fontSize,
+                          fontWeight: DsCanonicalGroupMembersPanel.fontWeight,
+                          letterSpacing:
+                              DsCanonicalGroupMembersPanel.letterSpacing,
                         ),
                       ),
                     ),
@@ -156,13 +159,15 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
                         tooltip: strings.isChinese ? '添加成员' : 'Add member',
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(
-                          minWidth: 24,
-                          minHeight: 24,
+                          minWidth:
+                              DsCanonicalGroupMembersPanel.constraintsMinWidth,
+                          minHeight:
+                              DsCanonicalGroupMembersPanel.constraintsMinHeight,
                         ),
-                        iconSize: 16,
+                        iconSize: DsCanonicalGroupMembersPanel.iconSize2,
                         icon: Icon(
                           Icons.person_add_alt_1_outlined,
-                          size: 15,
+                          size: DsCanonicalGroupMembersPanel.iconSize,
                           color: colors.textMuted,
                         ),
                         onSelected: onAddMember,
@@ -178,9 +183,13 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
                                 children: [
                                   MessagingAgentAvatar(
                                     target: target,
-                                    size: 18,
+                                    size: DsCanonicalGroupMembersPanel
+                                        .itemBuilderMessagingAgentAvatarSize,
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(
+                                    width: DsCanonicalGroupMembersPanel
+                                        .itemBuilderWidth,
+                                  ),
                                   Flexible(
                                     child: Text(
                                       agentConversationTargetDisplayName(
@@ -204,10 +213,10 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
                           borderRadius: BorderRadius.circular(LicoRadius.well),
                           onTap: onCollapse,
                           child: Padding(
-                            padding: const EdgeInsets.all(4),
+                            padding: DsCanonicalGroupMembersPanel.padding,
                             child: Icon(
                               Icons.chevron_right_rounded,
-                              size: 16,
+                              size: DsCanonicalGroupMembersPanel.size,
                               color: colors.textMuted,
                             ),
                           ),
@@ -257,7 +266,7 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
       avatar: MessagingAgentAvatar(
         target: target,
         size: _memberAvatarExtent,
-        iconSize: 21,
+        iconSize: DsCanonicalGroupMembersPanel.agentRowAvatarIconSize,
       ),
       name: canonicalGroupMemberLabel(target, membership),
       tag: assistant ? strings.memberTagAssistant : strings.memberTagAgent,
@@ -379,7 +388,7 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
   }
 }
 
-const double _memberAvatarExtent = 38;
+const double _memberAvatarExtent = DsMembersPanel.memberAvatarExtent;
 
 final class _CanonicalGroupMemberRow extends StatefulWidget {
   const _CanonicalGroupMemberRow({
@@ -451,7 +460,7 @@ final class _CanonicalGroupMemberRowState
     final row = AnimatedContainer(
       duration: context.motion(LicoMotion.micro),
       curve: LicoMotion.standard,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      padding: DsCanonicalGroupMemberRow.rowPadding,
       decoration: BoxDecoration(
         color: _hovered && interactive
             ? colors.hoverOverlay
@@ -461,7 +470,7 @@ final class _CanonicalGroupMemberRowState
       child: Row(
         children: [
           widget.avatar,
-          const SizedBox(width: 10),
+          const SizedBox(width: DsCanonicalGroupMemberRow.rowWidth3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,14 +485,16 @@ final class _CanonicalGroupMemberRowState
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          height: 1.3,
+                          fontSize: DsCanonicalGroupMemberRow.rowFontSize2,
+                          fontWeight: DsCanonicalGroupMemberRow.rowFontWeight,
+                          height: DsCanonicalGroupMemberRow.rowLineHeight2,
                         ),
                       ),
                     ),
                     if (tag != null) ...[
-                      const SizedBox(width: 5),
+                      const SizedBox(
+                        width: DsCanonicalGroupMemberRow.rowWidth2,
+                      ),
                       _CanonicalGroupMemberTag(
                         label: tag,
                         assistant: widget.assistantTag,
@@ -491,7 +502,7 @@ final class _CanonicalGroupMemberRowState
                     ],
                   ],
                 ),
-                const SizedBox(height: 1),
+                const SizedBox(height: DsCanonicalGroupMemberRow.rowHeight),
                 Row(
                   children: [
                     LicoStatusDot(
@@ -499,7 +510,7 @@ final class _CanonicalGroupMemberRowState
                       pulsing:
                           widget.status == CanonicalGroupMemberStatus.working,
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: DsCanonicalGroupMemberRow.rowWidth),
                     Flexible(
                       child: Text(
                         statusLabel,
@@ -508,8 +519,8 @@ final class _CanonicalGroupMemberRowState
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: statusInk,
-                          fontSize: 12,
-                          height: 1.3,
+                          fontSize: DsCanonicalGroupMemberRow.rowFontSize,
+                          height: DsCanonicalGroupMemberRow.rowLineHeight,
                         ),
                       ),
                     ),
@@ -558,7 +569,7 @@ final class _CanonicalGroupMemberTag extends StatelessWidget {
         borderRadius: BorderRadius.circular(LicoRadius.well),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        padding: DsCanonicalGroupMemberTag.padding,
         child: Text(
           label,
           style: TextStyle(
@@ -566,9 +577,9 @@ final class _CanonicalGroupMemberTag extends StatelessWidget {
               colors,
               assistant: assistant,
             ),
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            height: 1.1,
+            fontSize: DsCanonicalGroupMemberTag.fontSize,
+            fontWeight: DsCanonicalGroupMemberTag.fontWeight,
+            height: DsCanonicalGroupMemberTag.lineHeight,
           ),
         ),
       ),

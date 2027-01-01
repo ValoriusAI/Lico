@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/plugin_window_host_port.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 
@@ -93,8 +94,8 @@ final class _ActivityDialogState extends State<_ActivityDialog> {
     return AlertDialog(
       title: Text(widget.tasks ? strings.pluginTasks : strings.pluginNotices),
       content: SizedBox(
-        width: 480,
-        height: 360,
+        width: DsActivityDialog.contentWidth,
+        height: DsActivityDialog.contentHeight,
         child: FutureBuilder<List<Widget>>(
           future: rows,
           builder: (context, snapshot) {
@@ -172,7 +173,7 @@ final class _SplitTaskState extends State<_SplitTask> {
     return AlertDialog(
       title: Text(strings.pluginSplit),
       content: SizedBox(
-        width: 420,
+        width: DsSplitTask.contentWidth,
         child: TextField(
           minLines: 3,
           maxLines: 8,

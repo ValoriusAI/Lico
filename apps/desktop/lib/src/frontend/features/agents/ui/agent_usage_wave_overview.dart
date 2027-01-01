@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_chart_controls.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_chart_geometry.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_timeline_data.dart';
@@ -181,7 +182,7 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: DsAgentUsageWaveOverview.height2),
         if (widget.timeline.isEmpty && !widget.loading && !widget.failed)
           SizedBox(
             height: agentUsageChartHeight,
@@ -190,8 +191,8 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
                 emptyLabel,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontSize: DsAgentUsageWaveOverview.fontSize2,
+                  fontWeight: DsAgentUsageWaveOverview.fontWeight2,
                 ),
               ),
             ),
@@ -208,8 +209,10 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
                     labelStyle: Theme.of(context).textTheme.labelSmall!
                         .copyWith(
                           color: colors.textMuted,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
+                          fontSize: DsAgentUsageWaveOverview
+                              .framePainterLabelStyleFontSize,
+                          fontWeight: DsAgentUsageWaveOverview
+                              .framePainterLabelStyleFontWeight,
                         ),
                     timeline: widget.timeline,
                     colors: colors,
@@ -241,8 +244,9 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: colors.textMuted,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: DsAgentUsageWaveOverview.fontSize,
+                                  fontWeight:
+                                      DsAgentUsageWaveOverview.fontWeight,
                                 ),
                               ),
                       ),
@@ -252,7 +256,7 @@ final class _AgentUsageWaveOverviewState extends State<AgentUsageWaveOverview> {
               },
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: DsAgentUsageWaveOverview.height),
           AgentUsageChartLegend(timeline: widget.timeline),
         ],
       ],
@@ -268,27 +272,35 @@ final class _AgentUsageInlineLoading extends StatelessWidget {
     final colors = context.licoColors;
     final strings = LicoStrings.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: DsAgentUsageInlineLoading.padding,
       decoration: BoxDecoration(
-        color: colors.surfaceRaised.withValues(alpha: 0.90),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: colors.line.withValues(alpha: 0.45)),
+        color: colors.surfaceRaised.withValues(
+          alpha: DsAgentUsageInlineLoading.colorAlpha,
+        ),
+        borderRadius: BorderRadius.circular(
+          DsAgentUsageInlineLoading.borderRadius,
+        ),
+        border: Border.all(
+          color: colors.line.withValues(
+            alpha: DsAgentUsageInlineLoading.borderColorAlpha,
+          ),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           LicoLoadingIndicator(
-            size: 18,
-            strokeWidth: 2.2,
+            size: DsAgentUsageInlineLoading.size,
+            strokeWidth: DsAgentUsageInlineLoading.strokeWidth,
             color: colors.primary,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: DsAgentUsageInlineLoading.width),
           Text(
             strings.usageLoading,
             style: TextStyle(
               color: colors.textMuted,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontSize: DsAgentUsageInlineLoading.fontSize,
+              fontWeight: DsAgentUsageInlineLoading.fontWeight,
             ),
           ),
         ],

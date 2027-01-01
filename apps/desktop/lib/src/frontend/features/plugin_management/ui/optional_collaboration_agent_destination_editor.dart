@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/optional_collaboration_workflow_models.dart';
 
 final class OptionalCollaborationAgentDestinationEditors {
@@ -67,7 +68,9 @@ final class OptionalCollaborationAgentDestinationFields
             labelText: isChinese ? '智能体规范 ID' : 'Canonical agent ID',
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(
+          height: DsOptionalCollaborationAgentDestinationFields.height,
+        ),
         TextField(
           key: Key('collaboration-mcp-install-destination-$index'),
           controller: editors.installDestination,

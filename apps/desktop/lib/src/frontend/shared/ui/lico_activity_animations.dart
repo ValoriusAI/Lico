@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_light_sweep.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
@@ -20,7 +21,7 @@ class LicoTopEdgePulse extends StatefulWidget {
     required this.borderRadius,
     required this.color,
     required this.child,
-    this.strokeWidth = 1.8,
+    this.strokeWidth = DsLicoTopEdgePulse.strokeWidth,
     this.duration = LicoMotion.loopLong,
   });
 
@@ -154,12 +155,22 @@ class _LicoTopEdgePulsePainter extends CustomPainter {
       borderRadius.toRRect(Offset.zero & Size(size.width, clipHeight)),
     );
     if (reduceMotion) {
-      canvas.drawRect(strip, Paint()..color = color.withValues(alpha: 0.72));
+      canvas.drawRect(
+        strip,
+        Paint()
+          ..color = color.withValues(
+            alpha: DsLicoTopEdgePulsePainter.paintAlpha2,
+          ),
+      );
       canvas.restore();
       return;
     }
 
-    canvas.drawRect(strip, Paint()..color = color.withValues(alpha: 0.16));
+    canvas.drawRect(
+      strip,
+      Paint()
+        ..color = color.withValues(alpha: DsLicoTopEdgePulsePainter.paintAlpha),
+    );
     // A soft comet band: the bright core leads, both ends fade to transparent
     // so the sweep reads as a pulse, never as progress.
     final bandWidth = size.width * 0.42;
@@ -168,10 +179,16 @@ class _LicoTopEdgePulsePainter extends CustomPainter {
     final band = Rect.fromLTWH(head - bandWidth, 0, bandWidth, strokeWidth);
     final shader = LinearGradient(
       colors: [
-        color.withValues(alpha: 0),
-        color.withValues(alpha: 0.5),
+        color.withValues(
+          alpha: DsLicoTopEdgePulsePainter.paintShaderColorsAlpha3,
+        ),
+        color.withValues(
+          alpha: DsLicoTopEdgePulsePainter.paintShaderColorsAlpha2,
+        ),
         color,
-        color.withValues(alpha: 0),
+        color.withValues(
+          alpha: DsLicoTopEdgePulsePainter.paintShaderColorsAlpha,
+        ),
       ],
       stops: const [0.0, 0.45, 0.8, 1.0],
     ).createShader(band);
@@ -203,9 +220,9 @@ class _LicoTopEdgePulsePainter extends CustomPainter {
 class LicoSpinningRefreshIcon extends StatefulWidget {
   const LicoSpinningRefreshIcon({
     super.key,
-    this.size = 14,
+    this.size = DsLicoSpinningRefreshIcon.size,
     this.color,
-    this.strokeWidth = 1.6,
+    this.strokeWidth = DsLicoSpinningRefreshIcon.strokeWidth,
   });
 
   final double size;
@@ -255,7 +272,9 @@ class _LicoSpinningRefreshIconState extends State<LicoSpinningRefreshIcon>
   Widget build(BuildContext context) {
     final color =
         widget.color ??
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.72);
+        Theme.of(context).colorScheme.onSurface.withValues(
+          alpha: DsLicoSpinningRefreshIcon.colorAlpha,
+        );
     // The rotation loops forever; its own repaint boundary keeps the
     // repeating repaint from invalidating the surrounding row's layer.
     return RepaintBoundary(
@@ -287,7 +306,7 @@ class LicoSpinnerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = licoSpinnerArcRect(size, strokeWidth);
     final track = Paint()
-      ..color = color.withValues(alpha: 0.22)
+      ..color = color.withValues(alpha: DsLicoSpinnerPainter.paintTrackAlpha)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
@@ -390,7 +409,7 @@ class _LicoShimmerMaskState extends State<LicoShimmerMask>
     // The pulse dims and restores the content's own ink, so the same shimmer
     // reads on cream (dark ink) and on glass (light ink).
     final ink = context.licoColors.text;
-    final dim = ink.withValues(alpha: 0.38);
+    final dim = ink.withValues(alpha: DsLicoShimmerMask.dimAlpha);
     return LicoLightSweep(
       light: _controller,
       shader: (bounds, light) {

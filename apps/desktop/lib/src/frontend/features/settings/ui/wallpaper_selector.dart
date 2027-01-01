@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 import 'package:licoup/src/frontend/features/settings/ui/settings_preview_tile.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -277,7 +278,7 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
             preview: import == null
                 ? Icon(
                     Icons.add_photo_alternate_outlined,
-                    size: 22,
+                    size: DsWallpaperSelector.previewSize,
                     color: colors.textMuted,
                   )
                 : LicoWallpaperPicture(path: import.stillPath, maxSide: 640),
@@ -328,7 +329,7 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
               onPressed: () => _chooseSwatch(WallpaperIds.none),
               child: Icon(
                 Icons.auto_awesome_rounded,
-                size: 12,
+                size: DsWallpaperSelector.colorChoicesSize,
                 color: colors.textMuted,
               ),
             ),
@@ -425,7 +426,8 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
                           ? const LicoLoadingIndicator()
                           : Icon(
                               Icons.add_rounded,
-                              size: 22,
+                              size: DsWallpaperSelector
+                                  .importedChoicesPreviewBuilderSize,
                               color: colors.selectionInk,
                             ),
                     ),
@@ -466,9 +468,14 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
                   padding: EdgeInsets.all(LicoContentSpacing.compact),
                   child: Icon(
                     Icons.play_circle_fill_rounded,
-                    size: 16,
+                    size: DsWallpaperSelector.importedPreviewBuilderSize,
                     color: Colors.white,
-                    shadows: [Shadow(blurRadius: 4)],
+                    shadows: [
+                      Shadow(
+                        blurRadius: DsWallpaperSelector
+                            .importedPreviewBuilderShadowsBlurRadius,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -516,7 +523,11 @@ class _ThemeGroundPreview extends StatelessWidget {
     LicoAmbientEffect.waffle => const FittedBox(
       fit: BoxFit.cover,
       clipBehavior: Clip.hardEdge,
-      child: SizedBox(width: 264, height: 120, child: LicoWaffleGround()),
+      child: SizedBox(
+        width: DsThemeGroundPreview.width,
+        height: DsThemeGroundPreview.height,
+        child: LicoWaffleGround(),
+      ),
     ),
     LicoAmbientEffect.starfield => const TickerMode(
       enabled: false,

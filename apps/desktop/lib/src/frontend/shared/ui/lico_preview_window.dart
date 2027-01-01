@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
@@ -19,7 +20,7 @@ final class LicoPreviewWindow extends StatelessWidget {
   final Widget child;
 
   /// The window chrome radius at preview scale.
-  static const double radius = 10;
+  static const double radius = DsLicoPreviewWindow.radius;
 
   /// A skeleton-line/bar in the shared preview token.
   static Widget bar(double width, Color color, {double height = 4}) =>
@@ -34,10 +35,16 @@ final class LicoPreviewWindow extends StatelessWidget {
 
   /// A line of heading text, and one of body text. They stand for text rather
   /// than carry it, so both stay well under real text ink.
-  static Color titleBar(LayoutPalette colors) =>
-      colors.text.withValues(alpha: colors.isDark ? 0.5 : 0.34);
-  static Color textBar(LayoutPalette colors) =>
-      colors.textMuted.withValues(alpha: colors.isDark ? 0.36 : 0.24);
+  static Color titleBar(LayoutPalette colors) => colors.text.withValues(
+    alpha: colors.isDark
+        ? DsLicoPreviewWindow.titleBarDarkAlpha
+        : DsLicoPreviewWindow.titleBarLightAlpha,
+  );
+  static Color textBar(LayoutPalette colors) => colors.textMuted.withValues(
+    alpha: colors.isDark
+        ? DsLicoPreviewWindow.textBarDarkAlpha
+        : DsLicoPreviewWindow.textBarLightAlpha,
+  );
 
   /// The miniature pane/card fill — the shared clear-pane veil in dark,
   /// the cream surface in light.
@@ -45,29 +52,40 @@ final class LicoPreviewWindow extends StatelessWidget {
       continuousHairlineDecoration(
         color: colors.isDark ? LicoPaneGlass.paneGlassVeil : colors.surface,
         borderRadius: BorderRadius.circular(radius),
-        stroke: colors.line.withAlpha(colors.isDark ? 110 : 140),
-        strokeWidth: 0.5,
+        stroke: colors.line.withAlpha(
+          colors.isDark
+              ? DsLicoPreviewWindow.paneStrokeDarkAlphaByte
+              : DsLicoPreviewWindow.paneStrokeLightAlphaByte,
+        ),
+        strokeWidth: DsLicoPreviewWindow.paneStrokeWidth,
       );
 
   /// The miniature information card — black glass in dark, cream in light.
-  static Decoration infoCard(LayoutPalette colors, {double radius = 6}) =>
-      continuousHairlineDecoration(
-        color: colors.isDark
-            ? LicoPaneGlass.contentInnerCardFill
-            : colors.surface,
-        borderRadius: BorderRadius.circular(radius),
-        stroke: colors.isDark
-            ? LicoPaneGlass.contentInnerCardRim
-            : colors.line.withAlpha(140),
-        strokeWidth: 0.5,
-      );
+  static Decoration infoCard(
+    LayoutPalette colors, {
+    double radius = DsLicoPreviewWindow.radius2,
+  }) => continuousHairlineDecoration(
+    color: colors.isDark ? LicoPaneGlass.contentInnerCardFill : colors.surface,
+    borderRadius: BorderRadius.circular(radius),
+    stroke: colors.isDark
+        ? LicoPaneGlass.contentInnerCardRim
+        : colors.line.withAlpha(DsLicoPreviewWindow.infoCardStrokeAlphaByte),
+    strokeWidth: DsLicoPreviewWindow.infoCardStrokeWidth,
+  );
 
   /// The accent marker for the selected row/item.
   static Decoration selectedMarker(Color accent) => BoxDecoration(
     color: accent,
-    borderRadius: BorderRadius.circular(1.5),
+    borderRadius: BorderRadius.circular(
+      DsLicoPreviewWindow.selectedMarkerBorderRadius,
+    ),
     boxShadow: [
-      BoxShadow(color: accent.withValues(alpha: 0.45), blurRadius: 4),
+      BoxShadow(
+        color: accent.withValues(
+          alpha: DsLicoPreviewWindow.selectedMarkerBoxShadowColorAlpha,
+        ),
+        blurRadius: DsLicoPreviewWindow.selectedMarkerBoxShadowBlurRadius,
+      ),
     ],
   );
 
@@ -81,13 +99,16 @@ final class LicoPreviewWindow extends StatelessWidget {
         gradient: colors.isDark
             ? const RadialGradient(
                 center: Alignment(0.1, -0.3),
-                radius: 1.4,
-                colors: [Color(0xFF1B1438), Color(0xFF07070A)],
+                radius: DsLicoPreviewWindow.groundGradientRadius,
+                colors: [
+                  DsLicoPreviewWindow.groundGradientColorsColor2,
+                  DsLicoPreviewWindow.groundGradientColorsColor,
+                ],
               )
             : null,
         borderRadius: BorderRadius.circular(radius),
         stroke: colors.line,
-        strokeWidth: 0.5,
+        strokeWidth: DsLicoPreviewWindow.groundStrokeWidth,
       );
 
   /// The three traffic-light dots, top-leading.
@@ -95,9 +116,9 @@ final class LicoPreviewWindow extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       for (final color in const [
-        Color(0xFFFF5F57),
-        Color(0xFFFEBC2E),
-        Color(0xFF28C840),
+        DsLicoPreviewWindow.trafficLightsColor3,
+        DsLicoPreviewWindow.trafficLightsColor2,
+        DsLicoPreviewWindow.trafficLightsColor,
       ])
         Padding(
           padding: EdgeInsets.only(right: dot * 0.7),
@@ -105,7 +126,9 @@ final class LicoPreviewWindow extends StatelessWidget {
             width: dot,
             height: dot,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.85),
+              color: color.withValues(
+                alpha: DsLicoPreviewWindow.trafficLightsColorAlpha,
+              ),
               shape: BoxShape.circle,
             ),
           ),

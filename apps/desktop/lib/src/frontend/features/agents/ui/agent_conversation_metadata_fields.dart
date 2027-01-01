@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 /// Reasonable rendering of consolidated metadata: `key: value` lines become
@@ -21,14 +22,21 @@ class ConversationMetadataFields extends StatelessWidget {
     final foreground = this.foreground ?? colors.text;
     final rows = parseConversationMetadataFields(data);
     if (rows.isEmpty) {
-      return Text(data, style: TextStyle(color: foreground, fontSize: 11.5));
+      return Text(
+        data,
+        style: TextStyle(
+          color: foreground,
+          fontSize: DsConversationMetadataFields.fontSize,
+        ),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var index = 0; index < rows.length; index += 1) ...[
-          if (index > 0) const SizedBox(height: 4),
+          if (index > 0)
+            const SizedBox(height: DsConversationMetadataFields.height),
           _MetadataRow(
             label: rows[index].key,
             value: rows[index].value,
@@ -60,24 +68,28 @@ final class _MetadataRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 140,
+          width: DsMetadataRow.width2,
           child: Text(
             '$label:',
             style: TextStyle(
               color: keyColor,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.04,
+              fontSize: DsMetadataRow.fontSize2,
+              fontWeight: DsMetadataRow.fontWeight,
+              letterSpacing: DsMetadataRow.letterSpacing,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: DsMetadataRow.width),
         Expanded(
           child: Text(
             value,
-            style: TextStyle(color: valueColor, fontSize: 11.5, height: 1.35),
+            style: TextStyle(
+              color: valueColor,
+              fontSize: DsMetadataRow.fontSize,
+              height: DsMetadataRow.lineHeight,
+            ),
           ),
         ),
       ],

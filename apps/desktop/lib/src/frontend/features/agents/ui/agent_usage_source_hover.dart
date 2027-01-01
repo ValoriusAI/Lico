@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'agent_usage_formatters.dart';
 import 'agent_usage_hover_card.dart';
 import 'agent_usage_timeline_data.dart';
@@ -29,7 +30,7 @@ class AgentUsageSourceHover extends StatelessWidget {
       excludeFromSemantics: true,
       waitDuration: LicoMotion.tooltipWait,
       padding: EdgeInsets.zero,
-      margin: const EdgeInsets.symmetric(horizontal: 8),
+      margin: DsAgentUsageSourceHover.margin,
       decoration: const BoxDecoration(),
       richMessage: WidgetSpan(
         alignment: PlaceholderAlignment.top,

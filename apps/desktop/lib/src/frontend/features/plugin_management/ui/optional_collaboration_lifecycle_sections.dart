@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/presentation/plugin_management/optional_collaboration_presentation_actions.dart';
 import 'package:licoup/src/contracts/optional_collaboration_models.dart';
 import 'package:licoup/src/frontend/features/plugin_management/ui/optional_collaboration_settings_action_card.dart';
@@ -93,7 +94,7 @@ final class _OptionalCollaborationTeardownSectionState
                 setState(() => _uninstallConfirmed = value ?? false),
             onPressed: _uninstallConfirmed ? _uninstall : null,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: DsOptionalCollaborationTeardownSection.height),
         ],
         if (widget.state.capabilityEnabled)
           OptionalCollaborationSettingsActionCard(

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/appearance/appearance_visuals.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
@@ -137,11 +138,19 @@ class ComposerActivityBorderPainter extends CustomPainter {
         ..shader = SweepGradient(
           transform: GradientRotation(phase * math.pi * 2),
           colors: [
-            color.withValues(alpha: 0.24),
-            color.withValues(alpha: 0.24),
-            color.withValues(alpha: 0.62),
+            color.withValues(
+              alpha: DsComposerActivityBorderPainter.paintColorsAlpha4,
+            ),
+            color.withValues(
+              alpha: DsComposerActivityBorderPainter.paintColorsAlpha3,
+            ),
+            color.withValues(
+              alpha: DsComposerActivityBorderPainter.paintColorsAlpha2,
+            ),
             color,
-            color.withValues(alpha: 0.24),
+            color.withValues(
+              alpha: DsComposerActivityBorderPainter.paintColorsAlpha,
+            ),
           ],
           stops: const [0, 0.64, 0.80, 0.91, 1],
         ).createShader(rect),

@@ -5,7 +5,7 @@
 - [Client capability boundary](CLIENT-DESKTOP.md)
 - [User guide](USER-GUIDE.md) · [用户指南](USER-GUIDE.zh-CN.md)
 - [Acativa strategies](ACATIVA.md) · [Acativa 策略](ACATIVA.zh-CN.md)
-- [Design system](DESIGN-SYSTEM.md)
+- [Design system](DESIGN-SYSTEM.md) · [Generated parameters](DESIGN-PARAMETERS.md)
 - [UI interaction state machine](UI-INTERACTIONS.md) · [用户界面交互状态机](UI-INTERACTIONS.zh-CN.md)
 - [Messaging unread navigation](MESSAGING-UNREAD-NAVIGATION.md) · [消息未读导航](MESSAGING-UNREAD-NAVIGATION.zh-CN.md)
 - [Conversation send gate](CONVERSATION-SEND-GATE.md) · [会话发送门禁](CONVERSATION-SEND-GATE.zh-CN.md)

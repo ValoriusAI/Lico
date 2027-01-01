@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_activity_animations.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_window_drag_region.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
@@ -94,9 +95,9 @@ final class LicoPaneTitleBar extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontWeight: DsLicoPaneTitleBar.headingFontWeight,
+          ),
         ),
       ),
     ];

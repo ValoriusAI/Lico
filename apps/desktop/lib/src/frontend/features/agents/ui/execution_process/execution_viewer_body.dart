@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_typography.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -53,41 +54,49 @@ class ExecutionViewerBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
+          padding: DsExecutionViewerBody.padding3,
           child: Wrap(
-            spacing: 12,
-            runSpacing: 6,
+            spacing: DsExecutionViewerBody.spacing,
+            runSpacing: DsExecutionViewerBody.runSpacing,
             children: [
               Text(
                 strings.executionProcess,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontSize: DsExecutionViewerBody.fontSize4,
+                  fontWeight: DsExecutionViewerBody.fontWeight,
                 ),
               ),
               Text(
                 strings.executionProcessRecords(snapshot.records.length),
-                style: TextStyle(color: colors.textMuted, fontSize: 12),
+                style: TextStyle(
+                  color: colors.textMuted,
+                  fontSize: DsExecutionViewerBody.fontSize3,
+                ),
               ),
               if (snapshot.loading)
                 Text(
                   strings.executionProcessLoading,
                   key: const Key('execution-process-loading'),
-                  style: TextStyle(color: colors.textMuted, fontSize: 12),
+                  style: TextStyle(
+                    color: colors.textMuted,
+                    fontSize: DsExecutionViewerBody.fontSize2,
+                  ),
                 ),
             ],
           ),
         ),
         if (snapshot.error != null)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+            padding: DsExecutionViewerBody.padding2,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 120),
+                    constraints: const BoxConstraints(
+                      maxHeight: DsExecutionViewerBody.constraintsMaxHeight,
+                    ),
                     child: ExecutionViewerSelection(
                       onCopySelection: onCopySelection,
                       onSelectedTextChanged: onSelectedTextChanged,
@@ -96,7 +105,10 @@ class ExecutionViewerBody extends StatelessWidget {
                         child: Text(
                           snapshot.error!,
                           key: const Key('execution-process-error'),
-                          style: TextStyle(color: colors.warning, fontSize: 13),
+                          style: TextStyle(
+                            color: colors.warning,
+                            fontSize: DsExecutionViewerBody.fontSize,
+                          ),
                         ),
                       ),
                     ),
@@ -106,7 +118,10 @@ class ExecutionViewerBody extends StatelessWidget {
                   key: const Key('execution-process-copy-error'),
                   tooltip: strings.copyFailureReport,
                   onPressed: () => unawaited(onCopyText(snapshot.error!)),
-                  icon: const Icon(Icons.copy_outlined, size: 16),
+                  icon: const Icon(
+                    Icons.copy_outlined,
+                    size: DsExecutionViewerBody.iconSize,
+                  ),
                 ),
               ],
             ),
@@ -115,7 +130,7 @@ class ExecutionViewerBody extends StatelessWidget {
           child: snapshot.records.isEmpty
               ? Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(24),
+                    padding: DsExecutionViewerBody.padding,
                     child: Text(
                       snapshot.loading
                           ? strings.executionProcessLoading
@@ -132,17 +147,17 @@ class ExecutionViewerBody extends StatelessWidget {
                       color: colors.text,
                       fontFamily: LicoTypography.monoFamily,
                       fontFamilyFallback: LicoTypography.monoFallback,
-                      fontSize: 12.5,
-                      height: 1.55,
+                      fontSize: DsExecutionViewerBody.textStyleFontSize,
+                      height: DsExecutionViewerBody.textStyleLineHeight,
                     );
                     final headerStyle = TextStyle(
                       inherit: false,
                       color: colors.textMuted,
                       fontFamily: LicoTypography.bundledSansFamily,
                       fontFamilyFallback: LicoTypography.sansFallback,
-                      fontSize: 12,
-                      height: 1.4,
-                      fontWeight: FontWeight.w600,
+                      fontSize: DsExecutionViewerBody.headerStyleFontSize,
+                      height: DsExecutionViewerBody.headerStyleLineHeight,
+                      fontWeight: DsExecutionViewerBody.headerStyleFontWeight,
                     );
                     final width = math.max(1.0, constraints.maxWidth - 36);
                     final scaler = MediaQuery.textScalerOf(context);

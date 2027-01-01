@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_buttons.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
@@ -57,7 +58,7 @@ class ExecutionViewerRecords extends StatelessWidget {
                 child: ListView.builder(
                   key: const Key('execution-process-records'),
                   controller: scrollController,
-                  padding: const EdgeInsets.only(bottom: 68),
+                  padding: DsExecutionViewerRecords.padding2,
                   itemCount: document.rows.length,
                   itemExtentBuilder: (index, _) => index < document.rows.length
                       ? document.rows[index].height
@@ -80,11 +81,14 @@ class ExecutionViewerRecords extends StatelessWidget {
                   borderRadius: BorderRadius.circular(LicoRadius.chip),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(8),
+                  padding: DsExecutionViewerRecords.padding,
                   child: Text(
                     strings.executionProcessPreparing,
                     key: const Key('execution-process-preparing'),
-                    style: TextStyle(color: colors.textMuted, fontSize: 12),
+                    style: TextStyle(
+                      color: colors.textMuted,
+                      fontSize: DsExecutionViewerRecords.fontSize,
+                    ),
                   ),
                 ),
               ),
@@ -97,7 +101,10 @@ class ExecutionViewerRecords extends StatelessWidget {
             child: FilledButton.tonalIcon(
               key: const Key('execution-process-latest'),
               onPressed: onBackToLatest,
-              icon: const Icon(Icons.arrow_downward_rounded, size: 17),
+              icon: const Icon(
+                Icons.arrow_downward_rounded,
+                size: DsExecutionViewerRecords.iconSize,
+              ),
               label: Text(strings.executionProcessLatest),
               style: FilledButton.styleFrom(
                 backgroundColor: (colors.isDark
@@ -123,13 +130,13 @@ class ExecutionViewerRecords extends StatelessWidget {
     if (row.isHeader) {
       return SelectionContainer.disabled(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+          padding: DsExecutionViewerRecords.buildDocumentRowPadding3,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: DsExecutionViewerRecords.buildDocumentRowPadding2,
                   child: Text(
                     document.headerLabels[row.recordIndex],
                     style: document.headerStyle,
@@ -137,15 +144,22 @@ class ExecutionViewerRecords extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(
+                width: DsExecutionViewerRecords.buildDocumentRowWidth,
+              ),
               IconButton(
                 key: ValueKey('execution-process-copy-${record.id}'),
                 tooltip: LicoStrings.of(context).executionProcessCopyRecord,
                 onPressed: () => unawaited(onCopyText(record.rawText)),
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                constraints: const BoxConstraints(
+                  minWidth: DsExecutionViewerRecords
+                      .buildDocumentRowConstraintsMinWidth,
+                  minHeight: DsExecutionViewerRecords
+                      .buildDocumentRowConstraintsMinHeight,
+                ),
                 icon: Icon(
                   Icons.copy_outlined,
-                  size: 16,
+                  size: DsExecutionViewerRecords.buildDocumentRowIconSize,
                   color: colors.textMuted,
                 ),
               ),
@@ -156,7 +170,7 @@ class ExecutionViewerRecords extends StatelessWidget {
     }
     final chunk = row.chunk!;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: DsExecutionViewerRecords.buildDocumentRowPadding,
       child: Text.rich(
         _highlightedText(context, document, row),
         key: ValueKey('execution-process-text-${record.id}-${chunk.start}'),

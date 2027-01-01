@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_glass.dart';
@@ -15,7 +16,7 @@ class AppleGlassSurface extends StatelessWidget {
     this.borderRadius = const BorderRadius.all(
       Radius.circular(AppleControlMetrics.controlCornerRadius),
     ),
-    this.blurSigma = 18,
+    this.blurSigma = DsAppleGlassSurface.blurSigma,
     this.fillAlpha,
     this.borderAlpha,
     this.focused = false,
@@ -32,7 +33,7 @@ class AppleGlassSurface extends StatelessWidget {
   const AppleGlassSurface.searchField({
     super.key,
     required this.child,
-    this.blurSigma = 18,
+    this.blurSigma = DsAppleGlassSurface.searchBlurSigma,
     this.fillAlpha,
     this.focused = false,
     this.focusColor,
@@ -114,7 +115,9 @@ Decoration appleGlassControlDecoration({
       ? colors.surfaceRaised
       : (enabled
             ? colors.surfaceLow
-            : colors.surfaceLow.withValues(alpha: 0.5));
+            : colors.surfaceLow.withValues(
+                alpha: DsAppleGlass.appleGlassControlDecorationFillAlpha,
+              ));
   return ShapeDecoration(
     color: fill,
     shape: RoundedRectangleBorder(borderRadius: borderRadius),

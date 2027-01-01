@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_pane_presentation.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_parity_disclosure.dart';
@@ -17,8 +18,8 @@ List<Widget> conversationConnectionChipChildren({
   required TargetCandidate target,
   required AgentConversationServeState? opencodeServeState,
   bool showParity = true,
-  double paritySpacing = 10,
-  double chipSpacing = 8,
+  double paritySpacing = DsAgentConversationConnectionChips.paritySpacing,
+  double chipSpacing = DsAgentConversationConnectionChips.chipSpacing,
 }) {
   return [
     if (showParity) ...[
@@ -67,18 +68,18 @@ class OpencodeServeStatusChip extends StatelessWidget {
     };
     return Container(
       key: const Key('opencode-serve-status'),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: DsOpencodeServeStatusChip.padding,
       decoration: continuousHairlineDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: DsOpencodeServeStatusChip.colorAlpha),
         borderRadius: BorderRadius.circular(LicoRadius.chip),
-        stroke: color.withValues(alpha: 0.35),
+        stroke: color.withValues(alpha: DsOpencodeServeStatusChip.strokeAlpha),
       ),
       child: Text(
         label,
         style: TextStyle(
           color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+          fontSize: DsOpencodeServeStatusChip.fontSize,
+          fontWeight: DsOpencodeServeStatusChip.fontWeight,
         ),
       ),
     );

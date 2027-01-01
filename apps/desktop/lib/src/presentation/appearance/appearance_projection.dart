@@ -4,20 +4,26 @@ import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 import 'package:licoup/src/presentation/presentation_semantics.dart';
 
 final class AppearanceTokenProjection {
-  const AppearanceTokenProjection({required this.name, required this.value});
+  const AppearanceTokenProjection({
+    required this.name,
+    required this.value,
+    this.source,
+  });
 
   final String name;
   final String value;
+  final String? source;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is AppearanceTokenProjection &&
           other.name == name &&
-          other.value == value;
+          other.value == value &&
+          other.source == source;
 
   @override
-  int get hashCode => Object.hash(name, value);
+  int get hashCode => Object.hash(name, value, source);
 }
 
 final class AppearancePresetProjection {

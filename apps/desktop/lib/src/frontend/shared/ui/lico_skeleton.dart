@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
@@ -167,7 +168,7 @@ final class LicoSkeletonParagraph extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var index = 0; index < lines; index += 1) ...[
-          if (index > 0) const SizedBox(height: 8),
+          if (index > 0) const SizedBox(height: DsLicoSkeletonParagraph.height),
           // The last line is short so the block reads as prose rather than a
           // solid rectangle.
           FractionallySizedBox(
@@ -192,7 +193,7 @@ final class LicoSkeletonRow extends StatelessWidget {
     return Row(
       children: [
         LicoSkeleton.avatar(size: avatarSize),
-        const SizedBox(width: 12),
+        const SizedBox(width: DsLicoSkeletonRow.width),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,13 +202,19 @@ final class LicoSkeletonRow extends StatelessWidget {
               const FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: 0.42,
-                child: LicoSkeleton(width: double.infinity, height: 11),
+                child: LicoSkeleton(
+                  width: double.infinity,
+                  height: DsLicoSkeletonRow.licoSkeletonHeight2,
+                ),
               ),
-              const SizedBox(height: 7),
+              const SizedBox(height: DsLicoSkeletonRow.height),
               const FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: 0.72,
-                child: LicoSkeleton(width: double.infinity, height: 10),
+                child: LicoSkeleton(
+                  width: double.infinity,
+                  height: DsLicoSkeletonRow.licoSkeletonHeight,
+                ),
               ),
             ],
           ),

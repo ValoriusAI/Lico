@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/settings/ui/settings_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:flutter/material.dart';
@@ -95,14 +96,14 @@ final class _TerminalCommandCardState extends State<TerminalCommandCard> {
       children: [
         if (resultText != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: DsTerminalCommandCard.buildProjectionPadding,
             child: Text(
               resultText,
               style: TextStyle(
                 color: projection.result == TerminalCommandResult.failed
                     ? colors.error
                     : colors.textMuted,
-                fontSize: 12,
+                fontSize: DsTerminalCommandCard.buildProjectionFontSize,
               ),
             ),
           ),
@@ -111,14 +112,14 @@ final class _TerminalCommandCardState extends State<TerminalCommandCard> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LicoRadius.chip),
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+          contentPadding: DsTerminalCommandCard.buildProjectionContentPadding,
           dense: true,
           title: Text(
             'lico',
             style: LicoTypography.mono(
               color: colors.text,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+              fontSize: DsTerminalCommandCard.buildProjectionTitleFontSize,
+              fontWeight: DsTerminalCommandCard.buildProjectionTitleFontWeight,
             ),
           ),
           subtitle: Text(

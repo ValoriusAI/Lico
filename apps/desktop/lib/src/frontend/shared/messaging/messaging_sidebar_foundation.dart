@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
@@ -28,7 +29,7 @@ final class MessagingGhostIconButton extends StatelessWidget {
     required this.onPressed,
     required this.icon,
     this.dimension = 30,
-    this.iconExtent = 17,
+    this.iconExtent = DsMessagingGhostIconButton.iconExtent,
   });
 
   final Key? inkWellKey;
@@ -49,7 +50,9 @@ final class MessagingGhostIconButton extends StatelessWidget {
         onTap: onPressed,
         customBorder: const CircleBorder(),
         hoverColor: colors.isDark
-            ? Colors.white.withAlpha(10)
+            ? Colors.white.withAlpha(
+                DsMessagingGhostIconButton.hoverColorAlphaByte,
+              )
             : colors.hoverOverlay,
         child: SizedBox.square(
           dimension: dimension,
@@ -89,7 +92,7 @@ final class MessagingSidebarFoundation extends StatelessWidget {
   final Widget list;
   final Widget? bottomNav;
 
-  static const double _titledInset = 12;
+  static const double _titledInset = DsMessagingSidebarFoundation.titledInset;
 
   @override
   Widget build(BuildContext context) {
@@ -145,9 +148,9 @@ final class MessagingSidebarFoundation extends StatelessWidget {
                 key: const Key('messaging-sidebar-filters'),
                 padding: EdgeInsets.fromLTRB(
                   inset,
-                  onSearch == null ? 0 : 2,
+                  onSearch == null ? 0 : DsMessagingSidebarFoundation.padding2,
                   inset,
-                  10,
+                  DsMessagingSidebarFoundation.padding,
                 ),
                 child: filters,
               ),
@@ -243,9 +246,9 @@ final class MessagingSidebarFoundation extends StatelessWidget {
   Widget _titleRow(BuildContext context, String title) {
     final colors = context.layoutPalette;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 10, 8),
+      padding: DsMessagingSidebarFoundation.titleRowPadding,
       child: SizedBox(
-        height: 32,
+        height: DsMessagingSidebarFoundation.titleRowHeight,
         child: Row(
           key: const Key('messaging-sidebar-title-row'),
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -258,9 +261,9 @@ final class MessagingSidebarFoundation extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: 18,
-                  height: 1.2,
-                  fontWeight: FontWeight.w600,
+                  fontSize: DsMessagingSidebarFoundation.titleRowFontSize,
+                  height: DsMessagingSidebarFoundation.titleRowLineHeight,
+                  fontWeight: DsMessagingSidebarFoundation.titleRowFontWeight,
                 ),
               ),
             ),

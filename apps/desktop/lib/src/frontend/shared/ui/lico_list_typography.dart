@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'lico_selection_highlight.dart';
 import 'theme_colors.dart';
 
@@ -164,89 +165,120 @@ final class LicoListTypeRamp {
   }) => LicoListTypeRamp._(
     title: TextStyle(
       color: colors.text,
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
+      fontSize: DsLicoListTypeRamp.baselineTitleFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineTitleFontWeight,
     ),
     titleUnread: TextStyle(
       color: colors.text,
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
+      fontSize: DsLicoListTypeRamp.baselineTitleUnreadFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineTitleUnreadFontWeight,
     ),
-    preview: TextStyle(color: muted, fontSize: 13),
-    previewUnread: TextStyle(color: muted, fontSize: 13),
-    descriptor: TextStyle(color: muted, fontSize: 13),
-    placeholder: TextStyle(color: muted, fontSize: 13),
-    meta: TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w400),
+    preview: TextStyle(
+      color: muted,
+      fontSize: DsLicoListTypeRamp.baselinePreviewFontSize,
+    ),
+    previewUnread: TextStyle(
+      color: muted,
+      fontSize: DsLicoListTypeRamp.baselinePreviewUnreadFontSize,
+    ),
+    descriptor: TextStyle(
+      color: muted,
+      fontSize: DsLicoListTypeRamp.baselineDescriptorFontSize,
+    ),
+    placeholder: TextStyle(
+      color: muted,
+      fontSize: DsLicoListTypeRamp.baselinePlaceholderFontSize,
+    ),
+    meta: TextStyle(
+      color: muted,
+      fontSize: DsLicoListTypeRamp.baselineMetaFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineMetaFontWeight,
+    ),
     metaUnread: TextStyle(
       color: muted,
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
+      fontSize: DsLicoListTypeRamp.baselineMetaUnreadFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineMetaUnreadFontWeight,
     ),
-    tag: TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
+    tag: TextStyle(
+      fontSize: DsLicoListTypeRamp.baselineTagFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineTagFontWeight,
+    ),
     quietTags: false,
     memberCountAsText: false,
-    status: TextStyle(color: colors.textMuted, fontSize: 11),
+    status: TextStyle(
+      color: colors.textMuted,
+      fontSize: DsLicoListTypeRamp.baselineStatusFontSize,
+    ),
     // CJK system fonts barely separate w500 from w600, so only regular weight
     // leaves the selected row as the one bold label.
     indexLabel: TextStyle(
       color: colors.text,
-      fontSize: 14,
-      fontWeight: colors.isDark ? FontWeight.w600 : FontWeight.w400,
+      fontSize: DsLicoListTypeRamp.baselineIndexLabelFontSize,
+      fontWeight: colors.isDark
+          ? DsLicoListTypeRamp.baselineIndexLabelDarkFontWeight
+          : DsLicoListTypeRamp.baselineIndexLabelLightFontWeight,
     ),
     indexLabelSelected: TextStyle(
       color: selectedLabel,
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
+      fontSize: DsLicoListTypeRamp.baselineIndexLabelSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineIndexLabelSelectedFontWeight,
     ),
     indexIconColor: colors.text,
     denseIndexLabel: TextStyle(
       color: colors.text,
-      fontSize: 12.5,
-      fontWeight: colors.isDark ? FontWeight.w500 : FontWeight.w400,
+      fontSize: DsLicoListTypeRamp.baselineDenseIndexLabelFontSize,
+      fontWeight: colors.isDark
+          ? DsLicoListTypeRamp.baselineDenseIndexLabelDarkFontWeight
+          : DsLicoListTypeRamp.baselineDenseIndexLabelLightFontWeight,
     ),
     denseIndexLabelSelected: TextStyle(
       color: selectedLabel,
-      fontSize: 12.5,
-      fontWeight: FontWeight.w700,
+      fontSize: DsLicoListTypeRamp.baselineDenseIndexLabelSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineDenseIndexLabelSelectedFontWeight,
     ),
     childTitle: TextStyle(
       color: colors.text,
-      fontSize: 12.5,
-      fontWeight: FontWeight.w600,
+      fontSize: DsLicoListTypeRamp.baselineChildTitleFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineChildTitleFontWeight,
     ),
     childTitleSelected: TextStyle(
       color: colors.selectionInk,
-      fontSize: 12.5,
-      fontWeight: FontWeight.w600,
+      fontSize: DsLicoListTypeRamp.baselineChildTitleSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineChildTitleSelectedFontWeight,
     ),
-    childMeta: TextStyle(color: colors.textMuted, fontSize: 10.5),
+    childMeta: TextStyle(
+      color: colors.textMuted,
+      fontSize: DsLicoListTypeRamp.baselineChildMetaFontSize,
+    ),
     childMetaSelected: TextStyle(
       color: colors.isDark
-          ? colors.selectionInk.withAlpha(180)
+          ? colors.selectionInk.withAlpha(
+              DsLicoListTypeRamp.baselineChildMetaSelectedColorAlphaByte,
+            )
           : colors.textSecondary,
-      fontSize: 10.5,
+      fontSize: DsLicoListTypeRamp.baselineChildMetaSelectedFontSize,
     ),
     navLabel: const TextStyle(
-      fontSize: 10,
-      fontWeight: FontWeight.w500,
-      height: 1.1,
+      fontSize: DsLicoListTypeRamp.baselineNavLabelFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineNavLabelFontWeight,
+      height: DsLicoListTypeRamp.baselineNavLabelLineHeight,
     ),
     navLabelSelected: const TextStyle(
-      fontSize: 10,
-      fontWeight: FontWeight.w700,
-      height: 1.1,
+      fontSize: DsLicoListTypeRamp.baselineNavLabelSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineNavLabelSelectedFontWeight,
+      height: DsLicoListTypeRamp.baselineNavLabelSelectedLineHeight,
     ),
     chipLabel: TextStyle(
       color: colors.textSecondary,
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
-      height: 1.35,
+      fontSize: DsLicoListTypeRamp.baselineChipLabelFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineChipLabelFontWeight,
+      height: DsLicoListTypeRamp.baselineChipLabelLineHeight,
     ),
     chipLabelSelected: TextStyle(
       color: colors.text,
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      height: 1.35,
+      fontSize: DsLicoListTypeRamp.baselineChipLabelSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.baselineChipLabelSelectedFontWeight,
+      height: DsLicoListTypeRamp.baselineChipLabelSelectedLineHeight,
     ),
   );
 
@@ -254,122 +286,129 @@ final class LicoListTypeRamp {
   factory LicoListTypeRamp.graded(LicoThemeColors colors) => LicoListTypeRamp._(
     title: TextStyle(
       color: colors.text,
-      fontSize: 15,
-      fontWeight: FontWeight.w600,
-      letterSpacing: -0.2,
+      fontSize: DsLicoListTypeRamp.gradedTitleFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedTitleFontWeight,
+      letterSpacing: DsLicoListTypeRamp.gradedTitleLetterSpacing,
     ),
     titleUnread: TextStyle(
       color: colors.text,
-      fontSize: 15,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -0.2,
+      fontSize: DsLicoListTypeRamp.gradedTitleUnreadFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedTitleUnreadFontWeight,
+      letterSpacing: DsLicoListTypeRamp.gradedTitleUnreadLetterSpacing,
     ),
     preview: TextStyle(
       color: colors.textSecondary,
-      fontSize: 12.5,
-      fontWeight: FontWeight.w400,
-      height: 1.3,
+      fontSize: DsLicoListTypeRamp.gradedPreviewFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedPreviewFontWeight,
+      height: DsLicoListTypeRamp.gradedPreviewLineHeight,
     ),
     previewUnread: TextStyle(
       color: colors.text,
-      fontSize: 12.5,
-      fontWeight: FontWeight.w400,
-      height: 1.3,
+      fontSize: DsLicoListTypeRamp.gradedPreviewUnreadFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedPreviewUnreadFontWeight,
+      height: DsLicoListTypeRamp.gradedPreviewUnreadLineHeight,
     ),
     descriptor: TextStyle(
       color: colors.textMuted,
-      fontSize: 12.5,
-      fontWeight: FontWeight.w400,
+      fontSize: DsLicoListTypeRamp.gradedDescriptorFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedDescriptorFontWeight,
     ),
     placeholder: TextStyle(
-      color: colors.textMuted.withValues(alpha: 0.62),
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
+      color: colors.textMuted.withValues(
+        alpha: DsLicoListTypeRamp.gradedPlaceholderColorAlpha,
+      ),
+      fontSize: DsLicoListTypeRamp.gradedPlaceholderFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedPlaceholderFontWeight,
     ),
     meta: TextStyle(
       color: colors.textMuted,
-      fontSize: 11,
-      fontWeight: FontWeight.w500,
+      fontSize: DsLicoListTypeRamp.gradedMetaFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedMetaFontWeight,
       fontFeatures: const [FontFeature.tabularFigures()],
     ),
     metaUnread: TextStyle(
       color: colors.selectionInk,
-      fontSize: 11,
-      fontWeight: FontWeight.w500,
+      fontSize: DsLicoListTypeRamp.gradedMetaUnreadFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedMetaUnreadFontWeight,
       fontFeatures: const [FontFeature.tabularFigures()],
     ),
     tag: TextStyle(
       color: colors.textMuted,
-      fontSize: 9.5,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.4,
+      fontSize: DsLicoListTypeRamp.gradedTagFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedTagFontWeight,
+      letterSpacing: DsLicoListTypeRamp.gradedTagLetterSpacing,
     ),
     quietTags: true,
     memberCountAsText: true,
     status: TextStyle(
       color: colors.textMuted,
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
+      fontSize: DsLicoListTypeRamp.gradedStatusFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedStatusFontWeight,
     ),
     indexLabel: TextStyle(
       color: colors.textSecondary,
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
+      fontSize: DsLicoListTypeRamp.gradedIndexLabelFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedIndexLabelFontWeight,
     ),
     indexLabelSelected: TextStyle(
       color: colors.selectionInk,
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
+      fontSize: DsLicoListTypeRamp.gradedIndexLabelSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedIndexLabelSelectedFontWeight,
     ),
     indexIconColor: colors.textSecondary,
     denseIndexLabel: TextStyle(
       color: colors.textSecondary,
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
+      fontSize: DsLicoListTypeRamp.gradedDenseIndexLabelFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedDenseIndexLabelFontWeight,
     ),
     denseIndexLabelSelected: TextStyle(
       color: colors.selectionInk,
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
+      fontSize: DsLicoListTypeRamp.gradedDenseIndexLabelSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedDenseIndexLabelSelectedFontWeight,
     ),
     childTitle: TextStyle(
       color: colors.textSecondary,
-      fontSize: 13,
-      fontWeight: FontWeight.w500,
+      fontSize: DsLicoListTypeRamp.gradedChildTitleFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedChildTitleFontWeight,
     ),
     childTitleSelected: TextStyle(
       color: colors.selectionInk,
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
+      fontSize: DsLicoListTypeRamp.gradedChildTitleSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedChildTitleSelectedFontWeight,
     ),
-    childMeta: TextStyle(color: colors.textMuted, fontSize: 10.5),
+    childMeta: TextStyle(
+      color: colors.textMuted,
+      fontSize: DsLicoListTypeRamp.gradedChildMetaFontSize,
+    ),
     childMetaSelected: TextStyle(
-      color: colors.selectionInk.withAlpha(180),
-      fontSize: 10.5,
+      color: colors.selectionInk.withAlpha(
+        DsLicoListTypeRamp.gradedChildMetaSelectedColorAlphaByte,
+      ),
+      fontSize: DsLicoListTypeRamp.gradedChildMetaSelectedFontSize,
     ),
     navLabel: TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.2,
-      height: 1.1,
+      fontSize: DsLicoListTypeRamp.gradedNavLabelFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedNavLabelFontWeight,
+      letterSpacing: DsLicoListTypeRamp.gradedNavLabelLetterSpacing,
+      height: DsLicoListTypeRamp.gradedNavLabelLineHeight,
     ),
     navLabelSelected: TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.2,
-      height: 1.1,
+      fontSize: DsLicoListTypeRamp.gradedNavLabelSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedNavLabelSelectedFontWeight,
+      letterSpacing: DsLicoListTypeRamp.gradedNavLabelSelectedLetterSpacing,
+      height: DsLicoListTypeRamp.gradedNavLabelSelectedLineHeight,
     ),
     chipLabel: TextStyle(
       color: colors.textSecondary,
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
-      height: 1.35,
+      fontSize: DsLicoListTypeRamp.gradedChipLabelFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedChipLabelFontWeight,
+      height: DsLicoListTypeRamp.gradedChipLabelLineHeight,
     ),
     chipLabelSelected: TextStyle(
       color: colors.text,
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      height: 1.35,
+      fontSize: DsLicoListTypeRamp.gradedChipLabelSelectedFontSize,
+      fontWeight: DsLicoListTypeRamp.gradedChipLabelSelectedFontWeight,
+      height: DsLicoListTypeRamp.gradedChipLabelSelectedLineHeight,
     ),
   );
 }

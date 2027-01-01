@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/binding/effect_listener.dart';
 import 'package:licoup/src/frontend/binding/projection_builder.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -187,9 +188,9 @@ final class _ProjectsCanvasPanelState extends State<ProjectsCanvasPanel> {
             ),
           },
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: DsProjectsCanvasPanel.bodyWidth2),
         SizedBox(
-          width: 320,
+          width: DsProjectsCanvasPanel.bodyWidth,
           child: ProjectScopedControls(
             inputs: canvasInputs,
             selectedKey: _selectedKey,
@@ -271,7 +272,7 @@ final class _ViewSwitch extends StatelessWidget {
       onPressed: () => onSelect(value),
       icon: Icon(
         icon,
-        size: 18,
+        size: DsViewSwitch.iconSize,
         color: view == value ? colors.selectionInk : colors.textMuted,
       ),
     );
@@ -320,10 +321,13 @@ final class _ProjectSelector extends StatelessWidget {
         ),
     ],
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: DsProjectSelector.padding,
       child: Text(
         projection.project(projectId)?.displayName ?? '',
-        style: TextStyle(color: context.licoColors.textMuted, fontSize: 12),
+        style: TextStyle(
+          color: context.licoColors.textMuted,
+          fontSize: DsProjectSelector.fontSize,
+        ),
       ),
     ),
   );

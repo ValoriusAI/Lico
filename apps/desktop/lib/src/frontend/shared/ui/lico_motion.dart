@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/appearance/appearance_visuals.dart';
 
 /// The client's motion scale.
@@ -16,55 +17,55 @@ abstract final class LicoMotion {
 
   /// Hover, press, focus, and other pointer feedback. Must stay under the
   /// threshold where a control feels laggy to click.
-  static const Duration micro = Duration(milliseconds: 120);
+  static const Duration micro = DsLicoMotion.micro;
 
   /// Icon state changes, badge pops, small crossfades.
-  static const Duration short = Duration(milliseconds: 180);
+  static const Duration short = DsLicoMotion.short;
 
   /// Panel reveals, list item entry, selection moves.
-  static const Duration medium = Duration(milliseconds: 240);
+  static const Duration medium = DsLicoMotion.medium;
 
   /// Full-surface transitions and first-paint reveals.
-  static const Duration long = Duration(milliseconds: 400);
+  static const Duration long = DsLicoMotion.long;
 
   /// One cycle of a continuous activity loop (spinner sweep).
-  static const Duration loopShort = Duration(milliseconds: 900);
+  static const Duration loopShort = DsLicoMotion.loopShort;
 
   /// One cycle of an ambient activity loop (edge pulse, shimmer).
-  static const Duration loopLong = Duration(milliseconds: 1600);
+  static const Duration loopLong = DsLicoMotion.loopLong;
 
   /// One cycle of a slow ambient drift loop (selection stardust).
-  static const Duration driftLong = Duration(seconds: 7);
+  static const Duration driftLong = DsLicoMotion.driftLong;
 
   /// Standard easing for state changes that begin and end on screen.
-  static const Curve standard = Curves.easeOutCubic;
+  static const Curve standard = DsLicoMotion.standard;
 
   /// For elements entering the screen or growing.
-  static const Curve decelerate = Curves.easeOutQuart;
+  static const Curve decelerate = DsLicoMotion.decelerate;
 
   /// For elements leaving the screen or shrinking.
-  static const Curve accelerate = Curves.easeInCubic;
+  static const Curve accelerate = DsLicoMotion.accelerate;
 
   /// For a change that should feel deliberate and slightly weighted, such as
   /// a brand indicator settling onto a new destination.
-  static const Curve emphasized = Cubic(0.2, 0.0, 0.0, 1.0);
+  static const Curve emphasized = DsLicoMotion.emphasized;
 
   /// Continuous loops must not ease, or the loop seam becomes visible.
-  static const Curve linear = Curves.linear;
+  static const Curve linear = DsLicoMotion.linear;
 
   /// The tooltip reveal delay. Shared so every icon-only control agrees.
-  static const Duration tooltipWait = Duration(milliseconds: 400);
+  static const Duration tooltipWait = DsLicoMotion.tooltipWait;
 
   /// How long a floating toast stays visible by default. Not an animation,
   /// but shared so every surface agrees on the dwell.
-  static const Duration toastDwell = Duration(milliseconds: 2500);
+  static const Duration toastDwell = DsLicoMotion.toastDwell;
 
   /// Pointer-trail slot refresh cadence for ambient surfaces (a new slot is
   /// pushed when the previous one is older than this).
-  static const Duration ambientTrailSlotAge = Duration(milliseconds: 80);
+  static const Duration ambientTrailSlotAge = DsLicoMotion.ambientTrailSlotAge;
 
   /// Frame interval cap for ambient surfaces — 30 fps.
-  static const Duration ambientFrame = Duration(microseconds: 33333);
+  static const Duration ambientFrame = DsLicoMotion.ambientFrame;
 }
 
 /// Resolves a motion duration against the platform's reduced-motion setting.

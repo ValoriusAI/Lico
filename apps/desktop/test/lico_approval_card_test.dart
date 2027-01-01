@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:licoup/src/frontend/shared/ui/lico_approval_card.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_glass.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_glass_region.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_prompt_bubble.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_silicone_surface.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
@@ -20,23 +23,22 @@ LicoApprovalCard _card({
   detail: detail,
   busy: busy,
   actions: [
-    LicoApprovalAction(
+    LicoPromptAction(
       key: const Key('deny'),
+      kind: LicoPromptActionKind.deny,
       label: 'Deny',
-      kind: LicoApprovalActionKind.deny,
       onPressed: busy ? null : () {},
     ),
     if (remember)
-      LicoApprovalAction(
+      LicoPromptAction(
         key: const Key('remember'),
         label: 'Allow and remember',
-        kind: LicoApprovalActionKind.secondary,
         onPressed: () {},
       ),
-    LicoApprovalAction(
+    LicoPromptAction(
       key: const Key('allow'),
       label: 'Allow once',
-      kind: LicoApprovalActionKind.primary,
+      kind: LicoPromptActionKind.primary,
       onPressed: busy ? null : () {},
     ),
   ],
@@ -80,6 +82,51 @@ void main() {
 
   Rect rect(WidgetTester tester, String key) =>
       tester.getRect(find.byKey(Key(key)));
+
+  testWidgets('mixed sources share one bounded viewport and one announcement', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      LicoPromptStack(
+        label: 'Requests',
+        children: [
+          LicoPromptStack(label: 'More requests', children: [_card()]),
+          const LicoPromptBubble(child: Text('A live status')),
+          for (var i = 0; i < 8; i++)
+            LicoApprovalCard(message: 'Review request $i', actions: const []),
+        ],
+      ),
+    );
+    final root = find.byType(LicoPromptStack).first;
+    final scroll = find.descendant(
+      of: root,
+      matching: find.byType(SingleChildScrollView),
+    );
+    expect(scroll, findsOneWidget);
+    expect(tester.getSize(scroll).height, lessThanOrEqualTo(600 * .4));
+    expect(find.bySemanticsLabel('Requests'), findsOneWidget);
+    expect(find.bySemanticsLabel('More requests'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('busy bubbles disable callbacks supplied by callers', (
+    tester,
+  ) async {
+    var calls = 0;
+    await _pump(
+      tester,
+      LicoPromptBubble(
+        busy: true,
+        actions: [
+          LicoPromptAction(label: 'Continue', onPressed: () => calls++),
+        ],
+        child: const Text('Working'),
+      ),
+    );
+    await tester.tap(find.text('Continue'));
+    expect(calls, 0);
+  });
 
   testWidgets('two decisions sit beside the message', (tester) async {
     await _pump(tester, _card());
@@ -158,6 +205,31 @@ void main() {
     }
     expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
   });
+
+  testWidgets(
+    'dark prompts transmit ambient light while light prompts retain paper',
+    (tester) async {
+      await _pump(tester, _card(), brightness: Brightness.dark);
+      final card = find.byType(LicoApprovalCard);
+      expect(
+        find.descendant(of: card, matching: find.byType(LicoGlassRegion)),
+        findsOneWidget,
+      );
+      final glass = tester.widget<LicoGlass>(
+        find.descendant(of: card, matching: find.byType(LicoGlass)),
+      );
+      expect(glass.readBackdrop, isTrue);
+      expect(glass.trackLight, isTrue);
+      expect(glass.ambientFill!.a, lessThan(0.6));
+      expect(glass.shadows, isNull);
+      await _pump(tester, _card());
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: card, matching: find.byType(LicoGlass)),
+        findsNothing,
+      );
+    },
+  );
 
   for (final brightness in Brightness.values) {
     testWidgets('approval card golden (${brightness.name})', (tester) async {

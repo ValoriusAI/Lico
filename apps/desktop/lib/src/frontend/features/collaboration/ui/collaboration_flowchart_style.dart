@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/collaboration_run_models.dart';
 import 'package:licoup/src/frontend/features/collaboration/ui/collaboration_card_model.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -70,7 +71,7 @@ final class CollaborationCardMetrics {
   }) : title = textTheme.titleSmall!,
        status = textTheme.labelMedium!,
        small = textTheme.labelSmall!,
-       role = LicoTypography.eyebrow(color: const Color(0x00000000));
+       role = LicoTypography.eyebrow(color: DsCollaborationCardMetrics.color);
 
   factory CollaborationCardMetrics.of(BuildContext context) =>
       CollaborationCardMetrics(
@@ -92,28 +93,34 @@ final class CollaborationCardMetrics {
   /// Uppercase role label; callers supply the color.
   final TextStyle role;
 
-  static const double taskWidth = 216;
-  static const double stackWidth = 228;
-  static const Size connectorSize = Size(76, 34);
-  static const Size terminalSize = Size(52, 52);
-  static const double border = 1.5;
+  static const double taskWidth = DsCollaborationCardMetrics.taskWidth;
+  static const double stackWidth = DsCollaborationCardMetrics.stackWidth;
+  static const Size connectorSize = Size(
+    DsCollaborationCardMetrics.connectorSizeWidth,
+    DsCollaborationCardMetrics.connectorSizeHeight,
+  );
+  static const Size terminalSize = Size(
+    DsCollaborationCardMetrics.terminalSizeWidth,
+    DsCollaborationCardMetrics.terminalSizeHeight,
+  );
+  static const double border = DsCollaborationCardMetrics.border;
   static const double radius = LicoRadius.card;
-  static const double padX = 12;
-  static const double padY = 10;
-  static const double avatar = 30;
-  static const double taskMinHeight = 104;
-  static const double rowGap = 6;
+  static const double padX = DsCollaborationCardMetrics.padX;
+  static const double padY = DsCollaborationCardMetrics.padY;
+  static const double avatar = DsCollaborationCardMetrics.avatar;
+  static const double taskMinHeight = DsCollaborationCardMetrics.taskMinHeight;
+  static const double rowGap = DsCollaborationCardMetrics.rowGap;
 
   /// Space above a note's dashed rule, and between the rule and its text.
-  static const double noteGap = 7;
-  static const double noteInset = 6;
-  static const double stackHeadPadY = 9;
-  static const double stackHeadIcon = 14;
-  static const double stepPadY = 8;
-  static const double stepIcon = 18;
-  static const double pillPadX = 8;
-  static const double pillPadY = 2;
-  static const double lockGap = 3;
+  static const double noteGap = DsCollaborationCardMetrics.noteGap;
+  static const double noteInset = DsCollaborationCardMetrics.noteInset;
+  static const double stackHeadPadY = DsCollaborationCardMetrics.stackHeadPadY;
+  static const double stackHeadIcon = DsCollaborationCardMetrics.stackHeadIcon;
+  static const double stepPadY = DsCollaborationCardMetrics.stepPadY;
+  static const double stepIcon = DsCollaborationCardMetrics.stepIcon;
+  static const double pillPadX = DsCollaborationCardMetrics.pillPadX;
+  static const double pillPadY = DsCollaborationCardMetrics.pillPadY;
+  static const double lockGap = DsCollaborationCardMetrics.lockGap;
 
   final Map<TextStyle, double> _lines = {};
 

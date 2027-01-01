@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 
@@ -85,14 +86,14 @@ class MascotImage extends StatelessWidget {
     this.id, {
     super.key,
     required this.semanticLabel,
-    this.size = 96,
+    this.size = DsMascotImage.size,
   }) : _art = _MascotArt.avatar;
 
   const MascotImage.expression(
     this.id, {
     super.key,
     required this.semanticLabel,
-    this.size = 96,
+    this.size = DsMascotImage.size2,
   }) : _art = _MascotArt.expression;
 
   /// The background-free figure art: the character on no painted
@@ -101,7 +102,7 @@ class MascotImage extends StatelessWidget {
     this.id, {
     super.key,
     required this.semanticLabel,
-    this.size = 96,
+    this.size = DsMascotImage.size3,
   }) : _art = _MascotArt.figure;
 
   final String id;
@@ -124,7 +125,10 @@ class MascotImage extends StatelessWidget {
       ),
       child: Text(
         id,
-        style: TextStyle(fontSize: 11, color: colors.textMuted),
+        style: TextStyle(
+          fontSize: DsMascotImage.fallbackFontSize,
+          color: colors.textMuted,
+        ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

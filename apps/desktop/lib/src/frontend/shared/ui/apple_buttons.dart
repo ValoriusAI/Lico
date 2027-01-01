@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -18,13 +19,17 @@ abstract final class AppleControlButtons {
     // Primary: dark = accent-tinted glass with a soft accent glow; light =
     // the flat brand fill.
     final base = colors.isDark
-        ? colors.accent.withValues(alpha: 0.22)
+        ? colors.accent.withValues(
+            alpha: DsAppleControlButtons.glassFilledBaseAlpha,
+          )
         : colors.primary;
     return ButtonStyle(
       elevation: const WidgetStatePropertyAll(0),
       shadowColor: WidgetStatePropertyAll(
         colors.isDark
-            ? colors.brandGlow.withValues(alpha: 0.5)
+            ? colors.brandGlow.withValues(
+                alpha: DsAppleControlButtons.glassFilledShadowColorAlpha,
+              )
             : Colors.transparent,
       ),
       backgroundColor: WidgetStateProperty.resolveWith((states) {
@@ -33,7 +38,9 @@ abstract final class AppleControlButtons {
             states.contains(WidgetState.hovered);
         if (states.contains(WidgetState.disabled)) {
           return colors.isDark
-              ? base.withValues(alpha: 0.35)
+              ? base.withValues(
+                  alpha: DsAppleControlButtons.glassFilledBackgroundColorAlpha,
+                )
               : colors.brandSurface;
         }
         if (!colors.isDark) {
@@ -50,7 +57,9 @@ abstract final class AppleControlButtons {
           // light label dims within the violet family instead.
           return colors.isDark
               ? colors.textMuted
-              : colors.selectionInk.withValues(alpha: 0.55);
+              : colors.selectionInk.withValues(
+                  alpha: DsAppleControlButtons.glassFilledForegroundColorAlpha,
+                );
         }
         return colors.isDark ? colors.accent : colors.textOnPrimary;
       }),
@@ -60,7 +69,11 @@ abstract final class AppleControlButtons {
         }
         final enabled = !states.contains(WidgetState.disabled);
         return BorderSide(
-          color: colors.accent.withValues(alpha: enabled ? 0.5 : 0.2),
+          color: colors.accent.withValues(
+            alpha: enabled
+                ? DsAppleControlButtons.glassFilledSideColorEnabledAlpha
+                : DsAppleControlButtons.glassFilledSideColorDisabledAlpha,
+          ),
           width: AppleControlMetrics.hairline,
         );
       }),
@@ -68,15 +81,17 @@ abstract final class AppleControlButtons {
         TextStyle(
           fontFamily: family,
           fontFamilyFallback: fallback,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.08,
+          fontSize: DsAppleControlButtons.glassFilledFontSize,
+          fontWeight: DsAppleControlButtons.glassFilledFontWeight,
+          letterSpacing: DsAppleControlButtons.glassFilledLetterSpacing,
         ),
       ),
       padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        DsAppleControlButtons.glassFilledPadding,
       ),
-      minimumSize: const WidgetStatePropertyAll(Size(0, 34)),
+      minimumSize: const WidgetStatePropertyAll(
+        Size(0, DsAppleControlButtons.glassFilledMinimumSizeHeight),
+      ),
       shape: WidgetStatePropertyAll(
         ContinuousRoundedBorder(
           borderRadius: BorderRadius.circular(
@@ -96,13 +111,17 @@ abstract final class AppleControlButtons {
     final fallback = fontFamilyFallback ?? LicoTypography.sansFallback;
     // Secondary: dark = black-mask glass (40%) with a faint white hairline;
     // light = the paper surface inside a cream hairline.
-    final base = colors.isDark ? const Color(0x66000000) : colors.surface;
+    final base = colors.isDark
+        ? DsAppleControlButtons.glassOutlinedBaseDarkColor
+        : colors.surface;
     return ButtonStyle(
       elevation: const WidgetStatePropertyAll(0),
       shadowColor: const WidgetStatePropertyAll(Colors.transparent),
       backgroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return base.withValues(alpha: 0.5);
+          return base.withValues(
+            alpha: DsAppleControlButtons.glassOutlinedBackgroundColorAlpha,
+          );
         }
         if (states.contains(WidgetState.hovered) ||
             states.contains(WidgetState.pressed)) {
@@ -126,7 +145,9 @@ abstract final class AppleControlButtons {
         }
         final enabled = !states.contains(WidgetState.disabled);
         return BorderSide(
-          color: enabled ? const Color(0x1AFFFFFF) : const Color(0x0DFFFFFF),
+          color: enabled
+              ? DsAppleControlButtons.glassOutlinedSideEnabledColor
+              : DsAppleControlButtons.glassOutlinedSideDisabledColor,
           width: AppleControlMetrics.hairline,
         );
       }),
@@ -134,15 +155,19 @@ abstract final class AppleControlButtons {
         TextStyle(
           fontFamily: family,
           fontFamilyFallback: fallback,
-          fontSize: 13,
-          fontWeight: colors.isDark ? FontWeight.w500 : FontWeight.w600,
-          letterSpacing: -0.08,
+          fontSize: DsAppleControlButtons.glassOutlinedFontSize,
+          fontWeight: colors.isDark
+              ? DsAppleControlButtons.glassOutlinedDarkFontWeight
+              : DsAppleControlButtons.glassOutlinedLightFontWeight,
+          letterSpacing: DsAppleControlButtons.glassOutlinedLetterSpacing,
         ),
       ),
       padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        DsAppleControlButtons.glassOutlinedPadding,
       ),
-      minimumSize: const WidgetStatePropertyAll(Size(0, 34)),
+      minimumSize: const WidgetStatePropertyAll(
+        Size(0, DsAppleControlButtons.glassOutlinedMinimumSizeHeight),
+      ),
       shape: WidgetStatePropertyAll(
         ContinuousRoundedBorder(
           borderRadius: BorderRadius.circular(
@@ -189,12 +214,15 @@ abstract final class AppleControlButtons {
       textStyle: TextStyle(
         fontFamily: family,
         fontFamilyFallback: fallback,
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-        letterSpacing: -0.08,
+        fontSize: DsAppleControlButtons.glassTextFontSize,
+        fontWeight: DsAppleControlButtons.glassTextFontWeight,
+        letterSpacing: DsAppleControlButtons.glassTextLetterSpacing,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      minimumSize: const Size(0, 32),
+      padding: DsAppleControlButtons.glassTextPadding,
+      minimumSize: const Size(
+        0,
+        DsAppleControlButtons.glassTextMinimumSizeHeight,
+      ),
       shape: ContinuousRoundedBorder(
         borderRadius: BorderRadius.circular(
           AppleControlMetrics.controlCornerRadius,
@@ -208,7 +236,7 @@ BorderSide? _lightFocusRing(LicoThemeColors colors, Set<WidgetState> states) =>
     states.contains(WidgetState.focused)
     ? BorderSide(
         color: colors.selectionInk,
-        width: 2,
+        width: DsAppleButtons.lightFocusRingWidth,
         strokeAlign: BorderSide.strokeAlignOutside,
       )
     : null;
@@ -252,13 +280,17 @@ class AppleGlassActionButton extends StatelessWidget {
           ),
           focused: emphasized && enabled,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: DsAppleGlassActionButton.padding,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 15, color: foreground),
-                  const SizedBox(width: 6),
+                  Icon(
+                    icon,
+                    size: DsAppleGlassActionButton.size,
+                    color: foreground,
+                  ),
+                  const SizedBox(width: DsAppleGlassActionButton.width),
                 ],
                 Flexible(
                   child: Text(
@@ -267,8 +299,8 @@ class AppleGlassActionButton extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: foreground,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      fontSize: DsAppleGlassActionButton.fontSize,
+                      fontWeight: DsAppleGlassActionButton.fontWeight,
                     ),
                   ),
                 ),

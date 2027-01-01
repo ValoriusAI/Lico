@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/work_control_models.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation_execution_entry.dart';
 import 'package:licoup/src/frontend/features/runtime_control/work_control_scope.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_approval_card.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_prompt_bubble.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_composer.dart';
@@ -446,7 +448,7 @@ class _AgentConversationActivePaneState
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       MessagingDesktopMetrics.conversationHeaderCapsuleInsetH,
-                      6,
+                      DsAgentConversationActivePane.topChromePadding,
                       MessagingDesktopMetrics.conversationHeaderCapsuleInsetH,
                       0,
                     ),
@@ -470,12 +472,12 @@ class _AgentConversationActivePaneState
                 // transcript; messaging keeps them inside the details sheet.
                 if (!messagingFlow)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    padding: DsAgentConversationActivePane.padding2,
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
+                        spacing: DsAgentConversationActivePane.spacing,
+                        runSpacing: DsAgentConversationActivePane.runSpacing,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           ConversationParityDisclosurePanel(
@@ -493,7 +495,7 @@ class _AgentConversationActivePaneState
                   ),
                 if (widget.topBanner != null)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                    padding: DsAgentConversationActivePane.padding,
                     child: Center(child: widget.topBanner!),
                   ),
                 Expanded(child: messages),
@@ -608,7 +610,7 @@ class _AgentConversationActivePaneState
                         ),
                       ),
                       SizedBox(
-                        width: 300,
+                        width: DsAgentConversationActivePane.contentWidth,
                         child: LicoPlanDocumentPanel(
                           planPath: state.planDocumentPath,
                           loader: state.planDocumentLoader,
@@ -632,7 +634,10 @@ class _AgentConversationActivePaneState
                           children: [
                             const Spacer(flex: 5),
                             const _ConversationEmptyGreeting(expanded: false),
-                            const SizedBox(height: 28),
+                            const SizedBox(
+                              height:
+                                  DsAgentConversationActivePane.contentHeight3,
+                            ),
                             bottomDock,
                             const Spacer(flex: 6),
                           ],
@@ -647,14 +652,14 @@ class _AgentConversationActivePaneState
           )
         else ...[
           header,
-          const Divider(height: 2),
+          const Divider(height: DsAgentConversationActivePane.contentHeight2),
           if (widget.topBanner != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              padding: DsAgentConversationActivePane.contentPadding,
               child: Center(child: widget.topBanner!),
             ),
           Expanded(child: messages),
-          const Divider(height: 1),
+          const Divider(height: DsAgentConversationActivePane.contentHeight),
           ?sendUnavailable,
           ?sendFailure,
           ?permissionRetry,
@@ -719,7 +724,8 @@ final class ConversationTranscriptHeaderFade extends StatelessWidget {
   final Widget child;
 
   /// Distance over which the transcript fades from clear to opaque.
-  static const double fadeExtent = 24;
+  static const double fadeExtent =
+      DsConversationTranscriptHeaderFade.fadeExtent;
 
   @override
   Widget build(BuildContext context) {
@@ -733,10 +739,10 @@ final class ConversationTranscriptHeaderFade extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: const [
-            Color(0x00000000),
-            Color(0x00000000),
-            Color(0xFFFFFFFF),
-            Color(0xFFFFFFFF),
+            DsConversationTranscriptHeaderFade.shaderCallbackColorsColor4,
+            DsConversationTranscriptHeaderFade.shaderCallbackColorsColor3,
+            DsConversationTranscriptHeaderFade.shaderCallbackColorsColor2,
+            DsConversationTranscriptHeaderFade.shaderCallbackColorsColor,
           ],
           stops: [0, edge, full, 1],
         ).createShader(rect);
@@ -762,12 +768,16 @@ class _ConversationSendFailureRow extends StatelessWidget {
     final colors = context.licoColors;
     return Padding(
       key: const Key('conversation-send-failed'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: DsConversationSendFailureRow.padding2,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline_rounded, size: 14, color: colors.error),
-          const SizedBox(width: 7),
+          Icon(
+            Icons.error_outline_rounded,
+            size: DsConversationSendFailureRow.size,
+            color: colors.error,
+          ),
+          const SizedBox(width: DsConversationSendFailureRow.width),
           Expanded(
             child: Text(
               message,
@@ -776,9 +786,9 @@ class _ConversationSendFailureRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.error,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                height: 1.25,
+                fontSize: DsConversationSendFailureRow.fontSize2,
+                fontWeight: DsConversationSendFailureRow.fontWeight2,
+                height: DsConversationSendFailureRow.lineHeight,
               ),
             ),
           ),
@@ -789,10 +799,10 @@ class _ConversationSendFailureRow extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: colors.selectionInk,
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: DsConversationSendFailureRow.padding,
                 textStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontSize: DsConversationSendFailureRow.fontSize,
+                  fontWeight: DsConversationSendFailureRow.fontWeight,
                 ),
               ),
               child: Text(actionLabel!),
@@ -821,28 +831,27 @@ class _ConversationPermissionRetryRow extends StatelessWidget {
     final strings = LicoStrings.of(context);
     return Padding(
       key: const Key('conversation-permission-retry'),
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      padding: DsConversationPermissionRetryRow.padding,
       child: Center(
         child: LicoApprovalCard(
           message: strings.conversationPermissionDenied(tool),
           messageKey: const Key('conversation-permission-retry-reason'),
           actions: [
-            LicoApprovalAction(
+            LicoPromptAction(
               key: const Key('conversation-permission-retry-deny'),
+              kind: LicoPromptActionKind.deny,
               label: strings.conversationPermissionDenyAction,
-              kind: LicoApprovalActionKind.deny,
               onPressed: onDeny,
             ),
-            LicoApprovalAction(
+            LicoPromptAction(
               key: const Key('conversation-permission-retry-remember'),
               label: strings.conversationPermissionAllowAndRememberAction,
-              kind: LicoApprovalActionKind.secondary,
               onPressed: onAllowAndRemember,
             ),
-            LicoApprovalAction(
+            LicoPromptAction(
               key: const Key('conversation-permission-retry-action'),
               label: strings.conversationPermissionAllowAction,
-              kind: LicoApprovalActionKind.primary,
+              kind: LicoPromptActionKind.primary,
               onPressed: onAllow,
             ),
           ],
@@ -864,12 +873,16 @@ class _ConversationSendUnavailableRow extends StatelessWidget {
     final strings = LicoStrings.of(context);
     return Padding(
       key: const Key('conversation-send-unavailable'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 12, 0),
+      padding: DsConversationSendUnavailableRow.padding2,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.warning_amber_rounded, size: 14, color: colors.warning),
-          const SizedBox(width: 7),
+          Icon(
+            Icons.warning_amber_rounded,
+            size: DsConversationSendUnavailableRow.size,
+            color: colors.warning,
+          ),
+          const SizedBox(width: DsConversationSendUnavailableRow.width),
           Expanded(
             child: Text(
               copy.reasonLabel,
@@ -878,9 +891,9 @@ class _ConversationSendUnavailableRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                height: 1.25,
+                fontSize: DsConversationSendUnavailableRow.fontSize2,
+                fontWeight: DsConversationSendUnavailableRow.fontWeight2,
+                height: DsConversationSendUnavailableRow.lineHeight,
               ),
             ),
           ),
@@ -891,10 +904,10 @@ class _ConversationSendUnavailableRow extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: colors.selectionInk,
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: DsConversationSendUnavailableRow.padding,
                 textStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontSize: DsConversationSendUnavailableRow.fontSize,
+                  fontWeight: DsConversationSendUnavailableRow.fontWeight,
                 ),
               ),
               child: Text(copy.unblockLabel ?? strings.refreshAgents),
@@ -918,16 +931,16 @@ class _ConversationSendResolvingRow extends StatelessWidget {
     final strings = LicoStrings.of(context);
     return Padding(
       key: const Key('conversation-send-resolving'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 12, 0),
+      padding: DsConversationSendResolvingRow.padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           LicoLoadingIndicator(
-            size: 12,
-            strokeWidth: 1.8,
+            size: DsConversationSendResolvingRow.size,
+            strokeWidth: DsConversationSendResolvingRow.strokeWidth,
             color: colors.textMuted,
           ),
-          const SizedBox(width: 7),
+          const SizedBox(width: DsConversationSendResolvingRow.width),
           Expanded(
             child: Text(
               strings.conversationSendResolving,
@@ -936,9 +949,9 @@ class _ConversationSendResolvingRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                height: 1.25,
+                fontSize: DsConversationSendResolvingRow.fontSize,
+                fontWeight: DsConversationSendResolvingRow.fontWeight,
+                height: DsConversationSendResolvingRow.lineHeight,
               ),
             ),
           ),
@@ -976,21 +989,21 @@ class _ConversationEmptyGreeting extends StatelessWidget {
         MascotImage.expression(
           'hi',
           key: const Key('conversation-empty-mascot'),
-          size: 96,
+          size: DsConversationEmptyGreeting.greetingExpressionSize,
           semanticLabel: MascotCatalog.expressionName(
             'hi',
             chinese: strings.isChinese,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: DsConversationEmptyGreeting.greetingHeight),
         Text(
           strings.conversationEmptyGreeting,
           key: const Key('conversation-empty-greeting'),
           style: TextStyle(
             color: colors.textMuted,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            height: 1.4,
+            fontSize: DsConversationEmptyGreeting.greetingFontSize,
+            fontWeight: DsConversationEmptyGreeting.greetingFontWeight,
+            height: DsConversationEmptyGreeting.greetingLineHeight,
           ),
         ),
       ],

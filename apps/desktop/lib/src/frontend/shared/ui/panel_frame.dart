@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -17,14 +18,16 @@ class PanelFrame extends StatelessWidget {
       decoration: continuousHairlineDecoration(
         color: colors.surface,
         stroke: elevated
-            ? colors.primary.withAlpha(30)
-            : colors.line.withAlpha(80),
+            ? colors.primary.withAlpha(DsPanelFrame.strokeAlphaByte2)
+            : colors.line.withAlpha(DsPanelFrame.strokeAlphaByte),
         borderRadius: BorderRadius.circular(LicoRadius.floating),
         shadows: elevated
             ? [
                 BoxShadow(
-                  color: colors.primary.withAlpha(6),
-                  blurRadius: 8,
+                  color: colors.primary.withAlpha(
+                    DsPanelFrame.shadowsColorAlphaByte,
+                  ),
+                  blurRadius: DsPanelFrame.shadowsBlurRadius,
                   offset: const Offset(0, 1),
                 ),
               ]

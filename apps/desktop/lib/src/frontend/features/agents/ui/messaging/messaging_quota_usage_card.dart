@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_product_identity.dart';
 import 'dart:async';
 
@@ -66,7 +67,7 @@ class _MessagingQuotaUsageCardState extends State<MessagingQuotaUsageCard> {
       child: SizedBox(
         width: MessagingDesktopMetrics.conversationListExtent,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: DsMessagingQuotaUsageCard.padding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,20 +80,23 @@ class _MessagingQuotaUsageCardState extends State<MessagingQuotaUsageCard> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontSize: DsMessagingQuotaUsageCard.fontSize3,
+                  fontWeight: DsMessagingQuotaUsageCard.fontWeight,
                 ),
               ),
               if (identity.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: DsMessagingQuotaUsageCard.height4),
                 Text(
                   identity,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: colors.textMuted, fontSize: 11.5),
+                  style: TextStyle(
+                    color: colors.textMuted,
+                    fontSize: DsMessagingQuotaUsageCard.fontSize2,
+                  ),
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: DsMessagingQuotaUsageCard.height3),
               for (var index = 0; index < snapshot.windows.length; index++) ...[
                 _QuotaWindowRow(
                   window: snapshot.windows[index],
@@ -100,10 +104,10 @@ class _MessagingQuotaUsageCardState extends State<MessagingQuotaUsageCard> {
                   isStale: snapshot.isStale,
                 ),
                 if (index < snapshot.windows.length - 1)
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DsMessagingQuotaUsageCard.height2),
               ],
               if (snapshot.isStale) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: DsMessagingQuotaUsageCard.height),
                 Text(
                   strings.quotaSnapshotCapturedAgo(
                     formatQuotaDuration(
@@ -113,7 +117,10 @@ class _MessagingQuotaUsageCardState extends State<MessagingQuotaUsageCard> {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: colors.textMuted, fontSize: 11.5),
+                  style: TextStyle(
+                    color: colors.textMuted,
+                    fontSize: DsMessagingQuotaUsageCard.fontSize,
+                  ),
                 ),
               ],
             ],
@@ -173,7 +180,10 @@ class _QuotaWindowRow extends StatelessWidget {
           window.label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: colors.textSecondary, fontSize: 12),
+          style: TextStyle(
+            color: colors.textSecondary,
+            fontSize: DsQuotaWindowRow.fontSize4,
+          ),
         ),
         const SizedBox(height: MessagingDesktopMetrics.quotaCardBarGapAbove),
         _QuotaWindowBar(usedPercent: window.usedPercent, isStale: isStale),
@@ -184,31 +194,37 @@ class _QuotaWindowRow extends StatelessWidget {
               strings.quotaWindowUsedPercent(window.usedPercent.round()),
               style: TextStyle(
                 color: colors.text,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+                fontSize: DsQuotaWindowRow.fontSize3,
+                fontWeight: DsQuotaWindowRow.fontWeight,
               ),
             ),
             if (resetText.isNotEmpty) ...[
-              const SizedBox(width: 16),
+              const SizedBox(width: DsQuotaWindowRow.width),
               Flexible(
                 child: Text(
                   resetText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
-                  style: TextStyle(color: colors.textMuted, fontSize: 11.5),
+                  style: TextStyle(
+                    color: colors.textMuted,
+                    fontSize: DsQuotaWindowRow.fontSize2,
+                  ),
                 ),
               ),
             ],
           ],
         ),
         if (amountText.isNotEmpty) ...[
-          const SizedBox(height: 2),
+          const SizedBox(height: DsQuotaWindowRow.height),
           Text(
             amountText,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: colors.textMuted, fontSize: 11.5),
+            style: TextStyle(
+              color: colors.textMuted,
+              fontSize: DsQuotaWindowRow.fontSize,
+            ),
           ),
         ],
       ],
@@ -239,7 +255,7 @@ class _QuotaWindowBar extends StatelessWidget {
         : base;
     return ClipRRect(
       key: const Key('messaging-quota-window-bar'),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(DsQuotaWindowBar.borderRadius),
       child: SizedBox(
         width: double.infinity,
         height: MessagingDesktopMetrics.quotaCardBarHeight,

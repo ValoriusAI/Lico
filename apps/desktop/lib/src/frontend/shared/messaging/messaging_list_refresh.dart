@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:flutter/material.dart';
 
@@ -111,9 +112,9 @@ class _MessagingListRefreshState extends State<MessagingListRefresh> {
                                 shape: BoxShape.circle,
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.all(7),
+                                padding: DsMessagingListRefresh.padding,
                                 child: SizedBox.square(
-                                  dimension: 18,
+                                  dimension: DsMessagingListRefresh.dimension,
                                   child: LicoLoadingIndicator(
                                     key: const Key(
                                       'messaging-list-refresh-indicator',
@@ -123,7 +124,8 @@ class _MessagingListRefreshState extends State<MessagingListRefresh> {
                                       context,
                                     ).refreshIndicatorSemanticLabel,
                                     color: colors.primary,
-                                    strokeWidth: 2,
+                                    strokeWidth:
+                                        DsMessagingListRefresh.strokeWidth,
                                   ),
                                 ),
                               ),
@@ -162,7 +164,7 @@ class _MessagingListRefreshPlaceholder extends StatelessWidget {
           child: LicoLoadingIndicator(
             key: const Key('messaging-list-refresh-indicator'),
             size: _extent,
-            strokeWidth: 2,
+            strokeWidth: DsMessagingListRefreshPlaceholder.strokeWidth,
             color: colors.primary,
             value: context.allowsAmbientMotion ? null : 1,
             semanticsLabel: MaterialLocalizations.of(

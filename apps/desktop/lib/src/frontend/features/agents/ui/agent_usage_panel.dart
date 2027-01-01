@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_usage_models.dart';
 
 import 'package:licoup/src/frontend/binding/projection_builder.dart';
@@ -94,7 +95,10 @@ class _AgentUsagePanelState extends State<AgentUsagePanel> {
                     child: TextButton.icon(
                       key: const Key('agent-usage-retry'),
                       onPressed: _refresh,
-                      icon: const Icon(Icons.refresh, size: 16),
+                      icon: const Icon(
+                        Icons.refresh,
+                        size: DsAgentUsagePanel.iconSize,
+                      ),
                       label: Text(strings.retry),
                     ),
                   ),

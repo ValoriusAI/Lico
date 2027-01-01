@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/built_in_layout_spec.dart';
 import 'package:licoup/src/frontend/layout/layout_component_kit.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
@@ -50,21 +51,39 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
           child: InkWell(
             onTap: onPressed,
             mouseCursor: SystemMouseCursors.click,
-            borderRadius: BorderRadius.circular(12),
-            focusColor: colors.primary.withValues(alpha: 0.10),
-            hoverColor: colors.text.withValues(alpha: 0.05),
-            highlightColor: colors.primary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(
+              DsDesktopDesktopComponentKit.navigationItemBorderRadius2,
+            ),
+            focusColor: colors.primary.withValues(
+              alpha: DsDesktopDesktopComponentKit.navigationItemFocusColorAlpha,
+            ),
+            hoverColor: colors.text.withValues(
+              alpha: DsDesktopDesktopComponentKit.navigationItemHoverColorAlpha,
+            ),
+            highlightColor: colors.primary.withValues(
+              alpha: DsDesktopDesktopComponentKit
+                  .navigationItemHighlightColorAlpha,
+            ),
             child: AnimatedContainer(
               duration: duration,
               curve: Curves.easeOutCubic,
-              constraints: const BoxConstraints(minHeight: 34),
+              constraints: const BoxConstraints(
+                minHeight: DsDesktopDesktopComponentKit
+                    .navigationItemConstraintsMinHeight,
+              ),
               decoration: BoxDecoration(
                 color: selected
                     ? colors.primary.withValues(
-                        alpha: colors.isDark ? 0.16 : 0.11,
+                        alpha: colors.isDark
+                            ? DsDesktopDesktopComponentKit
+                                  .navigationItemColorDarkAlpha
+                            : DsDesktopDesktopComponentKit
+                                  .navigationItemColorLightAlpha,
                       )
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(
+                  DsDesktopDesktopComponentKit.navigationItemBorderRadius,
+                ),
               ),
               padding: EdgeInsetsDirectional.only(
                 start: tokens.spacingUnit * 1.5,
@@ -74,7 +93,7 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
                 children: [
                   IconTheme(
                     data: IconThemeData(
-                      size: 17,
+                      size: DsDesktopDesktopComponentKit.navigationItemIconSize,
                       color: selected ? colors.selectionInk : colors.textMuted,
                     ),
                     child: icon,
@@ -89,9 +108,12 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
                         color: selected ? colors.text : colors.textMuted,
                         fontSize: 12 * tokens.typographyScale,
                         fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                        letterSpacing: 0.05,
+                            ? DsDesktopDesktopComponentKit
+                                  .navigationItemSelectedFontWeight
+                            : DsDesktopDesktopComponentKit
+                                  .navigationItemUnselectedFontWeight,
+                        letterSpacing: DsDesktopDesktopComponentKit
+                            .navigationItemLetterSpacing,
                       ),
                     ),
                   ),
@@ -118,7 +140,9 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
       decoration: continuousHairlineDecoration(
         color: emphasized ? colors.surfaceRaised : colors.surface,
         borderRadius: BorderRadius.circular(tokens.cardRadius),
-        stroke: colors.line.withAlpha(90),
+        stroke: colors.line.withAlpha(
+          DsDesktopDesktopComponentKit.panelStrokeAlphaByte,
+        ),
       ),
       child: child,
     );
@@ -143,7 +167,11 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
       elevation: tokens.elevation,
       shape: ContinuousRoundedBorder(
         borderRadius: BorderRadius.circular(tokens.cardRadius),
-        side: BorderSide(color: colors.line.withAlpha(110)),
+        side: BorderSide(
+          color: colors.line.withAlpha(
+            DsDesktopDesktopComponentKit.cardShapeSideColorAlphaByte,
+          ),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: onPressed == null
@@ -182,7 +210,9 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
         ),
         decoration: continuousHairlineDecoration(
           color: colors.background,
-          stroke: colors.line.withAlpha(110),
+          stroke: colors.line.withAlpha(
+            DsDesktopDesktopComponentKit.fieldFrameStrokeAlphaByte,
+          ),
           borderRadius: BorderRadius.circular(tokens.cardRadius + 4),
         ),
         child: child,
@@ -200,13 +230,19 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
     final tokens = context.layoutVisualTokens;
     return ConstrainedBox(
       key: key,
-      constraints: const BoxConstraints(maxWidth: 720),
+      constraints: const BoxConstraints(
+        maxWidth: DsDesktopDesktopComponentKit.dialogSurfaceConstraintsMaxWidth,
+      ),
       child: Material(
         color: colors.surface,
         elevation: tokens.elevation,
         shape: ContinuousRoundedBorder(
           borderRadius: BorderRadius.circular(tokens.cardRadius + 4),
-          side: BorderSide(color: colors.line.withAlpha(130)),
+          side: BorderSide(
+            color: colors.line.withAlpha(
+              DsDesktopDesktopComponentKit.dialogSurfaceShapeSideColorAlphaByte,
+            ),
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: child,
@@ -234,10 +270,27 @@ final class DesktopDesktopComponentKit implements LayoutComponentKit {
         color: attention ? colors.brandSurface : colors.surfaceLow,
         borderRadius: BorderRadius.circular(tokens.cardRadius / 2),
         border: Border(
-          left: BorderSide(color: accent, width: 2),
-          top: BorderSide(color: colors.line.withAlpha(90)),
-          right: BorderSide(color: colors.line.withAlpha(90)),
-          bottom: BorderSide(color: colors.line.withAlpha(90)),
+          left: BorderSide(
+            color: accent,
+            width: DsDesktopDesktopComponentKit.statusSurfaceBorderLeftWidth,
+          ),
+          top: BorderSide(
+            color: colors.line.withAlpha(
+              DsDesktopDesktopComponentKit.statusSurfaceBorderTopColorAlphaByte,
+            ),
+          ),
+          right: BorderSide(
+            color: colors.line.withAlpha(
+              DsDesktopDesktopComponentKit
+                  .statusSurfaceBorderRightColorAlphaByte,
+            ),
+          ),
+          bottom: BorderSide(
+            color: colors.line.withAlpha(
+              DsDesktopDesktopComponentKit
+                  .statusSurfaceBorderBottomColorAlphaByte,
+            ),
+          ),
         ),
       ),
       child: child,

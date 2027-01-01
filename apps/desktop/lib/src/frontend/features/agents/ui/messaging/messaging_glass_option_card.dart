@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
@@ -17,7 +18,7 @@ class MessagingGlassOptionCard extends StatelessWidget {
     this.constraints,
     this.borderRadius,
     this.readabilityVeil = true,
-    this.padding = const EdgeInsets.symmetric(vertical: 6),
+    this.padding = DsMessagingGlassOptionCard.padding,
   });
 
   final Widget child;
@@ -85,7 +86,11 @@ class MessagingGlassMenuItem extends StatelessWidget {
               children: [
                 if (leading != null) ...[
                   leading!,
-                  SizedBox(width: dense ? 8 : 10),
+                  SizedBox(
+                    width: dense
+                        ? DsMessagingGlassMenuItem.denseWidth
+                        : DsMessagingGlassMenuItem.withoutDenseWidth,
+                  ),
                 ],
                 Expanded(
                   child: Text(
@@ -95,19 +100,25 @@ class MessagingGlassMenuItem extends StatelessWidget {
                     style: TextStyle(
                       color: enabled
                           ? colors.text
-                          : colors.textMuted.withAlpha(140),
-                      fontSize: dense ? 12.5 : 13,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                          : colors.textMuted.withAlpha(
+                              DsMessagingGlassMenuItem.colorAlphaByte,
+                            ),
+                      fontSize: dense
+                          ? DsMessagingGlassMenuItem.denseFontSize
+                          : DsMessagingGlassMenuItem.withoutDenseFontSize,
+                      fontWeight: selected
+                          ? DsMessagingGlassMenuItem.selectedFontWeight
+                          : DsMessagingGlassMenuItem.unselectedFontWeight,
                     ),
                   ),
                 ),
                 if (trailing != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DsMessagingGlassMenuItem.width),
                   trailing!,
                 ] else if (selected)
                   Icon(
                     Icons.check_rounded,
-                    size: 15,
+                    size: DsMessagingGlassMenuItem.size,
                     color: colors.selectionInk,
                   ),
               ],
@@ -141,8 +152,8 @@ Future<T?> showMessagingGlassMenu<T>({
   required BuildContext context,
   required Offset globalPosition,
   required List<MessagingGlassMenuAction<T>> actions,
-  double minWidth = 168,
-  double maxWidth = 280,
+  double minWidth = DsMessagingGlassOptionCard.minWidth,
+  double maxWidth = DsMessagingGlassOptionCard.maxWidth,
   Key? menuKey,
 }) {
   assert(actions.isNotEmpty, 'showMessagingGlassMenu requires actions');
@@ -185,7 +196,8 @@ final class _MessagingGlassMenuRoute<T> extends PopupRoute<T> {
   bool get barrierDismissible => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 120);
+  Duration get transitionDuration =>
+      DsMessagingGlassMenuRoute.transitionDuration;
 
   @override
   Widget buildPage(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation_execution_binding_viewer.dart';
 import 'dart:math' as math;
 
@@ -110,11 +111,15 @@ class _CanonicalGroupConversationPaneState
 
   /// Members side-panel width, adjusted by dragging its left edge.
   double _membersPanelWidth = canonicalGroupMembersPanelExtent;
-  static const double _membersPanelMinWidth = 176;
-  static const double _membersPanelMaxWidth = 320;
-  double _overviewPanelWidth = 312;
-  static const double _overviewPanelMinWidth = 248;
-  static const double _overviewPanelMaxWidth = 420;
+  static const double _membersPanelMinWidth =
+      DsCanonicalGroupConversationPaneState.membersPanelMinWidth;
+  static const double _membersPanelMaxWidth =
+      DsCanonicalGroupConversationPaneState.membersPanelMaxWidth;
+  double _overviewPanelWidth = DsPane.overviewPanelWidth;
+  static const double _overviewPanelMinWidth =
+      DsCanonicalGroupConversationPaneState.overviewPanelMinWidth;
+  static const double _overviewPanelMaxWidth =
+      DsCanonicalGroupConversationPaneState.overviewPanelMaxWidth;
   double? _topChromeExtent;
   double _composerExtent =
       MessagingDesktopMetrics.conversationComposerOverlayExtent;
@@ -646,7 +651,7 @@ class _CanonicalGroupConversationPaneState
             Align(
               alignment: Alignment.topCenter,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 32, 16, 0),
+                padding: DsCanonicalGroupConversationPane.buildPanePadding,
                 child: _failureCapsule(),
               ),
             ),
@@ -1052,7 +1057,7 @@ class _CanonicalGroupConversationPaneState
         strategy.messageStyle == AgentsMessageStyle.participantFlow;
     Widget buildResizableOverview(double width) => PaneEdgeDragHandle(
       dragHandleKey: const Key('prism-overview-resize-handle'),
-      width: 6,
+      width: DsCanonicalGroupConversationPane.buildPanePaneEdgeDragHandleWidth,
       onDragDelta: (delta) => setState(
         () => _overviewPanelWidth = (_overviewPanelWidth - delta)
             .clamp(_overviewPanelMinWidth, _overviewPanelMaxWidth)
@@ -1099,7 +1104,8 @@ class _CanonicalGroupConversationPaneState
                       dragHandleKey: const Key(
                         'canonical-group-members-resize-handle',
                       ),
-                      width: 6,
+                      width: DsCanonicalGroupConversationPane
+                          .buildPanePanelPaneEdgeDragHandleWidth,
                       onDragDelta: (delta) => setState(
                         () => _membersPanelWidth = (_membersPanelWidth - delta)
                             .clamp(_membersPanelMinWidth, _membersPanelMaxWidth)
@@ -1300,7 +1306,11 @@ class _CanonicalGroupConversationPaneState
               left: 0,
               child: Align(
                 alignment: Alignment.centerRight,
-                child: SizedBox(width: 320, child: overview),
+                child: SizedBox(
+                  width: DsCanonicalGroupConversationPane
+                      .buildPaneContinuousBodyWidth,
+                  child: overview,
+                ),
               ),
             ),
           if (conversation.group)
@@ -1401,8 +1411,10 @@ class _CanonicalGroupConversationPaneState
           assistantModel: widget.canonical.assistantModel,
           assistantReasoningEffort: widget.canonical.assistantReasoningEffort,
         ),
-        ?widget.approvals,
-        PrismRoomApprovals(conversationId: conversation.id),
+        PrismRoomApprovals(
+          conversationId: conversation.id,
+          preceding: widget.approvals,
+        ),
       ],
     );
   }

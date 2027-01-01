@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -64,9 +65,12 @@ class _AgentConversationSearchPaletteState
     return Dialog(
       key: const Key('agent-conversation-search-palette'),
       alignment: const Alignment(0, -0.68),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      insetPadding: DsAgentConversationSearchPalette.insetPadding,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 680, maxHeight: 520),
+        constraints: const BoxConstraints(
+          maxWidth: DsAgentConversationSearchPalette.constraintsMaxWidth,
+          maxHeight: DsAgentConversationSearchPalette.constraintsMaxHeight,
+        ),
         child: ProjectionBuilder<SearchProjection, SearchProjection>(
           source: widget.binding.projection,
           select: (projection) => projection,
@@ -74,7 +78,7 @@ class _AgentConversationSearchPaletteState
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                padding: DsAgentConversationSearchPalette.padding,
                 child: Focus(
                   onKeyEvent: _handleKeyEvent,
                   child: TextField(
@@ -106,7 +110,7 @@ class _AgentConversationSearchPaletteState
                   ),
                 ),
               ),
-              const Divider(height: 1),
+              const Divider(height: DsAgentConversationSearchPalette.height),
               Flexible(
                 child: _SearchResults(
                   projection: projection,
@@ -178,7 +182,7 @@ class _SearchResults extends StatelessWidget {
     if (projection.results.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: DsSearchResults.padding3,
           child: Text(
             projection.query.trim().isEmpty
                 ? strings.searchConversationsHint
@@ -200,10 +204,10 @@ class _SearchResults extends StatelessWidget {
             count: projection.results
                 .where((candidate) => candidate.groupId == result.groupId)
                 .length,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+            padding: DsSearchResults.padding2,
             leading: Icon(
               _iconFor(result),
-              size: 15,
+              size: DsSearchResults.leadingSize,
               color: context.licoColors.textMuted,
             ),
           ),
@@ -216,7 +220,7 @@ class _SearchResults extends StatelessWidget {
               : Colors.transparent,
           child: ListTile(
             key: ValueKey<String>('agent-conversation-search-${result.id}'),
-            contentPadding: const EdgeInsets.fromLTRB(30, 0, 14, 0),
+            contentPadding: DsSearchResults.contentPadding,
             dense: true,
             title: Text(
               result.title,
@@ -224,8 +228,8 @@ class _SearchResults extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontWeight: result.emphasized
-                    ? FontWeight.w600
-                    : FontWeight.w400,
+                    ? DsSearchResults.titleEmphasizedFontWeight
+                    : DsSearchResults.titleWithoutEmphasizedFontWeight,
               ),
             ),
             subtitle: result.subtitle.trim().isEmpty
@@ -236,7 +240,10 @@ class _SearchResults extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
             trailing: result.resultKind == 'feature'
-                ? const Icon(Icons.north_east_rounded, size: 12)
+                ? const Icon(
+                    Icons.north_east_rounded,
+                    size: DsSearchResults.trailingSize,
+                  )
                 : null,
             onTap: () => onSelect(result.id),
           ),
@@ -245,7 +252,7 @@ class _SearchResults extends StatelessWidget {
     }
     return ListView(
       key: const Key('agent-conversation-search-results'),
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: DsSearchResults.padding,
       shrinkWrap: true,
       children: rows,
     );

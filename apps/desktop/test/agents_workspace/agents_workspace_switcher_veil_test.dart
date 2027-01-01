@@ -1,3 +1,6 @@
+import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_wallpaper_scope.dart';
+
 import 'support/agents_workspace_test_harness.dart';
 import 'package:licoup/src/frontend/layout/layout_agents_directive.dart';
 
@@ -50,7 +53,12 @@ void main() {
       MaterialApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
-          child: FixtureLayoutPresentationScope(child: child!),
+          // The reference scene uses a flat background. Keep shader startup
+          // timing independent of the switcher readability check.
+          child: LicoWallpaperScope(
+            wallpaperId: WallpaperIds.none,
+            child: FixtureLayoutPresentationScope(child: child!),
+          ),
         ),
         theme: buildLicoTheme(
           platformBrightness: Brightness.dark,

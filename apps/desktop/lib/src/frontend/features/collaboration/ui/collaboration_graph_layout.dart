@@ -1,44 +1,49 @@
 import 'dart:math' as math;
 import 'dart:ui' show Offset, Rect, Size;
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/contracts/collaboration_run_models.dart';
 
 /// Spacing metrics shared by the flowchart layout and its canvas.
 abstract final class CollaborationGraphMetrics {
-  static const double padX = 30;
-  static const double padBottom = 24;
+  static const double padX = DsCollaborationGraphMetrics.padX;
+  static const double padBottom = DsCollaborationGraphMetrics.padBottom;
 
   /// Top of the highest card row; the phase headers and the innermost
   /// callback lane sit above it.
-  static const double cardsTop = 58;
-  static const double phaseTop = 8;
-  static const double phaseHeaderHeight = 24;
-  static const double colGap = 64;
-  static const double rowGap = 28;
+  static const double cardsTop = DsCollaborationGraphMetrics.cardsTop;
+  static const double phaseTop = DsCollaborationGraphMetrics.phaseTop;
+  static const double phaseHeaderHeight =
+      DsCollaborationGraphMetrics.phaseHeaderHeight;
+  static const double colGap = DsCollaborationGraphMetrics.colGap;
+  static const double rowGap = DsCollaborationGraphMetrics.rowGap;
 
   /// Vertical clearance between a long-edge lane and a card in its column.
-  static const double laneClearance = 20;
+  static const double laneClearance = DsCollaborationGraphMetrics.laneClearance;
 
   /// Vertical spacing between two long-edge lanes in one column.
-  static const double laneGap = 14;
+  static const double laneGap = DsCollaborationGraphMetrics.laneGap;
 
   /// Callback arcs clear the cards they span by this much; nested arcs step
   /// outward by [arcLaneGap].
-  static const double arcClearance = 20;
-  static const double arcLaneGap = 10;
+  static const double arcClearance = DsCollaborationGraphMetrics.arcClearance;
+  static const double arcLaneGap = DsCollaborationGraphMetrics.arcLaneGap;
 
   /// Distance of a side channel from its column edge.
-  static const double channelInset = 12;
+  static const double channelInset = DsCollaborationGraphMetrics.channelInset;
 
   /// Distance of a side exit from the top or bottom card edge.
-  static const double sideExitInset = 16;
-  static const double cornerRadius = 12;
+  static const double sideExitInset = DsCollaborationGraphMetrics.sideExitInset;
+  static const double cornerRadius = DsCollaborationGraphMetrics.cornerRadius;
 
   /// Ports keep this far from a card's top and bottom edges.
-  static const double portInset = 8;
-  static const double outPortSpacing = 9;
-  static const double inPortSpacing = 13;
-  static const double portSeparation = 6;
+  static const double portInset = DsCollaborationGraphMetrics.portInset;
+  static const double outPortSpacing =
+      DsCollaborationGraphMetrics.outPortSpacing;
+  static const double inPortSpacing = DsCollaborationGraphMetrics.inPortSpacing;
+  static const double portSeparation =
+      DsCollaborationGraphMetrics.portSeparation;
 
   /// Largest distance a port moves off its spread position to make a route
   /// straight.

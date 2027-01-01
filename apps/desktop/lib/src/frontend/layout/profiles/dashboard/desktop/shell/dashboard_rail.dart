@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/layout/layout_chrome_features.dart';
@@ -286,8 +287,14 @@ final class _DashboardRailButton extends StatelessWidget {
                       decoration: BoxDecoration(
                         gradient: RadialGradient(
                           colors: [
-                            colors.selectionInk.withValues(alpha: 0.18),
-                            colors.selectionInk.withValues(alpha: 0),
+                            colors.selectionInk.withValues(
+                              alpha: DsDashboardRailButton
+                                  .buttonGradientColorsAlpha2,
+                            ),
+                            colors.selectionInk.withValues(
+                              alpha: DsDashboardRailButton
+                                  .buttonGradientColorsAlpha,
+                            ),
                           ],
                         ),
                       ),
@@ -301,7 +308,11 @@ final class _DashboardRailButton extends StatelessWidget {
                       ? [
                           Shadow(
                             color: colors.accentGlow,
-                            blurRadius: starlight ? 10 : 8,
+                            blurRadius: starlight
+                                ? DsDashboardRailButton
+                                      .buttonShadowsLightBlurRadius
+                                : DsDashboardRailButton
+                                      .buttonShadowsDarkBlurRadius,
                           ),
                         ]
                       : null,
@@ -334,18 +345,26 @@ final class _DashboardRailButton extends StatelessWidget {
                 child: Center(
                   child: AnimatedOpacity(
                     duration: context.motion(LicoMotion.micro),
-                    opacity: selected ? 1 : 0,
+                    opacity: selected
+                        ? DsDashboardRailButton.selectedOpacity
+                        : DsDashboardRailButton.unselectedOpacity,
                     child: Container(
                       key: const Key('dashboard-rail-indicator'),
-                      width: 3,
-                      height: 20,
+                      width: DsDashboardRailButton.width,
+                      height: DsDashboardRailButton.height,
                       decoration: BoxDecoration(
                         color: colors.selectionInk,
                         borderRadius: const BorderRadius.horizontal(
-                          right: Radius.circular(2),
+                          right: Radius.circular(
+                            DsDashboardRailButton.borderRadiusRightRadius,
+                          ),
                         ),
                         boxShadow: [
-                          BoxShadow(color: colors.accentGlow, blurRadius: 5),
+                          BoxShadow(
+                            color: colors.accentGlow,
+                            blurRadius:
+                                DsDashboardRailButton.boxShadowBlurRadius,
+                          ),
                         ],
                       ),
                     ),
@@ -375,7 +394,7 @@ final class _DashboardRailBadge extends StatelessWidget {
         minWidth: DashboardPlainMetrics.railBadgeExtent,
         minHeight: DashboardPlainMetrics.railBadgeExtent,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: DsDashboardRailBadge.padding,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: colors.unreadBadgeFill,
@@ -387,9 +406,9 @@ final class _DashboardRailBadge extends StatelessWidget {
         count > 99 ? '99+' : '$count',
         style: TextStyle(
           color: Colors.white,
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          height: 1,
+          fontSize: DsDashboardRailBadge.fontSize,
+          fontWeight: DsDashboardRailBadge.fontWeight,
+          height: DsDashboardRailBadge.lineHeight,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
 
 /// The cream-waffle ground: a diagonal lattice pressed into the paper.
@@ -19,8 +20,12 @@ final class LicoWaffleGround extends StatelessWidget {
         child: CustomPaint(
           size: Size.infinite,
           painter: _WaffleGroundPainter(
-            groove: colors.accent.withValues(alpha: 0.18),
-            ridge: colors.surfaceRaised.withValues(alpha: 0.9),
+            groove: colors.accent.withValues(
+              alpha: DsLicoWaffleGround.painterGrooveAlpha,
+            ),
+            ridge: colors.surfaceRaised.withValues(
+              alpha: DsLicoWaffleGround.painterRidgeAlpha,
+            ),
           ),
         ),
       ),
@@ -31,7 +36,7 @@ final class LicoWaffleGround extends StatelessWidget {
 final class _WaffleGroundPainter extends CustomPainter {
   const _WaffleGroundPainter({required this.groove, required this.ridge});
 
-  static const double _pitch = 52;
+  static const double _pitch = DsWaffleGroundPainter.pitch;
 
   final Color groove;
   final Color ridge;
@@ -41,10 +46,10 @@ final class _WaffleGroundPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final groovePaint = Paint()
       ..color = groove
-      ..strokeWidth = 1.6;
+      ..strokeWidth = DsWaffleGroundPainter.strokeWidth;
     final ridgePaint = Paint()
       ..color = ridge
-      ..strokeWidth = 1.6;
+      ..strokeWidth = DsWaffleGroundPainter.strokeWidth;
     canvas
       ..saveLayer(rect, Paint())
       ..clipRect(rect);
@@ -56,7 +61,11 @@ final class _WaffleGroundPainter extends CustomPainter {
       ]) {
         // Light from above: the lower lip of each groove catches it.
         canvas
-          ..drawLine(from.translate(0, 1.5), to.translate(0, 1.5), ridgePaint)
+          ..drawLine(
+            from.translate(0, DsWaffleGroundPainter.ridgeOffset),
+            to.translate(0, DsWaffleGroundPainter.ridgeOffset),
+            ridgePaint,
+          )
           ..drawLine(from, to, groovePaint);
       }
     }
@@ -70,11 +79,11 @@ final class _WaffleGroundPainter extends CustomPainter {
                 // Reaches the corners once stretched to the window's aspect.
                 radius: math.sqrt1_2,
                 colors: const [
-                  Color(0x73000000),
-                  Color(0x99000000),
-                  Color(0xFF000000),
+                  DsWaffleGroundPainter.sheenStart,
+                  DsWaffleGroundPainter.sheenMiddle,
+                  DsWaffleGroundPainter.sheenEnd,
                 ],
-                stops: const [0, 0.45, 1],
+                stops: const [0, DsWaffleGroundPainter.sheenStop, 1],
                 transform: _StretchToAspect(size),
               ).createShader(
                 Rect.fromCircle(center: rect.center, radius: size.shortestSide),

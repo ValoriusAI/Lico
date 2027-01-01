@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+import 'package:licoup/src/frontend/appearance/design_styles.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
@@ -18,10 +20,7 @@ class LicoGlassDialog extends StatelessWidget {
   const LicoGlassDialog({
     super.key,
     required this.child,
-    this.insetPadding = const EdgeInsets.symmetric(
-      horizontal: 48,
-      vertical: 36,
-    ),
+    this.insetPadding = DsLicoGlassDialog.padding,
   });
 
   final Widget child;
@@ -29,7 +28,7 @@ class LicoGlassDialog extends StatelessWidget {
 
   /// The dark smoky fill: translucent enough for the blurred starfield and
   /// workspace behind the dialog to read cleanly through the glass.
-  static const Color darkFill = Color(0x6E0C0C14);
+  static const Color darkFill = DsLicoGlassDialog.darkFill;
 
   @override
   Widget build(BuildContext context) {
@@ -41,14 +40,20 @@ class LicoGlassDialog extends StatelessWidget {
         borderRadius: radius,
         border: Border.all(
           color: colors.isDark
-              ? Colors.white.withValues(alpha: 0.14)
+              ? Colors.white.withValues(
+                  alpha: DsLicoGlassDialog.cardBorderColorAlpha,
+                )
               : colors.line,
-          width: 0.5,
+          width: DsLicoGlassDialog.cardBorderAllWidth,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: colors.isDark ? 0.45 : 0.18),
-            blurRadius: 36,
+            color: Colors.black.withValues(
+              alpha: colors.isDark
+                  ? DsLicoGlassDialog.cardBoxShadowColorDarkAlpha
+                  : DsLicoGlassDialog.cardBoxShadowColorLightAlpha,
+            ),
+            blurRadius: DsLicoGlassDialog.cardBoxShadowBlurRadius,
             offset: const Offset(0, 12),
           ),
         ],
@@ -69,7 +74,10 @@ class LicoGlassDialog extends StatelessWidget {
       borderRadius: radius,
       child: BackdropFilter(
         enabled: colors.isDark,
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        filter: ImageFilter.blur(
+          sigmaX: context.designStyles.modalBlur,
+          sigmaY: context.designStyles.modalBlur,
+        ),
         child: card,
       ),
     );

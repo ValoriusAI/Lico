@@ -164,6 +164,44 @@ void main() {
     },
   );
 
+  test(
+    'a broken same-id material override keeps the last good version until deletion',
+    () async {
+      const id = AppearancePresetIds.starlitGold;
+      final theme = File(
+        p.join(
+          client.path,
+          AppearanceFilesService.themesDirectoryName,
+          'glass.json',
+        ),
+      );
+      await theme.parent.create(recursive: true);
+      await edit({'appearancePresetId': id});
+      Future<void> write(String blur) async {
+        await theme.writeAsString(
+          jsonEncode({
+            'id': id,
+            'extends': id,
+            'tokens': {'glass-popover-blur': blur},
+          }),
+        );
+        await sync.reload();
+      }
+
+      AppearancePresetConfig active() =>
+          appearance.presets.singleWhere((c) => c.id == id);
+      await write('16');
+      expect(active().tokens['glass-popover-blur'], '16');
+      await write('999');
+      expect(appearance.fileProblems.single, contains('glass-popover-blur'));
+      expect(active().tokens['glass-popover-blur'], '16');
+      await theme.delete();
+      await sync.reload();
+      expect(active().source, 'bundled');
+      expect(active().tokens.containsKey('glass-popover-blur'), isFalse);
+    },
+  );
+
   test('a theme file can be written, broken and taken away', () async {
     final theme = File(
       p.join(

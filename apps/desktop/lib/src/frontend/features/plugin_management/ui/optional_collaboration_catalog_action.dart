@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 final class OptionalCollaborationCatalogAction extends StatelessWidget {
   const OptionalCollaborationCatalogAction({
     super.key,
@@ -20,7 +22,7 @@ final class OptionalCollaborationCatalogAction extends StatelessWidget {
       key: const Key('collaboration-workflow-catalog'),
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: DsOptionalCollaborationCatalogAction.padding,
         child: Row(
           children: [
             Expanded(
@@ -30,10 +32,13 @@ final class OptionalCollaborationCatalogAction extends StatelessWidget {
                   Text(
                     isChinese ? '声明式工作流目录' : 'Declarative workflow catalog',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight:
+                          DsOptionalCollaborationCatalogAction.fontWeight,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(
+                    height: DsOptionalCollaborationCatalogAction.height,
+                  ),
                   Text(
                     loaded
                         ? (isChinese
@@ -47,7 +52,7 @@ final class OptionalCollaborationCatalogAction extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: DsOptionalCollaborationCatalogAction.width),
             OutlinedButton(
               key: const Key('collaboration-load-catalog'),
               onPressed: busy ? null : onLoad,

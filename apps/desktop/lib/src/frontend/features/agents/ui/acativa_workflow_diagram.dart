@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/acativa_workflow_layout.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -20,21 +21,32 @@ Future<void> showAcativaWorkflowDiagram(
         borderRadius: BorderRadius.circular(LicoRadius.floating),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1040, maxHeight: 660),
+        constraints: const BoxConstraints(
+          maxWidth: DsAcativaWorkflowDiagram
+              .showAcativaWorkflowDiagramConstraintsMaxWidth,
+          maxHeight: DsAcativaWorkflowDiagram
+              .showAcativaWorkflowDiagramConstraintsMaxHeight,
+        ),
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 10, 10),
+              padding:
+                  DsAcativaWorkflowDiagram.showAcativaWorkflowDiagramPadding,
               child: Row(
                 children: [
                   const Icon(Icons.account_tree_outlined),
-                  const SizedBox(width: 10),
+                  const SizedBox(
+                    width: DsAcativaWorkflowDiagram
+                        .showAcativaWorkflowDiagramWidth,
+                  ),
                   Expanded(
                     child: Text(
                       zh ? '工作流程' : 'Workflow',
                       style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                        fontSize: DsAcativaWorkflowDiagram
+                            .showAcativaWorkflowDiagramFontSize,
+                        fontWeight: DsAcativaWorkflowDiagram
+                            .showAcativaWorkflowDiagramFontWeight,
                       ),
                     ),
                   ),
@@ -42,12 +54,19 @@ Future<void> showAcativaWorkflowDiagram(
                     key: const Key('acativa-workflow-close'),
                     tooltip: zh ? '关闭' : 'Close',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close, size: 18),
+                    icon: const Icon(
+                      Icons.close,
+                      size: DsAcativaWorkflowDiagram
+                          .showAcativaWorkflowDiagramIconSize,
+                    ),
                   ),
                 ],
               ),
             ),
-            Divider(height: 1, color: context.licoColors.line),
+            Divider(
+              height: DsAcativaWorkflowDiagram.showAcativaWorkflowDiagramHeight,
+              color: context.licoColors.line,
+            ),
             Expanded(child: AcativaWorkflowDiagram(inspection: inspection)),
           ],
         ),
@@ -76,7 +95,7 @@ final class AcativaWorkflowDiagram extends StatelessWidget {
       child: InteractiveViewer(
         key: const Key('acativa-workflow-diagram'),
         constrained: false,
-        boundaryMargin: const EdgeInsets.all(80),
+        boundaryMargin: DsAcativaWorkflowDiagram.boundaryMarginPadding,
         minScale: 0.45,
         maxScale: 2.2,
         child: SizedBox(
@@ -140,10 +159,12 @@ final class _WorkflowNode extends StatelessWidget {
             : colors.selectedSurface,
         borderRadius: BorderRadius.circular(LicoRadius.card),
         stroke: active ? colors.selectionInk : colors.line,
-        strokeWidth: active ? 2 : 1,
+        strokeWidth: active
+            ? DsWorkflowNode.activeStrokeWidth
+            : DsWorkflowNode.withoutActiveStrokeWidth,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        padding: DsWorkflowNode.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -154,16 +175,19 @@ final class _WorkflowNode extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.text,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
+                fontWeight: DsWorkflowNode.fontWeight,
+                fontSize: DsWorkflowNode.fontSize2,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: DsWorkflowNode.height),
             Text(
               initial ? '● ${state.kind}' : state.kind,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: colors.textMuted, fontSize: 11),
+              style: TextStyle(
+                color: colors.textMuted,
+                fontSize: DsWorkflowNode.fontSize,
+              ),
             ),
           ],
         ),
@@ -193,7 +217,9 @@ final class _WorkflowEdgePainter extends CustomPainter {
       if (route.points.length < 2) continue;
       final active = activeStates.contains(route.from);
       final paint = Paint()
-        ..color = active ? activeColor : lineColor.withAlpha(150)
+        ..color = active
+            ? activeColor
+            : lineColor.withAlpha(DsWorkflowEdgePainter.paintAlphaByte)
         ..style = PaintingStyle.stroke
         ..strokeWidth = active ? 2.2 : 1.4
         ..strokeJoin = StrokeJoin.round
@@ -246,13 +272,13 @@ final class _WorkflowEdgePainter extends CustomPainter {
         text: event,
         style: TextStyle(
           color: labelColor,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
+          fontSize: DsWorkflowEdgePainter.drawEventLabelPainterTextFontSize,
+          fontWeight: DsWorkflowEdgePainter.drawEventLabelPainterTextFontWeight,
         ),
       ),
       maxLines: 1,
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: 140);
+    )..layout(maxWidth: DsWorkflowEdgePainter.drawEventLabelPainterMaxWidth);
     painter.paint(
       canvas,
       Offset(anchor.dx - painter.width / 2, anchor.dy - painter.height / 2),

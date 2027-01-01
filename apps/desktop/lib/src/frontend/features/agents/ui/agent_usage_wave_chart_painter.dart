@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_chart_geometry.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_formatters.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_usage_timeline_data.dart';
@@ -17,15 +18,17 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
   });
 
   /// Clearance between the axis labels and the plot's left edge.
-  static const double _gutterGap = 8;
-  static const double _hairline = 0.5;
-  static const double _edgeStrokeWidth = 1;
+  static const double _gutterGap = DsAgentUsageWaveChartPainter.gutterGap;
+  static const double _hairline = DsAgentUsageWaveChartPainter.hairline;
+  static const double _edgeStrokeWidth =
+      DsAgentUsageWaveChartPainter.edgeStrokeWidth;
   static const List<double> _gridFractions = [1 / 3, 2 / 3, 1];
   static const List<double> _valueFractions = [1, 2 / 3, 1 / 3, 0];
-  static const double _barWidth = 32;
-  static const double _barGap = 1;
-  static const double _markerRadius = 1.75;
-  static const double _markerHaloWidth = 1.5;
+  static const double _barWidth = DsAgentUsageWaveChartPainter.barWidth;
+  static const double _barGap = DsAgentUsageWaveChartPainter.barGap;
+  static const double _markerRadius = DsAgentUsageWaveChartPainter.markerRadius;
+  static const double _markerHaloWidth =
+      DsAgentUsageWaveChartPainter.markerHaloWidth;
 
   final AgentUsageTimelineData timeline;
   final LicoThemeColors colors;
@@ -103,7 +106,9 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
     final left = agentUsageChartLeftPadding;
     final right = size.width - agentUsageChartRightPadding;
     final gridPaint = Paint()
-      ..color = colors.line.withValues(alpha: 0.28)
+      ..color = colors.line.withValues(
+        alpha: DsAgentUsageWaveChartPainter.paintGridGridPaintAlpha,
+      )
       ..strokeWidth = _hairline;
     for (final fraction in _gridFractions) {
       final y = _hairlineCenter(baseline - chartHeight * fraction);
@@ -114,7 +119,9 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
       Offset(left, zero),
       Offset(right, zero),
       Paint()
-        ..color = colors.lineStrong.withValues(alpha: 0.5)
+        ..color = colors.lineStrong.withValues(
+          alpha: DsAgentUsageWaveChartPainter.paintGridAlpha,
+        )
         ..strokeWidth = 1,
     );
   }
@@ -225,20 +232,25 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
           topMost = math.min(topMost, layer.topY[index]);
           bottomMost = math.max(bottomMost, layer.bottomY[index]);
         }
-        fillPaint.shader = ui.Gradient.linear(
-          Offset(0, topMost),
-          Offset(0, bottomMost),
-          [
-            layer.fill.withValues(alpha: 0.34),
-            layer.fill.withValues(alpha: 0.05),
-          ],
-        );
+        fillPaint.shader =
+            ui.Gradient.linear(Offset(0, topMost), Offset(0, bottomMost), [
+              layer.fill.withValues(
+                alpha: DsAgentUsageWaveChartPainter.paintStackedAreasAlpha4,
+              ),
+              layer.fill.withValues(
+                alpha: DsAgentUsageWaveChartPainter.paintStackedAreasAlpha3,
+              ),
+            ]);
         canvas.drawPath(area..close(), fillPaint);
       }
     }
     for (final layer in layers) {
-      bloomPaint.color = layer.fill.withValues(alpha: 0.3);
-      edgePaint.color = layer.fill.withValues(alpha: 0.95);
+      bloomPaint.color = layer.fill.withValues(
+        alpha: DsAgentUsageWaveChartPainter.paintStackedAreasAlpha2,
+      );
+      edgePaint.color = layer.fill.withValues(
+        alpha: DsAgentUsageWaveChartPainter.paintStackedAreasAlpha,
+      );
       for (final (start, end) in layer.positiveRuns) {
         final first = math.max(0, start - 1);
         final last = math.min(count, end + 2) - 1;
@@ -371,7 +383,9 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
       Offset(x, agentUsageChartTopPadding),
       Offset(x, baseline),
       Paint()
-        ..color = colors.text.withValues(alpha: 0.35)
+        ..color = colors.text.withValues(
+          alpha: DsAgentUsageWaveChartPainter.paintHoverIndicatorAlpha,
+        )
         ..strokeWidth = _hairline,
     );
     var cumulative = 0.0;
@@ -426,7 +440,9 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
           x + _barWidth / 2 - _barGap / 2,
           bottom,
         ),
-        const Radius.circular(2),
+        const Radius.circular(
+          DsAgentUsageWaveChartPainter.paintSingleStackRectRadius,
+        ),
       );
       final fill = agentUsageSeriesColor(
         colors,
@@ -438,8 +454,12 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
         rect,
         Paint()
           ..shader = ui.Gradient.linear(Offset(0, top), Offset(0, bottom), [
-            fill.withValues(alpha: 0.34),
-            fill.withValues(alpha: 0.05),
+            fill.withValues(
+              alpha: DsAgentUsageWaveChartPainter.paintSingleStackAlpha3,
+            ),
+            fill.withValues(
+              alpha: DsAgentUsageWaveChartPainter.paintSingleStackAlpha2,
+            ),
           ])
           ..style = PaintingStyle.fill,
       );
@@ -447,7 +467,9 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
         Offset(rect.left + 2, top),
         Offset(rect.right - 2, top),
         Paint()
-          ..color = fill.withValues(alpha: 0.95)
+          ..color = fill.withValues(
+            alpha: DsAgentUsageWaveChartPainter.paintSingleStackAlpha,
+          )
           ..strokeWidth = _edgeStrokeWidth
           ..strokeCap = StrokeCap.round,
       );
@@ -486,9 +508,13 @@ final class AgentUsageWaveChartPainter extends CustomPainter {
     final rightEdge = size.width - agentUsageChartRightPadding;
     final painted = <Rect>[];
     for (final index in agentUsageAxisLabelCandidates(count)) {
-      final painter = _labelPainter(
-        formatAgentUsageTimeLabel(timeline.snapshots[index].time),
-      )..layout(maxWidth: 88);
+      final painter =
+          _labelPainter(
+            formatAgentUsageTimeLabel(timeline.snapshots[index].time),
+          )..layout(
+            maxWidth:
+                DsAgentUsageWaveChartPainter.paintXAxisLabelsPainterMaxWidth,
+          );
       // The two end ticks hug the plot edges; centering them would clip the
       // first and last date against the panel.
       final left = switch (index) {

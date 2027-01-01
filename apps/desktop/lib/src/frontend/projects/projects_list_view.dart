@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/projects/project_work_item_card.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_empty_state.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -44,14 +45,19 @@ final class ProjectsListView extends StatelessWidget {
         Text(
           'The order below is this client\'s own arrangement. Reordering never '
           'sends a command and never changes a work item.',
-          style: TextStyle(color: context.licoColors.textMuted, fontSize: 11),
+          style: TextStyle(
+            color: context.licoColors.textMuted,
+            fontSize: DsProjectsListView.fontSize,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: DsProjectsListView.height),
         Expanded(
           child: ListView.separated(
             key: const Key('projects-list'),
             itemCount: rows.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(
+              height: DsProjectsListView.separatorBuilderHeight,
+            ),
             itemBuilder: (context, index) {
               final row = rows[index];
               return Row(
@@ -59,12 +65,12 @@ final class ProjectsListView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   SizedBox(
-                    width: 28,
+                    width: DsProjectsListView.itemBuilderWidth,
                     child: Text(
                       '${row.position + 1}',
                       style: TextStyle(
                         color: context.licoColors.textMuted,
-                        fontSize: 12,
+                        fontSize: DsProjectsListView.itemBuilderFontSize,
                       ),
                     ),
                   ),
@@ -84,7 +90,10 @@ final class ProjectsListView extends StatelessWidget {
                             ? null
                             : () =>
                                   onReorder(_reordered(rows, index, index - 1)),
-                        icon: const Icon(Icons.keyboard_arrow_up, size: 18),
+                        icon: const Icon(
+                          Icons.keyboard_arrow_up,
+                          size: DsProjectsListView.itemBuilderIconSize2,
+                        ),
                       ),
                       IconButton(
                         key: Key('project-list-down-${row.workItemId}'),
@@ -93,7 +102,10 @@ final class ProjectsListView extends StatelessWidget {
                             ? null
                             : () =>
                                   onReorder(_reordered(rows, index, index + 1)),
-                        icon: const Icon(Icons.keyboard_arrow_down, size: 18),
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down,
+                          size: DsProjectsListView.itemBuilderIconSize,
+                        ),
                       ),
                     ],
                   ),

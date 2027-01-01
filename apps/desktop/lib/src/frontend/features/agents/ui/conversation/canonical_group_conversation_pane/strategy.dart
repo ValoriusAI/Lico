@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/generated/conversation.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
@@ -175,7 +176,7 @@ final class PrismCapsule extends StatelessWidget {
             onEdit: onEdit,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: DsPrismCapsule.width2),
         AppleGlassSurface(
           borderRadius: kComposerCapsuleBorderRadius,
           fillAlpha: colors.isDark ? 22 : 10,
@@ -190,9 +191,9 @@ final class PrismCapsule extends StatelessWidget {
                 onTap: () => onOpen(selectedRevision),
                 borderRadius: kComposerCapsuleBorderRadius,
                 child: SizedBox(
-                  height: 32,
+                  height: DsPrismCapsule.height,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: DsPrismCapsule.padding,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -205,16 +206,16 @@ final class PrismCapsule extends StatelessWidget {
                             selectedRevision == null
                                 ? Icons.diamond_outlined
                                 : Icons.diamond,
-                            size: 16,
+                            size: DsPrismCapsule.size,
                           ),
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: DsPrismCapsule.width),
                         Text(
                           strings.acativa,
                           style: TextStyle(
                             color: colors.text,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                            fontSize: DsPrismCapsule.fontSize,
+                            fontWeight: DsPrismCapsule.fontWeight,
                           ),
                         ),
                       ],
@@ -294,9 +295,9 @@ final class AssistantToggleButton extends StatelessWidget {
                     borderRadius: radius,
                     mouseCursor: SystemMouseCursors.click,
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 12),
+                      padding: DsAssistantToggleButton.padding,
                       child: SizedBox(
-                        height: 32,
+                        height: DsAssistantToggleButton.height2,
                         child: Center(
                           widthFactor: 1,
                           child: Row(
@@ -317,15 +318,18 @@ final class AssistantToggleButton extends StatelessWidget {
                                           GroupAssistantStatusLight.waiting
                                       ? colors.warning
                                       : colors.success,
-                                  size: 6,
+                                  size: DsAssistantToggleButton.size,
                                   pulsing: true,
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(
+                                  width: DsAssistantToggleButton.width2,
+                                ),
                               ],
                               Flexible(
                                 child: ConstrainedBox(
                                   constraints: const BoxConstraints(
-                                    maxWidth: 160,
+                                    maxWidth: DsAssistantToggleButton
+                                        .constraintsMaxWidth,
                                   ),
                                   child: _AssistantNameLight(
                                     active: enabled,
@@ -338,8 +342,10 @@ final class AssistantToggleButton extends StatelessWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
+                                        fontSize:
+                                            DsAssistantToggleButton.fontSize,
+                                        fontWeight:
+                                            DsAssistantToggleButton.fontWeight,
                                         color: textColor,
                                       ),
                                     ),
@@ -357,8 +363,10 @@ final class AssistantToggleButton extends StatelessWidget {
             ),
             Padding(
               padding: EdgeInsets.only(
-                left: 14,
-                right: strategy == null ? 10 : 8,
+                left: DsAssistantToggleButton.left,
+                right: strategy == null
+                    ? DsAssistantToggleButton.right2
+                    : DsAssistantToggleButton.right,
               ),
               child: _AssistantParticipationToggle(
                 key: const Key('canonical-group-assistant-toggle'),
@@ -374,8 +382,8 @@ final class AssistantToggleButton extends StatelessWidget {
             ),
             if (strategy != null) ...[
               SizedBox(
-                width: 1,
-                height: 14,
+                width: DsAssistantToggleButton.width,
+                height: DsAssistantToggleButton.height,
                 child: ColoredBox(color: colors.line),
               ),
               strategy!,
@@ -390,22 +398,22 @@ final class AssistantToggleButton extends StatelessWidget {
 List<Color> _prismSpectrum(Color baseColor, {required bool isDark}) => isDark
     ? [
         baseColor,
-        const Color(0xFF38BDF8),
-        const Color(0xFF818CF8),
-        const Color(0xFFC084FC),
-        const Color(0xFFF472B6),
-        const Color(0xFFFBBF24),
-        const Color(0xFFFDE047),
+        DsStrategy.prismSpectrumColor12,
+        DsStrategy.prismSpectrumColor11,
+        DsStrategy.prismSpectrumColor10,
+        DsStrategy.prismSpectrumColor9,
+        DsStrategy.prismSpectrumColor8,
+        DsStrategy.prismSpectrumColor7,
         baseColor,
       ]
     : [
         baseColor,
-        const Color(0xFF0284C7),
-        const Color(0xFF4F46E5),
-        const Color(0xFF9333EA),
-        const Color(0xFFDB2777),
-        const Color(0xFFD97706),
-        const Color(0xFFB45309),
+        DsStrategy.prismSpectrumColor6,
+        DsStrategy.prismSpectrumColor5,
+        DsStrategy.prismSpectrumColor4,
+        DsStrategy.prismSpectrumColor3,
+        DsStrategy.prismSpectrumColor2,
+        DsStrategy.prismSpectrumColor,
         baseColor,
       ];
 
@@ -413,7 +421,7 @@ const _prismStops = [0.0, 0.18, 0.32, 0.46, 0.60, 0.72, 0.82, 1.0];
 
 List<Color> _prismLoop({required bool isDark}) {
   final chroma = _prismSpectrum(
-    const Color(0x00000000),
+    DsStrategy.prismLoopChromaColor,
     isDark: isDark,
   ).sublist(1, 7);
   return [...chroma, chroma.first];
@@ -441,7 +449,7 @@ final class _PrismRimState extends State<_PrismRim>
     with SingleTickerProviderStateMixin {
   late final AnimationController _light = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 4),
+    duration: DsPrismRim.light,
   );
 
   @override
@@ -586,8 +594,12 @@ final class _AssistantParticipationToggle extends StatelessWidget {
     final track = enabled
         ? (colors.isDark ? colors.accent : colors.primaryStrong)
         : (colors.isDark
-              ? Colors.white.withValues(alpha: 0.14)
-              : colors.textMuted.withAlpha(48));
+              ? Colors.white.withValues(
+                  alpha: DsAssistantParticipationToggle.trackAlpha,
+                )
+              : colors.textMuted.withAlpha(
+                  DsAssistantParticipationToggle.trackAlphaByte,
+                ));
     final duration = context.motion(LicoMotion.micro);
     return Semantics(
       button: true,
@@ -602,15 +614,15 @@ final class _AssistantParticipationToggle extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: SizedBox(
-            width: 28,
-            height: 28,
+            width: DsAssistantParticipationToggle.width2,
+            height: DsAssistantParticipationToggle.height2,
             child: Center(
               child: AnimatedContainer(
                 duration: duration,
                 curve: LicoMotion.standard,
-                width: 26,
-                height: 16,
-                padding: const EdgeInsets.all(2),
+                width: DsAssistantParticipationToggle.animatedContainerWidth,
+                height: DsAssistantParticipationToggle.animatedContainerHeight,
+                padding: DsAssistantParticipationToggle.padding,
                 decoration: BoxDecoration(
                   color: track.withValues(
                     alpha: interactive ? track.a : track.a * 0.5,
@@ -629,13 +641,17 @@ final class _AssistantParticipationToggle extends StatelessWidget {
                       borderRadius: BorderRadius.circular(LicoRadius.well),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x33000000),
-                          blurRadius: 2,
+                          color: DsAssistantParticipationToggle.boxShadowColor,
+                          blurRadius: DsAssistantParticipationToggle
+                              .boxShadowBlurRadius,
                           offset: Offset(0, 1),
                         ),
                       ],
                     ),
-                    child: const SizedBox(width: 12, height: 12),
+                    child: const SizedBox(
+                      width: DsAssistantParticipationToggle.width,
+                      height: DsAssistantParticipationToggle.height,
+                    ),
                   ),
                 ),
               ),
@@ -695,7 +711,7 @@ final class AssistantModelReadout extends StatelessWidget {
           borderRadius: BorderRadius.circular(LicoRadius.chip),
           mouseCursor: SystemMouseCursors.click,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: DsAssistantModelReadout.padding,
             child: Builder(
               builder: (context) {
                 final compact = ComposerCompactScope.of(context);
@@ -709,42 +725,42 @@ final class AssistantModelReadout extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontSize: DsAssistantModelReadout.fontSize3,
+                          fontWeight: DsAssistantModelReadout.fontWeight3,
                         ),
                       ),
                     ),
                     if (effortLabel.isNotEmpty) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: DsAssistantModelReadout.width3),
                       Text(
                         effortLabel,
                         maxLines: 1,
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                          fontSize: DsAssistantModelReadout.fontSize2,
+                          fontWeight: DsAssistantModelReadout.fontWeight2,
                         ),
                       ),
                     ],
                     if (permissionLabel.isNotEmpty) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: DsAssistantModelReadout.width2),
                       Tooltip(
                         message: permissionLabel,
                         child: Icon(
                           Icons.shield_outlined,
-                          size: 12,
+                          size: DsAssistantModelReadout.size,
                           color: colors.textMuted,
                         ),
                       ),
                       if (!compact) ...[
-                        const SizedBox(width: 3),
+                        const SizedBox(width: DsAssistantModelReadout.width),
                         Text(
                           permissionLabel,
                           maxLines: 1,
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                            fontSize: DsAssistantModelReadout.fontSize,
+                            fontWeight: DsAssistantModelReadout.fontWeight,
                           ),
                         ),
                       ],
@@ -777,7 +793,7 @@ final class _AssistantNameLightState extends State<_AssistantNameLight>
     with SingleTickerProviderStateMixin {
   late final AnimationController _light = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 4),
+    duration: DsAssistantNameLight.light,
   );
   @override
   void didChangeDependencies() {
@@ -857,7 +873,8 @@ final class CanonicalGroupAssistantActions extends StatefulWidget {
   final bool showDiscardImages;
 
   /// Extent of the detached menu actions; the toolbar trigger uses its own recipe.
-  static const double circleExtent = 40;
+  static const double circleExtent =
+      DsCanonicalGroupAssistantActions.circleExtent;
 
   @override
   State<CanonicalGroupAssistantActions> createState() =>
@@ -932,7 +949,10 @@ final class _CanonicalGroupAssistantActionsState
                         label: strings.discardPendingImages,
                         onTap: () => _runAction(widget.onDiscardImages),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(
+                        height: DsCanonicalGroupAssistantActions
+                            .overlayChildBuilderHeight,
+                      ),
                     ],
                     _AssistantActionCircle(
                       actionKey: const Key('canonical-group-action-archive'),
@@ -1010,25 +1030,27 @@ final class _AssistantActionCircleState extends State<_AssistantActionCircle> {
             child: Center(
               child: Icon(
                 widget.icon,
-                size: 19,
+                size: DsAssistantActionCircle.contentSize,
                 color: enabled
                     ? (_hovering ? colors.text : colors.textMuted)
-                    : colors.textMuted.withAlpha(120),
+                    : colors.textMuted.withAlpha(
+                        DsAssistantActionCircle.contentColorAlphaByte,
+                      ),
               ),
             ),
           ),
           if (_hovering)
             Padding(
-              padding: const EdgeInsets.only(right: 14),
+              padding: DsAssistantActionCircle.contentPadding,
               child: Text(
                 widget.label,
                 maxLines: 1,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.08,
-                  height: 1.15,
+                  fontSize: DsAssistantActionCircle.contentFontSize,
+                  fontWeight: DsAssistantActionCircle.contentFontWeight,
+                  letterSpacing: DsAssistantActionCircle.contentLetterSpacing,
+                  height: DsAssistantActionCircle.contentLineHeight,
                 ),
               ),
             ),

@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/presentation/agents/acativa_projection.dart';
 
 /// Layered positions and non-overlapping routes for a strategy Graph.
@@ -12,14 +13,14 @@ final class AcativaWorkflowLayout {
     required this.routes,
   });
 
-  static const double nodeWidth = 184;
-  static const double nodeHeight = 78;
-  static const double columnGap = 108;
-  static const double rowGap = 52;
-  static const double margin = 48;
-  static const double exceptionGap = 76;
-  static const double backLaneGap = 22;
-  static const double portInset = 16;
+  static const double nodeWidth = DsAcativaWorkflowLayout.nodeWidth;
+  static const double nodeHeight = DsAcativaWorkflowLayout.nodeHeight;
+  static const double columnGap = DsAcativaWorkflowLayout.columnGap;
+  static const double rowGap = DsAcativaWorkflowLayout.rowGap;
+  static const double margin = DsAcativaWorkflowLayout.margin;
+  static const double exceptionGap = DsAcativaWorkflowLayout.exceptionGap;
+  static const double backLaneGap = DsAcativaWorkflowLayout.backLaneGap;
+  static const double portInset = DsAcativaWorkflowLayout.portInset;
 
   final Map<String, Offset> positions;
   final Size size;
@@ -33,7 +34,10 @@ final class AcativaWorkflowLayout {
     if (states.isEmpty) {
       return const AcativaWorkflowLayout(
         positions: {},
-        size: Size(480, 240),
+        size: Size(
+          DsAcativaWorkflowLayout.sizeWidth,
+          DsAcativaWorkflowLayout.sizeHeight,
+        ),
         routes: [],
       );
     }

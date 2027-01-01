@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/binding/effect_listener.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_list_typography.dart';
@@ -61,10 +62,11 @@ bool _supportsDesktopDataHome(TargetPlatform platform) =>
 /// Settings index rail bounds. The rail defaults to the narrowest usable
 /// width and the user drags the split divider wider, mirroring the
 /// conversation-list sidebar in the agents workspace.
-const double _settingsIndexMinWidth = 120;
-const double _settingsIndexMaxWidth = 360;
-const double _settingsIndexDividerWidth = 8;
-const double _settingsMinContentWidth = 360;
+const double _settingsIndexMinWidth = DsSettingsPanel.settingsIndexMinWidth;
+const double _settingsIndexMaxWidth = DsSettingsPanel.settingsIndexMaxWidth;
+const double _settingsIndexDividerWidth =
+    DsSettingsPanel.settingsIndexDividerWidth;
+const double _settingsMinContentWidth = DsSettingsPanel.settingsMinContentWidth;
 
 class SettingsPanel extends StatefulWidget {
   const SettingsPanel({
@@ -559,7 +561,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 if (index.isOdd) {
                   // Section cards separate with a clear gap; the clear pane
                   // reads between them, so there is no hairline divider.
-                  return const SizedBox(height: 12);
+                  return const SizedBox(
+                    height: DsSettingsPanel.buildContentScrollItemBuilderHeight,
+                  );
                 }
                 final section = sections[index ~/ 2];
                 return presentation.frameSection(
@@ -717,7 +721,7 @@ class _IndexItemState extends State<_IndexItem> {
           ),
           child: LicoSelectionLight(
             selected: widget.selected,
-            radius: 7,
+            radius: DsIndexItem.radius,
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: LicoContentSpacing.compact,
@@ -725,11 +729,11 @@ class _IndexItemState extends State<_IndexItem> {
               ),
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: BorderRadius.circular(DsIndexItem.borderRadius),
               ),
               child: Row(
                 children: [
-                  Icon(widget.icon, size: 17, color: iconColor),
+                  Icon(widget.icon, size: DsIndexItem.size, color: iconColor),
                   const SizedBox(width: LicoContentSpacing.compact),
                   Expanded(
                     child: Text(
@@ -772,7 +776,7 @@ class _GeneralSettings extends StatelessWidget {
             title: strings.general,
             leading: Icon(
               Icons.tune_outlined,
-              size: 18,
+              size: DsGeneralSettings.leadingSize,
               color: context.licoColors.textSecondary,
             ),
             padding: layoutSettingsPresentationOf(context).sectionHeaderPadding,
@@ -925,9 +929,13 @@ class _DecisionCoolingOffDurationRowState
     behavior: HitTestBehavior.opaque,
     onTap: onTap,
     child: SizedBox(
-      width: 32,
+      width: DsDecisionCoolingOffDurationRow.stepButtonWidth,
       height: settingsControlHeight,
-      child: Icon(icon, size: 16, color: color),
+      child: Icon(
+        icon,
+        size: DsDecisionCoolingOffDurationRow.stepButtonSize,
+        color: color,
+      ),
     ),
   );
 
@@ -950,9 +958,17 @@ class _DecisionCoolingOffDurationRowState
           : 'Custom hold duration from 0.5 to 30 seconds (default 2.5 s)',
       control: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.isDark ? const Color(0x14FFFFFF) : colors.surfaceLow,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: colors.line.withAlpha(140)),
+          color: colors.isDark
+              ? DsDecisionCoolingOffDurationRow.controlDarkColor
+              : colors.surfaceLow,
+          borderRadius: BorderRadius.circular(
+            DsDecisionCoolingOffDurationRow.controlBorderRadius,
+          ),
+          border: Border.all(
+            color: colors.line.withAlpha(
+              DsDecisionCoolingOffDurationRow.controlBorderColorAlphaByte,
+            ),
+          ),
         ),
         child: SizedBox(
           height: settingsControlHeight,
@@ -982,8 +998,10 @@ class _DecisionCoolingOffDurationRowState
                           decimal: true,
                         ),
                         style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontSize:
+                              DsDecisionCoolingOffDurationRow.controlFontSize2,
+                          fontWeight: DsDecisionCoolingOffDurationRow
+                              .controlFontWeight2,
                           color: colors.text,
                         ),
                         onSubmitted: _commitText,
@@ -991,13 +1009,12 @@ class _DecisionCoolingOffDurationRowState
                           isDense: true,
                           suffixText: unit,
                           suffixStyle: TextStyle(
-                            fontSize: 12,
+                            fontSize: DsDecisionCoolingOffDurationRow
+                                .controlSuffixStyleFontSize,
                             color: colors.textSecondary,
                           ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
-                          ),
+                          contentPadding: DsDecisionCoolingOffDurationRow
+                              .controlContentPadding,
                           border: InputBorder.none,
                         ),
                       )
@@ -1011,8 +1028,10 @@ class _DecisionCoolingOffDurationRowState
                           child: Text(
                             '$_formatted $unit',
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontSize: DsDecisionCoolingOffDurationRow
+                                  .controlFontSize,
+                              fontWeight: DsDecisionCoolingOffDurationRow
+                                  .controlFontWeight,
                               color: colors.text,
                             ),
                           ),
@@ -1093,7 +1112,7 @@ class _AppearanceSettings extends StatelessWidget {
           title: strings.appearance,
           leading: Icon(
             Icons.palette_outlined,
-            size: 18,
+            size: DsAppearanceSettings.buildAppearanceLeadingSize,
             color: colors.textSecondary,
           ),
           padding: presentation.sectionHeaderPadding,
@@ -1171,7 +1190,10 @@ class _AppearanceSettings extends StatelessWidget {
                     message: strings.appearanceAgentBriefCopied,
                   );
                 },
-                icon: const Icon(Icons.copy_rounded, size: 16),
+                icon: const Icon(
+                  Icons.copy_rounded,
+                  size: DsAppearanceSettings.buildAppearanceControlIconSize,
+                ),
                 label: Text(strings.appearanceAgentBriefCopy),
               ),
             ),
@@ -1419,7 +1441,7 @@ class _StorageSettingsState extends State<_StorageSettingsBody> {
           title: strings.storageAndData,
           leading: Icon(
             Icons.inventory_2_outlined,
-            size: 18,
+            size: DsStorageSettings.leadingSize,
             color: context.licoColors.textSecondary,
           ),
           padding: presentation.sectionHeaderPadding,
@@ -1447,7 +1469,7 @@ class _StorageSettingsState extends State<_StorageSettingsBody> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(strings.moveDataHomeDescription),
-              const SizedBox(height: 10),
+              const SizedBox(height: DsStorageSettings.height4),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: FilledButton.icon(
@@ -1461,20 +1483,20 @@ class _StorageSettingsState extends State<_StorageSettingsBody> {
                 ),
               ),
               if (!_canRelocateDataHome(context)) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: DsStorageSettings.height3),
                 Text(
                   strings.dataHomeMoveRequiresSavedSelection,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
               if (widget.inputs.previousDataHomeAvailable) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: DsStorageSettings.height2),
                 Text(
                   strings.dataHomePreviousRootRetained(
                     widget.inputs.previousDataHomePath,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: DsStorageSettings.height),
                 OutlinedButton.icon(
                   key: const Key('settings-data-home-cleanup-previous'),
                   onPressed: _canCleanPreviousDataHome(context)
@@ -1520,11 +1542,16 @@ class _StorageSettingsState extends State<_StorageSettingsBody> {
                       },
                 icon: widget.inputs.savingSnapshotRoot
                     ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: LicoLoadingIndicator(strokeWidth: 2),
+                        width: DsStorageSettings.actionsIconWidth,
+                        height: DsStorageSettings.actionsIconHeight,
+                        child: LicoLoadingIndicator(
+                          strokeWidth: DsStorageSettings.actionsIconStrokeWidth,
+                        ),
                       )
-                    : const Icon(Icons.save_outlined, size: 15),
+                    : const Icon(
+                        Icons.save_outlined,
+                        size: DsStorageSettings.actionsIconSize,
+                      ),
                 label: Text(strings.save),
               ),
             ),

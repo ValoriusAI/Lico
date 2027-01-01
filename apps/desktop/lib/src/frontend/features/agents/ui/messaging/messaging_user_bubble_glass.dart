@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_bubble_edge_glow.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -56,7 +57,9 @@ class MessagingUserBubbleGlass extends StatelessWidget {
           : [colors.userBubble, colors.userBubble],
     );
     final restingBorder = isDark
-        ? _violetRim(colors.accent).withAlpha(140)
+        ? _violetRim(
+            colors.accent,
+          ).withAlpha(DsMessagingUserBubbleGlass.restingBorderAlphaByte)
         : Colors.transparent;
     final content = AnimatedContainer(
       duration: context.motion(LicoMotion.micro),
@@ -69,10 +72,14 @@ class MessagingUserBubbleGlass extends StatelessWidget {
         shadows: isDark
             ? [
                 BoxShadow(
-                  color: _violetRim(colors.accent).withValues(alpha: 0.30),
-                  blurRadius: 16,
+                  color: _violetRim(colors.accent).withValues(
+                    alpha: DsMessagingUserBubbleGlass.contentShadowsColorAlpha,
+                  ),
+                  blurRadius:
+                      DsMessagingUserBubbleGlass.contentShadowsBlurRadius,
                   offset: const Offset(0, 3),
-                  spreadRadius: -4,
+                  spreadRadius:
+                      DsMessagingUserBubbleGlass.contentShadowsSpreadRadius,
                 ),
               ]
             : null,

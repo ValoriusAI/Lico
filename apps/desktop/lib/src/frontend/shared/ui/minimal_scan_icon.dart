@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 
 class MinimalScanIcon extends StatelessWidget {
   const MinimalScanIcon({
     super.key,
-    this.size = 21,
+    this.size = DsMinimalScanIcon.size,
     this.color,
-    this.strokeWidth = 1.8,
+    this.strokeWidth = DsMinimalScanIcon.strokeWidth,
   });
 
   final double size;

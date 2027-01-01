@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/presentation/plugin_management/optional_collaboration_presentation_actions.dart';
 import 'package:licoup/src/contracts/optional_collaboration_models.dart';
 import 'package:licoup/src/frontend/features/plugin_management/ui/optional_collaboration_local_assembly_section.dart';
@@ -33,12 +34,12 @@ final class OptionalCollaborationWorkflowSections extends StatelessWidget {
           controller: controller,
           isChinese: isChinese,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: DsOptionalCollaborationWorkflowSections.height2),
         OptionalCollaborationLocalServerSection(
           controller: controller,
           isChinese: isChinese,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: DsOptionalCollaborationWorkflowSections.height),
         OptionalCollaborationMcpInstallSection(
           choices: catalog.mcpInstallChoices,
           controller: controller,

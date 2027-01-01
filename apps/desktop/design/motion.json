@@ -1,0 +1,20 @@
+{
+  "licoMotion": {
+    "accelerate": {"type": "curve", "value": "easeInCubic"},
+    "ambientFrame": {"type": "us", "value": 33333},
+    "ambientTrailSlotAge": {"type": "us", "value": 80000},
+    "decelerate": {"type": "curve", "value": "easeOutQuart"},
+    "driftLong": {"type": "us", "value": 7000000},
+    "emphasized": {"type": "cubic", "value": [0.2, 0.0, 0.0, 1.0]},
+    "linear": {"type": "curve", "value": "linear"},
+    "long": {"type": "us", "value": 400000},
+    "loopLong": {"type": "us", "value": 1600000},
+    "loopShort": {"type": "us", "value": 900000},
+    "medium": {"type": "us", "value": 240000},
+    "micro": {"type": "us", "value": 120000},
+    "short": {"type": "us", "value": 180000},
+    "standard": {"type": "curve", "value": "easeOutCubic"},
+    "toastDwell": {"type": "us", "value": 2500000},
+    "tooltipWait": {"type": "us", "value": 400000}
+  }
+}

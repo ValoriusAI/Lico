@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 
 /// The small round status mark beside a name or a task. A live one breathes;
@@ -7,7 +9,7 @@ final class LicoStatusDot extends StatelessWidget {
   const LicoStatusDot({
     super.key,
     required this.color,
-    this.size = 6,
+    this.size = DsLicoStatusDot.size,
     this.pulsing = false,
   });
 

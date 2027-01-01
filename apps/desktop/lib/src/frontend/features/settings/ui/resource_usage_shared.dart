@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
 /// One named slice of the memory ring. Values are absolute byte counts; the
@@ -72,7 +73,7 @@ final class MemoryUsageRingPainter extends CustomPainter {
     required this.segments,
     required this.totalBytes,
     required this.colors,
-    this.strokeWidth = 18,
+    this.strokeWidth = DsMemoryUsageRingPainter.strokeWidth,
   });
 
   final List<MemoryUsageRingSegment> segments;
@@ -96,7 +97,11 @@ final class MemoryUsageRingPainter extends CustomPainter {
       return;
     }
     final trackPaint = Paint()
-      ..color = colors.line.withValues(alpha: colors.isDark ? 0.55 : 0.7)
+      ..color = colors.line.withValues(
+        alpha: colors.isDark
+            ? DsMemoryUsageRingPainter.paintTrackPaintDarkAlpha
+            : DsMemoryUsageRingPainter.paintTrackPaintLightAlpha,
+      )
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.butt;

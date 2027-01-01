@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/profiles/desktop/mobile/desktop_mobile_tokens.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/contracts/presentation/layout_style.dart';
@@ -28,7 +29,10 @@ Widget buildDesktopMobilePreview(BuildContext context, LayoutStyleId? style) {
               borderRadius: BorderRadius.circular(
                 desktopMobileTokens.cardRadius * 0.72,
               ),
-              stroke: colors.outlineVariant.withValues(alpha: 0.7),
+              stroke: colors.outlineVariant.withValues(
+                alpha:
+                    DsDesktopMobilePreview.buildDesktopMobilePreviewStrokeAlpha,
+              ),
             ),
             child: Padding(
               padding: EdgeInsets.all(desktopMobileTokens.spacingUnit * 1.25),
@@ -72,14 +76,16 @@ final class _PreviewNavigation extends StatelessWidget {
           SizedBox(width: desktopMobileTokens.spacingUnit),
           Expanded(
             child: _PreviewLine(
-              color: colors.onPrimaryContainer.withValues(alpha: 0.62),
-              height: 7,
+              color: colors.onPrimaryContainer.withValues(
+                alpha: DsPreviewNavigation.colorAlpha,
+              ),
+              height: DsPreviewNavigation.previewLineHeight,
             ),
           ),
           SizedBox(width: desktopMobileTokens.spacingUnit * 1.5),
           Icon(
             Icons.expand_more_rounded,
-            size: 16,
+            size: DsPreviewNavigation.size,
             color: colors.onPrimaryContainer,
           ),
         ],
@@ -104,8 +110,12 @@ final class _PreviewCardStack extends StatelessWidget {
         top: desktopMobileTokens.spacingUnit * 1.5,
         bottom: 0,
         child: _PreviewCard(
-          color: colors.secondaryContainer.withValues(alpha: 0.58),
-          outline: colors.secondary.withValues(alpha: 0.2),
+          color: colors.secondaryContainer.withValues(
+            alpha: DsPreviewCardStack.colorAlpha,
+          ),
+          outline: colors.secondary.withValues(
+            alpha: DsPreviewCardStack.outlineAlpha3,
+          ),
         ),
       ),
       Positioned(
@@ -115,7 +125,9 @@ final class _PreviewCardStack extends StatelessWidget {
         bottom: desktopMobileTokens.spacingUnit * 0.75,
         child: _PreviewCard(
           color: colors.surfaceContainer,
-          outline: colors.outlineVariant.withValues(alpha: 0.64),
+          outline: colors.outlineVariant.withValues(
+            alpha: DsPreviewCardStack.outlineAlpha2,
+          ),
         ),
       ),
       Positioned.fill(
@@ -123,7 +135,9 @@ final class _PreviewCardStack extends StatelessWidget {
         bottom: desktopMobileTokens.spacingUnit * 1.5,
         child: _PreviewCard(
           color: colors.surfaceContainerLowest,
-          outline: colors.primary.withValues(alpha: 0.2),
+          outline: colors.primary.withValues(
+            alpha: DsPreviewCardStack.outlineAlpha,
+          ),
           foreground: colors.onSurfaceVariant,
         ),
       ),
@@ -144,7 +158,8 @@ final class _PreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lineColor = foreground?.withValues(alpha: 0.42) ?? outline;
+    final lineColor =
+        foreground?.withValues(alpha: DsPreviewCard.lineColorAlpha) ?? outline;
     return DecoratedBox(
       decoration: continuousHairlineDecoration(
         color: color,
@@ -156,11 +171,22 @@ final class _PreviewCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _PreviewLine(color: lineColor, height: 8, widthFactor: 0.48),
+            _PreviewLine(
+              color: lineColor,
+              height: DsPreviewCard.previewLineHeight3,
+              widthFactor: 0.48,
+            ),
             SizedBox(height: desktopMobileTokens.spacingUnit * 1.25),
-            _PreviewLine(color: lineColor, height: 6),
+            _PreviewLine(
+              color: lineColor,
+              height: DsPreviewCard.previewLineHeight2,
+            ),
             SizedBox(height: desktopMobileTokens.spacingUnit * 0.75),
-            _PreviewLine(color: lineColor, height: 6, widthFactor: 0.72),
+            _PreviewLine(
+              color: lineColor,
+              height: DsPreviewCard.previewLineHeight,
+              widthFactor: 0.72,
+            ),
           ],
         ),
       ),
@@ -179,7 +205,9 @@ final class _PreviewComposer extends StatelessWidget {
     decoration: continuousHairlineDecoration(
       color: colors.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(desktopMobileTokens.cardRadius),
-      stroke: colors.outlineVariant.withValues(alpha: 0.64),
+      stroke: colors.outlineVariant.withValues(
+        alpha: DsPreviewComposer.strokeAlpha,
+      ),
     ),
     child: Padding(
       padding: EdgeInsets.all(desktopMobileTokens.spacingUnit),
@@ -187,8 +215,10 @@ final class _PreviewComposer extends StatelessWidget {
         children: [
           Expanded(
             child: _PreviewLine(
-              color: colors.onSurfaceVariant.withValues(alpha: 0.32),
-              height: 7,
+              color: colors.onSurfaceVariant.withValues(
+                alpha: DsPreviewComposer.colorAlpha,
+              ),
+              height: DsPreviewComposer.previewLineHeight,
             ),
           ),
           SizedBox(width: desktopMobileTokens.spacingUnit),
@@ -203,7 +233,7 @@ final class _PreviewLine extends StatelessWidget {
   const _PreviewLine({
     required this.color,
     required this.height,
-    this.widthFactor = 1,
+    this.widthFactor = DsPreviewLine.widthFactor,
   });
 
   final Color color;
@@ -232,6 +262,6 @@ final class _PreviewDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    child: const SizedBox.square(dimension: 12),
+    child: const SizedBox.square(dimension: DsPreviewDot.dimension),
   );
 }

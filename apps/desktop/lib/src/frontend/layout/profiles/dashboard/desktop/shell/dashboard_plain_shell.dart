@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/layout_environment.dart';
 import 'package:licoup/src/contracts/presentation/layout_state_namespace.dart';
 import 'package:licoup/src/contracts/presentation/semantic_destination.dart';
@@ -152,7 +153,10 @@ final class _DashboardPlainShellState extends State<_DashboardPlainShell> {
                   foregroundPainter: colors.isDark
                       ? null
                       : ContinuousEdgeHairlinePainter(
-                          color: colors.line.withValues(alpha: 0.75),
+                          color: colors.line.withValues(
+                            alpha: DsDashboardPlainShell
+                                .shellContentForegroundPainterColorAlpha,
+                          ),
                           edge: AxisDirection.right,
                         ),
                   child: Stack(

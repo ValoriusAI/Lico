@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/layout/profiles/desktop/desktop/desktop_app_catalog.dart';
@@ -362,7 +363,7 @@ final class _DesktopDockBarState extends State<DesktopDockBar> {
         ),
       ),
       childWhenDragging: Opacity(
-        opacity: 0.35,
+        opacity: DsDesktopDockBar.buildEntryChildWhenDraggingOpacity,
         child: tile(scale: 1, labelVisible: false),
       ),
       child: DragTarget<DesktopDockDragData>(
@@ -491,7 +492,7 @@ final class _DockSlot extends StatelessWidget {
                                 DesktopDesktopMetrics.dockIconRadius,
                               ),
                               stroke: tileRim,
-                              strokeWidth: 0.5,
+                              strokeWidth: DsDockSlot.strokeWidth,
                             ),
                             child: Center(
                               child: IconTheme.merge(
@@ -560,7 +561,10 @@ final class _DockGlyph extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Icon(
     icon,
-    shadows: [if (glow != null) Shadow(color: glow!, blurRadius: 10)],
+    shadows: [
+      if (glow != null)
+        Shadow(color: glow!, blurRadius: DsDockGlyph.shadowsBlurRadius),
+    ],
   );
 }
 
@@ -578,7 +582,10 @@ final class _DockMonogram extends StatelessWidget {
         : String.fromCharCode(trimmed.runes.first).toUpperCase();
     return Text(
       letter,
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+      style: const TextStyle(
+        fontSize: DsDockMonogram.fontSize,
+        fontWeight: DsDockMonogram.fontWeight,
+      ),
     );
   }
 }
@@ -593,7 +600,7 @@ final class _DockFolderGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = IconTheme.of(context).color;
     return SizedBox.square(
-      dimension: 28,
+      dimension: DsDockFolderGlyph.dimension,
       child: GridView.count(
         crossAxisCount: 2,
         physics: const NeverScrollableScrollPhysics(),
@@ -601,7 +608,11 @@ final class _DockFolderGlyph extends StatelessWidget {
         crossAxisSpacing: 2,
         children: [
           for (final app in children.take(4))
-            Icon(desktopAppIcon(app), size: 12, color: color),
+            Icon(
+              desktopAppIcon(app),
+              size: DsDockFolderGlyph.size,
+              color: color,
+            ),
         ],
       ),
     );
@@ -621,21 +632,21 @@ final class _DockBadge extends StatelessWidget {
         minWidth: DesktopDesktopMetrics.dockBadgeExtent,
       ),
       height: DesktopDesktopMetrics.dockBadgeExtent,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: DsDockBadge.padding,
       alignment: Alignment.center,
       decoration: continuousHairlineDecoration(
         color: colors.unreadBadgeFill,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(DsDockBadge.borderRadius),
         stroke: DesktopDesktopGlass.dockFill(colors),
-        strokeWidth: 1.5,
+        strokeWidth: DsDockBadge.strokeWidth,
       ),
       child: Text(
         count > 9 ? '9+' : '$count',
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          height: 1,
+          fontSize: DsDockBadge.fontSize,
+          fontWeight: DsDockBadge.fontWeight,
+          height: DsDockBadge.lineHeight,
         ),
       ),
     );
@@ -652,12 +663,12 @@ final class _DockLabel extends StatelessWidget {
     final colors = context.layoutPalette;
     return Container(
       key: const Key('desktop-dock-label'),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: DsDockLabel.padding,
       decoration: continuousHairlineDecoration(
         color: DesktopDesktopGlass.dockLabelFill(isDark: colors.isDark),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(DsDockLabel.borderRadius),
         stroke: DesktopDesktopGlass.dockLabelRim(isDark: colors.isDark),
-        strokeWidth: 0.5,
+        strokeWidth: DsDockLabel.strokeWidth,
       ),
       child: Text(
         label,
@@ -665,8 +676,8 @@ final class _DockLabel extends StatelessWidget {
         softWrap: false,
         style: TextStyle(
           color: colors.text,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
+          fontSize: DsDockLabel.fontSize,
+          fontWeight: DsDockLabel.fontWeight,
         ),
       ),
     );
@@ -680,10 +691,10 @@ final class _DockDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.layoutPalette;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: DsDockDivider.padding,
       child: SizedBox(
-        width: 0.5,
-        height: 24,
+        width: DsDockDivider.width,
+        height: DsDockDivider.height,
         child: ColoredBox(
           color: DesktopDesktopGlass.dockDividerColor(isDark: colors.isDark),
         ),
@@ -731,13 +742,13 @@ final class _DockGap extends StatelessWidget {
         alignment: Alignment.center,
         child: AnimatedContainer(
           duration: context.motion(LicoMotion.micro),
-          width: 2,
-          height: candidates.isNotEmpty ? 30 : 0,
+          width: DsDockGap.animatedContainerWidth,
+          height: candidates.isNotEmpty ? DsDockGap.animatedContainerHeight : 0,
           decoration: BoxDecoration(
             color: candidates.isNotEmpty
                 ? colors.selectionInk
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(1),
+            borderRadius: BorderRadius.circular(DsDockGap.borderRadius),
           ),
         ),
       ),
@@ -769,7 +780,7 @@ final class DesktopDockFolderView extends StatelessWidget {
     final colors = context.layoutPalette;
     final strings = LicoStrings.of(context);
     Widget tile(DesktopAppId app) => SizedBox(
-      width: 72,
+      width: DsDesktopDockFolderView.width,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -794,7 +805,10 @@ final class DesktopDockFolderView extends StatelessWidget {
             desktopAppLabel(strings, app),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: colors.textSecondary, fontSize: 11),
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: DsDesktopDockFolderView.fontSize,
+            ),
           ),
         ],
       ),
@@ -805,27 +819,31 @@ final class DesktopDockFolderView extends StatelessWidget {
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: DsDesktopDockFolderView.padding2,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {},
             child: Container(
               key: const Key('desktop-folder-popup'),
-              constraints: const BoxConstraints(maxWidth: 340),
-              padding: const EdgeInsets.all(14),
+              constraints: const BoxConstraints(
+                maxWidth: DsDesktopDockFolderView.constraintsMaxWidth,
+              ),
+              padding: DsDesktopDockFolderView.padding,
               decoration: continuousHairlineDecoration(
                 color: DesktopDesktopGlass.dockFill(colors),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(
+                  DsDesktopDockFolderView.borderRadius,
+                ),
                 stroke: LicoPaneGlass.cardBorder(
                   colors.line,
                   isDark: colors.isDark,
                 ),
-                strokeWidth: 0.5,
+                strokeWidth: DsDesktopDockFolderView.strokeWidth,
                 shadows: DesktopDesktopGlass.dockShadows(isDark: colors.isDark),
               ),
               child: Wrap(
-                spacing: 6,
-                runSpacing: 8,
+                spacing: DsDesktopDockFolderView.spacing,
+                runSpacing: DsDesktopDockFolderView.runSpacing,
                 children: [
                   for (final app in children)
                     LongPressDraggable<DesktopDockDragData>(

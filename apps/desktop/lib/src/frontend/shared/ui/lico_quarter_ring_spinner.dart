@@ -2,14 +2,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 /// Crisp quarter-ring crescent spinner: a 90-degree arc with rounded caps
 /// rotating once every 750ms over a faint full track. The ticker is driven through [TickerMode], so
 /// reduced motion renders the static crescent without scheduling frames.
 class LicoQuarterRingSpinner extends StatefulWidget {
   const LicoQuarterRingSpinner({
     super.key,
-    this.size = 24,
-    this.strokeWidth = 2,
+    this.size = DsLicoQuarterRingSpinner.size,
+    this.strokeWidth = DsLicoQuarterRingSpinner.strokeWidth,
     this.color,
     this.value,
   });
@@ -32,7 +34,7 @@ class _LicoQuarterRingSpinnerState extends State<LicoQuarterRingSpinner>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 750),
+      duration: DsLicoQuarterRingSpinner.initStateDuration,
     );
     if (widget.value == null) {
       _controller.repeat();
@@ -61,7 +63,7 @@ class _LicoQuarterRingSpinnerState extends State<LicoQuarterRingSpinner>
     return CustomPaint(
       size: Size.square(widget.size),
       painter: _QuarterRingPainter(
-        color: color ?? const Color(0xFF8E8E93),
+        color: color ?? DsLicoQuarterRingSpinner.painterColor,
         strokeWidth: widget.strokeWidth,
         progress: _controller,
         value: widget.value,

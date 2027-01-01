@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/presentation/plugin_management/optional_collaboration_presentation_actions.dart';
 import 'package:licoup/src/contracts/optional_collaboration_models.dart';
 import 'package:licoup/src/contracts/optional_collaboration_workflow_models.dart';
@@ -85,7 +86,7 @@ final class _OptionalCollaborationMcpInstallSectionState
               choice: choice,
             ),
           ),
-        const Divider(height: 24),
+        const Divider(height: DsOptionalCollaborationMcpInstallSection.height4),
         for (var index = 0; index < _destinations.length; index += 1) ...[
           OptionalCollaborationAgentDestinationFields(
             key: ValueKey(_destinations[index]),
@@ -96,13 +97,18 @@ final class _OptionalCollaborationMcpInstallSectionState
             removable: _destinations.length > 1,
             onRemove: () => _removeDestination(index),
           ),
-          if (index != _destinations.length - 1) const Divider(height: 24),
+          if (index != _destinations.length - 1)
+            const Divider(
+              height: DsOptionalCollaborationMcpInstallSection.height3,
+            ),
         ],
-        const SizedBox(height: 10),
+        const SizedBox(
+          height: DsOptionalCollaborationMcpInstallSection.height2,
+        ),
         Wrap(
           alignment: WrapAlignment.end,
-          spacing: 8,
-          runSpacing: 8,
+          spacing: DsOptionalCollaborationMcpInstallSection.spacing,
+          runSpacing: DsOptionalCollaborationMcpInstallSection.runSpacing,
           children: [
             OutlinedButton.icon(
               key: const Key('collaboration-mcp-add-agent'),
@@ -113,7 +119,10 @@ final class _OptionalCollaborationMcpInstallSectionState
                       ),
                     )
                   : null,
-              icon: const Icon(Icons.add, size: 16),
+              icon: const Icon(
+                Icons.add,
+                size: DsOptionalCollaborationMcpInstallSection.iconSize2,
+              ),
               label: Text(widget.isChinese ? '添加智能体' : 'Add agent'),
             ),
             FilledButton.icon(
@@ -123,13 +132,18 @@ final class _OptionalCollaborationMcpInstallSectionState
                       unawaited(_plan());
                     }
                   : null,
-              icon: const Icon(Icons.fact_check_outlined, size: 16),
+              icon: const Icon(
+                Icons.fact_check_outlined,
+                size: DsOptionalCollaborationMcpInstallSection.iconSize,
+              ),
               label: Text(widget.isChinese ? '生成精确计划' : 'Create exact plan'),
             ),
           ],
         ),
         if (plan != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(
+            height: DsOptionalCollaborationMcpInstallSection.height,
+          ),
           OptionalCollaborationWorkflowPlanReview(
             plan: plan,
             confirmed: _confirmed,

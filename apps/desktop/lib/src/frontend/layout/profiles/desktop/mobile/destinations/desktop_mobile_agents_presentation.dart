@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_destination_presentation.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -11,8 +12,10 @@ final class DesktopMobileAgentsPresentation
     implements LayoutAgentsPresentation {
   const DesktopMobileAgentsPresentation();
 
-  static const double _floatingCardInset = 12;
-  static const double _floatingCardRadius = 16;
+  static const double _floatingCardInset =
+      DsDesktopMobileAgentsPresentation.floatingCardInset;
+  static const double _floatingCardRadius =
+      DsDesktopMobileAgentsPresentation.floatingCardRadius;
 
   @override
   Color canvasColor(LayoutPalette palette) => palette.background;
@@ -97,11 +100,20 @@ final class DesktopMobileAgentsPresentation
         decoration: continuousHairlineDecoration(
           color: palette.surface,
           borderRadius: BorderRadius.circular(_floatingCardRadius),
-          stroke: palette.line.withAlpha(80),
+          stroke: palette.line.withAlpha(
+            DsDesktopMobileAgentsPresentation.frameDetailStrokeAlphaByte,
+          ),
           shadows: [
             BoxShadow(
-              color: Colors.black.withAlpha(palette.isDark ? 90 : 28),
-              blurRadius: 28,
+              color: Colors.black.withAlpha(
+                palette.isDark
+                    ? DsDesktopMobileAgentsPresentation
+                          .frameDetailShadowsColorDarkAlphaByte
+                    : DsDesktopMobileAgentsPresentation
+                          .frameDetailShadowsColorLightAlphaByte,
+              ),
+              blurRadius: DsDesktopMobileAgentsPresentation
+                  .frameDetailShadowsBlurRadius,
               offset: const Offset(0, 10),
             ),
           ],

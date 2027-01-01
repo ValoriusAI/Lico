@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_layout_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 
@@ -24,8 +26,10 @@ class ResizableConversationSplit extends StatefulWidget {
 
 class _ResizableConversationSplitState
     extends State<ResizableConversationSplit> {
-  static const double _minChatWidth = 360;
-  static const double _dragHandleWidth = 12;
+  static const double _minChatWidth =
+      DsResizableConversationSplitState.minChatWidth;
+  static const double _dragHandleWidth =
+      DsResizableConversationSplitState.dragHandleWidth;
 
   double? _historyWidth;
 

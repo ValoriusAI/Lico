@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/loading_effects/loading_loop.dart';
 
 /// A waffle whose nine wells fill with taro cream corner to corner, then empty
@@ -36,7 +37,9 @@ class WaffleLoadingPainter extends LoadingLoopPainter {
     }
     final well = Paint()
       ..color = plate
-          ? palette.crustDeep.withValues(alpha: 0.5)
+          ? palette.crustDeep.withValues(
+              alpha: DsWaffleLoadingPainter.paintWellAlpha,
+            )
           : palette.tones[0].withValues(alpha: palette.tones[0].a * 0.2);
     for (var row = 0; row < 3; row++) {
       for (var column = 0; column < 3; column++) {

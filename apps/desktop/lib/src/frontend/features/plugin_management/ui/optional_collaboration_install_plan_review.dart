@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/optional_collaboration_models.dart';
 
 final class OptionalCollaborationInstallPlanReview extends StatelessWidget {
@@ -29,7 +30,7 @@ final class OptionalCollaborationInstallPlanReview extends StatelessWidget {
       key: const Key('collaboration-install-plan-review'),
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: DsOptionalCollaborationInstallPlanReview.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -37,11 +38,13 @@ final class OptionalCollaborationInstallPlanReview extends StatelessWidget {
               isChinese
                   ? '安装计划、commit 与信任核对'
                   : 'Install plan, commit, and trust review',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: DsOptionalCollaborationInstallPlanReview.fontWeight,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsOptionalCollaborationInstallPlanReview.height2,
+            ),
             _ReviewLine(
               label: isChinese ? '插件' : 'Plugin',
               value: '${plan.plugin.displayName} ${plan.plugin.version}',
@@ -88,7 +91,9 @@ final class OptionalCollaborationInstallPlanReview extends StatelessWidget {
               label: isChinese ? '文件 / 字节' : 'Files / bytes',
               value: '${plan.fileCount} / ${plan.totalBytes}',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsOptionalCollaborationInstallPlanReview.height,
+            ),
             CheckboxListTile(
               key: const Key('collaboration-confirm-install'),
               contentPadding: EdgeInsets.zero,
@@ -102,8 +107,8 @@ final class OptionalCollaborationInstallPlanReview extends StatelessWidget {
             ),
             Wrap(
               alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
+              spacing: DsOptionalCollaborationInstallPlanReview.spacing,
+              runSpacing: DsOptionalCollaborationInstallPlanReview.runSpacing,
               children: [
                 OutlinedButton(
                   key: const Key('collaboration-cancel-install'),
@@ -115,7 +120,10 @@ final class OptionalCollaborationInstallPlanReview extends StatelessWidget {
                 FilledButton.icon(
                   key: const Key('collaboration-apply-install'),
                   onPressed: busy ? null : onApply,
-                  icon: const Icon(Icons.install_desktop_outlined, size: 16),
+                  icon: const Icon(
+                    Icons.install_desktop_outlined,
+                    size: DsOptionalCollaborationInstallPlanReview.iconSize,
+                  ),
                   label: Text(isChinese ? '按此绑定安装' : 'Install this binding'),
                 ),
               ],
@@ -137,11 +145,11 @@ final class _ReviewLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: DsReviewLine.padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 132, child: Text(label)),
+          SizedBox(width: DsReviewLine.width, child: Text(label)),
           Expanded(child: SelectableText(value, key: valueKey)),
         ],
       ),

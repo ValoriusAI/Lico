@@ -1,5 +1,6 @@
 import 'package:flutter/painting.dart' show EdgeInsets;
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_visual_tokens.dart';
 
 export 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart'
@@ -10,14 +11,15 @@ export 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart'
 /// navigation sidebar (traffic lights at its top-left), and (in Agents) a
 /// floating conversation-list card on a shared chat canvas.
 final LayoutVisualTokens dashboardDesktopTokens = LayoutVisualTokens(
-  spacingUnit: 6,
-  density: 0.92,
-  cardRadius: 10,
-  elevation: 0,
-  navigationExtent: 68,
-  contentMaxWidth: 1600,
-  typographyScale: 0.95,
-  motionDuration: const Duration(milliseconds: 150),
+  spacingUnit: DsDashboardDesktopTokens.spacingUnit,
+  density: DsDashboardDesktopTokens.density,
+  cardRadius: DsDashboardDesktopTokens.cardRadius,
+  elevation: DsDashboardDesktopTokens.elevation,
+  navigationExtent: DsDashboardDesktopTokens.navigationExtent,
+  contentMaxWidth: DsDashboardDesktopTokens.contentMaxWidth,
+  typographyScale: DsDashboardDesktopTokens.typographyScale,
+  motionDuration: DsDashboardDesktopTokens.motionDuration,
+  circularAvatars: DsDashboardDesktopTokens.circularAvatars,
 );
 
 /// Geometry of Dashboard's plain style: a slim navigation rail, a list
@@ -27,30 +29,32 @@ final LayoutVisualTokens dashboardDesktopTokens = LayoutVisualTokens(
 /// [MessagingDesktopMetrics.sidebarTopRowExtent] so both sit centred on the
 /// native traffic-light cluster.
 abstract final class DashboardPlainMetrics {
-  static const double railExtent = 72;
+  static const double railExtent = DsDashboardPlainMetrics.railExtent;
 
-  static const double railAvatarRing = 2;
-  static const double railAvatarGap = 22;
-  static const double railButtonExtent = 44;
-  static const double railButtonRadius = 14;
-  static const double railIconExtent = 22;
-  static const double railButtonGap = 6;
-  static const double railBottomInset = 14;
-  static const double railBadgeExtent = 16;
-  static const double railBadgeInset = 4;
+  static const double railAvatarRing = DsDashboardPlainMetrics.railAvatarRing;
+  static const double railAvatarGap = DsDashboardPlainMetrics.railAvatarGap;
+  static const double railButtonExtent =
+      DsDashboardPlainMetrics.railButtonExtent;
+  static const double railButtonRadius =
+      DsDashboardPlainMetrics.railButtonRadius;
+  static const double railIconExtent = DsDashboardPlainMetrics.railIconExtent;
+  static const double railButtonGap = DsDashboardPlainMetrics.railButtonGap;
+  static const double railBottomInset = DsDashboardPlainMetrics.railBottomInset;
+  static const double railBadgeExtent = DsDashboardPlainMetrics.railBadgeExtent;
+  static const double railBadgeInset = DsDashboardPlainMetrics.railBadgeInset;
 
   /// Default width of the list column before the user drags it.
-  static const double listColumnExtent = 300;
+  static const double listColumnExtent =
+      DsDashboardPlainMetrics.listColumnExtent;
 
   /// Horizontal/vertical insets of a single main view (22 vertical, 26
   /// horizontal like the reference design).
-  static const EdgeInsets mainViewPadding = EdgeInsets.symmetric(
-    horizontal: 26,
-    vertical: 22,
-  );
+  static const EdgeInsets mainViewPadding =
+      DsDashboardPlainMetrics.mainViewPadding;
 
-  static const double profileAvatarExtent = 72;
-  static const double profileMaxWidth = 340;
+  static const double profileAvatarExtent =
+      DsDashboardPlainMetrics.profileAvatarExtent;
+  static const double profileMaxWidth = DsDashboardPlainMetrics.profileMaxWidth;
 }
 
 /// The plain style's sidebar glass: on a translucent host the rail and the

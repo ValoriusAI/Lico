@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/appearance/appearance_visuals.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -98,7 +99,7 @@ final class LicoSiliconeSurface extends StatelessWidget {
     this.child,
   });
 
-  static const double _pressedScale = 0.965;
+  static const double _pressedScale = DsLicoSiliconeSurface.pressedScale;
   static const Duration _squeeze = Duration(milliseconds: 70);
   static const Curve _rebound = Cubic(0.3, 1.6, 0.55, 1);
 
@@ -202,7 +203,7 @@ final class _SiliconePainter extends CustomPainter {
       ..drawRRect(
         body.shift(const Offset(0, 1)),
         Paint()
-          ..color = shade.withValues(alpha: 0.14)
+          ..color = shade.withValues(alpha: DsSiliconePainter.paintAlpha)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8),
       )
       ..save()

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/settings/ui/settings_control_metrics.dart';
 import 'package:licoup/src/frontend/layout/layout_destination_presentation.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -289,7 +290,7 @@ class _SettingsPreviewTileState extends State<SettingsPreviewTile> {
                   child: DecoratedBox(
                     decoration: continuousHairlineDecoration(
                       stroke: colors.selectionInk,
-                      strokeWidth: 2,
+                      strokeWidth: DsSettingsPreviewTile.pictureStrokeWidth,
                       borderRadius: BorderRadius.circular(
                         LicoRadius.floating + _ringOutset,
                       ),
@@ -313,7 +314,7 @@ class _SettingsPreviewTileState extends State<SettingsPreviewTile> {
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
         color: _selected ? colors.selectionInk : colors.textSecondary,
-        fontWeight: FontWeight.w500,
+        fontWeight: DsSettingsPreviewTile.labelFontWeight,
       ),
     );
   }
@@ -342,7 +343,9 @@ class _RemoveControlState extends State<_RemoveControl> {
 
   @override
   Widget build(BuildContext context) => AnimatedOpacity(
-    opacity: widget.visible || _focused ? 1 : 0,
+    opacity: widget.visible || _focused
+        ? DsRemoveControl.opacity2
+        : DsRemoveControl.opacity,
     duration: context.motion(LicoMotion.micro),
     child: Focus(
       canRequestFocus: false,
@@ -353,15 +356,18 @@ class _RemoveControlState extends State<_RemoveControl> {
         onHover: widget.onHover,
         tooltip: widget.label,
         padding: EdgeInsets.zero,
-        constraints: const BoxConstraints.tightFor(width: 22, height: 22),
+        constraints: const BoxConstraints.tightFor(
+          width: DsRemoveControl.constraintsTightForWidth,
+          height: DsRemoveControl.constraintsTightForHeight,
+        ),
         // Drawn over an arbitrary picture, so it brings its own ground.
         style: IconButton.styleFrom(
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          backgroundColor: const Color(0x99000000),
-          hoverColor: const Color(0x33FFFFFF),
+          backgroundColor: DsRemoveControl.backgroundColor,
+          hoverColor: DsRemoveControl.hoverColor,
           foregroundColor: Colors.white,
         ),
-        icon: const Icon(Icons.close_rounded, size: 13),
+        icon: const Icon(Icons.close_rounded, size: DsRemoveControl.iconSize),
       ),
     ),
   );

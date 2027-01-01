@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/settings/ui/settings_control_metrics.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/layout/layout_destination_presentation.dart';
@@ -52,7 +53,7 @@ class DiagnosticsSettingsSection extends StatelessWidget {
           title: strings.diagnostics,
           leading: Icon(
             Icons.bug_report_outlined,
-            size: 18,
+            size: DsDiagnosticsSettingsSection.buildSectionLeadingSize,
             color: colors.textSecondary,
           ),
           padding: presentation.sectionHeaderPadding,
@@ -74,7 +75,8 @@ class DiagnosticsSettingsSection extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.file_download_outlined,
-                          size: 18,
+                          size: DsDiagnosticsSettingsSection
+                              .buildSectionSummarySize,
                           color: colors.textSecondary,
                         ),
                         const SizedBox(width: LicoContentSpacing.compact),
@@ -109,13 +111,19 @@ class DiagnosticsSettingsSection extends StatelessWidget {
                             : () => unawaited(_chooseAndExport(context)),
                         icon: busy
                             ? const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: LicoLoadingIndicator(strokeWidth: 2),
+                                width: DsDiagnosticsSettingsSection
+                                    .buildSectionExportButtonIconWidth,
+                                height: DsDiagnosticsSettingsSection
+                                    .buildSectionExportButtonIconHeight,
+                                child: LicoLoadingIndicator(
+                                  strokeWidth: DsDiagnosticsSettingsSection
+                                      .buildSectionExportButtonIconStrokeWidth,
+                                ),
                               )
                             : const Icon(
                                 Icons.file_download_outlined,
-                                size: 16,
+                                size: DsDiagnosticsSettingsSection
+                                    .buildSectionExportButtonIconSize,
                               ),
                         label: Text(strings.exportLogs),
                       ),

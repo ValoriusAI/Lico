@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/optional_collaboration_models.dart';
 
 final class OptionalCollaborationStatusCard extends StatelessWidget {
@@ -24,7 +25,7 @@ final class OptionalCollaborationStatusCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: DsOptionalCollaborationStatusCard.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -34,19 +35,22 @@ final class OptionalCollaborationStatusCard extends StatelessWidget {
                   child: Text(
                     isChinese ? '生命周期状态' : 'Lifecycle status',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: DsOptionalCollaborationStatusCard.fontWeight,
                     ),
                   ),
                 ),
                 OutlinedButton.icon(
                   key: const Key('collaboration-load-status'),
                   onPressed: busy ? null : onLoadStatus,
-                  icon: const Icon(Icons.refresh_outlined, size: 16),
+                  icon: const Icon(
+                    Icons.refresh_outlined,
+                    size: DsOptionalCollaborationStatusCard.iconSize,
+                  ),
                   label: Text(isChinese ? '查询状态' : 'Load status'),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: DsOptionalCollaborationStatusCard.height4),
             Text(
               !statusLoaded || state == null
                   ? (isChinese
@@ -56,17 +60,17 @@ final class OptionalCollaborationStatusCard extends StatelessWidget {
               key: const Key('collaboration-status-summary'),
             ),
             if (plugin != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: DsOptionalCollaborationStatusCard.height3),
               SelectableText(
                 '${isChinese ? '来源' : 'Source'}: ${plugin.sourceUrl}',
                 key: const Key('collaboration-installed-source'),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: DsOptionalCollaborationStatusCard.height2),
               SelectableText(
                 '${isChinese ? '来源 commit' : 'Source commit'}: ${plugin.sourceCommitOid}',
                 key: const Key('collaboration-installed-source-commit'),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: DsOptionalCollaborationStatusCard.height),
               SelectableText(
                 'SHA-256: ${plugin.packageDigestSha256}',
                 key: const Key('collaboration-installed-digest'),

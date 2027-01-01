@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/contracts/agent_product_identity.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -38,8 +40,8 @@ class AgentBrandIcon extends StatelessWidget {
   const AgentBrandIcon({
     super.key,
     required this.target,
-    this.size = 30,
-    this.iconSize = 20,
+    this.size = DsAgentBrandIcon.size,
+    this.iconSize = DsAgentBrandIcon.iconSize,
     this.selected = false,
     this.detected = true,
   });

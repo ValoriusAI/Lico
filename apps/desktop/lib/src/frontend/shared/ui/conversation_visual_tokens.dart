@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
 
@@ -20,7 +21,11 @@ abstract final class ConversationVisualTokens {
 
   /// Selected option fill used inside detached conversation menus.
   static Color selectedOptionFill(LicoThemeColors colors) =>
-      colors.selectionInk.withValues(alpha: colors.isDark ? 0.16 : 0.10);
+      colors.selectionInk.withValues(
+        alpha: colors.isDark
+            ? DsConversationVisualTokens.selectedOptionFillDarkAlpha
+            : DsConversationVisualTokens.selectedOptionFillLightAlpha,
+      );
 
   /// Unread/reminder count badge: the deep accent violet in dark presets,
   /// the taro brand violet in light presets — always white numerals.
@@ -39,6 +44,7 @@ abstract final class ConversationVisualTokens {
       : (assistant ? colors.accentStrong : colors.primaryStrong);
 
   /// Recessed black veil behind the Acativa capsule stadium.
-  static Color acativaStadiumVeil(LicoThemeColors colors) =>
-      colors.isDark ? const Color(0x6E000000) : const Color(0x24000000);
+  static Color acativaStadiumVeil(LicoThemeColors colors) => colors.isDark
+      ? DsConversationVisualTokens.acativaStadiumVeilDarkColor
+      : DsConversationVisualTokens.acativaStadiumVeilLightColor;
 }

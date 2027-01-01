@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/plugin_window/ui/plugin_activity.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -150,7 +151,7 @@ final class PluginWindowView extends StatelessWidget {
         leading: MascotImage.expression(
           'sorry',
           semanticLabel: strings.pluginWindowErrorTitle,
-          size: 112,
+          size: DsPluginWindowView.bodyLeadingExpressionSize,
         ),
         title: strings.pluginWindowErrorTitle,
         message: strings.pluginWindowErrorMessage,
@@ -224,12 +225,12 @@ final class _PluginWindowLoading extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 2,
+            height: DsPluginWindowLoading.height4,
             child: showHairline
                 ? LinearProgressIndicator(
                     key: const Key('plugin-window-progress'),
                     value: value,
-                    minHeight: 2,
+                    minHeight: DsPluginWindowLoading.minHeight,
                     color: colors.primary,
                     backgroundColor: Colors.transparent,
                   )
@@ -239,14 +240,20 @@ final class _PluginWindowLoading extends StatelessWidget {
             child: ExcludeSemantics(
               child: SingleChildScrollView(
                 physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+                padding: DsPluginWindowLoading.padding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const LicoSkeleton(width: 220, height: 18),
-                    const SizedBox(height: 18),
-                    const LicoSkeleton(width: double.infinity, height: 72),
-                    const SizedBox(height: 18),
+                    const LicoSkeleton(
+                      width: DsPluginWindowLoading.licoSkeletonWidth,
+                      height: DsPluginWindowLoading.licoSkeletonHeight3,
+                    ),
+                    const SizedBox(height: DsPluginWindowLoading.height3),
+                    const LicoSkeleton(
+                      width: double.infinity,
+                      height: DsPluginWindowLoading.licoSkeletonHeight2,
+                    ),
+                    const SizedBox(height: DsPluginWindowLoading.height2),
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final columns = constraints.maxWidth >= 560 ? 3 : 2;
@@ -266,10 +273,15 @@ final class _PluginWindowLoading extends StatelessWidget {
                                   children: [
                                     LicoSkeleton(
                                       width: double.infinity,
-                                      height: 64,
+                                      height: DsPluginWindowLoading
+                                          .licoSkeletonHeight,
                                     ),
-                                    SizedBox(height: 8),
-                                    LicoSkeleton.line(width: 120),
+                                    SizedBox(
+                                      height: DsPluginWindowLoading.height,
+                                    ),
+                                    LicoSkeleton.line(
+                                      width: DsPluginWindowLoading.lineWidth,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -314,15 +326,19 @@ final class _PermissionSheet extends StatelessWidget {
       strings.pluginWindowCapabilityLabel(capability),
     );
     final sheet = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      padding: DsPermissionSheet.sheetPadding3,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints: const BoxConstraints(
+          maxWidth: DsPermissionSheet.sheetConstraintsMaxWidth,
+        ),
         child: MessagingGlassOptionCard(
           key: const Key('plugin-window-permission-sheet'),
           borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(16),
+            bottom: Radius.circular(
+              DsPermissionSheet.sheetBorderRadiusBottomRadius,
+            ),
           ),
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+          padding: DsPermissionSheet.sheetPadding2,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -332,15 +348,15 @@ final class _PermissionSheet extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.shield_outlined,
-                    size: 18,
+                    size: DsPermissionSheet.sheetSize,
                     color: colors.accentStrong,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: DsPermissionSheet.sheetWidth),
                   Expanded(
                     child: Text(
                       title,
                       style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: DsPermissionSheet.sheetFontWeight,
                         color: colors.text,
                       ),
                     ),
@@ -348,9 +364,9 @@ final class _PermissionSheet extends StatelessWidget {
                 ],
               ),
               if (detail.isNotEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: DsPermissionSheet.sheetHeight2),
                 Padding(
-                  padding: const EdgeInsets.only(left: 28),
+                  padding: DsPermissionSheet.sheetPadding,
                   child: Text(
                     detail,
                     style: textTheme.bodySmall?.copyWith(
@@ -359,11 +375,11 @@ final class _PermissionSheet extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 14),
+              const SizedBox(height: DsPermissionSheet.sheetHeight),
               Wrap(
                 alignment: WrapAlignment.end,
-                spacing: 8,
-                runSpacing: 8,
+                spacing: DsPermissionSheet.sheetSpacing,
+                runSpacing: DsPermissionSheet.sheetRunSpacing,
                 children: [
                   AppleGlassActionButton(
                     key: const Key('plugin-window-permission-deny'),
@@ -422,16 +438,16 @@ final class _StateGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Container(
-      width: 64,
-      height: 64,
+      width: DsStateGlyph.width,
+      height: DsStateGlyph.height,
       decoration: continuousHairlineDecoration(
         color: (colors.isDark
             ? LicoPaneGlass.contentInnerCardFill
             : colors.surfaceLow),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(DsStateGlyph.borderRadius),
         stroke: colors.line,
       ),
-      child: Icon(icon, size: 28, color: colors.textMuted),
+      child: Icon(icon, size: DsStateGlyph.size, color: colors.textMuted),
     );
   }
 }
@@ -458,35 +474,37 @@ final class _PluginWindowMessage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
+        padding: DsPluginWindowMessage.padding,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 380),
+          constraints: const BoxConstraints(
+            maxWidth: DsPluginWindowMessage.constraintsMaxWidth,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(child: leading),
-              const SizedBox(height: 16),
+              const SizedBox(height: DsPluginWindowMessage.height4),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: DsPluginWindowMessage.fontWeight,
                   color: colors.text,
                 ),
               ),
               if (message != null) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: DsPluginWindowMessage.height3),
                 Text(
                   message!,
                   textAlign: TextAlign.center,
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.textSecondary,
-                    height: 1.45,
+                    height: DsPluginWindowMessage.lineHeight,
                   ),
                 ),
               ],
               if (caption != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: DsPluginWindowMessage.height2),
                 SelectableText(
                   caption!,
                   textAlign: TextAlign.center,
@@ -495,7 +513,10 @@ final class _PluginWindowMessage extends StatelessWidget {
                   ),
                 ),
               ],
-              if (action != null) ...[const SizedBox(height: 18), action!],
+              if (action != null) ...[
+                const SizedBox(height: DsPluginWindowMessage.height),
+                action!,
+              ],
             ],
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -32,18 +33,31 @@ class ConversationVirtualMachineDestinationChip extends StatelessWidget {
         label: label,
         child: Container(
           key: const Key('conversation-virtual-machine-destination'),
-          constraints: const BoxConstraints(maxWidth: 220),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          constraints: const BoxConstraints(
+            maxWidth:
+                DsConversationVirtualMachineDestinationChip.constraintsMaxWidth,
+          ),
+          padding: DsConversationVirtualMachineDestinationChip.padding,
           decoration: continuousHairlineDecoration(
-            color: colors.primary.withValues(alpha: 0.1),
+            color: colors.primary.withValues(
+              alpha: DsConversationVirtualMachineDestinationChip.colorAlpha,
+            ),
             borderRadius: BorderRadius.circular(LicoRadius.chip),
-            stroke: colors.primary.withValues(alpha: 0.3),
+            stroke: colors.primary.withValues(
+              alpha: DsConversationVirtualMachineDestinationChip.strokeAlpha,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.dns_outlined, size: 13, color: colors.selectionInk),
-              const SizedBox(width: 5),
+              Icon(
+                Icons.dns_outlined,
+                size: DsConversationVirtualMachineDestinationChip.size,
+                color: colors.selectionInk,
+              ),
+              const SizedBox(
+                width: DsConversationVirtualMachineDestinationChip.width,
+              ),
               Flexible(
                 child: Text(
                   'SSH · $destination',
@@ -51,8 +65,10 @@ class ConversationVirtualMachineDestinationChip extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.selectionInk,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    fontSize:
+                        DsConversationVirtualMachineDestinationChip.fontSize,
+                    fontWeight:
+                        DsConversationVirtualMachineDestinationChip.fontWeight,
                   ),
                 ),
               ),

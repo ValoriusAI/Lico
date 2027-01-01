@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/environment/workspace_home_directory_scope.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_hover_popover.dart';
@@ -15,7 +16,9 @@ import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_compos
 
 /// Stadium ends for messaging composer context capsules.
 const BorderRadius kComposerCapsuleBorderRadius = BorderRadius.all(
-  Radius.circular(14),
+  Radius.circular(
+    DsAgentConversationComposerCapsules.kComposerCapsuleBorderRadius,
+  ),
 );
 
 /// Glass capsule row pinned directly above the messaging composer: workspace
@@ -98,12 +101,12 @@ class ComposerCapsuleRow extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: DsComposerCapsuleRow.padding,
       child: Align(
         alignment: Alignment.centerLeft,
         child: Wrap(
-          spacing: 8,
-          runSpacing: 6,
+          spacing: DsComposerCapsuleRow.spacing,
+          runSpacing: DsComposerCapsuleRow.runSpacing,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (_showWorkspace)
@@ -190,7 +193,7 @@ class ComposerWorkspaceCapsule extends StatelessWidget {
                 ? SystemMouseCursors.click
                 : SystemMouseCursors.basic,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: DsComposerWorkspaceCapsule.padding,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -198,12 +201,14 @@ class ComposerWorkspaceCapsule extends StatelessWidget {
                     canChoose
                         ? Icons.folder_open_outlined
                         : Icons.folder_outlined,
-                    size: 15,
+                    size: DsComposerWorkspaceCapsule.size2,
                     color: canChoose
                         ? colors.selectionInk
-                        : colors.textMuted.withAlpha(140),
+                        : colors.textMuted.withAlpha(
+                            DsComposerWorkspaceCapsule.colorAlphaByte5,
+                          ),
                   ),
-                  const SizedBox(width: 7),
+                  const SizedBox(width: DsComposerWorkspaceCapsule.width2),
                   Flexible(
                     child: Text.rich(
                       TextSpan(
@@ -212,36 +217,47 @@ class ComposerWorkspaceCapsule extends StatelessWidget {
                             TextSpan(
                               text: head,
                               style: TextStyle(
-                                color: colors.textMuted.withAlpha(170),
+                                color: colors.textMuted.withAlpha(
+                                  DsComposerWorkspaceCapsule.colorAlphaByte4,
+                                ),
                               ),
                             ),
                           TextSpan(
                             text: base,
                             style: TextStyle(
                               color: canChoose
-                                  ? colors.text.withAlpha(235)
-                                  : colors.textMuted.withAlpha(200),
-                              fontWeight: FontWeight.w600,
+                                  ? colors.text.withAlpha(
+                                      DsComposerWorkspaceCapsule
+                                          .colorAlphaByte3,
+                                    )
+                                  : colors.textMuted.withAlpha(
+                                      DsComposerWorkspaceCapsule
+                                          .colorAlphaByte2,
+                                    ),
+                              fontWeight:
+                                  DsComposerWorkspaceCapsule.fontWeight2,
                             ),
                           ),
                         ],
                       ),
                       style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: -0.08,
-                        height: 1.15,
+                        fontSize: DsComposerWorkspaceCapsule.fontSize,
+                        fontWeight: DsComposerWorkspaceCapsule.fontWeight,
+                        letterSpacing: DsComposerWorkspaceCapsule.letterSpacing,
+                        height: DsComposerWorkspaceCapsule.lineHeight,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   if (!canChoose) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: DsComposerWorkspaceCapsule.width),
                     Icon(
                       Icons.lock_outline_rounded,
-                      size: 12.5,
-                      color: colors.textMuted.withAlpha(120),
+                      size: DsComposerWorkspaceCapsule.size,
+                      color: colors.textMuted.withAlpha(
+                        DsComposerWorkspaceCapsule.colorAlphaByte,
+                      ),
                     ),
                   ],
                 ],
@@ -433,18 +449,20 @@ class _RuntimeCapsuleTrigger extends StatelessWidget {
                 ? SystemMouseCursors.click
                 : SystemMouseCursors.basic,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: DsRuntimeCapsuleTrigger.padding,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.auto_awesome_outlined,
-                    size: 15,
+                    size: DsRuntimeCapsuleTrigger.size2,
                     color: menuEnabled
                         ? colors.selectionInk
-                        : colors.textMuted.withAlpha(140),
+                        : colors.textMuted.withAlpha(
+                            DsRuntimeCapsuleTrigger.colorAlphaByte4,
+                          ),
                   ),
-                  const SizedBox(width: 7),
+                  const SizedBox(width: DsRuntimeCapsuleTrigger.width2),
                   Flexible(
                     child: Text(
                       label,
@@ -452,23 +470,29 @@ class _RuntimeCapsuleTrigger extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: menuEnabled
-                            ? colors.text.withAlpha(235)
-                            : colors.textMuted.withAlpha(200),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.08,
-                        height: 1.15,
+                            ? colors.text.withAlpha(
+                                DsRuntimeCapsuleTrigger.colorAlphaByte3,
+                              )
+                            : colors.textMuted.withAlpha(
+                                DsRuntimeCapsuleTrigger.colorAlphaByte2,
+                              ),
+                        fontSize: DsRuntimeCapsuleTrigger.fontSize,
+                        fontWeight: DsRuntimeCapsuleTrigger.fontWeight,
+                        letterSpacing: DsRuntimeCapsuleTrigger.letterSpacing,
+                        height: DsRuntimeCapsuleTrigger.lineHeight,
                       ),
                     ),
                   ),
                   if (menuEnabled) ...[
-                    const SizedBox(width: 4),
+                    const SizedBox(width: DsRuntimeCapsuleTrigger.width),
                     Icon(
                       open
                           ? Icons.expand_less_rounded
                           : Icons.expand_more_rounded,
-                      size: 15,
-                      color: colors.textMuted.withAlpha(160),
+                      size: DsRuntimeCapsuleTrigger.size,
+                      color: colors.textMuted.withAlpha(
+                        DsRuntimeCapsuleTrigger.colorAlphaByte,
+                      ),
                     ),
                   ],
                 ],
@@ -618,7 +642,7 @@ class _ComposerRuntimeSelectorPanelState
           children: [
             if (_fusionAvailable) ...[
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
+                padding: DsComposerRuntimeSelectorPanel.padding7,
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: _FusionModeToggle(
@@ -635,7 +659,7 @@ class _ComposerRuntimeSelectorPanelState
             if (_fusionAvailable && _fusionMode) ...[
               Padding(
                 key: const Key('conversation-runtime-fusion-lead-picker'),
-                padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+                padding: DsComposerRuntimeSelectorPanel.padding6,
                 child: _FusionSlotRow(
                   label: strings.isChinese ? '主模型' : 'Lead',
                   value: _fusionLead,
@@ -649,7 +673,7 @@ class _ComposerRuntimeSelectorPanelState
               ),
               Padding(
                 key: const Key('conversation-runtime-fusion-sidekick-picker'),
-                padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+                padding: DsComposerRuntimeSelectorPanel.padding5,
                 child: _FusionSlotRow(
                   label: strings.isChinese ? '副模型' : 'Sidekick',
                   value: _fusionSidekick,
@@ -665,40 +689,49 @@ class _ComposerRuntimeSelectorPanelState
             if ((!_fusionAvailable || !_fusionMode) &&
                 widget.modelOptions.isNotEmpty) ...[
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+                padding: DsComposerRuntimeSelectorPanel.padding4,
                 child: SizedBox(
-                  height: 30,
+                  height: DsComposerRuntimeSelectorPanel.height3,
                   child: TextField(
                     key: const Key('conversation-runtime-model-search'),
                     controller: _searchController,
                     onChanged: (value) => setState(() => _query = value),
-                    style: TextStyle(color: colors.text, fontSize: 12.5),
+                    style: TextStyle(
+                      color: colors.text,
+                      fontSize: DsComposerRuntimeSelectorPanel.fontSize4,
+                    ),
                     decoration: InputDecoration(
                       isDense: true,
                       hintText: strings.isChinese ? '搜索模型' : 'Search models',
                       hintStyle: TextStyle(
                         color: colors.textMuted,
-                        fontSize: 12.5,
+                        fontSize:
+                            DsComposerRuntimeSelectorPanel.hintStyleFontSize,
                       ),
                       prefixIcon: Icon(
                         Icons.search_rounded,
-                        size: 15,
+                        size: DsComposerRuntimeSelectorPanel.prefixIconSize,
                         color: colors.textMuted,
                       ),
                       prefixIconConstraints: const BoxConstraints(
-                        minWidth: 30,
-                        minHeight: 30,
+                        minWidth: DsComposerRuntimeSelectorPanel
+                            .prefixIconConstraintsMinWidth,
+                        minHeight: DsComposerRuntimeSelectorPanel
+                            .prefixIconConstraintsMinHeight,
                       ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
-                      ),
+                      contentPadding:
+                          DsComposerRuntimeSelectorPanel.contentPadding,
                       filled: true,
                       fillColor: colors.isDark
-                          ? Colors.white.withValues(alpha: 0.06)
+                          ? Colors.white.withValues(
+                              alpha:
+                                  DsComposerRuntimeSelectorPanel.fillColorAlpha,
+                            )
                           : colors.surfaceLow,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(
+                          DsComposerRuntimeSelectorPanel.borderBorderRadius,
+                        ),
                         borderSide: BorderSide.none,
                       ),
                     ),
@@ -709,26 +742,24 @@ class _ComposerRuntimeSelectorPanelState
                 fit: FlexFit.loose,
                 child: SizedBox(
                   height: visibleModels.isEmpty
-                      ? 40
+                      ? DsComposerRuntimeSelectorPanel.emptyHeight
                       : (visibleModels.length * 34.0 + 6).clamp(40.0, 300.0),
                   child: visibleModels.isEmpty
                       ? Padding(
                           key: const Key('conversation-runtime-model-list'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
+                          padding: DsComposerRuntimeSelectorPanel.padding3,
                           child: Text(
                             strings.isChinese ? '无匹配模型' : 'No matching models',
                             style: TextStyle(
                               color: colors.textMuted,
-                              fontSize: 12,
+                              fontSize:
+                                  DsComposerRuntimeSelectorPanel.fontSize3,
                             ),
                           ),
                         )
                       : ListView.builder(
                           key: const Key('conversation-runtime-model-list'),
-                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          padding: DsComposerRuntimeSelectorPanel.padding2,
                           itemCount: visibleModels.length,
                           itemBuilder: (context, index) {
                             final option = visibleModels[index];
@@ -753,13 +784,15 @@ class _ComposerRuntimeSelectorPanelState
             ],
             if (showEffortFooter) ...[
               Container(
-                height: 0.5,
-                margin: const EdgeInsets.symmetric(horizontal: 10),
-                color: colors.line.withValues(alpha: 0.5),
+                height: DsComposerRuntimeSelectorPanel.height2,
+                margin: DsComposerRuntimeSelectorPanel.margin,
+                color: colors.line.withValues(
+                  alpha: DsComposerRuntimeSelectorPanel.colorAlpha,
+                ),
               ),
               Padding(
                 key: const Key('conversation-runtime-effort-footer'),
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                padding: DsComposerRuntimeSelectorPanel.padding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -771,15 +804,18 @@ class _ComposerRuntimeSelectorPanelState
                         widget.reasoningEffortOptions[index],
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(
+                      height: DsComposerRuntimeSelectorPanel.height,
+                    ),
                     Row(
                       children: [
                         Text(
                           strings.isChinese ? '思考强度' : 'Effort',
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
+                            fontSize: DsComposerRuntimeSelectorPanel.fontSize2,
+                            fontWeight:
+                                DsComposerRuntimeSelectorPanel.fontWeight2,
                           ),
                         ),
                         const Spacer(),
@@ -795,8 +831,9 @@ class _ComposerRuntimeSelectorPanelState
                           ),
                           style: TextStyle(
                             color: colors.text,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
+                            fontSize: DsComposerRuntimeSelectorPanel.fontSize,
+                            fontWeight:
+                                DsComposerRuntimeSelectorPanel.fontWeight,
                           ),
                         ),
                       ],
@@ -853,19 +890,27 @@ class _DiscreteEffortSlider extends StatelessWidget {
           onHorizontalDragUpdate: (details) =>
               _emitForWidth(details.localPosition.dx, width),
           child: SizedBox(
-            height: 22,
+            height: DsDiscreteEffortSlider.height,
             child: CustomPaint(
               painter: _DiscreteEffortTrackPainter(
                 optionCount: optionCount,
                 selectedIndex: selectedIndex,
                 trackColor: colors.isDark
-                    ? Colors.white.withValues(alpha: 0.12)
-                    : colors.lineStrong.withValues(alpha: 0.45),
+                    ? Colors.white.withValues(
+                        alpha: DsDiscreteEffortSlider.painterTrackColorAlpha2,
+                      )
+                    : colors.lineStrong.withValues(
+                        alpha: DsDiscreteEffortSlider.painterTrackColorAlpha,
+                      ),
                 fillColor: colors.isDark
-                    ? Colors.white.withValues(alpha: 0.75)
+                    ? Colors.white.withValues(
+                        alpha: DsDiscreteEffortSlider.painterFillColorAlpha,
+                      )
                     : colors.primary,
                 dotColor: colors.isDark
-                    ? Colors.white.withValues(alpha: 0.45)
+                    ? Colors.white.withValues(
+                        alpha: DsDiscreteEffortSlider.painterDotColorAlpha,
+                      )
                     : colors.lineStrong,
                 activeDotColor: colors.isDark
                     ? Colors.white
@@ -958,13 +1003,15 @@ class _RuntimeSelectorOptionRow extends StatelessWidget {
     return Material(
       color: selected
           ? (colors.isDark
-                ? Colors.white.withAlpha(10)
+                ? Colors.white.withAlpha(
+                    DsRuntimeSelectorOptionRow.colorAlphaByte,
+                  )
                 : colors.selectedSurface)
           : Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: DsRuntimeSelectorOptionRow.padding,
           child: Row(
             crossAxisAlignment: wrapLabel
                 ? CrossAxisAlignment.start
@@ -980,14 +1027,20 @@ class _RuntimeSelectorOptionRow extends StatelessWidget {
                       : TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.text,
-                    fontSize: 12.5,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    fontSize: DsRuntimeSelectorOptionRow.fontSize,
+                    fontWeight: selected
+                        ? DsRuntimeSelectorOptionRow.selectedFontWeight
+                        : DsRuntimeSelectorOptionRow.unselectedFontWeight,
                   ),
                 ),
               ),
               if (selected) ...[
-                const SizedBox(width: 6),
-                Icon(Icons.check_rounded, size: 15, color: colors.selectionInk),
+                const SizedBox(width: DsRuntimeSelectorOptionRow.width),
+                Icon(
+                  Icons.check_rounded,
+                  size: DsRuntimeSelectorOptionRow.size,
+                  color: colors.selectionInk,
+                ),
               ],
             ],
           ),
@@ -1062,8 +1115,8 @@ class ComposerPermissionCapsule extends StatelessWidget {
       targetAnchor: Alignment.topLeft,
       followerAnchor: Alignment.bottomLeft,
       offset: const Offset(0, -4),
-      maxWidth: 300,
-      maxHeight: 320,
+      maxWidth: DsComposerPermissionCapsule.maxWidth,
+      maxHeight: DsComposerPermissionCapsule.maxHeight,
       borderRadius: menuRadius,
       wrapInGlass: false,
       readabilityVeil: false,
@@ -1074,9 +1127,9 @@ class ComposerPermissionCapsule extends StatelessWidget {
           readabilityVeil: false,
           frostedPopover: true,
           child: SizedBox(
-            width: 280,
+            width: DsComposerPermissionCapsule.cardBuilderWidth,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: DsComposerPermissionCapsule.cardBuilderPadding,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1099,82 +1152,99 @@ class ComposerPermissionCapsule extends StatelessWidget {
           ),
         );
       },
-      triggerBuilder:
-          (context, {required open, required toggle, required close}) {
-            return Tooltip(
-              message: '${strings.permissionMode}: $label',
-              waitDuration: LicoMotion.tooltipWait,
-              child: Semantics(
-                button: true,
-                enabled: menuEnabled,
-                label: '${strings.permissionMode}: $label',
-                child: AppleGlassSurface(
-                  borderRadius: kComposerCapsuleBorderRadius,
-                  fillAlpha: colors.isDark ? 13 : 10,
-                  child: InkWell(
-                    key: const Key('conversation-permission-button'),
-                    onTap: menuEnabled ? toggle : null,
-                    borderRadius: kComposerCapsuleBorderRadius,
-                    mouseCursor: menuEnabled
-                        ? SystemMouseCursors.click
-                        : SystemMouseCursors.basic,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            composerPermissionModeIcon(effective),
-                            size: 15,
-                            color: menuEnabled
-                                ? accent
-                                : colors.textMuted.withAlpha(140),
-                          ),
-                          // Narrow composers collapse the pill to its icon;
-                          // the tooltip keeps the full mode name readable.
-                          if (!ComposerCompactScope.of(context)) ...[
-                            const SizedBox(width: 7),
-                            Flexible(
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: menuEnabled
-                                      ? (dangerous
-                                            ? accent
-                                            : colors.text.withAlpha(235))
-                                      : colors.textMuted.withAlpha(200),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -0.08,
-                                  height: 1.15,
-                                ),
+      triggerBuilder: (context, {required open, required toggle, required close}) {
+        return Tooltip(
+          message: '${strings.permissionMode}: $label',
+          waitDuration: LicoMotion.tooltipWait,
+          child: Semantics(
+            button: true,
+            enabled: menuEnabled,
+            label: '${strings.permissionMode}: $label',
+            child: AppleGlassSurface(
+              borderRadius: kComposerCapsuleBorderRadius,
+              fillAlpha: colors.isDark ? 13 : 10,
+              child: InkWell(
+                key: const Key('conversation-permission-button'),
+                onTap: menuEnabled ? toggle : null,
+                borderRadius: kComposerCapsuleBorderRadius,
+                mouseCursor: menuEnabled
+                    ? SystemMouseCursors.click
+                    : SystemMouseCursors.basic,
+                child: Padding(
+                  padding: DsComposerPermissionCapsule.triggerBuilderPadding,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        composerPermissionModeIcon(effective),
+                        size: DsComposerPermissionCapsule.triggerBuilderSize2,
+                        color: menuEnabled
+                            ? accent
+                            : colors.textMuted.withAlpha(
+                                DsComposerPermissionCapsule
+                                    .triggerBuilderColorAlphaByte4,
                               ),
-                            ),
-                          ],
-                          if (menuEnabled &&
-                              !ComposerCompactScope.of(context)) ...[
-                            const SizedBox(width: 4),
-                            Icon(
-                              open
-                                  ? Icons.expand_less_rounded
-                                  : Icons.expand_more_rounded,
-                              size: 15,
-                              color: colors.textMuted.withAlpha(160),
-                            ),
-                          ],
-                        ],
                       ),
-                    ),
+                      // Narrow composers collapse the pill to its icon;
+                      // the tooltip keeps the full mode name readable.
+                      if (!ComposerCompactScope.of(context)) ...[
+                        const SizedBox(
+                          width:
+                              DsComposerPermissionCapsule.triggerBuilderWidth2,
+                        ),
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: menuEnabled
+                                  ? (dangerous
+                                        ? accent
+                                        : colors.text.withAlpha(
+                                            DsComposerPermissionCapsule
+                                                .triggerBuilderColorAlphaByte3,
+                                          ))
+                                  : colors.textMuted.withAlpha(
+                                      DsComposerPermissionCapsule
+                                          .triggerBuilderColorAlphaByte2,
+                                    ),
+                              fontSize: DsComposerPermissionCapsule
+                                  .triggerBuilderFontSize,
+                              fontWeight: DsComposerPermissionCapsule
+                                  .triggerBuilderFontWeight,
+                              letterSpacing: DsComposerPermissionCapsule
+                                  .triggerBuilderLetterSpacing,
+                              height: DsComposerPermissionCapsule
+                                  .triggerBuilderLineHeight,
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (menuEnabled && !ComposerCompactScope.of(context)) ...[
+                        const SizedBox(
+                          width:
+                              DsComposerPermissionCapsule.triggerBuilderWidth,
+                        ),
+                        Icon(
+                          open
+                              ? Icons.expand_less_rounded
+                              : Icons.expand_more_rounded,
+                          size: DsComposerPermissionCapsule.triggerBuilderSize,
+                          color: colors.textMuted.withAlpha(
+                            DsComposerPermissionCapsule
+                                .triggerBuilderColorAlphaByte,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
-            );
-          },
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1200,25 +1270,27 @@ class _PermissionModeOptionRow extends StatelessWidget {
     return Material(
       color: selected
           ? (colors.isDark
-                ? Colors.white.withAlpha(10)
+                ? Colors.white.withAlpha(
+                    DsPermissionModeOptionRow.colorAlphaByte,
+                  )
                 : colors.selectedSurface)
           : Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          padding: DsPermissionModeOptionRow.padding3,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 1),
+                padding: DsPermissionModeOptionRow.padding2,
                 child: Icon(
                   composerPermissionModeIcon(mode),
-                  size: 16,
+                  size: DsPermissionModeOptionRow.size2,
                   color: accent,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: DsPermissionModeOptionRow.width2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1229,31 +1301,31 @@ class _PermissionModeOptionRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: dangerous ? accent : colors.text,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
+                        fontSize: DsPermissionModeOptionRow.fontSize2,
+                        fontWeight: DsPermissionModeOptionRow.fontWeight,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: DsPermissionModeOptionRow.height),
                     Text(
                       strings.permissionModeOptionDescription(mode),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize: 11.5,
-                        height: 1.2,
+                        fontSize: DsPermissionModeOptionRow.fontSize,
+                        height: DsPermissionModeOptionRow.lineHeight,
                       ),
                     ),
                   ],
                 ),
               ),
               if (selected) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: DsPermissionModeOptionRow.width),
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: DsPermissionModeOptionRow.padding,
                   child: Icon(
                     Icons.check_rounded,
-                    size: 15,
+                    size: DsPermissionModeOptionRow.size,
                     color: colors.selectionInk,
                   ),
                 ),
@@ -1286,7 +1358,7 @@ class ComposerLicoProfileCapsule extends StatelessWidget {
       borderRadius: kComposerCapsuleBorderRadius,
       fillAlpha: colors.isDark ? 13 : 10,
       child: Padding(
-        padding: const EdgeInsets.all(2),
+        padding: DsComposerLicoProfileCapsule.padding,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1328,13 +1400,13 @@ class _LicoProfileChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: kComposerCapsuleBorderRadius,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        duration: DsLicoProfileChip.duration,
+        padding: DsLicoProfileChip.padding,
         decoration: BoxDecoration(
           borderRadius: kComposerCapsuleBorderRadius,
           color: selected
               ? (colors.isDark
-                    ? Colors.white.withAlpha(22)
+                    ? Colors.white.withAlpha(DsLicoProfileChip.colorAlphaByte)
                     : colors.selectedSurface)
               : Colors.transparent,
         ),
@@ -1342,10 +1414,12 @@ class _LicoProfileChip extends StatelessWidget {
           label,
           style: TextStyle(
             color: selected ? colors.text : colors.textMuted,
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            letterSpacing: -0.08,
-            height: 1.15,
+            fontSize: DsLicoProfileChip.fontSize,
+            fontWeight: selected
+                ? DsLicoProfileChip.selectedFontWeight
+                : DsLicoProfileChip.unselectedFontWeight,
+            letterSpacing: DsLicoProfileChip.letterSpacing,
+            height: DsLicoProfileChip.lineHeight,
           ),
         ),
       ),
@@ -1559,30 +1633,42 @@ class _FusionModeToggle extends StatelessWidget {
     final accent = active ? colors.selectionInk : colors.textMuted;
     return InkWell(
       onTap: onToggle,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(DsFusionModeToggle.borderRadius2),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: DsFusionModeToggle.padding,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(DsFusionModeToggle.borderRadius),
           color: active
-              ? colors.selectionInk.withValues(alpha: 0.16)
-              : colors.textMuted.withValues(alpha: 0.08),
+              ? colors.selectionInk.withValues(
+                  alpha: DsFusionModeToggle.colorAlpha2,
+                )
+              : colors.textMuted.withValues(
+                  alpha: DsFusionModeToggle.colorAlpha,
+                ),
           border: Border.all(
-            color: accent.withValues(alpha: active ? 0.55 : 0.3),
-            width: 0.5,
+            color: accent.withValues(
+              alpha: active
+                  ? DsFusionModeToggle.borderColorActiveAlpha
+                  : DsFusionModeToggle.borderColorWithoutActiveAlpha,
+            ),
+            width: DsFusionModeToggle.borderAllWidth,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.hub_outlined, size: 13, color: accent),
-            const SizedBox(width: 5),
+            Icon(
+              Icons.hub_outlined,
+              size: DsFusionModeToggle.size,
+              color: accent,
+            ),
+            const SizedBox(width: DsFusionModeToggle.width),
             Text(
               label,
               style: TextStyle(
                 color: active ? colors.text : colors.textMuted,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
+                fontSize: DsFusionModeToggle.fontSize,
+                fontWeight: DsFusionModeToggle.fontWeight,
               ),
             ),
           ],
@@ -1614,13 +1700,16 @@ class _FusionSlotRow extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: 48,
+          width: DsFusionSlotRow.width2,
           child: Text(
             label,
-            style: TextStyle(color: colors.textMuted, fontSize: 11.5),
+            style: TextStyle(
+              color: colors.textMuted,
+              fontSize: DsFusionSlotRow.fontSize,
+            ),
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: DsFusionSlotRow.width),
         Expanded(
           child: ApplePopupSelect<String>(
             value: value,

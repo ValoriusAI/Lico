@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/persistent_turn_diagnostic.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/prism_tree.dart';
@@ -18,6 +19,7 @@ import 'package:licoup/src/presentation/conversation/prism_tree_providers.dart';
 
 import 'dynamic_room_workcard.dart';
 import 'prism_approvals.dart';
+import 'prism_disclosure_header.dart';
 
 enum _Phase {
   running,
@@ -105,13 +107,18 @@ class PrismParallelOverviewPane extends ConsumerWidget {
         color: colors.background,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: colors.line, width: 0.5)),
+            border: Border(
+              left: BorderSide(
+                color: colors.line,
+                width: DsPrismParallelOverviewPane.borderLeftWidth,
+              ),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 10, 8),
+                padding: DsPrismParallelOverviewPane.padding5,
                 child: Row(
                   children: [
                     Expanded(
@@ -119,8 +126,8 @@ class PrismParallelOverviewPane extends ConsumerWidget {
                         strings.prismOverview,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontSize: DsPrismParallelOverviewPane.fontSize3,
+                          fontWeight: DsPrismParallelOverviewPane.fontWeight3,
                         ),
                       ),
                     ),
@@ -135,28 +142,37 @@ class PrismParallelOverviewPane extends ConsumerWidget {
               ),
               if (activePhases.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  padding: DsPrismParallelOverviewPane.padding4,
                   child: Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
+                    spacing: DsPrismParallelOverviewPane.spacing,
+                    runSpacing: DsPrismParallelOverviewPane.runSpacing,
                     children: [
                       for (final phase in activePhases)
                         DecoratedBox(
                           decoration: continuousHairlineDecoration(
-                            color: phase.tone(colors).withValues(alpha: 0.08),
-                            stroke: phase.tone(colors).withValues(alpha: 0.20),
-                            borderRadius: BorderRadius.circular(999),
+                            color: phase
+                                .tone(colors)
+                                .withValues(
+                                  alpha: DsPrismParallelOverviewPane.colorAlpha,
+                                ),
+                            stroke: phase
+                                .tone(colors)
+                                .withValues(
+                                  alpha:
+                                      DsPrismParallelOverviewPane.strokeAlpha,
+                                ),
+                            borderRadius: BorderRadius.circular(
+                              DsPrismParallelOverviewPane.borderRadius,
+                            ),
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
+                            padding: DsPrismParallelOverviewPane.padding3,
                             child: Text(
                               '${phase.label(strings)} ${counts[phase]}',
                               style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
+                                fontSize: DsPrismParallelOverviewPane.fontSize2,
+                                fontWeight:
+                                    DsPrismParallelOverviewPane.fontWeight2,
                                 color: phase.tone(colors),
                               ),
                             ),
@@ -166,7 +182,10 @@ class PrismParallelOverviewPane extends ConsumerWidget {
                   ),
                 ),
               _LoadedUsage(conversationId, runs.keys),
-              Divider(height: 1, color: colors.line),
+              Divider(
+                height: DsPrismParallelOverviewPane.height,
+                color: colors.line,
+              ),
               Expanded(
                 child: runs.isEmpty
                     ? Center(
@@ -177,18 +196,20 @@ class PrismParallelOverviewPane extends ConsumerWidget {
                       )
                     : ListView(
                         primary: false,
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                        padding: DsPrismParallelOverviewPane.padding2,
                         children: [
                           for (final group in groups.entries) ...[
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+                              padding: DsPrismParallelOverviewPane.padding,
                               child: Text(
                                 '${group.key.isEmpty ? strings.prismDirect : group.key} · ${group.value.length}',
                                 key: ValueKey('prism-group-${group.key}'),
                                 style: TextStyle(
                                   color: colors.textSecondary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize:
+                                      DsPrismParallelOverviewPane.fontSize,
+                                  fontWeight:
+                                      DsPrismParallelOverviewPane.fontWeight,
                                 ),
                               ),
                             ),
@@ -236,7 +257,7 @@ class _LoadedUsage extends ConsumerWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: DsLoadedUsage.padding,
       child: Text(
         strings.prismUsage(
           usage.length,
@@ -245,7 +266,10 @@ class _LoadedUsage extends ConsumerWidget {
           sum((u) => u.cacheRead),
         ),
         key: const Key('prism-loaded-usage'),
-        style: TextStyle(fontSize: 11, color: context.licoColors.textMuted),
+        style: TextStyle(
+          fontSize: DsLoadedUsage.fontSize,
+          color: context.licoColors.textMuted,
+        ),
       ),
     );
   }
@@ -322,14 +346,82 @@ class _RunCardState extends ConsumerState<_RunCard> {
     return confirmed == true;
   }
 
+  Future<bool> _confirmUndo(PrismLiveRun run) async {
+    final strings = LicoStrings.of(context);
+    final zh = strings.isChinese;
+    final name = agentConversationTargetDisplayName(widget.target);
+    final summary = redactConversationPaths(run.latestCommentary.trim());
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        key: ValueKey('prism-undo-dialog-${run.runId}'),
+        scrollable: true,
+        title: Text(zh ? '撤销这次改动？' : 'Undo these changes?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              zh
+                  ? '将撤销 $name 在本次任务中对工作区所做的改动。'
+                  : 'This will undo the workspace changes made by $name in this task.',
+            ),
+            if (summary.isNotEmpty) ...[
+              const SizedBox(
+                height: DsRunCard.confirmUndoConfirmedContentHeight,
+              ),
+              Text(
+                summary,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(dialog).textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            key: ValueKey('prism-undo-dismiss-${run.runId}'),
+            autofocus: true,
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(zh ? '保留改动' : 'Keep changes'),
+          ),
+          FilledButton(
+            key: ValueKey('prism-undo-confirm-${run.runId}'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialog).colorScheme.error,
+              foregroundColor: Theme.of(dialog).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(zh ? '确认撤销' : 'Undo changes'),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
+  }
+
   Future<void> _act({required bool undo}) async {
     if (_busy) return;
     final run = widget.run;
-    if (!undo) {
-      final confirmed = await _confirmCancel(run);
-      if (!confirmed || !mounted || _busy) return;
-    }
     final room = widget.conversationId;
+    final confirmed = await (undo ? _confirmUndo(run) : _confirmCancel(run));
+    if (!confirmed ||
+        !mounted ||
+        _busy ||
+        widget.conversationId != room ||
+        widget.run.runId != run.runId) {
+      return;
+    }
+    if (undo) {
+      if (run.opId.isEmpty ||
+          widget.run.opId != run.opId ||
+          _undone == run.opId) {
+        return;
+      }
+    } else if (!widget.run.canCancel) {
+      return;
+    }
     setState(() {
       _busy = true;
       _failed = false;
@@ -379,6 +471,7 @@ class _RunCardState extends ConsumerState<_RunCard> {
       _ => phase.label(strings),
     };
 
+    const actionMenuWidth = 176.0;
     final isAssistant =
         widget.assistantMembershipId.isNotEmpty &&
         run.seatId == widget.assistantMembershipId;
@@ -428,20 +521,20 @@ class _RunCardState extends ConsumerState<_RunCard> {
 
     Widget tag(String text, Color ink) => DecoratedBox(
       decoration: continuousHairlineDecoration(
-        color: ink.withValues(alpha: .07),
-        stroke: ink.withValues(alpha: .18),
-        borderRadius: BorderRadius.circular(6),
+        color: ink.withValues(alpha: DsRunCard.colorAlpha),
+        stroke: ink.withValues(alpha: DsRunCard.strokeAlpha),
+        borderRadius: BorderRadius.circular(DsRunCard.borderRadius2),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+        padding: DsRunCard.padding5,
         child: Text(
           text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: ink,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontSize: DsRunCard.fontSize6,
+            fontWeight: DsRunCard.fontWeight2,
           ),
         ),
       ),
@@ -449,17 +542,17 @@ class _RunCardState extends ConsumerState<_RunCard> {
 
     return RepaintBoundary(
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
+        margin: DsRunCard.margin,
         decoration: continuousHairlineDecoration(
           color: colors.surface,
           stroke: colors.line,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(DsRunCard.borderRadius),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+              padding: DsRunCard.padding4,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -467,19 +560,20 @@ class _RunCardState extends ConsumerState<_RunCard> {
                     children: [
                       MessagingAgentAvatar(
                         target: widget.target,
-                        size: 24,
-                        iconSize: 17,
+                        size: DsRunCard.messagingAgentAvatarSize,
+                        iconSize: DsRunCard.iconSize,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: DsRunCard.width3),
                       Expanded(
+                        flex: 3,
                         child: Text(
                           titleText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.text,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontSize: DsRunCard.fontSize5,
+                            fontWeight: DsRunCard.fontWeight,
                           ),
                         ),
                       ),
@@ -495,16 +589,95 @@ class _RunCardState extends ConsumerState<_RunCard> {
                             (run.updatedAtUnixMs - run.createdAtUnixMs) ~/ 1000,
                             colors,
                           ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: DsRunCard.width2),
                       ],
-                      Flexible(child: tag(status, tone)),
+                      Expanded(
+                        flex: 2,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: tag(status, tone),
+                        ),
+                      ),
+                      if (run.canCancel ||
+                          (run.opId.isNotEmpty && _undone != run.opId)) ...[
+                        const SizedBox(width: DsRunCard.width),
+                        MenuAnchor(
+                          key: ValueKey((run.runId, run.opId)),
+                          alignmentOffset: const Offset(-actionMenuWidth, 4),
+                          style: MenuStyle(
+                            alignment: AlignmentDirectional.bottomEnd,
+                            fixedSize: const WidgetStatePropertyAll(
+                              Size.fromWidth(actionMenuWidth),
+                            ),
+                            padding: const WidgetStatePropertyAll(
+                              DsRunCard.padding3,
+                            ),
+                            backgroundColor: WidgetStatePropertyAll(
+                              colors.surfaceRaised,
+                            ),
+                            surfaceTintColor: const WidgetStatePropertyAll(
+                              Colors.transparent,
+                            ),
+                            side: WidgetStatePropertyAll(
+                              BorderSide(color: colors.line),
+                            ),
+                            shape: WidgetStatePropertyAll(
+                              ContinuousRoundedBorder(
+                                borderRadius: BorderRadius.circular(
+                                  DsRunCard.shapeBorderRadius,
+                                ),
+                              ),
+                            ),
+                          ),
+                          menuChildren: [
+                            if (run.canCancel)
+                              MenuItemButton(
+                                key: ValueKey('prism-cancel-${run.runId}'),
+                                leadingIcon: const Icon(
+                                  Icons.stop_circle_outlined,
+                                  size: DsRunCard.menuChildrenLeadingIconSize2,
+                                ),
+                                onPressed: _busy
+                                    ? null
+                                    : () => _act(undo: false),
+                                child: Text(
+                                  strings.isChinese ? '取消任务…' : 'Cancel task…',
+                                ),
+                              ),
+                            if (run.opId.isNotEmpty && _undone != run.opId)
+                              MenuItemButton(
+                                key: ValueKey('prism-undo-${run.runId}'),
+                                leadingIcon: const Icon(
+                                  Icons.undo_rounded,
+                                  size: DsRunCard.menuChildrenLeadingIconSize,
+                                ),
+                                onPressed: _busy
+                                    ? null
+                                    : () => _act(undo: true),
+                                child: Text('${strings.prismUndo}…'),
+                              ),
+                          ],
+                          builder: (context, menu, _) => LicoIconButton(
+                            key: ValueKey('prism-actions-${run.runId}'),
+                            tooltip: strings.moreActions,
+                            size: LicoIconButtonSize.compact,
+                            busy: _busy,
+                            selected: menu.isOpen,
+                            onPressed: _busy
+                                ? null
+                                : () =>
+                                      menu.isOpen ? menu.close() : menu.open(),
+                            icon: const Icon(Icons.more_horiz_rounded),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: DsRunCard.height2),
                   Wrap(
                     key: ValueKey('prism-capsules-${run.runId}'),
-                    spacing: 6,
-                    runSpacing: 5,
+                    spacing: DsRunCard.spacing,
+                    runSpacing: DsRunCard.runSpacing,
                     children: [
                       tag(roleLabel, roleInk),
                       if (modelLabel.isNotEmpty)
@@ -514,31 +687,33 @@ class _RunCardState extends ConsumerState<_RunCard> {
                         tag(processLabel, colors.selectionInk),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Tooltip(
-                    message: run.runId,
-                    child: Text(
-                      primarySummary,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colors.text,
-                        fontSize: 12.5,
-                        height: 1.4,
+                  if (primarySummary != status) ...[
+                    const SizedBox(height: DsRunCard.height),
+                    Tooltip(
+                      message: run.runId,
+                      child: Text(
+                        primarySummary,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.text,
+                          fontSize: DsRunCard.fontSize4,
+                          height: DsRunCard.lineHeight2,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                   if (secondaryStep.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 3),
+                      padding: DsRunCard.padding2,
                       child: Text(
                         secondaryStep,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: 11.5,
-                          height: 1.3,
+                          fontSize: DsRunCard.fontSize3,
+                          height: DsRunCard.lineHeight,
                         ),
                       ),
                     ),
@@ -551,51 +726,21 @@ class _RunCardState extends ConsumerState<_RunCard> {
                     ),
                   if (_failed)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: DsRunCard.padding,
                       child: Text(
                         strings.prismActionFailed,
-                        style: TextStyle(color: colors.error, fontSize: 12),
+                        style: TextStyle(
+                          color: colors.error,
+                          fontSize: DsRunCard.fontSize2,
+                        ),
                       ),
                     ),
-                  if (run.canCancel || run.opId.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Wrap(
-                        spacing: 4,
-                        children: [
-                          if (run.canCancel)
-                            TextButton(
-                              key: ValueKey('prism-cancel-${run.runId}'),
-                              style: TextButton.styleFrom(
-                                visualDensity: VisualDensity.compact,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                              ),
-                              onPressed: _busy ? null : () => _act(undo: false),
-                              child: Text(strings.dynamicRoomCancelRun),
-                            ),
-                          if (run.opId.isNotEmpty)
-                            TextButton(
-                              key: ValueKey('prism-undo-${run.runId}'),
-                              style: TextButton.styleFrom(
-                                visualDensity: VisualDensity.compact,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                              ),
-                              onPressed: _busy || _undone == run.opId
-                                  ? null
-                                  : () => _act(undo: true),
-                              child: Text(
-                                _undone == run.opId
-                                    ? strings.prismUndone
-                                    : strings.prismUndo,
-                              ),
-                            ),
-                        ],
+                  if (_undone == run.opId)
+                    Text(
+                      strings.prismUndone,
+                      style: TextStyle(
+                        color: colors.textMuted,
+                        fontSize: DsRunCard.fontSize,
                       ),
                     ),
                 ],
@@ -648,74 +793,59 @@ final class _PrismPromptSectionState extends State<_PrismPromptSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Divider(height: 1, color: colors.line.withValues(alpha: 0.6)),
-        InkWell(
+        Divider(
+          height: DsPrismPromptSection.height,
+          color: colors.line.withValues(alpha: DsPrismPromptSection.colorAlpha),
+        ),
+        PrismDisclosureHeader(
           key: Key('prism-prompt-disclosure-${widget.runId}'),
-          onTap: () => setState(() => _expanded = !_expanded),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            child: Row(
-              children: [
-                Icon(Icons.notes_rounded, size: 15, color: colors.textMuted),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    strings.prismDelegatedPrompt,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
+          icon: Icons.notes_rounded,
+          label: strings.prismDelegatedPrompt,
+          expanded: _expanded,
+          onToggle: () => setState(() => _expanded = !_expanded),
+          action: _expanded
+              ? LicoIconButton(
+                  key: Key('prism-prompt-copy-${widget.runId}'),
+                  tooltip: _copied
+                      ? (strings.isChinese ? '已复制' : 'Copied')
+                      : (strings.isChinese ? '复制' : 'Copy'),
+                  onPressed: _copyPrompt,
+                  size: LicoIconButtonSize.compact,
+                  icon: Icon(
+                    _copied ? Icons.check_rounded : Icons.copy_rounded,
+                    size: DsPrismPromptSection.actionIconSize,
                   ),
-                ),
-                if (_expanded)
-                  LicoIconButton(
-                    key: Key('prism-prompt-copy-${widget.runId}'),
-                    tooltip: _copied
-                        ? (strings.isChinese ? '已复制' : 'Copied')
-                        : (strings.isChinese ? '复制' : 'Copy'),
-                    onPressed: _copyPrompt,
-                    size: LicoIconButtonSize.compact,
-                    icon: Icon(
-                      _copied ? Icons.check_rounded : Icons.copy_rounded,
-                      size: 13,
-                    ),
-                  ),
-                Icon(
-                  _expanded
-                      ? Icons.keyboard_arrow_down_rounded
-                      : Icons.chevron_right_rounded,
-                  size: 16,
-                  color: colors.textMuted,
-                ),
-              ],
-            ),
-          ),
+                )
+              : null,
         ),
         if (_expanded)
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            padding: DsPrismPromptSection.padding2,
             child: DecoratedBox(
               decoration: continuousHairlineDecoration(
                 color: colors.background.withValues(
-                  alpha: colors.isDark ? 0.55 : 0.75,
+                  alpha: colors.isDark
+                      ? DsPrismPromptSection.colorDarkAlpha
+                      : DsPrismPromptSection.colorLightAlpha,
                 ),
                 stroke: colors.line,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(
+                  DsPrismPromptSection.borderRadius,
+                ),
               ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 220),
+                constraints: const BoxConstraints(
+                  maxHeight: DsPrismPromptSection.constraintsMaxHeight,
+                ),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(10),
+                  padding: DsPrismPromptSection.padding,
                   child: Text(
                     redactConversationPaths(widget.prompt),
                     key: Key('prism-prompt-body-${widget.runId}'),
                     style: TextStyle(
                       color: colors.textSecondary,
-                      fontSize: 11.5,
-                      height: 1.45,
+                      fontSize: DsPrismPromptSection.fontSize,
+                      height: DsPrismPromptSection.lineHeight,
                     ),
                   ),
                 ),

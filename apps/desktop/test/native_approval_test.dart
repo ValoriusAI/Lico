@@ -9,6 +9,7 @@ import 'package:licoup/src/contracts/generated/conversation_protocol.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/native_approval_card.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_approval_card.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_prompt_bubble.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
@@ -191,6 +192,16 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(LicoApprovalCard), findsNWidgets(2));
+    expect(
+      find.byWidgetPredicate((w) => w is LicoPromptBubble),
+      findsNWidgets(3),
+    );
+    final firstAllow = find.byKey(const Key('native-approval-allow-op-1'));
+    final secondAllow = find.byKey(const Key('native-approval-allow-op-2'));
+    expect(
+      tester.getTopRight(firstAllow).dx,
+      closeTo(tester.getTopRight(secondAllow).dx, 0.5),
+    );
     expect(find.text('Codex requests: Run npm test'), findsOneWidget);
     expect(find.text('Tools: shell'), findsOneWidget);
     expect(find.text('Allow once'), findsNWidgets(2));

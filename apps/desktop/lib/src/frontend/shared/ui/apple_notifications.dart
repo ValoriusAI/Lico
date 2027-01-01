@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_glass.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -19,7 +20,7 @@ SnackBar appleGlassSnackBar({
     duration: duration,
     backgroundColor: Colors.transparent,
     padding: EdgeInsets.zero,
-    margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    margin: DsAppleNotifications.appleGlassSnackBarMargin,
     action: null,
     content: AppleGlassSurface(
       key: const Key('apple-glass-snackbar'),
@@ -27,28 +28,37 @@ SnackBar appleGlassSnackBar({
       fillAlpha: colors.isDark ? 36 : 48,
       borderAlpha: colors.isDark ? 64 : 90,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: DsAppleNotifications.appleGlassSnackBarContentPadding2,
         child: Row(
           children: [
             Expanded(
               child: Text(
                 message,
                 style: TextStyle(
-                  color: colors.text.withAlpha(235),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: -0.08,
+                  color: colors.text.withAlpha(
+                    DsAppleNotifications
+                        .appleGlassSnackBarContentColorAlphaByte,
+                  ),
+                  fontSize:
+                      DsAppleNotifications.appleGlassSnackBarContentFontSize,
+                  fontWeight:
+                      DsAppleNotifications.appleGlassSnackBarContentFontWeight,
+                  letterSpacing: DsAppleNotifications
+                      .appleGlassSnackBarContentLetterSpacing,
                 ),
               ),
             ),
             if (action != null) ...[
-              const SizedBox(width: 8),
+              const SizedBox(
+                width: DsAppleNotifications.appleGlassSnackBarContentWidth,
+              ),
               TextButton(
                 onPressed: action.onPressed,
                 style: TextButton.styleFrom(
                   foregroundColor: colors.selectionInk,
                   visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding:
+                      DsAppleNotifications.appleGlassSnackBarContentPadding,
                 ),
                 child: Text(action.label),
               ),
@@ -90,7 +100,11 @@ class AppleGlassNoticeBanner extends StatelessWidget {
         color: tone == AppleGlassNoticeTone.neutral
             ? colors.surfaceLow
             : Color.alphaBlend(
-                accent.withValues(alpha: colors.isDark ? 0.12 : 0.10),
+                accent.withValues(
+                  alpha: colors.isDark
+                      ? DsAppleGlassNoticeBanner.colorDarkAlpha
+                      : DsAppleGlassNoticeBanner.colorLightAlpha,
+                ),
                 colors.surface,
               ),
         borderRadius: BorderRadius.circular(
@@ -98,11 +112,11 @@ class AppleGlassNoticeBanner extends StatelessWidget {
         ),
         stroke: tone == AppleGlassNoticeTone.neutral
             ? colors.line
-            : accent.withValues(alpha: 0.42),
+            : accent.withValues(alpha: DsAppleGlassNoticeBanner.strokeAlpha),
         strokeWidth: AppleControlMetrics.hairline,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        padding: DsAppleGlassNoticeBanner.padding,
         child: Row(
           children: [
             Expanded(
@@ -113,13 +127,16 @@ class AppleGlassNoticeBanner extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: -0.04,
+                  fontSize: DsAppleGlassNoticeBanner.fontSize,
+                  fontWeight: DsAppleGlassNoticeBanner.fontWeight,
+                  letterSpacing: DsAppleGlassNoticeBanner.letterSpacing,
                 ),
               ),
             ),
-            if (action != null) ...[const SizedBox(width: 6), action!],
+            if (action != null) ...[
+              const SizedBox(width: DsAppleGlassNoticeBanner.width),
+              action!,
+            ],
           ],
         ),
       ),

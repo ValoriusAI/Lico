@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/frontend/features/agents/ui/acativa_model_list.dart';
@@ -758,7 +759,9 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                     ? () => _submit(mode: ConversationDeliveryMode.steer)
                     : null,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(
+                width: DsRuntimeMessageComposer.inFlightActionsWidth2,
+              ),
               _ComposerInFlightPill(
                 key: const Key('agent-conversation-composer-queue'),
                 label: strings.composerQueue,
@@ -767,7 +770,9 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                 primary: true,
                 onTap: () => _submit(mode: ConversationDeliveryMode.queue),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(
+                width: DsRuntimeMessageComposer.inFlightActionsWidth,
+              ),
             ],
           )
         : null;
@@ -791,13 +796,13 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
             builder: (context, footerConstraints) => ComposerCompactScope(
               compact: footerConstraints.maxWidth < 480,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: DsRuntimeMessageComposer.fieldBodyPadding3,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
+                      padding: DsRuntimeMessageComposer.fieldBodyPadding2,
                       child: textInput,
                     ),
                     Row(
@@ -832,14 +837,18 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                             onPressed: interactive ? _insertMentionCaret : null,
                           ),
                         if (widget.fieldTrailing != null) ...[
-                          const SizedBox(width: 8),
+                          const SizedBox(
+                            width: DsRuntimeMessageComposer.fieldBodyWidth2,
+                          ),
                           Expanded(
                             child: Align(
                               alignment: Alignment.centerRight,
                               child: widget.fieldTrailing!,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(
+                            width: DsRuntimeMessageComposer.fieldBodyWidth,
+                          ),
                         ] else
                           const Spacer(),
                         ?inFlightActions,
@@ -865,7 +874,7 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 5, 4, 5),
+                          padding: DsRuntimeMessageComposer.fieldBodyPadding,
                           child: textInput,
                         ),
                       ),
@@ -928,15 +937,15 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
       padding:
           widget.outerPadding ??
           (mobileClient
-              ? const EdgeInsets.fromLTRB(12, 10, 12, 12)
+              ? DsRuntimeMessageComposer.mobileClientPadding
               : widget.floatingMatteCapsule
               ? const EdgeInsets.fromLTRB(
                   MessagingDesktopMetrics.conversationComposerCapsuleInsetH,
-                  8,
+                  DsRuntimeMessageComposer.padding2,
                   MessagingDesktopMetrics.conversationComposerCapsuleInsetH,
                   MessagingDesktopMetrics.conversationComposerCapsuleInsetV,
                 )
-              : const EdgeInsets.fromLTRB(12, 8, 12, 10)),
+              : DsRuntimeMessageComposer.withoutFloatingMatteCapsulePadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -960,12 +969,14 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
               workingDirectorySelectable: widget.workingDirectorySelectable,
               onChooseWorkingDirectory: widget.onChooseWorkingDirectory,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: DsRuntimeMessageComposer.height3),
           ],
           if (_mentionStart != null &&
               widget.mentionRosterLoading &&
               mentionSuggestions.isEmpty)
-            const LinearProgressIndicator(minHeight: 2),
+            const LinearProgressIndicator(
+              minHeight: DsRuntimeMessageComposer.minHeight,
+            ),
           if (mentionSuggestions.isNotEmpty) ...[
             _ComposerMentionSuggestions(
               targets: mentionSuggestions,
@@ -999,11 +1010,11 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
               scrollController: _mentionScrollController,
               onSelected: _insertMention,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: DsRuntimeMessageComposer.height2),
           ],
           if (widget.workStopStage != WorkStopStage.idle) ...[
             Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 6),
+              padding: DsRuntimeMessageComposer.padding,
               child: WorkStopIndicator(
                 stage: widget.workStopStage,
                 diagnosticReference: widget.workStopDiagnosticReference,
@@ -1018,7 +1029,7 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
               expanded: _queueExpanded,
               onToggle: () => setState(() => _queueExpanded = !_queueExpanded),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: DsRuntimeMessageComposer.height),
           ],
           if (floating)
             field
@@ -1085,7 +1096,7 @@ class _ComposerMentionSuggestions extends StatelessWidget {
     required this.controls,
   });
 
-  static const double rowExtent = 54;
+  static const double rowExtent = DsComposerMentionSuggestions.rowExtent;
 
   final List<TargetCandidate> targets;
   final Map<String, String> labels;
@@ -1099,7 +1110,7 @@ class _ComposerMentionSuggestions extends StatelessWidget {
     final height = math.min(targets.length * rowExtent + 8, 224.0);
     return MessagingGlassOptionCard(
       key: const Key('agent-conversation-mention-suggestions'),
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: DsComposerMentionSuggestions.padding,
       constraints: BoxConstraints(maxHeight: height),
       child: SizedBox(
         height: height,
@@ -1155,19 +1166,25 @@ class _ComposerMentionSuggestionRow extends StatelessWidget {
       key: Key('agent-conversation-mention-surface-${target.target}'),
       color: selected
           ? (colors.isDark
-                ? Colors.white.withAlpha(24)
+                ? Colors.white.withAlpha(
+                    DsComposerMentionSuggestionRow.colorAlphaByte,
+                  )
                 : colors.selectedSurface)
           : Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
-          height: 54,
+          height: DsComposerMentionSuggestionRow.height2,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: DsComposerMentionSuggestionRow.padding,
             child: Row(
               children: [
-                MessagingAgentAvatar(target: target, size: 36, iconSize: 20),
-                const SizedBox(width: 10),
+                MessagingAgentAvatar(
+                  target: target,
+                  size: DsComposerMentionSuggestionRow.messagingAgentAvatarSize,
+                  iconSize: DsComposerMentionSuggestionRow.iconSize,
+                ),
+                const SizedBox(width: DsComposerMentionSuggestionRow.width2),
                 Expanded(
                   flex: 3,
                   child: Column(
@@ -1180,25 +1197,27 @@ class _ComposerMentionSuggestionRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontSize: DsComposerMentionSuggestionRow.fontSize2,
+                          fontWeight: DsComposerMentionSuggestionRow.fontWeight,
                         ),
                       ),
-                      const SizedBox(height: 1),
+                      const SizedBox(
+                        height: DsComposerMentionSuggestionRow.height,
+                      ),
                       Text(
                         '@${target.target}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: 11.5,
+                          fontSize: DsComposerMentionSuggestionRow.fontSize,
                         ),
                       ),
                     ],
                   ),
                 ),
                 if (controls != null) ...[
-                  const SizedBox(width: 6),
+                  const SizedBox(width: DsComposerMentionSuggestionRow.width),
                   Flexible(
                     flex: 2,
                     child: Align(
@@ -1303,7 +1322,7 @@ class _MentionControlsState extends State<_MentionControls> {
           if (model)
             PopupMenuItem<String>(
               enabled: false,
-              height: 48,
+              height: DsMentionControls.itemBuilderHeight,
               child: Builder(
                 builder: (fieldContext) => TextField(
                   key: Key('room-mention-custom-${target.target}'),
@@ -1354,7 +1373,7 @@ class _MentionControlsState extends State<_MentionControls> {
                   );
                 }
                 return SizedBox(
-                  width: 260,
+                  width: DsMentionControls.itemBuilderWidth,
                   child: catalog.models.isEmpty
                       ? const SizedBox.shrink()
                       : AgentRuntimeModelList(
@@ -1363,7 +1382,7 @@ class _MentionControlsState extends State<_MentionControls> {
                           catalog: catalog,
                           query: '',
                           selectedModel: choice.model,
-                          maxHeight: 240,
+                          maxHeight: DsMentionControls.itemBuilderMaxHeight,
                           revealSelectionOnOpen: true,
                           onModelEnter: (_) {},
                           onModelSelected: (id) =>
@@ -1377,20 +1396,29 @@ class _MentionControlsState extends State<_MentionControls> {
         ],
         child: Container(
           constraints: BoxConstraints(
-            maxWidth: model ? 130 : 92,
-            minHeight: 28,
+            maxWidth: model
+                ? DsMentionControls.constraintsModelMaxWidth
+                : DsMentionControls.constraintsWithoutModelMaxWidth,
+            minHeight: DsMentionControls.constraintsMinHeight,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+          padding: DsMentionControls.padding,
           decoration: BoxDecoration(
-            color: colors.text.withValues(alpha: colors.isDark ? 0.075 : 0.05),
-            borderRadius: BorderRadius.circular(9),
+            color: colors.text.withValues(
+              alpha: colors.isDark
+                  ? DsMentionControls.colorDarkAlpha
+                  : DsMentionControls.colorLightAlpha,
+            ),
+            borderRadius: BorderRadius.circular(DsMentionControls.borderRadius),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (model && widget.refreshing) ...[
-                const LicoLoadingIndicator(size: 12, strokeWidth: 1.3),
-                const SizedBox(width: 5),
+                const LicoLoadingIndicator(
+                  size: DsMentionControls.size2,
+                  strokeWidth: DsMentionControls.strokeWidth,
+                ),
+                const SizedBox(width: DsMentionControls.width3),
               ],
               Flexible(
                 child: Text(
@@ -1398,16 +1426,16 @@ class _MentionControlsState extends State<_MentionControls> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
+                    fontSize: DsMentionControls.fontSize,
+                    fontWeight: DsMentionControls.fontWeight,
                     color: current.isEmpty ? colors.textMuted : colors.text,
                   ),
                 ),
               ),
-              const SizedBox(width: 3),
+              const SizedBox(width: DsMentionControls.width2),
               Icon(
                 Icons.unfold_more_rounded,
-                size: 13,
+                size: DsMentionControls.size,
                 color: colors.textMuted,
               ),
             ],
@@ -1420,7 +1448,7 @@ class _MentionControlsState extends State<_MentionControls> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(flex: 3, child: selector(model: true)),
-        const SizedBox(width: 6),
+        const SizedBox(width: DsMentionControls.width),
         Flexible(flex: 2, child: selector(model: false)),
       ],
     );
@@ -1464,8 +1492,8 @@ class _ComposerSendButton extends StatelessWidget {
           ? const Icon(Icons.stop_rounded)
           : busy
           ? LicoSpinningRefreshIcon(
-              size: 15,
-              strokeWidth: 1.8,
+              size: DsComposerSendButton.iconSize,
+              strokeWidth: DsComposerSendButton.iconStrokeWidth,
               color: canSend || canCancel || !colors.isDark
                   ? colors.textOnPrimary
                   : colors.textMuted,
@@ -1486,7 +1514,7 @@ class InactiveRuntimeMessageComposer extends StatelessWidget {
     final colors = context.licoColors;
     final strings = LicoStrings.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      padding: DsInactiveRuntimeMessageComposer.padding2,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -1494,10 +1522,7 @@ class InactiveRuntimeMessageComposer extends StatelessWidget {
             child: AppleGlassSurface(
               borderRadius: BorderRadius.circular(LicoRadius.composerField),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
+                padding: DsInactiveRuntimeMessageComposer.padding,
                 child: Text(
                   strings.messageTarget(targetLabel),
                   style: theme.textTheme.bodyLarge?.copyWith(
@@ -1558,11 +1583,19 @@ final class _ComposerInFlightPill extends StatelessWidget {
     final enabled = onTap != null;
     final bg = primary
         ? (enabled
-              ? colors.accent.withValues(alpha: colors.isDark ? 0.22 : 0.14)
+              ? colors.accent.withValues(
+                  alpha: colors.isDark
+                      ? DsComposerInFlightPill.bgDarkAlpha2
+                      : DsComposerInFlightPill.bgLightAlpha2,
+                )
               : colors.surface)
-        : colors.text.withValues(alpha: colors.isDark ? 0.08 : 0.05);
+        : colors.text.withValues(
+            alpha: colors.isDark
+                ? DsComposerInFlightPill.bgDarkAlpha
+                : DsComposerInFlightPill.bgLightAlpha,
+          );
     final border = primary && enabled
-        ? colors.accent.withValues(alpha: 0.42)
+        ? colors.accent.withValues(alpha: DsComposerInFlightPill.borderAlpha)
         : colors.line;
     final fg = !enabled
         ? colors.textDisabled
@@ -1574,28 +1607,32 @@ final class _ComposerInFlightPill extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(
+            DsComposerInFlightPill.borderRadius2,
+          ),
           onTap: onTap,
           child: DecoratedBox(
             decoration: continuousHairlineDecoration(
               color: bg,
               stroke: border,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(
+                DsComposerInFlightPill.borderRadius,
+              ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: DsComposerInFlightPill.padding,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 13.5, color: fg),
-                  const SizedBox(width: 4),
+                  Icon(icon, size: DsComposerInFlightPill.size, color: fg),
+                  const SizedBox(width: DsComposerInFlightPill.width),
                   Text(
                     label,
                     style: TextStyle(
                       color: fg,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      height: 1.1,
+                      fontSize: DsComposerInFlightPill.fontSize,
+                      fontWeight: DsComposerInFlightPill.fontWeight,
+                      height: DsComposerInFlightPill.lineHeight,
                     ),
                   ),
                 ],
@@ -1627,10 +1664,14 @@ final class _ComposerQueuedMessagesBar extends StatelessWidget {
       key: const Key('agent-conversation-composer-queue-bar'),
       decoration: continuousHairlineDecoration(
         color: colors.surfaceRaised.withValues(
-          alpha: colors.isDark ? 0.88 : 0.94,
+          alpha: colors.isDark
+              ? DsComposerQueuedMessagesBar.colorDarkAlpha
+              : DsComposerQueuedMessagesBar.colorLightAlpha,
         ),
         stroke: colors.line,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(
+          DsComposerQueuedMessagesBar.borderRadius2,
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1638,28 +1679,30 @@ final class _ComposerQueuedMessagesBar extends StatelessWidget {
         children: [
           InkWell(
             key: const Key('agent-conversation-composer-queue-toggle'),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(
+              DsComposerQueuedMessagesBar.borderRadius,
+            ),
             onTap: onToggle,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              padding: DsComposerQueuedMessagesBar.padding3,
               child: Row(
                 children: [
                   Icon(
                     Icons.schedule_rounded,
-                    size: 14,
+                    size: DsComposerQueuedMessagesBar.size2,
                     color: colors.selectionInk,
                   ),
-                  const SizedBox(width: 7),
+                  const SizedBox(width: DsComposerQueuedMessagesBar.width2),
                   Text(
                     strings.composerQueuedCount(messages.length),
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
+                      fontSize: DsComposerQueuedMessagesBar.fontSize3,
+                      fontWeight: DsComposerQueuedMessagesBar.fontWeight,
                     ),
                   ),
                   if (!expanded && messages.isNotEmpty) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: DsComposerQueuedMessagesBar.width),
                     Expanded(
                       child: Text(
                         messages.first,
@@ -1667,7 +1710,7 @@ final class _ComposerQueuedMessagesBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: 11.5,
+                          fontSize: DsComposerQueuedMessagesBar.fontSize2,
                         ),
                       ),
                     ),
@@ -1677,7 +1720,7 @@ final class _ComposerQueuedMessagesBar extends StatelessWidget {
                     expanded
                         ? Icons.keyboard_arrow_up_rounded
                         : Icons.keyboard_arrow_down_rounded,
-                    size: 15,
+                    size: DsComposerQueuedMessagesBar.size,
                     color: colors.textMuted,
                   ),
                 ],
@@ -1686,21 +1729,21 @@ final class _ComposerQueuedMessagesBar extends StatelessWidget {
           ),
           if (expanded)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              padding: DsComposerQueuedMessagesBar.padding2,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var i = 0; i < messages.length; i++)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: DsComposerQueuedMessagesBar.padding,
                       child: Text(
                         '${i + 1}. ${messages[i]}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.textSecondary,
-                          fontSize: 11.5,
-                          height: 1.35,
+                          fontSize: DsComposerQueuedMessagesBar.fontSize,
+                          height: DsComposerQueuedMessagesBar.lineHeight,
                         ),
                       ),
                     ),

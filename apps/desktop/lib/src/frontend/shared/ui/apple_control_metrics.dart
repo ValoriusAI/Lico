@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 /// Apple-leaning control metrics shared by chrome and themed controls.
 ///
 /// This foundation deliberately has no dependency on the Lico theme or any
 /// concrete Apple widget, so layout constants can be reused without creating
 /// a theme/widget dependency cycle.
 abstract final class AppleControlMetrics {
-  static const double searchFieldWidth = 228;
-  static const double searchFieldHeight = 28;
+  static const double searchFieldWidth = DsAppleControlMetrics.searchFieldWidth;
+  static const double searchFieldHeight =
+      DsAppleControlMetrics.searchFieldHeight;
 
   /// Collapsed shell search control (circular icon button).
   ///
   /// Sized so it can nest concentrically in the window corner with equal
   /// top/trailing insets (macOS toolbar concentricity).
-  static const double searchButtonSize = 32;
+  static const double searchButtonSize = DsAppleControlMetrics.searchButtonSize;
 
   /// Equal inset from the window's top and trailing edges around the
   /// collapsed search circle.
-  static const double searchButtonEdgeInset = 8;
+  static const double searchButtonEdgeInset =
+      DsAppleControlMetrics.searchButtonEdgeInset;
 
   static double get searchButtonRadius => searchButtonSize / 2;
 
@@ -30,16 +34,19 @@ abstract final class AppleControlMetrics {
       searchButtonSize + (searchButtonEdgeInset * 2);
 
   /// Menu / overlay panel corner radius (search results, notifications).
-  static const double menuCornerRadius = 10;
+  static const double menuCornerRadius = DsAppleControlMetrics.menuCornerRadius;
 
   /// Shell search field matches the menu panel rounded-rect language.
   static const double searchCornerRadius = menuCornerRadius;
-  static const double controlCornerRadius = 8;
+  static const double controlCornerRadius =
+      DsAppleControlMetrics.controlCornerRadius;
 
   /// Raised controls are soft objects, so their corners turn a little wider.
-  static const double raisedControlCornerRadius = 10;
-  static const double hairline = 1;
-  static const double searchFocusRingWidth = 2;
+  static const double raisedControlCornerRadius =
+      DsAppleControlMetrics.raisedControlCornerRadius;
+  static const double hairline = DsAppleControlMetrics.hairline;
+  static const double searchFocusRingWidth =
+      DsAppleControlMetrics.searchFocusRingWidth;
 
   static BorderRadius get searchFieldBorderRadius =>
       BorderRadius.circular(searchCornerRadius);

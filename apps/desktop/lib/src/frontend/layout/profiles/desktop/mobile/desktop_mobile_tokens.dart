@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/layout_environment.dart';
 import 'package:licoup/src/frontend/layout/layout_visual_tokens.dart';
 
@@ -7,28 +8,34 @@ const String desktopMobileStyleIdentity = 'spacious-card-desktop';
 const String desktopMobileRestorationPrefix = 'desktop.mobile';
 
 final LayoutVisualTokens desktopMobileTokens = LayoutVisualTokens(
-  spacingUnit: 8,
-  density: 1,
-  cardRadius: 24,
-  elevation: 1,
-  navigationExtent: 56,
-  contentMaxWidth: 920,
-  typographyScale: 1.04,
-  motionDuration: const Duration(milliseconds: 220),
-  circularAvatars: true,
+  spacingUnit: DsDesktopMobileTokens.spacingUnit,
+  density: DsDesktopMobileTokens.density,
+  cardRadius: DsDesktopMobileTokens.cardRadius,
+  elevation: DsDesktopMobileTokens.elevation,
+  navigationExtent: DsDesktopMobileTokens.navigationExtent,
+  contentMaxWidth: DsDesktopMobileTokens.contentMaxWidth,
+  typographyScale: DsDesktopMobileTokens.typographyScale,
+  motionDuration: DsDesktopMobileTokens.motionDuration,
+  circularAvatars: DsDesktopMobileTokens.circularAvatars,
 );
 
 /// Desktop-only measurements. Colors continue to come from the active
 /// appearance theme so presentation identity and appearance stay orthogonal.
 abstract final class DesktopMobileMetrics {
-  static const double compactHorizontalPadding = 16;
-  static const double mediumHorizontalPadding = 24;
-  static const double minimumContentHeight = 96;
-  static const double mediumNavigationWidth = 216;
-  static const double composerBreathingRoom = 12;
-  static const double compactStackGap = 12;
-  static const double mediumStackGap = 20;
-  static const double maximumTextScale = 3;
+  static const double compactHorizontalPadding =
+      DsDesktopMobileMetrics.compactHorizontalPadding;
+  static const double mediumHorizontalPadding =
+      DsDesktopMobileMetrics.mediumHorizontalPadding;
+  static const double minimumContentHeight =
+      DsDesktopMobileMetrics.minimumContentHeight;
+  static const double mediumNavigationWidth =
+      DsDesktopMobileMetrics.mediumNavigationWidth;
+  static const double composerBreathingRoom =
+      DsDesktopMobileMetrics.composerBreathingRoom;
+  static const double compactStackGap = DsDesktopMobileMetrics.compactStackGap;
+  static const double mediumStackGap = DsDesktopMobileMetrics.mediumStackGap;
+  static const double maximumTextScale =
+      DsDesktopMobileMetrics.maximumTextScale;
 
   static double interactiveExtent(LayoutEnvironment environment) {
     final base = environment.hasTouch ? 56.0 : 48.0;

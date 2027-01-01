@@ -1,5 +1,9 @@
 import 'package:licoup/src/contracts/presentation/loading_effect_preference.dart';
 
+import 'package:licoup/src/contracts/appearance/design_parameter.dart';
+
+part 'appearance_presets.g.dart';
+
 typedef AppearancePresetId = String;
 
 const appearancePresetSchemaVersion =
@@ -73,6 +77,8 @@ class AppearancePresetConfig {
     this.lightPresetId,
     this.darkPresetId,
     this.tokens = const {},
+    this.source = 'preset',
+    this.tokenSources = const {},
   });
 
   factory AppearancePresetConfig.fromJson(Object? value) {
@@ -90,6 +96,26 @@ class AppearancePresetConfig {
   final AppearancePresetId? lightPresetId;
   final AppearancePresetId? darkPresetId;
   final Map<String, String> tokens;
+
+  /// Logical layer identifiers only. Filesystem paths never reach a renderer.
+  final String source;
+  final Map<String, String> tokenSources;
+  String sourceOf(String name) => tokenSources[name] ?? '$source:$id';
+
+  AppearancePresetConfig withSource(
+    String layer, {
+    Map<String, String> sources = const {},
+  }) => AppearancePresetConfig(
+    schemaVersion: schemaVersion,
+    id: id,
+    label: label,
+    mode: mode,
+    lightPresetId: lightPresetId,
+    darkPresetId: darkPresetId,
+    tokens: tokens,
+    source: layer,
+    tokenSources: Map.unmodifiable(sources),
+  );
 
   String labelFor([String locale = 'en']) {
     return label[locale] ?? label['en'] ?? id;
@@ -113,121 +139,6 @@ class AppearancePresetValidationResult {
   final List<String> errors;
   final AppearancePresetConfig? config;
 }
-
-const builtInAppearancePresetAssetPaths = [
-  'assets/appearance-presets/default-system.json',
-  'assets/appearance-presets/lico-taro-waffle.json',
-  'assets/appearance-presets/lico-starlit-gold.json',
-];
-
-/// Built-in theme styles. Runtime appearance is a token projection;
-/// layouts and functional bindings are independent owners. Taro Waffle is
-/// the light-mode taro-violet identity and Starlit Gold the dark-mode
-/// sparkling-gold identity; the system default resolves between them by
-/// platform brightness.
-const builtInAppearancePresetConfigs = [
-  AppearancePresetConfig(
-    schemaVersion: appearancePresetSchemaVersion,
-    id: 'default-system',
-    label: {'en': 'System Default', 'zh-CN': '跟随系统'},
-    mode: AppearancePresetMode.system,
-    lightPresetId: 'lico-taro-waffle',
-    darkPresetId: 'lico-starlit-gold',
-  ),
-  AppearancePresetConfig(
-    schemaVersion: appearancePresetSchemaVersion,
-    id: 'lico-taro-waffle',
-    label: {'en': 'Taro Waffle · Light', 'zh-CN': '香芋华夫 · 浅色'},
-    mode: AppearancePresetMode.light,
-    tokens: {
-      'bg-inset': '#f2e9da',
-      'bg-base': '#f8f3eb',
-      'bg-surface': '#fffdf9',
-      'bg-subtle': '#f7efe3',
-      'bg-raised': '#ffffff',
-      'border-subtle': '#ece0cf',
-      'border-strong': '#c6b093',
-      'text-primary': '#3b2a1f',
-      'text-secondary': '#654f3f',
-      'text-muted': '#7d6654',
-      'text-disabled': '#bba894',
-      'brand': '#6c5ba3',
-      'brand-strong': '#56448a',
-      'brand-subtle': '#eeedf7',
-      'brand-border': '#beb9d6',
-      'text-on-brand': '#ffffff',
-      'accent': '#9a5f2c',
-      'accent-strong': '#7e4b20',
-      'accent-surface': '#f7e8d4',
-      'accent-border': '#e4c79f',
-      'text-on-accent': '#ffffff',
-      'success': '#278355',
-      'warning': '#a26702',
-      'danger': '#c2484b',
-      'hover-overlay': 'rgba(59, 42, 31, 0.05)',
-      'pressed-overlay': 'rgba(59, 42, 31, 0.09)',
-      'selected-surface': '#e5e3f4',
-      'user-bubble': '#e1def2',
-      'brand-glow': 'rgba(108, 91, 163, 0.20)',
-      'accent-glow': 'rgba(196, 140, 80, 0.22)',
-      'skeleton-base': '#f2e9da',
-      'skeleton-highlight': '#fbf8f2',
-      'font-family': 'geist',
-      'icon-style': 'rounded',
-      'motion-scale': '1',
-      'surface-opacity': '1',
-      'component-finish': 'silicone',
-      'ambient-effect': 'waffle',
-      'loading-effect': 'pearls',
-    },
-  ),
-  AppearancePresetConfig(
-    schemaVersion: appearancePresetSchemaVersion,
-    id: 'lico-starlit-gold',
-    label: {'en': 'Starlit Gold · Dark', 'zh-CN': '星河鎏金 · 深色'},
-    mode: AppearancePresetMode.dark,
-    tokens: {
-      'bg-inset': '#020104',
-      'bg-base': '#0d0c10',
-      'bg-surface': '#151418',
-      'bg-subtle': '#1c1b1f',
-      'bg-raised': '#232226',
-      'border-subtle': '#2a292e',
-      'border-strong': '#49484e',
-      'text-primary': '#f5f4f8',
-      'text-secondary': '#c8c6d0',
-      'text-muted': '#8d8b97',
-      'text-disabled': '#5a5963',
-      'brand': '#e9bc4c',
-      'brand-strong': '#f7d57e',
-      'brand-subtle': '#221c0e',
-      'brand-border': '#7a5e1f',
-      'text-on-brand': '#1f1604',
-      'accent': '#b8a4ff',
-      'accent-strong': '#d6caff',
-      'accent-surface': '#1c1830',
-      'accent-border': '#4b3f86',
-      'text-on-accent': '#140b30',
-      'success': '#3dd69b',
-      'warning': '#f5c451',
-      'danger': '#ff7a8a',
-      'hover-overlay': 'rgba(255, 255, 255, 0.05)',
-      'pressed-overlay': 'rgba(255, 255, 255, 0.09)',
-      'selected-surface': '#1d1b27',
-      'brand-glow': 'rgba(233, 188, 76, 0.28)',
-      'accent-glow': 'rgba(184, 164, 255, 0.30)',
-      'skeleton-base': '#1c1b1f',
-      'skeleton-highlight': '#252429',
-      'font-family': 'geist',
-      'icon-style': 'rounded',
-      'motion-scale': '1',
-      'surface-opacity': '0.85',
-      'component-finish': 'glass',
-      'ambient-effect': 'starfield',
-      'loading-effect': 'stars',
-    },
-  ),
-];
 
 AppearancePresetValidationResult validateAppearancePresetConfig(Object? value) {
   final errors = <String>[];
@@ -308,7 +219,9 @@ AppearancePresetValidationResult validateAppearancePresetConfig(Object? value) {
             !_validAppearanceTokenValue(key, tokenValue)) {
           final choices = appearanceTokenChoices[key];
           errors.add(
-            choices == null
+            key.startsWith('glass-')
+                ? 'tokens.$key is not an allowed material parameter or is out of range'
+                : choices == null
                 ? 'tokens.$key must be #RRGGBB or rgba(r, g, b, a)'
                 : 'tokens.$key must be one of ${choices.join(', ')}',
           );
@@ -320,7 +233,7 @@ AppearancePresetValidationResult validateAppearancePresetConfig(Object? value) {
       bool missesHex(String token) =>
           !_hexColorPattern.hasMatch(tokens[token] ?? '') &&
           tokens.containsKey(token) == rawTokens.containsKey(token);
-      for (final token in _requiredRuntimeTokens) {
+      for (final token in requiredRuntimeTokens) {
         if (missesHex(token)) {
           errors.add('tokens.$token must be a 6-digit hex color');
         }
@@ -330,7 +243,7 @@ AppearancePresetValidationResult validateAppearancePresetConfig(Object? value) {
       // must supply them so it cannot silently inherit another palette's
       // brand or interaction color.
       if (schemaVersion == appearancePresetSchemaVersion) {
-        for (final token in _requiredSchemaTwoTokens) {
+        for (final token in requiredSchemaTwoTokens) {
           if (missesHex(token)) {
             errors.add('tokens.$token must be a 6-digit hex color');
           }
@@ -402,55 +315,14 @@ final _allowedTokenValuePattern = RegExp(
   r'^(#[0-9a-fA-F]{6}|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(?:0|1|0?\.\d+)\s*\)|var\(--[a-z0-9-]+\)|(?:-?\d+px\s+){2,4}rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(?:0|1|0?\.\d+)\s*\)(?:\s*,\s*(?:-?\d+px\s+){2,4}rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(?:0|1|0?\.\d+)\s*\))*)$',
 );
 
-const _requiredRuntimeTokens = [
-  'bg-base',
-  'bg-surface',
-  'bg-subtle',
-  'text-primary',
-  'text-muted',
-  'text-on-brand',
-  'brand',
-  'brand-strong',
-  'brand-subtle',
-  'success',
-  'warning',
-  'danger',
-];
-
-/// Roles a preset declaring `appearance-preset-2` must supply itself.
-const _requiredSchemaTwoTokens = [
-  'bg-inset',
-  'bg-raised',
-  'border-subtle',
-  'border-strong',
-  'text-secondary',
-  'text-disabled',
-  'brand-border',
-  'accent',
-  'accent-strong',
-  'accent-surface',
-  'accent-border',
-  'text-on-accent',
-];
-
-/// Tokens that name one of a few choices. Every other token is a color.
-///
-/// Visual-only tokens deliberately have no dimensions, ordering, destinations,
-/// callbacks or runtime authority.
-const appearanceTokenChoices = <String, Set<String>>{
-  'font-family': {'geist', 'system'},
-  'icon-style': {'outlined', 'rounded'},
-  'motion-scale': {'0.75', '1', '1.25'},
-  'surface-opacity': {'0.85', '0.9', '0.95', '1'},
-  'component-finish': {'crisp', 'glass', 'silicone'},
-  'composer-activity-effect': {'breathing', 'pulse'},
-  'ambient-effect': {'none', 'starfield', 'waffle'},
-  'loading-effect': LoadingEffectIds.styles,
-};
-
-bool _validAppearanceTokenValue(String key, String value) =>
-    appearanceTokenChoices[key]?.contains(value) ??
-    _allowedTokenValuePattern.hasMatch(value);
+bool _validAppearanceTokenValue(String key, String value) {
+  final parameter = designOverrideUnits[key];
+  if (parameter != null) return parameter.parseOverride(value) != null;
+  if (key.startsWith('glass-')) return false;
+  if (value.startsWith('rgba(')) return validPaintToken(value);
+  return appearanceTokenChoices[key]?.contains(value) ??
+      _allowedTokenValuePattern.hasMatch(value);
+}
 
 /// Completes a theme that `extends` another: whatever [document] leaves out
 /// comes from the one in [bases] it names, so a theme of a few tokens is valid.

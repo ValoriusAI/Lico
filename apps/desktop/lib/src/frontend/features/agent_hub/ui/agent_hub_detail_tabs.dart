@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agent_hub/ui/agent_hub_surface.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
@@ -20,10 +21,12 @@ class AgentHubDetailTabs extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
-  static TextStyle _labelStyle(BuildContext context) => Theme.of(context)
-      .textTheme
-      .labelLarge!
-      .copyWith(fontSize: 16, height: 1.2, fontWeight: FontWeight.w700);
+  static TextStyle _labelStyle(BuildContext context) =>
+      Theme.of(context).textTheme.labelLarge!.copyWith(
+        fontSize: DsAgentHubDetailTabs.labelStyleFontSize,
+        height: DsAgentHubDetailTabs.labelStyleLineHeight,
+        fontWeight: DsAgentHubDetailTabs.labelStyleFontWeight,
+      );
 
   /// Measure only the short localized labels; large text participates in the
   /// parent title bar's decision to keep its actions together on a second row.
@@ -56,7 +59,7 @@ class AgentHubDetailTabs extends StatelessWidget {
             : colors.surfaceLow),
         stroke: colors.line,
         child: Padding(
-          padding: const EdgeInsets.all(2),
+          padding: DsAgentHubDetailTabs.padding2,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final segmentWidth = constraints.maxWidth / labels.length;
@@ -80,9 +83,13 @@ class AgentHubDetailTabs extends StatelessWidget {
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(
-                              alpha: colors.isDark ? 0.20 : 0.08,
+                              alpha: colors.isDark
+                                  ? DsAgentHubDetailTabs.boxShadowColorDarkAlpha
+                                  : DsAgentHubDetailTabs
+                                        .boxShadowColorLightAlpha,
                             ),
-                            blurRadius: 5,
+                            blurRadius:
+                                DsAgentHubDetailTabs.boxShadowBlurRadius,
                             offset: const Offset(0, 1),
                           ),
                         ],
@@ -118,10 +125,7 @@ class AgentHubDetailTabs extends StatelessWidget {
                                 ),
                                 onTap: () => onSelected(index),
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
+                                  padding: DsAgentHubDetailTabs.padding,
                                   child: AnimatedDefaultTextStyle(
                                     duration: duration,
                                     curve: LicoMotion.standard,
@@ -130,8 +134,8 @@ class AgentHubDetailTabs extends StatelessWidget {
                                           ? colors.text
                                           : colors.textMuted,
                                       fontWeight: selectedIndex == index
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
+                                          ? DsAgentHubDetailTabs.fontWeight2
+                                          : DsAgentHubDetailTabs.fontWeight,
                                     ),
                                     child: Text(
                                       label,
@@ -183,7 +187,9 @@ class AgentHubDetailTabView extends StatelessWidget {
               child: AnimatedOpacity(
                 duration: context.motion(LicoMotion.short),
                 curve: LicoMotion.standard,
-                opacity: index == selectedIndex ? 1 : 0,
+                opacity: index == selectedIndex
+                    ? DsAgentHubDetailTabView.opacity2
+                    : DsAgentHubDetailTabView.opacity,
                 child: TickerMode(
                   enabled: index == selectedIndex,
                   child: child,

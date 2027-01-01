@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 final class OptionalCollaborationWorkflowCard extends StatelessWidget {
   const OptionalCollaborationWorkflowCard({
     super.key,
@@ -22,28 +24,35 @@ final class OptionalCollaborationWorkflowCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: DsOptionalCollaborationWorkflowCard.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: scheme.primary),
-                const SizedBox(width: 8),
+                Icon(
+                  icon,
+                  size: DsOptionalCollaborationWorkflowCard.size,
+                  color: scheme.primary,
+                ),
+                const SizedBox(
+                  width: DsOptionalCollaborationWorkflowCard.width,
+                ),
                 Expanded(
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight:
+                          DsOptionalCollaborationWorkflowCard.fontWeight,
                     ),
                   ),
                 ),
                 _PolicyBadge(label: isChinese ? '仅手动' : 'Manual only'),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: DsOptionalCollaborationWorkflowCard.height2),
             Text(policy, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 10),
+            const SizedBox(height: DsOptionalCollaborationWorkflowCard.height),
             ...children,
           ],
         ),
@@ -63,15 +72,15 @@ final class _PolicyBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(DsPolicyBadge.borderRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: DsPolicyBadge.padding,
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: scheme.onSecondaryContainer,
-            fontWeight: FontWeight.w700,
+            fontWeight: DsPolicyBadge.fontWeight,
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/layout_environment.dart';
 import 'package:licoup/src/frontend/layout/layout_visual_tokens.dart';
 
@@ -7,35 +8,48 @@ const dashboardMobileStyleIdentity = 'dashboard-channel-chat';
 const dashboardMobileRestorationPrefix = 'dashboard.mobile';
 
 final LayoutVisualTokens dashboardMobileVisualTokens = LayoutVisualTokens(
-  spacingUnit: 4,
-  density: 0.74,
-  cardRadius: 6,
-  elevation: 0,
-  navigationExtent: 68,
-  contentMaxWidth: 920,
-  typographyScale: 0.9,
-  motionDuration: const Duration(milliseconds: 140),
+  spacingUnit: DsDashboardMobileTokens.spacingUnit,
+  density: DsDashboardMobileTokens.density,
+  cardRadius: DsDashboardMobileTokens.cardRadius,
+  elevation: DsDashboardMobileTokens.elevation,
+  navigationExtent: DsDashboardMobileTokens.navigationExtent,
+  contentMaxWidth: DsDashboardMobileTokens.contentMaxWidth,
+  typographyScale: DsDashboardMobileTokens.typographyScale,
+  motionDuration: DsDashboardMobileTokens.motionDuration,
+  circularAvatars: DsDashboardMobileTokens.circularAvatars,
 );
 
 /// Non-color measurements for the Dashboard mobile presentation.
 abstract final class DashboardMobileMetrics {
-  static const double compactHeaderMinExtent = 52;
-  static const double compactHeaderMaxExtent = 64;
-  static const double compactHeaderTextScaleCeiling = 2.5;
-  static const double compactHeaderEyebrowFontSize = 9;
-  static const double compactHeaderTitleFontSize = 13;
-  static const double compactHeaderTitleHeight = 1.05;
-  static const double compactHeaderLineGap = 3;
-  static const double mediumRailExtent = 68;
-  static const double compactDrawerMaxWidth = 304;
-  static const double compactDrawerWidthFactor = 0.84;
-  static const double touchTargetExtent = 48;
-  static const double pointerTargetExtent = 42;
-  static const double hairline = 1;
-  static const double compactRadius = 9;
-  static const double controlRadius = 6;
-  static const double contentEdge = 8;
-  static const double denseGap = 4;
+  static const double compactHeaderMinExtent =
+      DsDashboardMobileMetrics.compactHeaderMinExtent;
+  static const double compactHeaderMaxExtent =
+      DsDashboardMobileMetrics.compactHeaderMaxExtent;
+  static const double compactHeaderTextScaleCeiling =
+      DsDashboardMobileMetrics.compactHeaderTextScaleCeiling;
+  static const double compactHeaderEyebrowFontSize =
+      DsDashboardMobileMetrics.compactHeaderEyebrowFontSize;
+  static const double compactHeaderTitleFontSize =
+      DsDashboardMobileMetrics.compactHeaderTitleFontSize;
+  static const double compactHeaderTitleHeight =
+      DsDashboardMobileMetrics.compactHeaderTitleHeight;
+  static const double compactHeaderLineGap =
+      DsDashboardMobileMetrics.compactHeaderLineGap;
+  static const double mediumRailExtent =
+      DsDashboardMobileMetrics.mediumRailExtent;
+  static const double compactDrawerMaxWidth =
+      DsDashboardMobileMetrics.compactDrawerMaxWidth;
+  static const double compactDrawerWidthFactor =
+      DsDashboardMobileMetrics.compactDrawerWidthFactor;
+  static const double touchTargetExtent =
+      DsDashboardMobileMetrics.touchTargetExtent;
+  static const double pointerTargetExtent =
+      DsDashboardMobileMetrics.pointerTargetExtent;
+  static const double hairline = DsDashboardMobileMetrics.hairline;
+  static const double compactRadius = DsDashboardMobileMetrics.compactRadius;
+  static const double controlRadius = DsDashboardMobileMetrics.controlRadius;
+  static const double contentEdge = DsDashboardMobileMetrics.contentEdge;
+  static const double denseGap = DsDashboardMobileMetrics.denseGap;
 
   static double compactHeaderExtentFor(double textScale) {
     if (!textScale.isFinite || textScale <= 0) {

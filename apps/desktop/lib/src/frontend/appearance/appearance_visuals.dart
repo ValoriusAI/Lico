@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/frontend/shared/ui/lico_typography.dart';
 
 enum ComposerActivityEffect { breathing, pulse }
@@ -9,8 +11,8 @@ class AppearanceVisuals extends ThemeExtension<AppearanceVisuals> {
   const AppearanceVisuals({
     this.useSystemFont = false,
     this.roundedIcons = false,
-    this.motionScale = 1,
-    this.surfaceOpacity = 1,
+    this.motionScale = DsAppearanceVisuals.motionScale,
+    this.surfaceOpacity = DsAppearanceVisuals.surfaceOpacity,
     this.glassFinish = false,
     this.siliconeFinish = false,
     this.raisedControls = false,
@@ -22,8 +24,12 @@ class AppearanceVisuals extends ThemeExtension<AppearanceVisuals> {
       AppearanceVisuals(
         useSystemFont: tokens['font-family'] == 'system',
         roundedIcons: tokens['icon-style'] == 'rounded',
-        motionScale: double.tryParse(tokens['motion-scale'] ?? '') ?? 1,
-        surfaceOpacity: double.tryParse(tokens['surface-opacity'] ?? '') ?? 1,
+        motionScale:
+            double.tryParse(tokens['motion-scale'] ?? '') ??
+            DsAppearanceVisuals.motionScale,
+        surfaceOpacity:
+            double.tryParse(tokens['surface-opacity'] ?? '') ??
+            DsAppearanceVisuals.surfaceOpacity,
         glassFinish: tokens['component-finish'] == 'glass',
         siliconeFinish: tokens['component-finish'] == 'silicone',
         composerActivityEffect: tokens['composer-activity-effect'] == 'pulse'

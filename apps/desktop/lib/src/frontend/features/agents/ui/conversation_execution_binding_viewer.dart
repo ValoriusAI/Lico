@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/conversation_execution.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
@@ -70,7 +71,13 @@ Future<void> showBoundConversationExecution({
     await showConversationExecutionViewer(
       context: context,
       source: source,
-      agentIcon: MessagingAgentAvatar(target: target, size: 30, iconSize: 20),
+      agentIcon: MessagingAgentAvatar(
+        target: target,
+        size: DsConversationExecutionBindingViewer
+            .showBoundConversationExecutionAgentIconMessagingAgentAvatarSize,
+        iconSize: DsConversationExecutionBindingViewer
+            .showBoundConversationExecutionAgentIconIconSize,
+      ),
       agentName: message.participantLabel.trim().isNotEmpty
           ? message.participantLabel
           : agentConversationTargetDisplayName(target),

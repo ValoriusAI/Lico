@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/settings/ui/settings_control_metrics.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'dart:async';
@@ -164,7 +165,7 @@ class _ArchivedConversationsSettingsSectionState
               title: strings.archivedConversationsTitle,
               leading: Icon(
                 Icons.archive_outlined,
-                size: 18,
+                size: DsArchivedConversationsSettingsSection.leadingSize,
                 color: colors.textSecondary,
               ),
               padding: presentation.sectionHeaderPadding,
@@ -180,13 +181,21 @@ class _ArchivedConversationsSettingsSectionState
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       hintText: strings.searchArchivedConversations,
-                      prefixIcon: const Icon(Icons.search_outlined, size: 20),
+                      prefixIcon: const Icon(
+                        Icons.search_outlined,
+                        size: DsArchivedConversationsSettingsSection
+                            .prefixIconSize,
+                      ),
                       suffixIcon: query.isEmpty
                           ? null
                           : IconButton(
                               tooltip: strings.clearSearch,
                               onPressed: _searchController.clear,
-                              icon: const Icon(Icons.close, size: 18),
+                              icon: const Icon(
+                                Icons.close,
+                                size: DsArchivedConversationsSettingsSection
+                                    .suffixIconIconSize,
+                              ),
                             ),
                     ),
                   ),
@@ -209,7 +218,7 @@ class _ArchivedConversationsSettingsSectionState
                           Icon(
                             Icons.error_outline,
                             color: colors.error,
-                            size: 18,
+                            size: DsArchivedConversationsSettingsSection.size,
                           ),
                           const SizedBox(width: LicoContentSpacing.compact),
                           Expanded(
@@ -269,7 +278,11 @@ class _ArchivedConversationsSettingsSectionState
                               onRestore: () => _restore(pageItems[index]),
                             ),
                             if (index != pageItems.length - 1)
-                              Divider(height: 1, color: colors.line),
+                              Divider(
+                                height: DsArchivedConversationsSettingsSection
+                                    .height,
+                                color: colors.line,
+                              ),
                           ],
                         ],
                       ),
@@ -331,7 +344,10 @@ class _ArchivedConversationsPaginationBar extends StatelessWidget {
         TextButton.icon(
           key: const Key('archived-conversations-prev'),
           onPressed: onPrevious,
-          icon: const Icon(Icons.chevron_left, size: 18),
+          icon: const Icon(
+            Icons.chevron_left,
+            size: DsArchivedConversationsPaginationBar.iconSize2,
+          ),
           label: Text(strings.archivedConversationsPreviousPage),
         ),
         const Spacer(),
@@ -348,7 +364,10 @@ class _ArchivedConversationsPaginationBar extends StatelessWidget {
         TextButton.icon(
           key: const Key('archived-conversations-next'),
           onPressed: onNext,
-          icon: const Icon(Icons.chevron_right, size: 18),
+          icon: const Icon(
+            Icons.chevron_right,
+            size: DsArchivedConversationsPaginationBar.iconSize,
+          ),
           label: Text(strings.archivedConversationsNextPage),
           iconAlignment: IconAlignment.end,
         ),
@@ -371,9 +390,11 @@ class _ArchivedConversationsLoading extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(
-            width: 18,
-            height: 18,
-            child: LicoLoadingIndicator(strokeWidth: 2),
+            width: DsArchivedConversationsLoading.width,
+            height: DsArchivedConversationsLoading.height,
+            child: LicoLoadingIndicator(
+              strokeWidth: DsArchivedConversationsLoading.strokeWidth,
+            ),
           ),
           const SizedBox(width: LicoContentSpacing.compact),
           Text(strings.loading),
@@ -414,11 +435,17 @@ class _ArchivedConversationRow extends StatelessWidget {
       onPressed: restoring ? null : onRestore,
       icon: restoring
           ? const SizedBox(
-              width: 14,
-              height: 14,
-              child: LicoLoadingIndicator(strokeWidth: 2),
+              width: DsArchivedConversationRow.restoreButtonIconWidth,
+              height: DsArchivedConversationRow.restoreButtonIconHeight,
+              child: LicoLoadingIndicator(
+                strokeWidth:
+                    DsArchivedConversationRow.restoreButtonIconStrokeWidth,
+              ),
             )
-          : const Icon(Icons.unarchive_outlined, size: 17),
+          : const Icon(
+              Icons.unarchive_outlined,
+              size: DsArchivedConversationRow.restoreButtonIconSize,
+            ),
       label: Text(strings.restore),
     );
     final rowContent = Row(
@@ -427,7 +454,7 @@ class _ArchivedConversationRow extends StatelessWidget {
           conversation.isGroup
               ? Icons.forum_outlined
               : Icons.chat_bubble_outline,
-          size: 20,
+          size: DsArchivedConversationRow.rowContentSize,
           color: colors.textMuted,
         ),
         const SizedBox(width: LicoContentSpacing.item),
@@ -441,7 +468,7 @@ class _ArchivedConversationRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: colors.text,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: DsArchivedConversationRow.rowContentFontWeight,
                 ),
               ),
               const SizedBox(height: LicoContentSpacing.inline),

@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:flutter/material.dart';
 
@@ -15,7 +16,7 @@ import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 /// Height cap of the expanded card body. The delegated task content scrolls
 /// inside this bounded frame like a page, instead of stretching the whole
 /// conversation to the length of one subagent run.
-const double _maxExpandedCardHeight = 320;
+const double _maxExpandedCardHeight = DsSubagent.maxExpandedCardHeight;
 
 /// Native lineage cards own this treatment while the base supplies the active
 /// theme's fill, opacity and continuous outline.
@@ -148,15 +149,19 @@ class _AgentConversationSubagentCardBlockState
                   }
                 : null,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: DsAgentConversationSubagentCardBlock.cardPadding5,
               child: Row(
                 children: [
                   Icon(
                     Icons.account_tree_outlined,
-                    color: colors.selectionInk.withAlpha(200),
-                    size: 18,
+                    color: colors.selectionInk.withAlpha(
+                      DsAgentConversationSubagentCardBlock.cardColorAlphaByte,
+                    ),
+                    size: DsAgentConversationSubagentCardBlock.cardSize2,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(
+                    width: DsAgentConversationSubagentCardBlock.cardWidth2,
+                  ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,33 +172,43 @@ class _AgentConversationSubagentCardBlockState
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.text,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                            letterSpacing: -0.08,
+                            fontWeight: DsAgentConversationSubagentCardBlock
+                                .cardFontWeight2,
+                            fontSize: DsAgentConversationSubagentCardBlock
+                                .cardFontSize4,
+                            letterSpacing: DsAgentConversationSubagentCardBlock
+                                .cardLetterSpacing,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(
+                          height:
+                              DsAgentConversationSubagentCardBlock.cardHeight2,
+                        ),
                         Text(
                           subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w400,
+                            fontSize: DsAgentConversationSubagentCardBlock
+                                .cardFontSize3,
+                            fontWeight: DsAgentConversationSubagentCardBlock
+                                .cardFontWeight,
                           ),
                         ),
                       ],
                     ),
                   ),
                   if (canExpandInline) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(
+                      width: DsAgentConversationSubagentCardBlock.cardWidth,
+                    ),
                     Icon(
                       _expanded
                           ? Icons.keyboard_arrow_up_rounded
                           : Icons.keyboard_arrow_down_rounded,
                       color: colors.textMuted,
-                      size: 18,
+                      size: DsAgentConversationSubagentCardBlock.cardSize,
                     ),
                   ],
                 ],
@@ -202,22 +217,25 @@ class _AgentConversationSubagentCardBlockState
           ),
           if ((!_expanded || !canExpandInline) && preview.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(44, 0, 14, 12),
+              padding: DsAgentConversationSubagentCardBlock.cardPadding4,
               child: Text(
                 preview,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: 12,
-                  height: 1.35,
+                  fontSize: DsAgentConversationSubagentCardBlock.cardFontSize2,
+                  height: DsAgentConversationSubagentCardBlock.cardLineHeight,
                 ),
               ),
             ),
           if (_expanded && canExpandInline) ...[
-            Divider(height: 1, color: colors.line),
+            Divider(
+              height: DsAgentConversationSubagentCardBlock.cardHeight,
+              color: colors.line,
+            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              padding: DsAgentConversationSubagentCardBlock.cardPadding3,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   maxHeight: _maxExpandedCardHeight,
@@ -226,7 +244,8 @@ class _AgentConversationSubagentCardBlockState
                     ? Center(
                         child: loading || (canLoad && history == null)
                             ? const Padding(
-                                padding: EdgeInsets.all(16),
+                                padding: DsAgentConversationSubagentCardBlock
+                                    .cardPadding2,
                                 child: LicoLoadingIndicator(),
                               )
                             : errorCode.isNotEmpty
@@ -252,10 +271,13 @@ class _AgentConversationSubagentCardBlockState
           ],
           if (widget.message.childMessagesTruncated && !canLoad)
             Padding(
-              padding: const EdgeInsets.fromLTRB(44, 0, 14, 10),
+              padding: DsAgentConversationSubagentCardBlock.cardPadding,
               child: Text(
                 strings.conversationDetailsTruncated,
-                style: TextStyle(color: colors.textMuted, fontSize: 11),
+                style: TextStyle(
+                  color: colors.textMuted,
+                  fontSize: DsAgentConversationSubagentCardBlock.cardFontSize,
+                ),
               ),
             ),
         ],
@@ -393,8 +415,11 @@ class _SubagentChildList extends StatelessWidget {
             rows.length +
             (onLoadEarlier != null || loading || errorCode.isNotEmpty ? 1 : 0),
         separatorBuilder: (context, index) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Divider(height: 1, color: colors.line),
+          padding: DsSubagentChildList.separatorBuilderPadding,
+          child: Divider(
+            height: DsSubagentChildList.separatorBuilderHeight,
+            color: colors.line,
+          ),
         ),
         itemBuilder: (context, index) => index < rows.length
             ? rows[rows.length - 1 - index]
@@ -428,20 +453,22 @@ class _ChildHistoryPageControl extends StatelessWidget {
         if (errorCode.isNotEmpty)
           Text(errorCode, style: Theme.of(context).textTheme.bodySmall),
         SizedBox(
-          height: 40,
+          height: DsChildHistoryPageControl.height2,
           child: loading
               ? const Center(
                   child: SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: LicoLoadingIndicator(strokeWidth: 2),
+                    width: DsChildHistoryPageControl.width,
+                    height: DsChildHistoryPageControl.height,
+                    child: LicoLoadingIndicator(
+                      strokeWidth: DsChildHistoryPageControl.strokeWidth,
+                    ),
                   ),
                 )
               : TextButton.icon(
                   onPressed: onLoad,
                   icon: Icon(
                     errorCode.isEmpty ? Icons.expand_less : Icons.refresh,
-                    size: 16,
+                    size: DsChildHistoryPageControl.iconSize,
                   ),
                   label: Text(
                     errorCode.isEmpty ? strings.earlier : strings.retry,
@@ -482,7 +509,7 @@ class _SubagentStepRunState extends State<_SubagentStepRun> {
           borderRadius: BorderRadius.circular(LicoRadius.well),
           onTap: () => setState(() => _expanded = !_expanded),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            padding: DsSubagentStepRun.padding2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -491,31 +518,37 @@ class _SubagentStepRunState extends State<_SubagentStepRun> {
                   children: [
                     Icon(
                       Icons.bolt_outlined,
-                      size: 12,
-                      color: colors.textMuted.withAlpha(150),
+                      size: DsSubagentStepRun.size2,
+                      color: colors.textMuted.withAlpha(
+                        DsSubagentStepRun.colorAlphaByte3,
+                      ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: DsSubagentStepRun.width2),
                     Text(
                       strings.subagentSteps(widget.steps.length),
                       style: TextStyle(
-                        color: colors.textMuted.withAlpha(190),
-                        fontSize: 11,
+                        color: colors.textMuted.withAlpha(
+                          DsSubagentStepRun.colorAlphaByte2,
+                        ),
+                        fontSize: DsSubagentStepRun.fontSize,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: DsSubagentStepRun.width),
                     Icon(
                       _expanded
                           ? Icons.expand_less_rounded
                           : Icons.expand_more_rounded,
-                      size: 13,
-                      color: colors.textMuted.withAlpha(140),
+                      size: DsSubagentStepRun.size,
+                      color: colors.textMuted.withAlpha(
+                        DsSubagentStepRun.colorAlphaByte,
+                      ),
                     ),
                   ],
                 ),
                 if (_expanded)
                   for (final step in widget.steps)
                     Padding(
-                      padding: const EdgeInsets.only(left: 18, top: 6),
+                      padding: DsSubagentStepRun.padding,
                       child: _SubagentChildMessageBlock(
                         message: step,
                         adapter: widget.adapter,

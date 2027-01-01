@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_display_names.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings_prism_approvals.dart';
 import 'package:licoup/src/frontend/shared/ui/assistant_sparkles_icon.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_approval_card.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_prompt_bubble.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -17,190 +19,93 @@ import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.d
 
 /// Every request a Prism room is waiting on, above the composer: the task that
 /// asks may be far up the transcript. Nothing while there are none.
-final class PrismRoomApprovals extends StatelessWidget {
-  const PrismRoomApprovals({super.key, required this.conversationId});
-
+final class PrismRoomApprovals extends ConsumerWidget {
+  const PrismRoomApprovals({
+    super.key,
+    required this.conversationId,
+    this.preceding,
+  });
   final String conversationId;
+  final Widget? preceding;
 
   @override
-  Widget build(BuildContext context) => Consumer(
-    builder: (context, ref, _) {
-      final room = prismRoomRunsProvider(conversationId);
-      final state = ref.watch(room);
-      final waiting = [
-        for (final run in state.runsById.values)
-          if (run.isActive && !run.cancelRequested) ...run.pendingApprovals,
-      ];
-      if (waiting.isEmpty) return const SizedBox.shrink();
-      final strings = LicoStrings.of(context);
-      return Semantics(
-        container: true,
-        liveRegion: true,
-        label: strings.nativeApprovalWaiting,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: LicoApprovalCard.maxWidth + LicoContentSpacing.item * 2,
-            maxHeight: MediaQuery.sizeOf(context).height * 0.4,
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              LicoContentSpacing.item,
-              LicoContentSpacing.inline,
-              LicoContentSpacing.item,
-              10,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (index, request) in waiting.indexed)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      top: index == 0 ? 0 : LicoContentSpacing.compact,
-                    ),
-                    child: _card(
-                      context,
-                      request,
-                      busy: state.resolvingApprovals.contains(request.id),
-                      failure: state.approvalFailures[request.id],
-                      decide: (allow) => unawaited(
-                        ref
-                            .read(room.notifier)
-                            .resolveApproval(request, allow: allow),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-
-  Widget _card(
-    BuildContext context,
-    PrismApprovalRequest request, {
-    required bool busy,
-    required String? failure,
-    required void Function(bool allow) decide,
-  }) {
-    final strings = LicoStrings.of(context);
-    final tools = request.requestedTools.isEmpty
-        ? ''
-        : strings.nativeApprovalTools(request.requestedTools);
-    return LicoApprovalCard(
-      key: Key('prism-approval-${request.id}'),
-      message: strings.nativeApprovalRequest(
-        agentProductDisplayName(request.agentId) ?? request.agentId,
-        request.summary,
-      ),
-      detail: failure == null
-          ? tools
-          : strings.nativeApprovalNotDelivered(failure),
-      busy: busy,
-      actions: [
-        LicoApprovalAction(
-          key: Key('prism-approval-deny-${request.id}'),
-          label: strings.conversationPermissionDenyAction,
-          kind: LicoApprovalActionKind.deny,
-          onPressed: busy ? null : () => decide(false),
-        ),
-        LicoApprovalAction(
-          key: Key('prism-approval-allow-${request.id}'),
-          label: strings.nativeApprovalAllowOnceAction,
-          kind: LicoApprovalActionKind.primary,
-          onPressed: busy ? null : () => decide(true),
-        ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final room = prismRoomRunsProvider(conversationId);
+    final state = ref.watch(room);
+    final waiting = [
+      for (final run in state.runsById.values)
+        if (run.isActive && !run.cancelRequested) ...run.pendingApprovals,
+    ];
+    if (waiting.isEmpty) return preceding ?? const SizedBox.shrink();
+    return LicoPromptStack(
+      label: LicoStrings.of(context).nativeApprovalWaiting,
+      children: [
+        ?preceding,
+        for (final request in waiting)
+          _PrismRequest(conversationId: conversationId, request: request),
       ],
     );
   }
 }
 
-/// The same decision on the task that asks, one line a request.
-final class PrismRunApprovals extends ConsumerWidget {
+final class PrismRunApprovals extends StatelessWidget {
   const PrismRunApprovals({
     super.key,
     required this.conversationId,
     required this.run,
   });
-
   final String conversationId;
   final PrismLiveRun run;
 
   @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: LicoPromptBubble.gap,
+    children: [
+      for (final request in run.pendingApprovals)
+        _PrismRequest(
+          conversationId: conversationId,
+          request: request,
+          embedded: true,
+        ),
+    ],
+  );
+}
+
+final class _PrismRequest extends ConsumerWidget {
+  const _PrismRequest({
+    required this.conversationId,
+    required this.request,
+    this.embedded = false,
+  });
+  final String conversationId;
+  final PrismApprovalRequest request;
+  final bool embedded;
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final room = prismRoomRunsProvider(conversationId);
-    final resolving = ref.watch(
-      room.select((state) => state.resolvingApprovals),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final request in run.pendingApprovals)
-          _line(
-            context,
-            request,
-            busy: resolving.contains(request.id),
-            decide: (allow) => unawaited(
-              ref.read(room.notifier).resolveApproval(request, allow: allow),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _line(
-    BuildContext context,
-    PrismApprovalRequest request, {
-    required bool busy,
-    required void Function(bool allow) decide,
-  }) {
-    final colors = context.licoColors;
-    final strings = LicoStrings.of(context);
-    final compact = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(0, 28)),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 12),
-      ),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      visualDensity: VisualDensity.standard,
-      textStyle: WidgetStatePropertyAll(
-        Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 12),
+    final (busy, failure) = ref.watch(
+      room.select(
+        (s) => (
+          s.resolvingApprovals.contains(request.id),
+          s.approvalFailures[request.id],
+        ),
       ),
     );
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            request.summary.isEmpty
-                ? strings.nativeApprovalWaiting
-                : request.summary,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: colors.textSecondary,
-              fontSize: 12,
-              height: 1.4,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        TextButton(
-          key: Key('prism-run-approval-deny-${request.id}'),
-          style: TextButton.styleFrom(
-            foregroundColor: colors.error,
-          ).merge(compact),
-          onPressed: busy ? null : () => decide(false),
-          child: Text(strings.conversationPermissionDenyAction),
-        ),
-        const SizedBox(width: 4),
-        FilledButton(
-          key: Key('prism-run-approval-allow-${request.id}'),
-          style: compact,
-          onPressed: busy ? null : () => decide(true),
-          child: Text(strings.nativeApprovalAllowOnceAction),
-        ),
-      ],
+    return LicoApprovalCard.request(
+      context,
+      keyPrefix: embedded ? 'prism-run-approval' : 'prism-approval',
+      id: request.id,
+      agent: agentProductDisplayName(request.agentId) ?? request.agentId,
+      summary: request.summary,
+      tools: request.requestedTools,
+      busy: busy,
+      failure: failure,
+      embedded: embedded,
+      decide: (allow) => unawaited(
+        ref.read(room.notifier).resolveApproval(request, allow: allow),
+      ),
     );
   }
 }
@@ -238,8 +143,10 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.isDark
-            ? colors.text.withValues(alpha: 0.05)
-            : colors.accentSurface.withValues(alpha: 0.55),
+            ? colors.text.withValues(alpha: DsPrismDecisionTrail.colorAlpha2)
+            : colors.accentSurface.withValues(
+                alpha: DsPrismDecisionTrail.colorAlpha,
+              ),
         borderRadius: BorderRadius.circular(LicoRadius.floating),
       ),
       child: Column(
@@ -258,7 +165,7 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
               onTap: () => setState(() => _open = !_open),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: DsPrismDecisionTrail.horizontal,
                   vertical: LicoContentSpacing.compact,
                 ),
                 child: Row(
@@ -269,23 +176,23 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                       decision: latest,
                       ink: ink,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: DsPrismDecisionTrail.width2),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Wrap(
-                            spacing: 6,
-                            runSpacing: 2,
+                            spacing: DsPrismDecisionTrail.spacing,
+                            runSpacing: DsPrismDecisionTrail.runSpacing,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 label,
                                 style: TextStyle(
                                   color: colors.text,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.4,
+                                  fontSize: DsPrismDecisionTrail.fontSize4,
+                                  fontWeight: DsPrismDecisionTrail.fontWeight2,
+                                  height: DsPrismDecisionTrail.lineHeight2,
                                 ),
                               ),
                               if (latest.lowRisk)
@@ -295,7 +202,7 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                                   strings.prismDecisionCount(delegated.length),
                                   style: TextStyle(
                                     color: colors.textMuted,
-                                    fontSize: 11,
+                                    fontSize: DsPrismDecisionTrail.fontSize3,
                                   ),
                                 ),
                             ],
@@ -307,22 +214,22 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                               overflow: _open ? null : TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: colors.textSecondary,
-                                fontSize: 12,
-                                height: 1.4,
+                                fontSize: DsPrismDecisionTrail.fontSize2,
+                                height: DsPrismDecisionTrail.lineHeight,
                               ),
                             ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: DsPrismDecisionTrail.width),
                     Text(
                       _open
                           ? strings.prismDecisionHide
                           : strings.prismDecisionShow,
                       style: TextStyle(
                         color: colors.selectionInk,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontSize: DsPrismDecisionTrail.fontSize,
+                        fontWeight: DsPrismDecisionTrail.fontWeight,
                       ),
                     ),
                   ],
@@ -353,15 +260,18 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
     final agent =
         agentProductDisplayName(widget.run.agentId) ?? widget.run.agentId;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      padding: DsPrismDecisionTrail.pathPadding2,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final decision in decisions.reversed) ...[
-            Divider(height: 17, color: colors.line),
+            Divider(
+              height: DsPrismDecisionTrail.pathHeight2,
+              color: colors.line,
+            ),
             _DecisionSteps(agent: agent, decision: decision),
           ],
-          Divider(height: 17, color: colors.line),
+          Divider(height: DsPrismDecisionTrail.pathHeight, color: colors.line),
           Row(
             children: [
               Expanded(
@@ -371,20 +281,23 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
                       : strings.prismDecisionStopNote,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: 11.5,
-                    height: 1.4,
+                    fontSize: DsPrismDecisionTrail.pathFontSize,
+                    height: DsPrismDecisionTrail.pathLineHeight,
                   ),
                 ),
               ),
               if (widget.onStop != null) ...[
-                const SizedBox(width: 12),
+                const SizedBox(width: DsPrismDecisionTrail.pathWidth),
                 OutlinedButton(
                   key: Key('prism-decisions-stop-${widget.run.runId}'),
                   onPressed: widget.onStop,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: colors.error,
-                    minimumSize: const Size(0, 30),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    minimumSize: const Size(
+                      0,
+                      DsPrismDecisionTrail.pathMinimumSizeHeight,
+                    ),
+                    padding: DsPrismDecisionTrail.pathPadding,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(strings.prismDecisionStop),
@@ -399,17 +312,19 @@ final class _PrismDecisionTrailState extends State<PrismDecisionTrail> {
 
   static Widget _chip(String label, LicoThemeColors colors) => DecoratedBox(
     decoration: BoxDecoration(
-      color: colors.success.withValues(alpha: 0.12),
+      color: colors.success.withValues(
+        alpha: DsPrismDecisionTrail.chipColorAlpha,
+      ),
       borderRadius: BorderRadius.circular(LicoRadius.well),
     ),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      padding: DsPrismDecisionTrail.chipPadding,
       child: Text(
         label,
         style: TextStyle(
           color: colors.success,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
+          fontSize: DsPrismDecisionTrail.chipFontSize,
+          fontWeight: DsPrismDecisionTrail.chipFontWeight,
         ),
       ),
     ),
@@ -480,10 +395,15 @@ final class _Step extends StatelessWidget {
     return CustomPaint(
       painter: _StepRailPainter(
         dot: _assistantInk(colors),
-        rail: last ? null : colors.lineStrong.withValues(alpha: 0.5),
+        rail: last
+            ? null
+            : colors.lineStrong.withValues(alpha: DsStep.painterRailAlpha),
       ),
       child: Padding(
-        padding: EdgeInsets.only(left: 18, bottom: last ? 0 : 10),
+        padding: EdgeInsets.only(
+          left: DsStep.left,
+          bottom: last ? 0 : DsStep.withoutLastBottom,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -495,7 +415,7 @@ final class _Step extends StatelessWidget {
                       text: '$title  ',
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: DsStep.fontWeight,
                       ),
                     ),
                     TextSpan(
@@ -504,18 +424,21 @@ final class _Step extends StatelessWidget {
                     ),
                   ],
                 ),
-                style: const TextStyle(fontSize: 12, height: 1.5),
+                style: const TextStyle(
+                  fontSize: DsStep.fontSize2,
+                  height: DsStep.lineHeight2,
+                ),
               ),
             ),
             if (time.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(left: 8),
+                padding: DsStep.padding,
                 child: Text(
                   time,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: 11,
-                    height: 1.6,
+                    fontSize: DsStep.fontSize,
+                    height: DsStep.lineHeight,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -594,7 +517,7 @@ final class _DecisionMarkState extends State<_DecisionMark>
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: 26,
+    dimension: DsDecisionMark.dimension,
     child: RepaintBoundary(
       child: CustomPaint(
         painter: _DecisionMarkPainter(
@@ -607,10 +530,13 @@ final class _DecisionMarkState extends State<_DecisionMark>
           child: switch (widget.decision.authority) {
             PrismApprovalAuthority.permissionMode => Icon(
               Icons.lock_open_rounded,
-              size: 13,
+              size: DsDecisionMark.size,
               color: widget.ink,
             ),
-            _ => AssistantSparklesIcon(color: widget.ink, size: 14),
+            _ => AssistantSparklesIcon(
+              color: widget.ink,
+              size: DsDecisionMark.assistantSparklesIconSize,
+            ),
           },
         ),
       ),

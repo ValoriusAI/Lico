@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/binding/effect_listener.dart';
 import 'package:licoup/src/frontend/binding/projection_builder.dart';
 import 'package:licoup/src/frontend/features/targets/ui/manual_target_dialog.dart';
@@ -58,7 +59,9 @@ final class TargetsPanel extends StatelessWidget {
                 )
               : ListView.separated(
                   itemCount: projection.targets.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(
+                    height: DsTargetsPanel.separatorBuilderHeight,
+                  ),
                   itemBuilder: (context, index) => _TargetProjectionCard(
                     target: projection.targets[index],
                     intents: binding.intents,
@@ -154,7 +157,7 @@ final class _TargetProjectionCard extends StatelessWidget {
           ].where((value) => value.isNotEmpty).join(' · '),
         ),
         trailing: Wrap(
-          spacing: 4,
+          spacing: DsTargetProjectionCard.trailingSpacing,
           children: [
             IconButton(
               key: Key('target-inspect-${target.id}'),

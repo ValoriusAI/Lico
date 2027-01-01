@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/loading_effects/loading_loop.dart';
 
 /// A mochi that is kneaded from one cookie outline into the next while it
@@ -61,7 +62,7 @@ class MochiLoadingPainter extends LoadingLoopPainter {
     if (!palette.mono) {
       paint.shader = RadialGradient(
         center: const Alignment(-0.35, -0.45),
-        radius: 0.95,
+        radius: DsMochiLoadingPainter.paintRadius,
         colors: [
           Color.lerp(palette.tones[0], Colors.white, 0.42)!,
           palette.tones[0],
@@ -78,7 +79,10 @@ class MochiLoadingPainter extends LoadingLoopPainter {
           width: radius * 0.42,
           height: radius * 0.26,
         ),
-        Paint()..color = Colors.white.withValues(alpha: 0.6),
+        Paint()
+          ..color = Colors.white.withValues(
+            alpha: DsMochiLoadingPainter.paintAlpha,
+          ),
       );
     }
   }

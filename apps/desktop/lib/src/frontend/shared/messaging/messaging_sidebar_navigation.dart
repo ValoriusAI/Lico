@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/presentation/dashboard_feature_order.dart';
 import 'package:licoup/src/frontend/layout/layout_state_port.dart';
 import 'package:licoup/src/contracts/presentation/layout_state_namespace.dart';
@@ -454,7 +455,7 @@ final class _MessagingSidebarNavButtonState
             child: AnimatedContainer(
               duration: context.motion(LicoMotion.micro),
               curve: LicoMotion.standard,
-              margin: const EdgeInsets.symmetric(horizontal: 2),
+              margin: DsMessagingSidebarNavButton.margin,
               decoration: BoxDecoration(
                 color: _hovered && !selected
                     ? LicoSelectionLight.hoverFill(context)
@@ -471,7 +472,7 @@ final class _MessagingSidebarNavButtonState
                 axis: LicoSelectionAxis.bottom,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 2,
+                    horizontal: DsMessagingSidebarNavButton.horizontal,
                     vertical: LicoContentSpacing.compact,
                   ),
                   child: Column(
@@ -479,11 +480,17 @@ final class _MessagingSidebarNavButtonState
                     children: [
                       Icon(
                         widget.icon,
-                        size: 20,
+                        size: DsMessagingSidebarNavButton.size,
                         color: iconColor,
                         shadows:
                             selected && LicoSelectionLight.isStarlight(context)
-                            ? [Shadow(color: colors.accentGlow, blurRadius: 10)]
+                            ? [
+                                Shadow(
+                                  color: colors.accentGlow,
+                                  blurRadius: DsMessagingSidebarNavButton
+                                      .shadowsBlurRadius,
+                                ),
+                              ]
                             : null,
                       ),
                       const SizedBox(height: LicoContentSpacing.inline),
@@ -869,7 +876,7 @@ final class _MessagingFeatureSidebarListState
                     horizontal: LicoContentSpacing.compact,
                   ),
                   child: Divider(
-                    height: 1,
+                    height: DsMessagingFeatureSidebarList.height,
                     thickness: MessagingDesktopMetrics.hairline,
                     color: context.layoutPalette.line,
                   ),

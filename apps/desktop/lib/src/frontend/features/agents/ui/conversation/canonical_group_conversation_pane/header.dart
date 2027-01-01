@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_header_bar.dart';
@@ -170,7 +171,10 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
           if (bounds.maxWidth >=
               MessagingDesktopMetrics.conversationAvatarExtent + 14 + 48) ...[
             avatar,
-            const SizedBox(width: 14),
+            const SizedBox(
+              width:
+                  DsCanonicalGroupConversationHeader.buildHeaderIdentityWidth,
+            ),
           ],
           Flexible(
             child: Column(
@@ -184,8 +188,10 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontSize: DsCanonicalGroupConversationHeader
+                          .buildHeaderIdentityFontSize2,
+                      fontWeight: DsCanonicalGroupConversationHeader
+                          .buildHeaderIdentityFontWeight,
                     ),
                   ),
                 ),
@@ -195,7 +201,11 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: colors.textMuted, fontSize: 11),
+                      style: TextStyle(
+                        color: colors.textMuted,
+                        fontSize: DsCanonicalGroupConversationHeader
+                            .buildHeaderIdentityFontSize,
+                      ),
                     ),
                   ),
               ],
@@ -210,7 +220,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
     );
     if (isMobileClientPlatform(context)) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: DsCanonicalGroupConversationHeader.buildHeaderPadding,
         child: Row(
           children: [
             Expanded(child: identity),
@@ -224,7 +234,9 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
     }
     // True stadium on both capsules: 999 clamps to half the capsule height,
     // so the ends are full semicircles at any content height.
-    final capsuleRadius = BorderRadius.circular(999);
+    final capsuleRadius = BorderRadius.circular(
+      DsCanonicalGroupConversationHeader.buildHeaderCapsuleRadius,
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         MessagingDesktopMetrics.conversationHeaderCapsuleInsetH,

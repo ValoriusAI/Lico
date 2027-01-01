@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/message_markdown_inline.dart';
@@ -374,7 +375,7 @@ final class _WarningBlock extends StatelessWidget {
     final error = Theme.of(context).colorScheme.error;
     final textStyle = baseStyle.copyWith(
       color: error,
-      fontWeight: FontWeight.w800,
+      fontWeight: DsWarningBlock.textStyleFontWeight,
     );
     return DecoratedBox(
       decoration: continuousHairlineDecoration(
@@ -383,12 +384,16 @@ final class _WarningBlock extends StatelessWidget {
         stroke: Color.lerp(borderColor, error, 0.7)!,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: DsWarningBlock.padding,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.warning_amber_rounded, color: error, size: 18),
-            const SizedBox(width: 8),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: error,
+              size: DsWarningBlock.size,
+            ),
+            const SizedBox(width: DsWarningBlock.width),
             Expanded(
               child: inline == null
                   ? Text(text, style: textStyle)
@@ -449,7 +454,9 @@ final class _MarkdownList extends StatelessWidget {
                     : renderStyle.listMarkerWidth,
                 child: Text(
                   ordered ? '${index + 1}.' : renderStyle.unorderedMarker,
-                  style: baseStyle.copyWith(fontWeight: FontWeight.w800),
+                  style: baseStyle.copyWith(
+                    fontWeight: DsMarkdownList.fontWeight,
+                  ),
                 ),
               ),
               Expanded(
@@ -540,11 +547,11 @@ final class _MarkdownTable extends StatelessWidget {
         }
         return DecoratedBox(
           decoration: continuousHairlineDecoration(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(DsMarkdownTable.borderRadius2),
             stroke: borderColor,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(DsMarkdownTable.borderRadius),
             child: Table(
               columnWidths: columnWidths,
               defaultColumnWidth: const FlexColumnWidth(),
@@ -565,7 +572,7 @@ final class _MarkdownTable extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: _cellHorizontalPadding,
-                            vertical: 8,
+                            vertical: DsMarkdownTable.vertical,
                           ),
                           child: Text.rich(
                             TextSpan(
@@ -573,7 +580,7 @@ final class _MarkdownTable extends StatelessWidget {
                                 cell,
                                 rowIndex == 0
                                     ? baseStyle.copyWith(
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: DsMarkdownTable.fontWeight,
                                       )
                                     : baseStyle,
                                 accent: accent,
@@ -632,9 +639,9 @@ final class _CodeBlock extends StatelessWidget {
               child: Text(
                 language.trim(),
                 style: TextStyle(
-                  color: foreground.withAlpha(180),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  color: foreground.withAlpha(DsCodeBlock.colorAlphaByte),
+                  fontSize: DsCodeBlock.fontSize,
+                  fontWeight: DsCodeBlock.fontWeight,
                   fontFamily: 'SF Mono',
                   fontFamilyFallback: const ['Menlo', 'Consolas', 'monospace'],
                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/binding/effect_listener.dart';
 import 'package:licoup/src/frontend/binding/projection_builder.dart';
 import 'package:licoup/src/frontend/features/devices/ui/devices_cards.dart';
@@ -76,11 +77,11 @@ class _DevicesPanelState extends State<DevicesPanel> {
         children: [
           if (projection.showLegacyPairingNotice) ...[
             DevicesLegacyPairingNotice(intents: intents),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsDevicesPanel.buildPanelHeight5),
           ],
           if (projection.errorCode.isNotEmpty) ...[
             _DevicesFailureLine(code: projection.errorCode),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsDevicesPanel.buildPanelHeight4),
           ],
           if (!_hasLoadedOnce &&
               (projection.phase == PresentationPhase.idle ||
@@ -94,13 +95,13 @@ class _DevicesPanelState extends State<DevicesPanel> {
             )
           else ...[
             DevicesStationCard(projection: projection),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsDevicesPanel.buildPanelHeight3),
             DevicesPairingCard(
               projection: projection,
               busy: busy,
               intents: intents,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsDevicesPanel.buildPanelHeight2),
             DevicesPeersCard(
               projection: projection,
               selectedPeerId: selectedPeer?.peerId ?? '',
@@ -109,7 +110,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
               onSelect: (peerId) => setState(() => _selectedPeerId = peerId),
             ),
             if (selectedPeer != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: DsDevicesPanel.buildPanelHeight),
               DevicesMessageCard(
                 key: ValueKey('devices-message-${selectedPeer.peerId}'),
                 peer: selectedPeer,
@@ -168,8 +169,12 @@ class _DevicesFailureLine extends StatelessWidget {
     return Row(
       key: const Key('devices-failure'),
       children: [
-        Icon(Icons.error_outline, size: 18, color: colors.error),
-        const SizedBox(width: 8),
+        Icon(
+          Icons.error_outline,
+          size: DsDevicesFailureLine.size,
+          color: colors.error,
+        ),
+        const SizedBox(width: DsDevicesFailureLine.width),
         Expanded(
           child: Text(
             LicoStrings.of(context).devicesFailure(code),

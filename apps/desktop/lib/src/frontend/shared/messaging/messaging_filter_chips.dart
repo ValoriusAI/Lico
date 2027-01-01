@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
@@ -68,8 +69,8 @@ final class MessagingFilterChips<T> extends StatelessWidget {
         builder: (context, constraints) {
           final inset = _horizontalInset(context, constraints.maxWidth);
           return Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: DsMessagingFilterChips.spacing,
+            runSpacing: DsMessagingFilterChips.runSpacing,
             children: [
               for (final option in options)
                 _MessagingFilterChip(
@@ -124,10 +125,14 @@ final class _MessagingFilterChipState extends State<_MessagingFilterChip> {
       glow = selected
           ? RadialGradient(
               center: const Alignment(0, 1.1),
-              radius: 1.4,
+              radius: DsMessagingFilterChip.radius,
               colors: [
-                colors.selectionInk.withValues(alpha: 0.22),
-                colors.selectionInk.withValues(alpha: 0),
+                colors.selectionInk.withValues(
+                  alpha: DsMessagingFilterChip.colorsAlpha2,
+                ),
+                colors.selectionInk.withValues(
+                  alpha: DsMessagingFilterChip.colorsAlpha,
+                ),
               ],
             )
           : null;
@@ -170,17 +175,21 @@ final class _MessagingFilterChipState extends State<_MessagingFilterChip> {
             decoration: continuousHairlineDecoration(
               color: glow == null ? fill : null,
               gradient: glow,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(
+                DsMessagingFilterChip.borderRadius,
+              ),
               stroke: selected
                   ? starlight
-                        ? colors.selectionInk.withValues(alpha: 0.30)
+                        ? colors.selectionInk.withValues(
+                            alpha: DsMessagingFilterChip.strokeAlpha,
+                          )
                         : colors.brandBorder
                   : colors.line,
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: widget.inset,
-                vertical: 4,
+                vertical: DsMessagingFilterChip.vertical,
               ),
               child: Text(
                 widget.label,

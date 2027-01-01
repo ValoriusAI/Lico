@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/system_uninstall.dart';
 import 'package:licoup/src/frontend/features/settings/ui/resource_usage_shared.dart';
 import 'package:licoup/src/frontend/features/settings/ui/settings_control_metrics.dart';
@@ -17,7 +18,7 @@ final class UninstallButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => OutlinedButton.icon(
     key: const Key('settings-uninstall'),
-    icon: const Icon(Icons.delete_outline, size: 16),
+    icon: const Icon(Icons.delete_outline, size: DsUninstallButton.iconSize),
     label: Text(LicoStrings.of(context).uninstallTitle),
     onPressed: () {
       final preview = ref.read(previewUninstallProvider);
@@ -59,7 +60,7 @@ class _ChecklistState extends State<_Checklist> {
         title: Text(title),
         scrollable: true,
         content: SizedBox(
-          width: 460,
+          width: DsChecklist.confirmAcceptedContentWidth,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -72,7 +73,7 @@ class _ChecklistState extends State<_Checklist> {
                           ? 'Lico 将停止运行并清理以下类别。删除的数据无法恢复。'
                           : 'Lico will stop and remove the following categories. Deleted data cannot be recovered.'),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DsChecklist.confirmAcceptedContentHeight),
               if (legacy)
                 for (final path in plan.legacyPaths) Text(path)
               else
@@ -142,7 +143,7 @@ class _ChecklistState extends State<_Checklist> {
             title: Text(strings.uninstallTitle),
             scrollable: true,
             content: SizedBox(
-              width: 550,
+              width: DsChecklist.contentWidth,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -225,8 +226,8 @@ class _ChecklistState extends State<_Checklist> {
     final entries = plan.items.where((item) => item.group == group).toList();
     final zh = strings.isChinese;
     return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.fromLTRB(4, 2, 12, 8),
+      margin: DsChecklist.groupMargin,
+      padding: DsChecklist.groupPadding3,
       decoration: continuousHairlineDecoration(
         color: colors.surfaceLow,
         stroke: colors.line,
@@ -253,7 +254,7 @@ class _ChecklistState extends State<_Checklist> {
               ),
               Expanded(
                 child: Wrap(
-                  spacing: 8,
+                  spacing: DsChecklist.groupSpacing,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
@@ -262,10 +263,7 @@ class _ChecklistState extends State<_Checklist> {
                     ),
                     if (group.retained)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
+                        padding: DsChecklist.groupPadding2,
                         decoration: continuousHairlineDecoration(
                           color: colors.surface,
                           stroke: colors.line,
@@ -282,7 +280,7 @@ class _ChecklistState extends State<_Checklist> {
             ],
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 40),
+            padding: DsChecklist.groupPadding,
             child: DefaultTextStyle(
               style: Theme.of(
                 context,
@@ -297,7 +295,7 @@ class _ChecklistState extends State<_Checklist> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: SelectableText(item.path)),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: DsChecklist.groupWidth),
                         Text(switch (item.bytes) {
                           null => '—',
                           final bytes when bytes < 1024 * 1024 => '$bytes B',

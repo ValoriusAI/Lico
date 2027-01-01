@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 import 'package:licoup/src/frontend/shared/ui/lico_loading_effect.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_quarter_ring_spinner.dart';
 
@@ -10,8 +12,8 @@ import 'package:licoup/src/frontend/shared/ui/lico_quarter_ring_spinner.dart';
 class LicoLoadingIndicator extends StatelessWidget {
   const LicoLoadingIndicator({
     super.key,
-    this.size = 24,
-    this.strokeWidth = 2,
+    this.size = DsLicoLoadingIndicator.size,
+    this.strokeWidth = DsLicoLoadingIndicator.strokeWidth,
     this.color,
     this.value,
     this.semanticsLabel,

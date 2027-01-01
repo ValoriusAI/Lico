@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_popup_select.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -103,7 +104,7 @@ final class _AgentHubInstallDialogState extends State<_AgentHubInstallDialog> {
                 : strings.agentHubInstallTitle,
           ),
           content: SizedBox(
-            width: 360,
+            width: DsAgentHubInstallDialog.contentWidth,
             child: _installing
                 ? _buildProgressContent(context, strings, failed: failed)
                 : _buildPickerContent(strings),
@@ -153,7 +154,9 @@ final class _AgentHubInstallDialogState extends State<_AgentHubInstallDialog> {
           ],
           onChanged: (value) => setState(() => _channelId = value),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(
+          height: DsAgentHubInstallDialog.buildPickerContentHeight3,
+        ),
         _InstallSelectField(
           selectKey: const Key('agent-hub-install-version'),
           label: strings.agentHubVersion,
@@ -166,13 +169,17 @@ final class _AgentHubInstallDialogState extends State<_AgentHubInstallDialog> {
           ],
           onChanged: (value) => setState(() => _version = value),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(
+          height: DsAgentHubInstallDialog.buildPickerContentHeight2,
+        ),
         _InstallPreviewField(
           fieldKey: const Key('agent-hub-install-source'),
           label: strings.agentHubDownloadSource,
           value: _selectedChannel?.httpsSource?.toString() ?? '',
         ),
-        const SizedBox(height: 14),
+        const SizedBox(
+          height: DsAgentHubInstallDialog.buildPickerContentHeight,
+        ),
         _InstallPreviewField(
           fieldKey: const Key('agent-hub-install-command'),
           label: strings.agentHubPendingCommand,
@@ -193,8 +200,14 @@ final class _AgentHubInstallDialogState extends State<_AgentHubInstallDialog> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline_rounded, size: 18, color: colors.error),
-          const SizedBox(width: 8),
+          Icon(
+            Icons.error_outline_rounded,
+            size: DsAgentHubInstallDialog.buildProgressContentSize,
+            color: colors.error,
+          ),
+          const SizedBox(
+            width: DsAgentHubInstallDialog.buildProgressContentWidth,
+          ),
           Expanded(
             child: Text(
               strings.agentHubInstallFailedHint,
@@ -209,7 +222,9 @@ final class _AgentHubInstallDialogState extends State<_AgentHubInstallDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const LinearProgressIndicator(key: Key('agent-hub-install-progress')),
-        const SizedBox(height: 14),
+        const SizedBox(
+          height: DsAgentHubInstallDialog.buildProgressContentHeight,
+        ),
         Text(
           strings.agentHubInstallProgressHint,
           style: Theme.of(context).textTheme.bodySmall,
@@ -243,8 +258,14 @@ final class _InstallSelectField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: TextStyle(fontSize: 12, color: colors.textMuted)),
-        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: DsInstallSelectField.fontSize,
+            color: colors.textMuted,
+          ),
+        ),
+        const SizedBox(height: DsInstallSelectField.height),
         ApplePopupSelect<String>(
           key: selectKey,
           value: value,
@@ -286,7 +307,7 @@ final class _InstallPreviewField extends StatelessWidget {
             (monospace ? theme.textTheme.bodySmall : theme.textTheme.bodyMedium)
                 ?.copyWith(
                   fontFamily: monospace ? 'monospace' : null,
-                  height: 1.35,
+                  height: DsInstallPreviewField.lineHeight,
                 ),
       ),
     );

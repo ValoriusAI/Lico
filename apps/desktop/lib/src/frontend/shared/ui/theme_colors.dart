@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/appearance/appearance_preset_config.dart';
 
 import 'package:licoup/src/frontend/appearance/appearance_preset_config.dart';
@@ -316,73 +317,173 @@ LicoThemeColors licoColorsFor(
     presets,
     platformBrightness,
   );
+  return colorsFromResolvedPreset(resolved);
+}
+
+LicoThemeColors colorsFromResolvedPreset(ResolvedAppearancePreset resolved) {
   final tokens = resolved.tokens;
   return LicoThemeColors(
-    background: colorFromAppearanceToken(tokens, 'bg-base', '#f4f4f6'),
-    surface: colorFromAppearanceToken(tokens, 'bg-surface', '#ffffff'),
-    surfaceLow: colorFromAppearanceToken(tokens, 'bg-subtle', '#eeeef1'),
-    surfaceRaised: colorFromAppearanceToken(tokens, 'bg-raised', '#ffffff'),
-    surfaceSunken: colorFromAppearanceToken(tokens, 'bg-inset', '#e7e7ea'),
-    line: colorFromAppearanceToken(tokens, 'border-subtle', '#dbdce0'),
-    lineStrong: colorFromAppearanceToken(tokens, 'border-strong', '#b0b0b6'),
-    text: colorFromAppearanceToken(tokens, 'text-primary', '#1a1a20'),
+    background: colorFromAppearanceToken(
+      tokens,
+      'bg-base',
+      DsPaletteFallback.bgBase,
+    ),
+    surface: colorFromAppearanceToken(
+      tokens,
+      'bg-surface',
+      DsPaletteFallback.bgSurface,
+    ),
+    surfaceLow: colorFromAppearanceToken(
+      tokens,
+      'bg-subtle',
+      DsPaletteFallback.bgSubtle,
+    ),
+    surfaceRaised: colorFromAppearanceToken(
+      tokens,
+      'bg-raised',
+      DsPaletteFallback.bgRaised,
+    ),
+    surfaceSunken: colorFromAppearanceToken(
+      tokens,
+      'bg-inset',
+      DsPaletteFallback.bgInset,
+    ),
+    line: colorFromAppearanceToken(
+      tokens,
+      'border-subtle',
+      DsPaletteFallback.borderSubtle,
+    ),
+    lineStrong: colorFromAppearanceToken(
+      tokens,
+      'border-strong',
+      DsPaletteFallback.borderStrong,
+    ),
+    text: colorFromAppearanceToken(
+      tokens,
+      'text-primary',
+      DsPaletteFallback.textPrimary,
+    ),
     textSecondary: colorFromAppearanceToken(
       tokens,
       'text-secondary',
-      '#4f4f55',
+      DsPaletteFallback.textSecondary,
     ),
-    textMuted: colorFromAppearanceToken(tokens, 'text-muted', '#68696f'),
-    textDisabled: colorFromAppearanceToken(tokens, 'text-disabled', '#9d9ea3'),
-    primary: colorFromAppearanceToken(tokens, 'brand', '#d9e320'),
-    primaryStrong: colorFromAppearanceToken(tokens, 'brand-strong', '#878e1f'),
-    brandSurface: colorFromAppearanceToken(tokens, 'brand-subtle', '#f5f8c5'),
-    brandBorder: colorFromAppearanceToken(tokens, 'brand-border', '#bfc744'),
-    textOnPrimary: colorFromAppearanceToken(tokens, 'text-on-brand', '#1b1d00'),
-    accent: colorFromAppearanceToken(tokens, 'accent', '#007d8a'),
-    accentStrong: colorFromAppearanceToken(tokens, 'accent-strong', '#0d5f68'),
+    textMuted: colorFromAppearanceToken(
+      tokens,
+      'text-muted',
+      DsPaletteFallback.textMuted,
+    ),
+    textDisabled: colorFromAppearanceToken(
+      tokens,
+      'text-disabled',
+      DsPaletteFallback.textDisabled,
+    ),
+    primary: colorFromAppearanceToken(tokens, 'brand', DsPaletteFallback.brand),
+    primaryStrong: colorFromAppearanceToken(
+      tokens,
+      'brand-strong',
+      DsPaletteFallback.brandStrong,
+    ),
+    brandSurface: colorFromAppearanceToken(
+      tokens,
+      'brand-subtle',
+      DsPaletteFallback.brandSubtle,
+    ),
+    brandBorder: colorFromAppearanceToken(
+      tokens,
+      'brand-border',
+      DsPaletteFallback.brandBorder,
+    ),
+    textOnPrimary: colorFromAppearanceToken(
+      tokens,
+      'text-on-brand',
+      DsPaletteFallback.textOnBrand,
+    ),
+    accent: colorFromAppearanceToken(
+      tokens,
+      'accent',
+      DsPaletteFallback.accent,
+    ),
+    accentStrong: colorFromAppearanceToken(
+      tokens,
+      'accent-strong',
+      DsPaletteFallback.accentStrong,
+    ),
     accentSurface: colorFromAppearanceToken(
       tokens,
       'accent-surface',
-      '#deeef0',
+      DsPaletteFallback.accentSurface,
     ),
-    accentBorder: colorFromAppearanceToken(tokens, 'accent-border', '#67c8d6'),
-    selectionInk: colorFromAppearanceToken(tokens, 'selection-ink', '#b8a4ff'),
+    accentBorder: colorFromAppearanceToken(
+      tokens,
+      'accent-border',
+      DsPaletteFallback.accentBorder,
+    ),
+    selectionInk: colorFromAppearanceToken(
+      tokens,
+      'selection-ink',
+      DsPaletteFallback.selectionInk,
+    ),
     textOnSelection: colorFromAppearanceToken(
       tokens,
       'text-on-selection',
-      '#140b30',
+      DsPaletteFallback.textOnSelection,
     ),
-    userBubble: colorFromAppearanceToken(tokens, 'user-bubble', '#e1def2'),
-    textOnAccent: colorFromAppearanceToken(tokens, 'text-on-accent', '#ffffff'),
-    success: colorFromAppearanceToken(tokens, 'success', '#158351'),
-    warning: colorFromAppearanceToken(tokens, 'warning', '#9c660c'),
-    error: colorFromAppearanceToken(tokens, 'danger', '#ce1828'),
-    hoverOverlay: colorFromAppearanceToken(tokens, 'hover-overlay', '#101519')
-        .withValues(
-          alpha: resolved.mode == AppearancePresetMode.dark ? 0.06 : 0.05,
+    userBubble: colorFromAppearanceToken(
+      tokens,
+      'user-bubble',
+      DsPaletteFallback.userBubble,
+    ),
+    textOnAccent: colorFromAppearanceToken(
+      tokens,
+      'text-on-accent',
+      DsPaletteFallback.textOnAccent,
+    ),
+    success: colorFromAppearanceToken(
+      tokens,
+      'success',
+      DsPaletteFallback.success,
+    ),
+    warning: colorFromAppearanceToken(
+      tokens,
+      'warning',
+      DsPaletteFallback.warning,
+    ),
+    error: colorFromAppearanceToken(tokens, 'danger', DsPaletteFallback.danger),
+    hoverOverlay:
+        colorFromAppearanceToken(
+          tokens,
+          'hover-overlay',
+          DsPaletteFallback.hoverOverlay,
+        ).withValues(
+          alpha: resolved.mode == AppearancePresetMode.dark
+              ? DsThemeColors.colorsFromResolvedPresetHoverOverlayDarkAlpha
+              : DsThemeColors.colorsFromResolvedPresetHoverOverlayLightAlpha,
         ),
     pressedOverlay:
         colorFromAppearanceToken(
           tokens,
           'pressed-overlay',
-          '#101519',
+          DsPaletteFallback.pressedOverlay,
         ).withValues(
-          alpha: resolved.mode == AppearancePresetMode.dark ? 0.10 : 0.09,
+          alpha: resolved.mode == AppearancePresetMode.dark
+              ? DsThemeColors.colorsFromResolvedPresetPressedOverlayDarkAlpha
+              : DsThemeColors.colorsFromResolvedPresetPressedOverlayLightAlpha,
         ),
     selectedSurface: colorFromAppearanceToken(
       tokens,
       'selected-surface',
-      '#eeeef1',
+      DsPaletteFallback.selectedSurface,
     ),
     brandGlow: colorFromAppearanceToken(
       tokens,
       'brand-glow',
-      'rgba(217, 227, 32, 0.30)',
+      DsPaletteFallback.brandGlow,
     ),
     accentGlow: colorFromAppearanceToken(
       tokens,
       'accent-glow',
-      'rgba(0, 125, 138, 0.22)',
+      DsPaletteFallback.accentGlow,
     ),
     ambientEffect: switch (tokens['ambient-effect']) {
       'starfield' => LicoAmbientEffect.starfield,

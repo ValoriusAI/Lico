@@ -50,6 +50,17 @@ export function withDesktopTestEnvironment(parent, runSync) {
     }
     return runSync(env, dataHome);
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    // A native child can recreate .lico between readdir and rmdir. The
+    // synchronous Node remover can exhaust its retries in that same burst.
+    // Keep this wrapper synchronous, and propagate any persistent failure.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        rmSync(home, { recursive: true, force: true });
+        break;
+      } catch (error) {
+        if (error.code !== "ENOTEMPTY" || attempt === 3) throw error;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100 * (attempt + 1));
+      }
+    }
   }
 }

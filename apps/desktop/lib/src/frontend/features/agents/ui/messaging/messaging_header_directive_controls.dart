@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/layout/layout_agents_directive.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_icon_button.dart';
@@ -41,14 +42,14 @@ final class MessagingHeaderSwitcherTrigger extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(child: identity),
-              const SizedBox(width: 6),
+              const SizedBox(width: DsMessagingHeaderSwitcherTrigger.width),
               AnimatedRotation(
                 turns: open ? 0.5 : 0,
                 duration: context.motion(LicoMotion.short),
                 curve: LicoMotion.standard,
                 child: Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: 14,
+                  size: DsMessagingHeaderSwitcherTrigger.size,
                   color: colors.textMuted,
                 ),
               ),
@@ -73,14 +74,14 @@ final class MessagingHeaderCollapseControl extends StatelessWidget {
     if (collapse == null) return const SizedBox.shrink();
     final strings = LicoStrings.of(context);
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      padding: DsMessagingHeaderCollapseControl.padding,
       child: LicoIconButton(
         key: const Key('messaging-header-collapse-sidebar'),
         tooltip: strings.isChinese ? '收起侧栏' : 'Collapse the sidebar',
         onPressed: collapse,
         size: LicoIconButtonSize.compact,
         shape: LicoIconButtonShape.concentric,
-        radius: 8,
+        radius: DsMessagingHeaderCollapseControl.radius,
         tone: LicoIconButtonTone.ghost,
         icon: const Icon(Icons.keyboard_double_arrow_right_rounded),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -50,14 +51,14 @@ final class HistorySessionHeader extends StatelessWidget {
     final iconOnlyCollapsedHeader = collapsed && !showHeaderText && !searchable;
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: iconOnlyCollapsedHeader ? 0 : 8,
+        horizontal: DsHistorySessionHeader.horizontal,
+        vertical: iconOnlyCollapsedHeader ? 0 : DsHistorySessionHeader.vertical,
       ),
       child: Row(
         children: [
           if (!collapsed && leading != null) ...[
             leading!,
-            const SizedBox(width: 8),
+            const SizedBox(width: DsHistorySessionHeader.width4),
           ],
           Expanded(
             child: searchable
@@ -65,14 +66,17 @@ final class HistorySessionHeader extends StatelessWidget {
                     controller: searchController,
                     onChanged: onSearchChanged,
                     textInputAction: TextInputAction.search,
-                    style: TextStyle(color: colors.text, fontSize: 13),
+                    style: TextStyle(
+                      color: colors.text,
+                      fontSize: DsHistorySessionHeader.fontSize3,
+                    ),
                     decoration: InputDecoration(
                       isDense: true,
                       hintText: searchHint,
                       hintStyle: TextStyle(color: colors.textMuted),
                       prefixIcon: Icon(
                         Icons.search,
-                        size: 18,
+                        size: DsHistorySessionHeader.prefixIconSize,
                         color: colors.textMuted,
                       ),
                       suffixIcon: searchQuery.isEmpty
@@ -80,16 +84,16 @@ final class HistorySessionHeader extends StatelessWidget {
                           : IconButton(
                               tooltip: strings.clearSearch,
                               onPressed: onClearSearch,
-                              icon: const Icon(Icons.close, size: 16),
+                              icon: const Icon(
+                                Icons.close,
+                                size: DsHistorySessionHeader.suffixIconIconSize,
+                              ),
                             ),
                       filled: true,
                       fillColor: (colors.isDark
                           ? LicoPaneGlass.contentInnerCardFill
                           : colors.surfaceLow),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 10,
-                      ),
+                      contentPadding: DsHistorySessionHeader.contentPadding,
                       border: _border(colors.line),
                       enabledBorder: _border(colors.line),
                       focusedBorder: _border(colors.primary),
@@ -105,46 +109,60 @@ final class HistorySessionHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: DsHistorySessionHeader.fontWeight,
                         ),
                       ),
                       Text(
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: colors.textMuted, fontSize: 12),
+                        style: TextStyle(
+                          color: colors.textMuted,
+                          fontSize: DsHistorySessionHeader.fontSize2,
+                        ),
                       ),
                     ],
                   )
                 : const SizedBox.shrink(),
           ),
           if (searchable) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: DsHistorySessionHeader.width3),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 82),
+              constraints: const BoxConstraints(
+                maxWidth: DsHistorySessionHeader.constraintsMaxWidth,
+              ),
               child: Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.right,
-                style: TextStyle(color: colors.textMuted, fontSize: 12),
+                style: TextStyle(
+                  color: colors.textMuted,
+                  fontSize: DsHistorySessionHeader.fontSize,
+                ),
               ),
             ),
           ],
           if (!collapsed && trailing != null) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: DsHistorySessionHeader.width2),
             trailing!,
           ],
           if (collapsible) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: DsHistorySessionHeader.width),
             IconButton(
               tooltip: collapsed ? expandTooltip : collapseTooltip,
               onPressed: onToggleCollapsed,
               color: colors.selectionInk,
               hoverColor: colors.hoverOverlay,
               style: IconButton.styleFrom(
-                fixedSize: const Size(32, 32),
-                minimumSize: const Size(32, 32),
+                fixedSize: const Size(
+                  DsHistorySessionHeader.fixedSizeWidth,
+                  DsHistorySessionHeader.fixedSizeHeight,
+                ),
+                minimumSize: const Size(
+                  DsHistorySessionHeader.minimumSizeWidth,
+                  DsHistorySessionHeader.minimumSizeHeight,
+                ),
                 padding: EdgeInsets.zero,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(LicoRadius.chip),
@@ -154,7 +172,7 @@ final class HistorySessionHeader extends StatelessWidget {
                 collapsed
                     ? Icons.keyboard_double_arrow_right_rounded
                     : Icons.keyboard_double_arrow_left_rounded,
-                size: 18,
+                size: DsHistorySessionHeader.iconSize,
               ),
             ),
           ],

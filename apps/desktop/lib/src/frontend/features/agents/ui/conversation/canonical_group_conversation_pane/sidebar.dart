@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/continuous_assistant/continuous_assistant.dart';
@@ -47,17 +48,19 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: 42,
+            height: DsCanonicalGroupConversationSidebar.height,
             child: Padding(
-              padding: const EdgeInsets.only(left: 12, right: 6),
+              padding: DsCanonicalGroupConversationSidebar.padding3,
               child: Row(
                 children: [
                   Icon(
                     Icons.push_pin_rounded,
-                    size: 13,
+                    size: DsCanonicalGroupConversationSidebar.size,
                     color: colors.textMuted,
                   ),
-                  const SizedBox(width: 7),
+                  const SizedBox(
+                    width: DsCanonicalGroupConversationSidebar.width,
+                  ),
                   Expanded(
                     child: Text(
                       strings.groupConversation,
@@ -65,8 +68,9 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontSize: DsCanonicalGroupConversationSidebar.fontSize2,
+                        fontWeight:
+                            DsCanonicalGroupConversationSidebar.fontWeight,
                       ),
                     ),
                   ),
@@ -74,7 +78,10 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
                     key: const Key('canonical-group-sidebar-create'),
                     tooltip: strings.newGroupConversation,
                     onPressed: onCreate,
-                    icon: const Icon(Icons.add_rounded, size: 17),
+                    icon: const Icon(
+                      Icons.add_rounded,
+                      size: DsCanonicalGroupConversationSidebar.iconSize,
+                    ),
                     color: colors.textMuted,
                   ),
                 ],
@@ -93,7 +100,7 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
             ),
             for (final child in conversation.children)
               Padding(
-                padding: const EdgeInsets.only(left: 18, right: 8, bottom: 6),
+                padding: DsCanonicalGroupConversationSidebar.padding2,
                 child: ContinuousAssistantChildEntry(
                   task: _childTaskView(conversation.id, child),
                   highlighted: highlightedChildConversationId == child.id,
@@ -111,14 +118,17 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
           ),
           if (conversations.isEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+              padding: DsCanonicalGroupConversationSidebar.padding,
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   strings.noGroupConversationsYet,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: colors.textMuted, fontSize: 10.5),
+                  style: TextStyle(
+                    color: colors.textMuted,
+                    fontSize: DsCanonicalGroupConversationSidebar.fontSize,
+                  ),
                 ),
               ),
             ),
@@ -189,12 +199,12 @@ class _CanonicalArchivedContinuityChildrenState
           expanded: visible,
           onToggle: () => setState(() => _expanded = !_expanded),
           toggleKey: widget.toggleKey,
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
+          padding: DsCanonicalArchivedContinuityChildren.padding2,
         ),
         if (visible)
           for (final child in widget.children)
             Padding(
-              padding: const EdgeInsets.only(left: 18, right: 8, bottom: 6),
+              padding: DsCanonicalArchivedContinuityChildren.padding,
               child: ContinuousAssistantChildEntry(
                 task: _childTaskView(child.parentConversationId ?? '', child),
                 highlighted: widget.highlightedChildConversationId == child.id,
@@ -252,7 +262,7 @@ class _CanonicalGroupSidebarRow extends StatelessWidget {
         ? LicoSelectionLight.contentInk(context)
         : null;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+      padding: DsCanonicalGroupSidebarRow.padding2,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -263,8 +273,8 @@ class _CanonicalGroupSidebarRow extends StatelessWidget {
             selected: selected,
             radius: LicoRadius.floating,
             child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              height: DsCanonicalGroupSidebarRow.height,
+              padding: DsCanonicalGroupSidebarRow.padding,
               decoration: BoxDecoration(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(LicoRadius.floating),
@@ -273,12 +283,12 @@ class _CanonicalGroupSidebarRow extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.groups_2_rounded,
-                    size: 20,
+                    size: DsCanonicalGroupSidebarRow.size,
                     color:
                         selectedInk ??
                         ConversationVisualTokens.groupIdentityMark(colors),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: DsCanonicalGroupSidebarRow.width),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,

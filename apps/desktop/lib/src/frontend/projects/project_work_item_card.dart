@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/presentation/projects/projects_projection.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -94,7 +95,7 @@ final class ProjectWorkItemCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(LicoRadius.floating),
         child: Container(
-          padding: const EdgeInsets.all(8),
+          padding: DsProjectWorkItemCard.padding,
           decoration: continuousHairlineDecoration(
             borderRadius: BorderRadius.circular(LicoRadius.floating),
             stroke: !selected
@@ -115,15 +116,18 @@ final class ProjectWorkItemCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: DsProjectWorkItemCard.fontWeight,
                         color: colors.text,
-                        fontSize: 13,
+                        fontSize: DsProjectWorkItemCard.fontSize3,
                       ),
                     ),
                   ),
                   Text(
                     ProjectFactLabels.declaration(facts.declarationState),
-                    style: TextStyle(color: colors.textMuted, fontSize: 10),
+                    style: TextStyle(
+                      color: colors.textMuted,
+                      fontSize: DsProjectWorkItemCard.fontSize2,
+                    ),
                   ),
                 ],
               ),
@@ -132,7 +136,10 @@ final class ProjectWorkItemCard extends StatelessWidget {
                   facts.declaredOutcome,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: colors.textSecondary, fontSize: 11),
+                  style: TextStyle(
+                    color: colors.textSecondary,
+                    fontSize: DsProjectWorkItemCard.fontSize,
+                  ),
                 ),
               _FactLine(
                 maxLines: 2,
@@ -173,8 +180,8 @@ final class _FactLine extends StatelessWidget {
     overflow: TextOverflow.ellipsis,
     style: TextStyle(
       color: context.licoColors.textMuted,
-      fontSize: 10,
-      height: 1.2,
+      fontSize: DsProjectWorkItemCardFactLine.fontSize,
+      height: DsProjectWorkItemCardFactLine.lineHeight,
     ),
   );
 }

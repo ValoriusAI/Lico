@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/agent_conversation_tab_activity.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_control_metrics.dart';
@@ -108,28 +109,30 @@ class LicoToast extends StatelessWidget {
           fillAlpha: colors.isDark ? 36 : 48,
           borderAlpha: colors.isDark ? 64 : 90,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: DsLicoToast.padding,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(iconData, size: 16, color: accent),
-                const SizedBox(width: 8),
+                Icon(iconData, size: DsLicoToast.size, color: accent),
+                const SizedBox(width: DsLicoToast.width2),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 320),
+                  constraints: const BoxConstraints(
+                    maxWidth: DsLicoToast.constraintsMaxWidth,
+                  ),
                   child: Text(
                     message,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.04,
+                      fontSize: DsLicoToast.fontSize,
+                      fontWeight: DsLicoToast.fontWeight,
+                      letterSpacing: DsLicoToast.letterSpacing,
                     ),
                   ),
                 ),
                 if (actionLabel != null && onAction != null) ...[
-                  const SizedBox(width: 10),
+                  const SizedBox(width: DsLicoToast.width),
                   TextButton(onPressed: onAction, child: Text(actionLabel!)),
                 ],
               ],
@@ -268,13 +271,18 @@ class LicoToastHostState extends State<LicoToastHost> {
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + media.padding.bottom),
+          padding: EdgeInsets.fromLTRB(
+            DsLicoToastHostState.buildStackPadding3,
+            0,
+            DsLicoToastHostState.buildStackPadding2,
+            16 + media.padding.bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final item in _items)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: DsLicoToastHostState.buildStackPadding,
                   child: _LicoToastItemView(
                     key: ValueKey<int>(item.id),
                     item: item,

@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:flutter/material.dart';
@@ -85,12 +86,16 @@ final class _StartupAutostartCardState extends State<StartupAutostartCard> {
           leading: Icon(
             Icons.rocket_launch_outlined,
             color: colors.textSecondary,
-            size: 18,
+            size: DsStartupAutostartCard.buildProjectionLeadingSize,
           ),
           trailing: loading || busy
               ? const SizedBox.square(
-                  dimension: 16,
-                  child: LicoLoadingIndicator(strokeWidth: 2),
+                  dimension:
+                      DsStartupAutostartCard.buildProjectionTrailingDimension,
+                  child: LicoLoadingIndicator(
+                    strokeWidth: DsStartupAutostartCard
+                        .buildProjectionTrailingStrokeWidth,
+                  ),
                 )
               : null,
           padding: presentation.sectionHeaderPadding,
@@ -101,19 +106,26 @@ final class _StartupAutostartCardState extends State<StartupAutostartCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (message != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(
+                  height: DsStartupAutostartCard.buildProjectionHeight2,
+                ),
                 Text(
                   message,
                   style: TextStyle(
                     color: messageIsError ? colors.error : colors.textMuted,
-                    fontSize: 12,
+                    fontSize: DsStartupAutostartCard.buildProjectionFontSize2,
                   ),
                 ),
               ] else if (!loading && !projection.supported) ...[
-                const SizedBox(height: 10),
+                const SizedBox(
+                  height: DsStartupAutostartCard.buildProjectionHeight,
+                ),
                 Text(
                   strings.startupAutostartUnsupported,
-                  style: TextStyle(color: colors.textMuted, fontSize: 12),
+                  style: TextStyle(
+                    color: colors.textMuted,
+                    fontSize: DsStartupAutostartCard.buildProjectionFontSize,
+                  ),
                 ),
               ],
               const SizedBox(height: LicoContentSpacing.item),
@@ -133,7 +145,7 @@ final class _StartupAutostartCardState extends State<StartupAutostartCard> {
                       ),
               ),
               Padding(
-                padding: const EdgeInsets.only(left: 12),
+                padding: DsStartupAutostartCard.buildProjectionPadding,
                 child: _RoundedSettingToggleRow(
                   key: const Key('startup-desktop-silent'),
                   title: strings.startupSilentStart,
@@ -216,10 +228,12 @@ final class _RoundedSettingToggleRow extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         borderRadius: BorderRadius.circular(LicoRadius.chip),
-        hoverColor: colors.text.withValues(alpha: 0.05),
+        hoverColor: colors.text.withValues(
+          alpha: DsRoundedSettingToggleRow.hoverColorAlpha,
+        ),
         onTap: onChanged == null ? null : () => onChanged!(!value),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: DsRoundedSettingToggleRow.padding,
           child: Row(
             children: [
               Expanded(
@@ -232,12 +246,12 @@ final class _RoundedSettingToggleRow extends StatelessWidget {
                         color: onChanged == null
                             ? colors.textMuted
                             : colors.text,
-                        fontWeight: FontWeight.w500,
-                        height: 1.35,
+                        fontWeight: DsRoundedSettingToggleRow.fontWeight,
+                        height: DsRoundedSettingToggleRow.lineHeight,
                       ),
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: DsRoundedSettingToggleRow.height2),
                       Text(
                         subtitle!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -252,7 +266,7 @@ final class _RoundedSettingToggleRow extends StatelessWidget {
                 scale: 0.78,
                 alignment: Alignment.centerRight,
                 child: SizedBox(
-                  height: 24,
+                  height: DsRoundedSettingToggleRow.height,
                   child: Switch.adaptive(value: value, onChanged: onChanged),
                 ),
               ),
@@ -273,14 +287,14 @@ final class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: DsSectionLabel.padding,
       child: Text(
         label.toUpperCase(),
         style: TextStyle(
           color: colors.textMuted,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.7,
+          fontSize: DsSectionLabel.fontSize,
+          fontWeight: DsSectionLabel.fontWeight,
+          letterSpacing: DsSectionLabel.letterSpacing,
         ),
       ),
     );

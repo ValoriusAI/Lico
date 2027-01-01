@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/presentation/plugin_management/plugin_management_binding.dart';
 import 'package:licoup/src/presentation/plugin_management/plugin_management_inputs.dart';
@@ -120,10 +121,13 @@ final class _RecommendationWatcherState extends State<_RecommendationWatcher> {
                           'the detected Agents. Installing the third-party '
                           'Agent itself stays with Agent Hub.',
               ),
-              const SizedBox(height: 12),
+              const SizedBox(
+                height: DsRecommendationWatcher.presentAcceptedContentHeight,
+              ),
               for (final item in recommendation.recommendations)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
+                  padding:
+                      DsRecommendationWatcher.presentAcceptedContentPadding,
                   child: Text(
                     '• ${item.label}',
                     key: Key('package-recommendation-item-${item.packageId}'),

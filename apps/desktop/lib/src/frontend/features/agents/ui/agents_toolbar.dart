@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:flutter/material.dart';
 
@@ -23,32 +24,32 @@ class AgentsToolbar extends StatelessWidget {
     final colors = context.licoColors;
     final strings = LicoStrings.of(context);
     return Wrap(
-      spacing: 12,
-      runSpacing: 10,
+      spacing: DsAgentsToolbar.spacing2,
+      runSpacing: DsAgentsToolbar.runSpacing2,
       alignment: WrapAlignment.start,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: DsAgentsToolbar.spacing,
+          runSpacing: DsAgentsToolbar.runSpacing,
           children: [
             OutlinedButton.icon(
               onPressed: adding ? null : onAddTarget,
-              icon: const Icon(Icons.add, size: 18),
+              icon: const Icon(Icons.add, size: DsAgentsToolbar.iconSize2),
               label: Text(adding ? strings.adding : strings.addTarget),
             ),
             FilledButton.icon(
               onPressed: scanning ? null : onRescan,
               icon: scanning
                   ? SizedBox(
-                      width: 16,
-                      height: 16,
+                      width: DsAgentsToolbar.iconWidth,
+                      height: DsAgentsToolbar.iconHeight,
                       child: LicoLoadingIndicator(
-                        strokeWidth: 2,
+                        strokeWidth: DsAgentsToolbar.iconStrokeWidth,
                         color: colors.selectionInk,
                       ),
                     )
-                  : const Icon(Icons.refresh, size: 18),
+                  : const Icon(Icons.refresh, size: DsAgentsToolbar.iconSize),
               label: Text(scanning ? strings.scanning : strings.rescan),
             ),
           ],

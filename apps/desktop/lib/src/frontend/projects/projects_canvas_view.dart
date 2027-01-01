@@ -1,16 +1,19 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/projects/project_work_item_card.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_empty_state.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/presentation/projects/projects_view.dart';
 
 /// Width of one canvas node.
-const double projectsCanvasNodeWidth = 232;
+const double projectsCanvasNodeWidth =
+    DsProjectsCanvasView.projectsCanvasNodeWidth;
 
 /// Height of one canvas node.
-const double projectsCanvasNodeHeight = 168;
+const double projectsCanvasNodeHeight =
+    DsProjectsCanvasView.projectsCanvasNodeHeight;
 
 /// Places one card at a local canvas position.
 typedef ProjectCardMover =
@@ -156,7 +159,7 @@ final class _CanvasNode extends StatelessWidget {
                     label: 'waits on ${node.incoming.length}',
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: DsCanvasNode.width2),
                 Expanded(
                   child: _EdgeFact(
                     key: Key('project-canvas-outgoing-${facts.workItemId}'),
@@ -164,20 +167,20 @@ final class _CanvasNode extends StatelessWidget {
                   ),
                 ),
                 if (placement.movedByUser) ...<Widget>[
-                  const SizedBox(width: 6),
+                  const SizedBox(width: DsCanvasNode.width),
                   Text(
                     'moved',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.licoColors.textMuted,
-                      fontSize: 10,
+                      fontSize: DsCanvasNode.fontSize,
                     ),
                   ),
                 ],
               ],
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: DsCanvasNode.height),
             Expanded(
               child: ProjectWorkItemCard(
                 facts: facts,
@@ -204,8 +207,8 @@ final class _EdgeFact extends StatelessWidget {
     overflow: TextOverflow.ellipsis,
     style: TextStyle(
       color: context.licoColors.textMuted,
-      fontSize: 10,
-      height: 1.2,
+      fontSize: DsEdgeFact.fontSize,
+      height: DsEdgeFact.lineHeight,
     ),
   );
 }

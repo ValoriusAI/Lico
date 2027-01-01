@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
@@ -44,10 +45,14 @@ class ExecutionViewerHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: SizedBox(width: 36, height: 36, child: agentIcon),
+          padding: DsExecutionViewerHeader.identityPadding,
+          child: SizedBox(
+            width: DsExecutionViewerHeader.identityWidth2,
+            height: DsExecutionViewerHeader.identityHeight2,
+            child: agentIcon,
+          ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: DsExecutionViewerHeader.identityWidth),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,14 +61,17 @@ class ExecutionViewerHeader extends StatelessWidget {
                 agentName,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: DsExecutionViewerHeader.identityFontSize2,
+                  fontWeight: DsExecutionViewerHeader.identityFontWeight,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: DsExecutionViewerHeader.identityHeight),
               Text(
                 conversationTitle,
-                style: TextStyle(color: colors.textMuted, fontSize: 12),
+                style: TextStyle(
+                  color: colors.textMuted,
+                  fontSize: DsExecutionViewerHeader.identityFontSize,
+                ),
               ),
             ],
           ),
@@ -74,10 +82,13 @@ class ExecutionViewerHeader extends StatelessWidget {
       key: const Key('execution-process-close'),
       tooltip: strings.close,
       onPressed: onClose,
-      icon: const Icon(Icons.close_rounded, size: 20),
+      icon: const Icon(
+        Icons.close_rounded,
+        size: DsExecutionViewerHeader.closeIconSize,
+      ),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 16, 12, 14),
+      padding: DsExecutionViewerHeader.padding,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -86,9 +97,9 @@ class ExecutionViewerHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: identity),
-                const SizedBox(width: 22),
+                const SizedBox(width: DsExecutionViewerHeader.width3),
                 Expanded(flex: 2, child: _buildSearch(context)),
-                const SizedBox(width: 22),
+                const SizedBox(width: DsExecutionViewerHeader.width2),
                 Expanded(
                   child: Align(alignment: Alignment.topRight, child: close),
                 ),
@@ -102,11 +113,11 @@ class ExecutionViewerHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: identity),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DsExecutionViewerHeader.width),
                   close,
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: DsExecutionViewerHeader.height),
               _buildSearch(context),
             ],
           );
@@ -134,14 +145,17 @@ class ExecutionViewerHeader extends StatelessWidget {
             onEditingComplete: () {},
             onSubmitted: (_) => onNextMatch(),
             textInputAction: TextInputAction.search,
-            style: TextStyle(color: colors.text, fontSize: 13),
+            style: TextStyle(
+              color: colors.text,
+              fontSize: DsExecutionViewerHeader.buildSearchFontSize2,
+            ),
             decoration: InputDecoration(
               hintText: strings.executionProcessSearch,
               hintMaxLines: 2,
               prefixIcon: Icon(
                 Icons.search_rounded,
                 color: colors.textMuted,
-                size: 19,
+                size: DsExecutionViewerHeader.buildSearchPrefixIconSize,
               ),
               suffixIcon: searchController.text.isEmpty
                   ? null
@@ -151,7 +165,11 @@ class ExecutionViewerHeader extends StatelessWidget {
                         searchController.clear();
                         onSearchChanged('');
                       },
-                      icon: const Icon(Icons.close_rounded, size: 17),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: DsExecutionViewerHeader
+                            .buildSearchSuffixIconIconSize,
+                      ),
                     ),
               isDense: true,
               filled: true,
@@ -177,20 +195,29 @@ class ExecutionViewerHeader extends StatelessWidget {
                           matchCount,
                         ),
                   key: const Key('execution-process-match-count'),
-                  style: TextStyle(color: colors.textMuted, fontSize: 12),
+                  style: TextStyle(
+                    color: colors.textMuted,
+                    fontSize: DsExecutionViewerHeader.buildSearchFontSize,
+                  ),
                 ),
               ),
               IconButton(
                 key: const Key('execution-process-previous-match'),
                 tooltip: strings.executionProcessPreviousMatch,
                 onPressed: matchCount == 0 ? null : onPreviousMatch,
-                icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 20),
+                icon: const Icon(
+                  Icons.keyboard_arrow_up_rounded,
+                  size: DsExecutionViewerHeader.buildSearchIconSize2,
+                ),
               ),
               IconButton(
                 key: const Key('execution-process-next-match'),
                 tooltip: strings.executionProcessNextMatch,
                 onPressed: matchCount == 0 ? null : onNextMatch,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: DsExecutionViewerHeader.buildSearchIconSize,
+                ),
               ),
             ],
           ),

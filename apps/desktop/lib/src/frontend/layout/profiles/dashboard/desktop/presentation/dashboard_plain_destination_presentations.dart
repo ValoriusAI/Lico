@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_destination_presentation.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/layout/profiles/dashboard/desktop/tokens/dashboard_desktop_tokens.dart';
@@ -137,24 +138,29 @@ final class DashboardPlainSettingsPresentation
 
   @override
   EdgeInsetsGeometry get sectionHeaderPadding => const EdgeInsets.fromLTRB(
-    20,
+    DsDashboardPlainSettingsPresentation.sectionHeaderPadding2,
     LicoContentSpacing.item,
-    20,
+    DsDashboardPlainSettingsPresentation.sectionHeaderPadding,
     LicoContentSpacing.compact,
   );
 
   @override
   EdgeInsetsGeometry get rowPadding => const EdgeInsets.fromLTRB(
-    20,
+    DsDashboardPlainSettingsPresentation.rowPadding2,
     LicoContentSpacing.item,
-    20,
+    DsDashboardPlainSettingsPresentation.rowPadding,
     LicoContentSpacing.item,
   );
 
   @override
   EdgeInsetsGeometry get selectorGridPadding =>
       // The selector cards align with the setting rows' left edge.
-      const EdgeInsets.fromLTRB(20, LicoContentSpacing.item, 20, 0);
+      const EdgeInsets.fromLTRB(
+        DsDashboardPlainSettingsPresentation.selectorGridPadding2,
+        LicoContentSpacing.item,
+        DsDashboardPlainSettingsPresentation.selectorGridPadding,
+        0,
+      );
 
   @override
   Widget frameIndex(

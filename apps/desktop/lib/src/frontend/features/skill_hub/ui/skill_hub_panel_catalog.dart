@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/skill_hub/ui/skill_hub_panel_card_support.dart';
 import 'package:licoup/src/frontend/features/skill_hub/ui/skill_hub_search.dart';
 import 'package:licoup/src/frontend/features/skill_hub/ui/skill_surface.dart';
@@ -78,23 +79,25 @@ final class _SkillCategoryChip extends StatelessWidget {
     onTap: onTap,
     child: AnimatedContainer(
       duration: context.motion(LicoMotion.short),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: DsSkillCategoryChip.padding,
       decoration: continuousHairlineDecoration(
         color: isSelected
             ? colors.selectedSurface
             : (colors.isDark
                   ? LicoPaneGlass.contentInnerCardFill
                   : colors.surfaceLow),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(DsSkillCategoryChip.borderRadius),
         stroke: isSelected
-            ? colors.selectionInk.withValues(alpha: 0.45)
-            : colors.line.withValues(alpha: 0.5),
+            ? colors.selectionInk.withValues(
+                alpha: DsSkillCategoryChip.strokeAlpha2,
+              )
+            : colors.line.withValues(alpha: DsSkillCategoryChip.strokeAlpha),
       ),
       child: Text(
         label,
         style: TextStyle(
           color: isSelected ? colors.selectionInk : colors.text,
-          fontSize: 12,
+          fontSize: DsSkillCategoryChip.fontSize,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
@@ -140,14 +143,14 @@ class SkillCollection extends StatelessWidget {
         hasScrollBody: false,
         child: LicoEmptyState(
           icon: Icons.extension_outlined,
-          iconSize: 64,
+          iconSize: DsSkillCollection.iconSize,
           title: inputs.phase == PresentationPhase.failed
               ? (LicoStrings.of(context).isChinese
                     ? '技能加载失败'
                     : 'Skills could not be loaded')
               : LicoStrings.of(context).noSkillsFound,
           message: LicoStrings.of(context).refreshSkillsHint,
-          padding: const EdgeInsets.all(32),
+          padding: DsSkillCollection.padding,
         ),
       );
     }
@@ -199,28 +202,28 @@ final class _SkillCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: DsSkillCard.padding,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SkillCardHeader(skill: skill, intents: intents),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: DsSkillCard.height3),
                       SkillCardTitle(title: skill.name, color: colors.text),
                       if (skill.author.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: DsSkillCard.height2),
                         Text(
                           skill.author,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           softWrap: true,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: DsSkillCard.fontSize,
                             color: colors.textMuted,
-                            height: 1.2,
+                            height: DsSkillCard.lineHeight,
                           ),
                         ),
                       ],
-                      const SizedBox(height: 6),
+                      const SizedBox(height: DsSkillCard.height),
                       SkillCardDescription(
                         text: skill.description.isEmpty
                             ? strings.noDescription
@@ -252,31 +255,31 @@ final class _SkillCard extends StatelessWidget {
             children: [
               Text('${strings.skillId}: ${skill.id}'),
               if (skill.author.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: DsSkillCard.showDetailsContentHeight7),
                 Text('${strings.author}: ${skill.author}'),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: DsSkillCard.showDetailsContentHeight6),
               Text('${strings.version}: ${skill.version}'),
-              const SizedBox(height: 8),
+              const SizedBox(height: DsSkillCard.showDetailsContentHeight5),
               Text('${strings.path}: ${skill.pathLabel}'),
-              const SizedBox(height: 8),
+              const SizedBox(height: DsSkillCard.showDetailsContentHeight4),
               Text(
                 '${strings.type}: '
                 '${skill.public ? strings.publicLabel : strings.privateLabel}',
               ),
               if (usageAvailable) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: DsSkillCard.showDetailsContentHeight3),
                 Text(
                   key: const Key('skill-detail-all-time-invocations'),
                   '${strings.allTimeInvocations}: ${skill.usageCount}',
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: DsSkillCard.showDetailsContentHeight2),
                 Text(
                   key: const Key('skill-detail-windowed-invocations'),
                   '${strings.lastDays(30)}: ${skill.windowedUsageCount}',
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: DsSkillCard.showDetailsContentHeight),
               Text('${strings.description}: ${skill.description}'),
             ],
           ),

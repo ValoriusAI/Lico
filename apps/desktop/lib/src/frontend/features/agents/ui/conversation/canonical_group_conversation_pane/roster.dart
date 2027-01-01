@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/provider_quota_models.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
@@ -145,8 +146,10 @@ class CanonicalGroupRoster extends StatelessWidget {
                                 key: Key(
                                   'canonical-group-roster-relay-dot-${target.target}',
                                 ),
-                                width: 10,
-                                height: 10,
+                                width: DsCanonicalGroupRoster
+                                    .memberItemBuilderWidth,
+                                height: DsCanonicalGroupRoster
+                                    .memberItemBuilderHeight,
                                 decoration: BoxDecoration(
                                   color: target.canRelayRuntime
                                       ? colors.success
@@ -154,7 +157,8 @@ class CanonicalGroupRoster extends StatelessWidget {
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: colors.surface,
-                                    width: 2,
+                                    width: DsCanonicalGroupRoster
+                                        .memberItemBuilderBorderAllWidth,
                                   ),
                                 ),
                               ),
@@ -271,7 +275,10 @@ Future<void> showCanonicalGroupMemberMenu({
       MessagingGlassMenuAction(
         value: _CanonicalGroupRosterAction.mention,
         label: strings.mentionAgent(label),
-        leading: const Icon(Icons.alternate_email_rounded, size: 17),
+        leading: const Icon(
+          Icons.alternate_email_rounded,
+          size: DsRoster.showCanonicalGroupMemberMenuActionActionsLeadingSize,
+        ),
       ),
     ],
   );
@@ -304,7 +311,9 @@ final class _CanonicalGroupRosterScrollBehavior extends MaterialScrollBehavior {
     key: const Key('canonical-group-roster-scrollbar'),
     controller: details.controller,
     thickness: MessagingDesktopMetrics.groupRosterScrollbarThickness,
-    radius: const Radius.circular(1),
+    radius: const Radius.circular(
+      DsCanonicalGroupRosterScrollBehavior.buildScrollbarRadius,
+    ),
     interactive: true,
     child: child,
   );
@@ -321,7 +330,7 @@ class CanonicalGroupRosterSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     // True stadium: 999 clamps to half the capsule width, so the top and
     // bottom ends are full semicircles at any content height.
-    final radius = BorderRadius.circular(999);
+    final radius = BorderRadius.circular(DsCanonicalGroupRosterSurface.radius);
     return SizedBox(
       key: const Key('canonical-group-roster-surface'),
       width: MessagingDesktopMetrics.groupRosterExtent,

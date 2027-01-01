@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:presentation_contract/presentation_contract.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/binding/effect_listener.dart';
 import 'package:licoup/src/frontend/features/plugin_management/ui/plugin_management_effect_handler.dart';
@@ -123,7 +124,7 @@ final class _PluginCardGrid extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (var column = 0; column < columns; column++) ...[
-                if (column > 0) const SizedBox(width: 12),
+                if (column > 0) const SizedBox(width: DsPluginCardGrid.width),
                 Expanded(
                   child: column < row.length
                       ? _PluginCard(
@@ -137,7 +138,7 @@ final class _PluginCardGrid extends StatelessWidget {
             ],
           ),
         );
-        rows.add(const SizedBox(height: 12));
+        rows.add(const SizedBox(height: DsPluginCardGrid.height));
       }
       return Column(children: rows);
     },
@@ -162,15 +163,15 @@ final class _PluginCard extends StatelessWidget {
     return PluginSurface(
       key: Key('adapter-plugin-${plugin.id}'),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: DsPluginCard.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: DsPluginCard.width3,
+                  height: DsPluginCard.height8,
                   decoration: BoxDecoration(
                     color: colors.isDark
                         ? LicoPaneGlass.contentInnerCardFill
@@ -190,42 +191,42 @@ final class _PluginCard extends StatelessWidget {
                         confidence: 1,
                         adapterStatus: 'packaged',
                       ),
-                      size: 30,
-                      iconSize: 22,
+                      size: DsPluginCard.agentBrandIconSize,
+                      iconSize: DsPluginCard.iconSize,
                       selected: true,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: DsPluginCard.width2),
                 Expanded(
                   child: Text(
                     plugin.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontSize: DsPluginCard.fontSize,
+                      fontWeight: DsPluginCard.fontWeight,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: DsPluginCard.width),
                 _ReadinessPill(readiness: plugin.runtimeStateLabel),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsPluginCard.height7),
             _PackageFactsRow(plugin: plugin, busy: busy, binding: binding),
             if (plugin.capabilities.isNotEmpty) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: DsPluginCard.height6),
               _SectionHeader(
                 title: strings.isChinese ? '原生能力' : 'NATIVE CAPABILITIES',
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: DsPluginCard.height5),
               for (
                 var index = 0;
                 index < plugin.capabilities.length;
                 index++
               ) ...[
-                if (index > 0) const SizedBox(height: 8),
+                if (index > 0) const SizedBox(height: DsPluginCard.height4),
                 _CapabilityTile(
                   agentId: plugin.id,
                   capability: plugin.capabilities[index],
@@ -233,13 +234,13 @@ final class _PluginCard extends StatelessWidget {
               ],
             ],
             if (plugin.plugins.isNotEmpty) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: DsPluginCard.height3),
               _SectionHeader(
                 title: strings.isChinese ? '适配插件' : 'ADAPTER PLUGINS',
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: DsPluginCard.height2),
               for (var index = 0; index < plugin.plugins.length; index++) ...[
-                if (index > 0) const SizedBox(height: 8),
+                if (index > 0) const SizedBox(height: DsPluginCard.height),
                 _PluginEntryTile(
                   agentId: plugin.id,
                   entry: plugin.plugins[index],
@@ -281,10 +282,10 @@ final class _PackageFactsRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionHeader(title: chinese ? '软件包状态' : 'PACKAGE STATE'),
-        const SizedBox(height: 8),
+        const SizedBox(height: DsPackageFactsRow.height4),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: DsPackageFactsRow.spacing2,
+          runSpacing: DsPackageFactsRow.runSpacing2,
           children: [
             _PackageFact(
               id: 'available',
@@ -312,7 +313,7 @@ final class _PackageFactsRow extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: DsPackageFactsRow.height3),
         Text(
           facts.notInstalled
               ? (chinese ? '此能力尚未安装。' : 'This capability is not installed.')
@@ -321,11 +322,11 @@ final class _PackageFactsRow extends StatelessWidget {
                     : 'This package is managed by Lico.'),
           key: Key('package-not-installed-${plugin.id}'),
           style: TextStyle(
-            fontSize: 11,
+            fontSize: DsPackageFactsRow.fontSize2,
             color: facts.notInstalled ? colors.warning : colors.textMuted,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: DsPackageFactsRow.height2),
         Text(
           plugin.agentInstallation
               ? (chinese
@@ -335,13 +336,16 @@ final class _PackageFactsRow extends StatelessWidget {
                     ? 'Lico 软件包安装：启用、停用与卸载都在此处完成。'
                     : 'Lico package installation: enable, disable and uninstall happen here.'),
           key: Key('package-installation-owner-${plugin.id}'),
-          style: TextStyle(fontSize: 11, color: colors.textMuted),
+          style: TextStyle(
+            fontSize: DsPackageFactsRow.fontSize,
+            color: colors.textMuted,
+          ),
         ),
         if (plugin.packageId.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: DsPackageFactsRow.height),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: DsPackageFactsRow.spacing,
+            runSpacing: DsPackageFactsRow.runSpacing,
             children: [
               if (facts.installed)
                 FilledButton.tonalIcon(
@@ -360,7 +364,7 @@ final class _PackageFactsRow extends StatelessWidget {
                     facts.enabled
                         ? Icons.pause_circle_outline
                         : Icons.play_circle_outline,
-                    size: 17,
+                    size: DsPackageFactsRow.iconSize2,
                   ),
                   label: Text(
                     facts.enabled
@@ -381,14 +385,21 @@ final class _PackageFactsRow extends StatelessWidget {
                         ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: colors.error,
-                    side: BorderSide(color: colors.error.withAlpha(120)),
+                    side: BorderSide(
+                      color: colors.error.withAlpha(
+                        DsPackageFactsRow.sideColorAlphaByte,
+                      ),
+                    ),
                     shape: ContinuousRoundedBorder(
                       borderRadius: BorderRadius.circular(
                         AppleControlMetrics.controlCornerRadius,
                       ),
                     ),
                   ),
-                  icon: const Icon(Icons.delete_outline, size: 17),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: DsPackageFactsRow.iconSize,
+                  ),
                   label: Text(chinese ? '卸载' : 'Uninstall'),
                 ),
             ],
@@ -416,27 +427,27 @@ final class _PackageFact extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: Key('package-fact-$id'),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: DsPackageFact.padding,
     decoration: BoxDecoration(
       color: value
-          ? colors.success.withAlpha(20)
-          : colors.textMuted.withAlpha(16),
-      borderRadius: BorderRadius.circular(999),
+          ? colors.success.withAlpha(DsPackageFact.colorAlphaByte2)
+          : colors.textMuted.withAlpha(DsPackageFact.colorAlphaByte),
+      borderRadius: BorderRadius.circular(DsPackageFact.borderRadius),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(
           value ? Icons.check_circle_outline : Icons.remove_circle_outline,
-          size: 13,
+          size: DsPackageFact.size,
           color: value ? colors.success : colors.textMuted,
         ),
-        const SizedBox(width: 5),
+        const SizedBox(width: DsPackageFact.width),
         Text(
           '$label: ${value ? (LicoStrings.of(context).isChinese ? '是' : 'yes') : (LicoStrings.of(context).isChinese ? '否' : 'no')}',
           style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+            fontSize: DsPackageFact.fontSize,
+            fontWeight: DsPackageFact.fontWeight,
             color: value ? colors.success : colors.textMuted,
           ),
         ),
@@ -453,9 +464,11 @@ final class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     title,
     style: TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      letterSpacing: LicoStrings.of(context).isChinese ? 0 : 0.8,
+      fontSize: DsSectionHeader.fontSize,
+      fontWeight: DsSectionHeader.fontWeight,
+      letterSpacing: LicoStrings.of(context).isChinese
+          ? 0
+          : DsSectionHeader.withoutChineseLetterSpacing,
       color: context.licoColors.textMuted,
     ),
   );
@@ -485,7 +498,7 @@ final class _CapabilityTile extends StatelessWidget {
     final liveText = _liveText(capability, chinese);
     return Container(
       key: Key('adapter-capability-$agentId-${capability.id}'),
-      padding: const EdgeInsets.all(12),
+      padding: DsCapabilityTile.padding,
       decoration: BoxDecoration(
         color: colors.isDark
             ? LicoPaneGlass.contentInnerCardFill
@@ -497,15 +510,15 @@ final class _CapabilityTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: DsCapabilityTile.width3,
+            height: DsCapabilityTile.height2,
             decoration: BoxDecoration(
               color: colors.brandSurface,
               borderRadius: BorderRadius.circular(LicoRadius.chip),
             ),
-            child: Icon(icon, size: 17, color: stateColor),
+            child: Icon(icon, size: DsCapabilityTile.size, color: stateColor),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: DsCapabilityTile.width2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -515,12 +528,12 @@ final class _CapabilityTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontSize: DsCapabilityTile.fontSize2,
+                    fontWeight: DsCapabilityTile.fontWeight,
                   ),
                 ),
                 if (capability.detected && liveText != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: DsCapabilityTile.height),
                   Text(
                     liveText,
                     key: Key(
@@ -529,7 +542,7 @@ final class _CapabilityTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: DsCapabilityTile.fontSize,
                       color: capability.running
                           ? colors.success
                           : colors.textMuted,
@@ -545,7 +558,7 @@ final class _CapabilityTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: DsCapabilityTile.width),
           _StatePill(label: stateLabel, color: stateColor),
         ],
       ),
@@ -578,7 +591,7 @@ final class _PluginEntryTile extends StatelessWidget {
     );
     return Container(
       key: Key('adapter-plugin-entry-$agentId-${entry.id}'),
-      padding: const EdgeInsets.all(12),
+      padding: DsPluginEntryTile.padding,
       decoration: BoxDecoration(
         color: colors.isDark
             ? LicoPaneGlass.contentInnerCardFill
@@ -593,21 +606,21 @@ final class _PluginEntryTile extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: DsPluginEntryTile.width3,
+                height: DsPluginEntryTile.height5,
                 decoration: BoxDecoration(
                   color: colors.brandSurface,
                   borderRadius: BorderRadius.circular(LicoRadius.chip),
                 ),
                 child: Icon(
                   _pluginIcon(entry.id),
-                  size: 17,
+                  size: DsPluginEntryTile.size,
                   color: colors.isDark
                       ? colors.accentStrong
                       : colors.selectionInk,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: DsPluginEntryTile.width2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -617,18 +630,18 @@ final class _PluginEntryTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        fontSize: DsPluginEntryTile.fontSize2,
+                        fontWeight: DsPluginEntryTile.fontWeight,
                       ),
                     ),
                     if (entry.detail.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: DsPluginEntryTile.height4),
                       Text(
                         entry.detail,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: DsPluginEntryTile.fontSize,
                           color: colors.textMuted,
                           fontFamily: 'SF Mono',
                           fontFamilyFallback: const [
@@ -642,19 +655,19 @@ final class _PluginEntryTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: DsPluginEntryTile.width),
               _StatePill(label: stateLabel, color: stateColor),
             ],
           ),
           if (installed || entry.installable || entry.uninstallable) ...[
-            const SizedBox(height: 10),
-            Divider(height: 1, color: colors.line),
-            const SizedBox(height: 10),
+            const SizedBox(height: DsPluginEntryTile.height3),
+            Divider(height: DsPluginEntryTile.height2, color: colors.line),
+            const SizedBox(height: DsPluginEntryTile.height),
             Wrap(
               alignment: WrapAlignment.end,
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
+              spacing: DsPluginEntryTile.spacing,
+              runSpacing: DsPluginEntryTile.runSpacing,
               children: [
                 if (installed)
                   Tooltip(
@@ -671,7 +684,7 @@ final class _PluginEntryTile extends StatelessWidget {
                           : AppleControlButtons.lightSecondary(colors),
                       icon: const Icon(
                         Icons.system_update_alt_outlined,
-                        size: 17,
+                        size: DsPluginEntryTile.iconSize3,
                       ),
                       label: Text(chinese ? '更新' : 'Update'),
                     ),
@@ -685,7 +698,10 @@ final class _PluginEntryTile extends StatelessWidget {
                         : () => binding.intents.send(
                             PlanPluginInstall(agentId, entry.id),
                           ),
-                    icon: const Icon(Icons.download_outlined, size: 17),
+                    icon: const Icon(
+                      Icons.download_outlined,
+                      size: DsPluginEntryTile.iconSize2,
+                    ),
                     label: Text(chinese ? '安装' : 'Install'),
                   ),
                 if (entry.uninstallable)
@@ -698,14 +714,21 @@ final class _PluginEntryTile extends StatelessWidget {
                           ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: colors.error,
-                      side: BorderSide(color: colors.error.withAlpha(120)),
+                      side: BorderSide(
+                        color: colors.error.withAlpha(
+                          DsPluginEntryTile.sideColorAlphaByte,
+                        ),
+                      ),
                       shape: ContinuousRoundedBorder(
                         borderRadius: BorderRadius.circular(
                           AppleControlMetrics.controlCornerRadius,
                         ),
                       ),
                     ),
-                    icon: const Icon(Icons.delete_outline, size: 17),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      size: DsPluginEntryTile.iconSize,
+                    ),
                     label: Text(chinese ? '卸载' : 'Uninstall'),
                   ),
               ],
@@ -745,25 +768,25 @@ final class _StatePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: DsStatePill.padding,
     decoration: BoxDecoration(
-      color: color.withAlpha(20),
-      borderRadius: BorderRadius.circular(999),
+      color: color.withAlpha(DsStatePill.colorAlphaByte),
+      borderRadius: BorderRadius.circular(DsStatePill.borderRadius),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 6,
-          height: 6,
+          width: DsStatePill.width2,
+          height: DsStatePill.height,
           decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
-        const SizedBox(width: 5),
+        const SizedBox(width: DsStatePill.width),
         Text(
           label,
           style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+            fontSize: DsStatePill.fontSize,
+            fontWeight: DsStatePill.fontWeight,
             color: color,
           ),
         ),

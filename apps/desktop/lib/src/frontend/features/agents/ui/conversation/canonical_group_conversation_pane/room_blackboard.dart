@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/message_markdown.dart';
@@ -160,24 +161,33 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
       key: const Key('room-blackboard'),
       title: Row(
         children: [
-          const Icon(Icons.dashboard_customize_outlined, size: 20),
-          const SizedBox(width: 10),
+          const Icon(
+            Icons.dashboard_customize_outlined,
+            size: DsRoomBlackboardDialog.titleSize,
+          ),
+          const SizedBox(width: DsRoomBlackboardDialog.titleWidth),
           Expanded(child: Text(strings.sharedBlackboard)),
           IconButton(
             key: const Key('room-board-refresh'),
             onPressed: _saving ? null : () => _read(reload: true),
             tooltip: strings.refresh,
-            icon: const Icon(Icons.refresh, size: 18),
+            icon: const Icon(
+              Icons.refresh,
+              size: DsRoomBlackboardDialog.titleIconSize2,
+            ),
           ),
           IconButton(
             onPressed: _saving ? null : () => Navigator.pop(context),
             tooltip: strings.close,
-            icon: const Icon(Icons.close, size: 18),
+            icon: const Icon(
+              Icons.close,
+              size: DsRoomBlackboardDialog.titleIconSize,
+            ),
           ),
         ],
       ),
       content: SizedBox(
-        width: 500,
+        width: DsRoomBlackboardDialog.contentWidth,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -185,9 +195,12 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
             if (board != null) ...[
               Text(
                 strings.boardRevision(board.revision, assistant),
-                style: TextStyle(fontSize: 12, color: colors.textMuted),
+                style: TextStyle(
+                  fontSize: DsRoomBlackboardDialog.contentFontSize,
+                  color: colors.textMuted,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DsRoomBlackboardDialog.contentHeight),
               Flexible(
                 child: _editing
                     ? TextField(
@@ -218,7 +231,7 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
               const LinearProgressIndicator(),
             if (_failed || _invalid || _conflict)
               Padding(
-                padding: const EdgeInsets.only(top: 12),
+                padding: DsRoomBlackboardDialog.contentPadding,
                 child: Text(
                   _conflict
                       ? strings.boardChanged

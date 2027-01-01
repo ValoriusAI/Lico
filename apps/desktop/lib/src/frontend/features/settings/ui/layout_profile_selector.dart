@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'package:flutter/material.dart';
@@ -452,7 +453,7 @@ final class _LayoutProfileOption extends StatelessWidget {
             key: ValueKey<String>('layout-profile-option-${profile.id.value}'),
             duration: reducedMotion
                 ? Duration.zero
-                : const Duration(milliseconds: 180),
+                : DsLayoutProfileOption.withoutReducedMotionDuration,
             curve: Curves.easeOutCubic,
             decoration: continuousHairlineDecoration(
               color: selected
@@ -492,7 +493,7 @@ final class _LayoutProfileOption extends StatelessWidget {
                               fit: BoxFit.contain,
                               alignment: Alignment.topCenter,
                               child: SizedBox(
-                                width: 320,
+                                width: DsLayoutProfileOption.width,
                                 child: RepaintBoundary(child: preview),
                               ),
                             ),
@@ -512,8 +513,9 @@ final class _LayoutProfileOption extends StatelessWidget {
                                     color: committed
                                         ? colors.selectionInk
                                         : colors.textSecondary,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.3,
+                                    fontWeight:
+                                        DsLayoutProfileOption.fontWeight,
+                                    height: DsLayoutProfileOption.lineHeight,
                                   ),
                             ),
                           ),
@@ -522,7 +524,7 @@ final class _LayoutProfileOption extends StatelessWidget {
                               message: currentLabel,
                               child: Icon(
                                 Icons.check_circle,
-                                size: 16,
+                                size: DsLayoutProfileOption.size,
                                 color: colors.selectionInk,
                                 semanticLabel: currentLabel,
                               ),
@@ -569,11 +571,18 @@ final class _LayoutSelectorStatus extends StatelessWidget {
             SizedBox(
               width: LicoContentSpacing.item,
               height: LicoContentSpacing.item,
-              child: LicoLoadingIndicator(strokeWidth: 2, color: color),
+              child: LicoLoadingIndicator(
+                strokeWidth: DsLayoutSelectorStatus.strokeWidth,
+                color: color,
+              ),
             ),
             const SizedBox(width: LicoContentSpacing.compact),
           ] else ...[
-            Icon(Icons.error_outline, size: 17, color: color),
+            Icon(
+              Icons.error_outline,
+              size: DsLayoutSelectorStatus.size,
+              color: color,
+            ),
             const SizedBox(width: LicoContentSpacing.compact),
           ],
           Expanded(child: Text(label)),

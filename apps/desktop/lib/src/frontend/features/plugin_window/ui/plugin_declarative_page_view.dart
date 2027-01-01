@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/plugin_page_resource_models.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
@@ -39,27 +40,27 @@ final class PluginDeclarativePageView extends StatelessWidget {
       return Center(
         key: const Key('plugin-declarative-page-invalid'),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: DsPluginDeclarativePageView.padding3,
           child: _PaneSurface(
             borderRadius: BorderRadius.circular(LicoRadius.card),
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: DsPluginDeclarativePageView.padding2,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.error_outline_rounded,
-                    size: 28,
+                    size: DsPluginDeclarativePageView.size,
                     color: colors.error,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: DsPluginDeclarativePageView.height5),
                   Text(
                     strings.pluginWindowErrorTitle,
                     style: Theme.of(
                       context,
                     ).textTheme.titleSmall?.copyWith(color: colors.text),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: DsPluginDeclarativePageView.height4),
                   Text(
                     pluginPageInvalidPayload,
                     style: Theme.of(
@@ -78,7 +79,7 @@ final class PluginDeclarativePageView extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return SingleChildScrollView(
       key: const Key('plugin-declarative-page'),
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+      padding: DsPluginDeclarativePageView.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -90,13 +91,13 @@ final class PluginDeclarativePageView extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: DsPluginDeclarativePageView.fontWeight,
                     color: colors.text,
                   ),
                 ),
               ),
               if (page.badgeCount > 0) ...[
-                const SizedBox(width: 12),
+                const SizedBox(width: DsPluginDeclarativePageView.width),
                 _ToneBadge(
                   key: const Key('plugin-page-badge'),
                   label: '${page.badgeCount}',
@@ -106,11 +107,11 @@ final class PluginDeclarativePageView extends StatelessWidget {
             ],
           ),
           if (page.banner case final banner?) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: DsPluginDeclarativePageView.height3),
             _BannerCard(banner: banner, onAction: onAction),
           ],
           for (final section in page.sections) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: DsPluginDeclarativePageView.height2),
             _SectionCard(
               key: ValueKey<String>('plugin-page-section-${section.id}'),
               section: section,
@@ -119,10 +120,10 @@ final class PluginDeclarativePageView extends StatelessWidget {
             ),
           ],
           if (page.actions.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: DsPluginDeclarativePageView.height),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: DsPluginDeclarativePageView.spacing,
+              runSpacing: DsPluginDeclarativePageView.runSpacing,
               children: [
                 for (final action in page.actions)
                   _ActionButton(action: action, onAction: onAction),
@@ -148,7 +149,7 @@ final class _BannerCard extends StatelessWidget {
     final palette = _toneColors(colors, banner.tone);
     return Container(
       key: const Key('plugin-page-banner'),
-      padding: const EdgeInsets.all(16),
+      padding: DsBannerCard.padding,
       decoration: continuousHairlineDecoration(
         color: palette.fill,
         borderRadius: BorderRadius.circular(LicoRadius.card),
@@ -160,8 +161,8 @@ final class _BannerCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(palette.icon, size: 18, color: palette.ink),
-              const SizedBox(width: 10),
+              Icon(palette.icon, size: DsBannerCard.size, color: palette.ink),
+              const SizedBox(width: DsBannerCard.width),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,12 +170,12 @@ final class _BannerCard extends StatelessWidget {
                     Text(
                       banner.title,
                       style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: DsBannerCard.fontWeight,
                         color: colors.text,
                       ),
                     ),
                     if (banner.detail case final detail?) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: DsBannerCard.height2),
                       Text(
                         detail,
                         style: textTheme.bodySmall?.copyWith(
@@ -188,10 +189,10 @@ final class _BannerCard extends StatelessWidget {
             ],
           ),
           if (banner.actions.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: DsBannerCard.height),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: DsBannerCard.spacing,
+              runSpacing: DsBannerCard.runSpacing,
               children: [
                 for (final action in banner.actions)
                   _ActionButton(action: action, onAction: onAction),
@@ -223,7 +224,7 @@ final class _SectionCard extends StatelessWidget {
     return _PaneSurface(
       borderRadius: BorderRadius.circular(LicoRadius.card),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: DsSectionCard.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -231,11 +232,11 @@ final class _SectionCard extends StatelessWidget {
               Text(
                 title,
                 style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: DsSectionCard.fontWeight,
                   color: colors.text,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DsSectionCard.height2),
             ],
             switch (section) {
               PluginPageSummarySection(:final items, :final actions) => Column(
@@ -243,7 +244,7 @@ final class _SectionCard extends StatelessWidget {
                 children: [
                   _SummaryGrid(items: items),
                   if (actions.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: DsSectionCard.height),
                     _ActionWrap(actions: actions, onAction: onAction),
                   ],
                 ],
@@ -320,7 +321,7 @@ final class _SummaryGrid extends StatelessWidget {
             for (final item in items)
               Container(
                 width: width,
-                padding: const EdgeInsets.all(12),
+                padding: DsSummaryGrid.padding,
                 decoration: continuousHairlineDecoration(
                   color: colors.isDark
                       ? LicoPaneGlass.contentInnerCardFill
@@ -339,13 +340,13 @@ final class _SummaryGrid extends StatelessWidget {
                         color: colors.textMuted,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: DsSummaryGrid.height),
                     Text(
                       item.value,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: DsSummaryGrid.fontWeight,
                         fontFamily: item.monospace ? 'monospace' : null,
                         color: item.tone == PluginPageTone.neutral
                             ? colors.text
@@ -381,7 +382,7 @@ final class _TableBody extends StatelessWidget {
             style: textTheme.bodySmall?.copyWith(color: colors.textMuted),
           ),
           if (section.actions.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: DsTableBody.height4),
             _ActionWrap(actions: section.actions, onAction: onAction),
           ],
         ],
@@ -391,7 +392,7 @@ final class _TableBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: DsTableBody.padding3,
           child: Row(
             children: [
               for (final col in section.columns)
@@ -402,19 +403,19 @@ final class _TableBody extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.labelSmall?.copyWith(
                       color: colors.textMuted,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: DsTableBody.fontWeight,
                     ),
                   ),
                 ),
-              const SizedBox(width: 8),
+              const SizedBox(width: DsTableBody.width3),
             ],
           ),
         ),
-        Divider(height: 1, color: colors.line),
+        Divider(height: DsTableBody.height3, color: colors.line),
         for (final row in section.rows)
           Container(
             key: ValueKey<String>('plugin-page-row-${row.id}'),
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: DsTableBody.padding2,
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: colors.line)),
             ),
@@ -426,7 +427,7 @@ final class _TableBody extends StatelessWidget {
                     for (final col in section.columns)
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: DsTableBody.padding,
                           child: Text(
                             row.cells[col.key] ?? '',
                             maxLines: 2,
@@ -439,7 +440,7 @@ final class _TableBody extends StatelessWidget {
                       ),
                     if (row.badge case final badge?) ...[
                       _ToneBadge(label: badge.label, tone: badge.tone),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: DsTableBody.width2),
                     ],
                     for (final action in row.actions) ...[
                       _ActionButton(
@@ -447,12 +448,12 @@ final class _TableBody extends StatelessWidget {
                         targetId: row.id,
                         onAction: onAction,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: DsTableBody.width),
                     ],
                   ],
                 ),
                 if (row.detail case final detail?) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: DsTableBody.height2),
                   Text(
                     detail,
                     style: textTheme.bodySmall?.copyWith(
@@ -464,7 +465,7 @@ final class _TableBody extends StatelessWidget {
             ),
           ),
         if (section.actions.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: DsTableBody.height),
           _ActionWrap(actions: section.actions, onAction: onAction),
         ],
       ],
@@ -487,27 +488,27 @@ final class _ProgressBody extends StatelessWidget {
       children: [
         if (section.progress case final progress?) ...[
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(DsProgressBody.borderRadius),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 6,
+              minHeight: DsProgressBody.minHeight,
               color: colors.primary,
               backgroundColor: colors.line,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: DsProgressBody.height2),
         ],
         for (final step in section.steps)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: DsProgressBody.padding2,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: DsProgressBody.padding,
                   child: _stepIcon(colors, step.status),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: DsProgressBody.width),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -516,7 +517,7 @@ final class _ProgressBody extends StatelessWidget {
                         step.label,
                         style: textTheme.bodyMedium?.copyWith(
                           color: colors.text,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: DsProgressBody.fontWeight,
                         ),
                       ),
                       if (step.detail case final detail?)
@@ -533,7 +534,7 @@ final class _ProgressBody extends StatelessWidget {
             ),
           ),
         if (section.actions.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: DsProgressBody.height),
           _ActionWrap(actions: section.actions, onAction: onAction),
         ],
       ],
@@ -544,35 +545,35 @@ final class _ProgressBody extends StatelessWidget {
       switch (status) {
         PluginPageProgressStatus.succeeded => Icon(
           Icons.check_circle_rounded,
-          size: 16,
+          size: DsProgressBody.stepIconSize7,
           color: colors.success,
         ),
         PluginPageProgressStatus.failed => Icon(
           Icons.cancel_rounded,
-          size: 16,
+          size: DsProgressBody.stepIconSize6,
           color: colors.error,
         ),
         PluginPageProgressStatus.running => const LicoLoadingIndicator(
-          size: 14,
+          size: DsProgressBody.stepIconSize5,
         ),
         PluginPageProgressStatus.pending => Icon(
           Icons.radio_button_unchecked_rounded,
-          size: 16,
+          size: DsProgressBody.stepIconSize4,
           color: colors.textDisabled,
         ),
         PluginPageProgressStatus.skipped => Icon(
           Icons.skip_next_rounded,
-          size: 16,
+          size: DsProgressBody.stepIconSize3,
           color: colors.textMuted,
         ),
         PluginPageProgressStatus.blocked => Icon(
           Icons.block_rounded,
-          size: 16,
+          size: DsProgressBody.stepIconSize2,
           color: colors.warning,
         ),
         PluginPageProgressStatus.cancelled => Icon(
           Icons.cancel_outlined,
-          size: 16,
+          size: DsProgressBody.stepIconSize,
           color: colors.textMuted,
         ),
       };
@@ -648,11 +649,11 @@ final class _SettingsBodyState extends State<_SettingsBody> {
             description,
             style: textTheme.bodySmall?.copyWith(color: colors.textMuted),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: DsSettingsBody.height3),
         ],
         for (final field in widget.section.fields) ...[
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: DsSettingsBody.padding,
             child: Row(
               children: [
                 Expanded(
@@ -663,7 +664,7 @@ final class _SettingsBodyState extends State<_SettingsBody> {
                         field.label,
                         style: textTheme.bodyMedium?.copyWith(
                           color: colors.text,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: DsSettingsBody.fontWeight,
                         ),
                       ),
                       if (field.description case final description?)
@@ -676,14 +677,14 @@ final class _SettingsBodyState extends State<_SettingsBody> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: DsSettingsBody.width),
                 _buildFieldControl(field),
               ],
             ),
           ),
         ],
         if (widget.section.submitActionId case final submitId?) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: DsSettingsBody.height2),
           Align(
             alignment: Alignment.centerRight,
             child: AppleGlassActionButton(
@@ -696,7 +697,7 @@ final class _SettingsBodyState extends State<_SettingsBody> {
           ),
         ],
         if (widget.section.actions.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: DsSettingsBody.height),
           _ActionWrap(
             actions: widget.section.actions,
             onAction: widget.onAction,
@@ -763,7 +764,7 @@ final class _SettingsBodyState extends State<_SettingsBody> {
       case PluginPageSettingKind.number:
         final controller = _controllers[field.id]!;
         return SizedBox(
-          width: 200,
+          width: DsSettingsBody.buildFieldControlWidth,
           child: TextField(
             key: key,
             controller: controller,
@@ -793,8 +794,8 @@ final class _ActionWrap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
+    spacing: DsActionWrap.spacing,
+    runSpacing: DsActionWrap.runSpacing,
     children: [
       for (final action in actions)
         _ActionButton(action: action, onAction: onAction),
@@ -843,17 +844,17 @@ final class _ToneBadge extends StatelessWidget {
     final colors = context.licoColors;
     final palette = _toneColors(colors, tone);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: DsToneBadge.padding,
       decoration: continuousHairlineDecoration(
         color: palette.fill,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(DsToneBadge.borderRadius),
         stroke: palette.border,
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: palette.ink,
-          fontWeight: FontWeight.w600,
+          fontWeight: DsToneBadge.fontWeight,
         ),
       ),
     );
@@ -871,20 +872,32 @@ final class _ToneBadge extends StatelessWidget {
     icon: Icons.info_outline_rounded,
   ),
   PluginPageTone.success => (
-    fill: colors.success.withValues(alpha: 0.14),
-    border: colors.success.withValues(alpha: 0.4),
+    fill: colors.success.withValues(
+      alpha: DsPluginDeclarativePageView.toneColorsAlpha6,
+    ),
+    border: colors.success.withValues(
+      alpha: DsPluginDeclarativePageView.toneColorsAlpha5,
+    ),
     ink: colors.success,
     icon: Icons.check_circle_outline_rounded,
   ),
   PluginPageTone.warning => (
-    fill: colors.warning.withValues(alpha: 0.14),
-    border: colors.warning.withValues(alpha: 0.4),
+    fill: colors.warning.withValues(
+      alpha: DsPluginDeclarativePageView.toneColorsAlpha4,
+    ),
+    border: colors.warning.withValues(
+      alpha: DsPluginDeclarativePageView.toneColorsAlpha3,
+    ),
     ink: colors.warning,
     icon: Icons.warning_amber_rounded,
   ),
   PluginPageTone.danger => (
-    fill: colors.error.withValues(alpha: 0.14),
-    border: colors.error.withValues(alpha: 0.4),
+    fill: colors.error.withValues(
+      alpha: DsPluginDeclarativePageView.toneColorsAlpha2,
+    ),
+    border: colors.error.withValues(
+      alpha: DsPluginDeclarativePageView.toneColorsAlpha,
+    ),
     ink: colors.error,
     icon: Icons.error_outline_rounded,
   ),

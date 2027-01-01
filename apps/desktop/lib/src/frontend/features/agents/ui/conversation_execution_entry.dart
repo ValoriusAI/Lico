@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_glass_option_card.dart';
@@ -64,17 +65,20 @@ class _ConversationExecutionMenuState extends State<ConversationExecutionMenu> {
     final open = ConversationExecutionScope.maybeOf(context);
     final strings = LicoStrings.of(context);
     return SizedBox(
-      width: 28,
-      height: 28,
+      width: DsConversationExecutionMenu.width,
+      height: DsConversationExecutionMenu.height,
       child: IconButton(
         key: const Key('conversation-execution-menu'),
         focusNode: _focusNode,
         tooltip: strings.executionProcess,
         padding: EdgeInsets.zero,
-        constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+        constraints: const BoxConstraints.tightFor(
+          width: DsConversationExecutionMenu.constraintsTightForWidth,
+          height: DsConversationExecutionMenu.constraintsTightForHeight,
+        ),
         icon: Icon(
           Icons.more_horiz_rounded,
-          size: 19,
+          size: DsConversationExecutionMenu.iconSize,
           color: context.licoColors.textMuted,
         ),
         onPressed: open == null
@@ -93,7 +97,8 @@ class _ConversationExecutionMenuState extends State<ConversationExecutionMenu> {
                       label: strings.executionProcess,
                       leading: Icon(
                         Icons.visibility_outlined,
-                        size: 17,
+                        size: DsConversationExecutionMenu
+                            .selectedActionsLeadingSize,
                         color: context.licoColors.textMuted,
                       ),
                     ),

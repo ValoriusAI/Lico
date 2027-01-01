@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/loading_effects/loading_loop.dart';
 
 /// A silk ribbon chasing its own tail around a faint track.
@@ -52,7 +53,12 @@ class RibbonLoadingPainter extends LoadingLoopPainter {
           ..strokeWidth = width
           ..shader = ui.Gradient.sweep(
             Offset.zero,
-            [tail.withValues(alpha: 0), tail, main, tip],
+            [
+              tail.withValues(alpha: DsRibbonLoadingPainter.paintAlpha),
+              tail,
+              main,
+              tip,
+            ],
             const [0, 0.35, 0.7, 1],
             TileMode.clamp,
             0,

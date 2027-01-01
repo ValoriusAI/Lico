@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 final class OptionalCollaborationSettingsActionCard extends StatelessWidget {
   const OptionalCollaborationSettingsActionCard({
     super.key,
@@ -30,18 +32,21 @@ final class OptionalCollaborationSettingsActionCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: DsOptionalCollaborationSettingsActionCard.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight:
+                    DsOptionalCollaborationSettingsActionCard.fontWeight,
+              ),
             ),
             if (detail.isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(
+                height: DsOptionalCollaborationSettingsActionCard.height,
+              ),
               SelectableText(detail),
             ],
             CheckboxListTile(

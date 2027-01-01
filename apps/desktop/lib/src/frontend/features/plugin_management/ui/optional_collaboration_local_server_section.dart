@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/presentation/plugin_management/optional_collaboration_presentation_actions.dart';
 import 'package:licoup/src/contracts/optional_collaboration_local_server_models.dart';
 import 'package:licoup/src/frontend/features/plugin_management/ui/optional_collaboration_local_server_card.dart';
@@ -33,21 +34,27 @@ final class _OptionalCollaborationLocalServerSectionState
       key: const Key('collaboration-local-server-status-section'),
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: DsOptionalCollaborationLocalServerSection.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                const Icon(Icons.power_settings_new_outlined, size: 18),
-                const SizedBox(width: 8),
+                const Icon(
+                  Icons.power_settings_new_outlined,
+                  size: DsOptionalCollaborationLocalServerSection.size,
+                ),
+                const SizedBox(
+                  width: DsOptionalCollaborationLocalServerSection.width,
+                ),
                 Expanded(
                   child: Text(
                     widget.isChinese
                         ? '本机组装与部署'
                         : 'Local assembly and deployment',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight:
+                          DsOptionalCollaborationLocalServerSection.fontWeight,
                     ),
                   ),
                 ),
@@ -58,12 +65,17 @@ final class _OptionalCollaborationLocalServerSectionState
                       : () => unawaited(
                           widget.controller.loadLocalServerStatus(),
                         ),
-                  icon: const Icon(Icons.refresh, size: 16),
+                  icon: const Icon(
+                    Icons.refresh,
+                    size: DsOptionalCollaborationLocalServerSection.iconSize,
+                  ),
                   label: Text(widget.isChinese ? '刷新' : 'Refresh'),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsOptionalCollaborationLocalServerSection.height3,
+            ),
             Text(
               widget.isChinese
                   ? '下载、组装与部署启动是三次独立动作。组装产物默认处于待部署状态；部署启动、停止和卸载均需单独直接确认。只会执行 commit、清单、摘要与信任指纹绑定的受签名固定 runner；健康与能力契约验证后才显示为运行中。'
@@ -71,7 +83,9 @@ final class _OptionalCollaborationLocalServerSectionState
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (servers.isEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(
+                height: DsOptionalCollaborationLocalServerSection.height2,
+              ),
               Text(
                 widget.isChinese
                     ? '尚未加载或没有本机组装与部署。'
@@ -80,7 +94,9 @@ final class _OptionalCollaborationLocalServerSectionState
               ),
             ],
             for (final server in servers) ...[
-              const Divider(height: 24),
+              const Divider(
+                height: DsOptionalCollaborationLocalServerSection.height,
+              ),
               OptionalCollaborationLocalServerCard(
                 server: server,
                 confirmed: _confirmed.contains(server.deploymentId),

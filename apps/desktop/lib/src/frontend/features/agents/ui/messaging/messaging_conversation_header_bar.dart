@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_window_drag_region.dart';
 
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_header_directive_controls.dart';
@@ -8,13 +9,14 @@ import 'package:licoup/src/frontend/layout/layout_destination_presentation.dart'
 import 'package:licoup/src/frontend/shared/platform/client_platform.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_window_ground.dart';
-import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
+import 'package:licoup/src/frontend/appearance/design_styles.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/frontend/shared/messaging/messaging_traffic_light_anchor.dart';
 
 /// Default height of the flat conversation header; presentations may
 /// declare `conversationHeaderBarExtent` (Desktop: 52).
-const double messagingConversationHeaderBarExtent = 60;
+const double messagingConversationHeaderBarExtent =
+    DsMessagingConversationHeaderBar.messagingConversationHeaderBarExtent;
 
 /// The active presentation's bar extent.
 double messagingConversationHeaderExtentOf(BuildContext context) =>
@@ -27,7 +29,9 @@ double messagingConversationHeaderBarAvatarExtentOf(BuildContext context) =>
     messagingConversationHeaderExtentOf(context) - 24;
 
 /// Glyph size for a mark drawn inside the header avatar.
-const double messagingConversationHeaderBarAvatarMarkExtent = 20;
+const double messagingConversationHeaderBarAvatarMarkExtent =
+    DsMessagingConversationHeaderBar
+        .messagingConversationHeaderBarAvatarMarkExtent;
 
 /// Whether the active profile draws the desktop conversation header as a flat
 /// bar instead of floating capsules.
@@ -66,7 +70,7 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         avatar,
-        const SizedBox(width: 12),
+        const SizedBox(width: DsMessagingConversationHeaderBar.identityWidth),
         Flexible(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -79,9 +83,12 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: isDark ? 14 : 15,
-                  height: 1.25,
-                  fontWeight: FontWeight.w600,
+                  fontSize: isDark
+                      ? DsMessagingConversationHeaderBar.identityDarkFontSize
+                      : DsMessagingConversationHeaderBar.identityLightFontSize,
+                  height: DsMessagingConversationHeaderBar.identityLineHeight2,
+                  fontWeight:
+                      DsMessagingConversationHeaderBar.identityFontWeight,
                 ),
               ),
               if (subtitle.isNotEmpty)
@@ -92,8 +99,8 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: 12,
-                    height: 1.3,
+                    fontSize: DsMessagingConversationHeaderBar.identityFontSize,
+                    height: DsMessagingConversationHeaderBar.identityLineHeight,
                   ),
                 ),
             ],
@@ -101,16 +108,22 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
         ),
       ],
     );
-    const blur = MessagingDesktopMetrics.conversationOverlayGlassBlurSigma;
+    final blur = context.designStyles.overlayStandardBlur;
     // Spec §9: no live blur over the animated ambient layer — the bar takes
     // a near-opaque fill instead.
     final animates = LicoWindowGroundScope.animatesAmbientOf(context);
     final fill = isDark
-        ? const Color(0xF7121217)
-        : colors.surfaceSunken.withValues(alpha: animates ? 0.92 : 0.55);
+        ? DsMessagingConversationHeaderBar.fillDarkColor
+        : colors.surfaceSunken.withValues(
+            alpha: animates
+                ? DsMessagingConversationHeaderBar.fillAnimatesAlpha
+                : DsMessagingConversationHeaderBar.fillWithoutAnimatesAlpha,
+          );
     final body = CustomPaint(
       foregroundPainter: ContinuousEdgeHairlinePainter(
-        color: isDark ? const Color(0x0FFFFFFF) : colors.line,
+        color: isDark
+            ? DsMessagingConversationHeaderBar.bodyForegroundPainterDarkColor
+            : colors.line,
         edge: AxisDirection.down,
       ),
       child: ColoredBox(
@@ -130,7 +143,7 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
                           context,
                         )?.leadingExtent ??
                         0),
-                right: 18,
+                right: DsMessagingConversationHeaderBar.bodyRight,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -147,9 +160,14 @@ final class MessagingConversationHeaderBar extends StatelessWidget {
                     ),
                   ),
                   if (actions.isNotEmpty) ...[
-                    const SizedBox(width: 10),
+                    const SizedBox(
+                      width: DsMessagingConversationHeaderBar.bodyWidth2,
+                    ),
                     for (var index = 0; index < actions.length; index++) ...[
-                      if (index > 0) const SizedBox(width: 8),
+                      if (index > 0)
+                        const SizedBox(
+                          width: DsMessagingConversationHeaderBar.bodyWidth,
+                        ),
                       actions[index],
                     ],
                   ],

@@ -1,0 +1,84 @@
+{
+  "modal": {
+    "blur": {"type": "blur", "ref": "glass.modalBlur"}
+  },
+  "overlay": {
+    "focusAlpha": {"type": "alpha", "value": 0.6},
+    "focusGlow": {"type": "blur", "value": 14},
+    "frostedBlur": {"type": "blur", "ref": "glass.popoverBlur"},
+    "frostedFill": {"type": "color", "ref": "glass.popoverFill"},
+    "standardBlur": {"type": "blur", "ref": "glass.standardBlur"},
+    "standardFill": {"type": "color", "ref": "glass.standardFill"}
+  },
+  "prompt": {
+    "ambientFill": {"type": "color", "ref": "glass.promptAmbient"},
+    "blur": {"type": "blur", "ref": "glass.standardBlur"},
+    "controlRadius": {"type": "px", "ref": "promptBase.controlRadius"},
+    "darkFill": {"type": "color", "ref": "glass.promptFill"},
+    "inlineWidth": {"type": "px", "ref": "promptBase.inlineWidth"},
+    "radius": {"type": "px", "ref": "promptBase.radius"},
+    "tileExtent": {"type": "px", "ref": "promptBase.tileExtent"},
+    "width": {"type": "px", "ref": "promptBase.width"},
+    "primaryFillAlpha": {"type": "alpha", "ref": "promptActionTint.fill"},
+    "primaryStrokeAlpha": {"type": "alpha", "ref": "promptActionTint.stroke"},
+    "actionMinWidth": {"type": "px", "ref": "promptBase.actionMinWidth"},
+    "actionMinHeight": {"type": "px", "ref": "promptBase.actionMinHeight"},
+    "firstActionGap": {"type": "px", "ref": "promptBase.firstActionGap"},
+    "inlineAllowance": {"type": "px", "ref": "promptBase.inlineAllowance"},
+    "stackGap": {"type": "px", "ref": "promptBase.stackGap"},
+    "paperBusyStroke": {"type": "px", "ref": "promptBase.paperBusyStroke"},
+    "nextActionGap": {"type": "px", "ref": "licoContentSpacing.compact"},
+    "wrapGap": {"type": "px", "ref": "licoContentSpacing.compact"},
+    "wrapRunGap": {"type": "px", "ref": "licoContentSpacing.compact"}
+  },
+  "promptGlass": {
+    "fill": {"type": "color", "ref": "prompt.darkFill"},
+    "ambientFill": {"type": "color", "ref": "prompt.ambientFill"},
+    "blur": {"type": "blur", "ref": "prompt.blur"},
+    "sheenEnabled": {"type": "flag", "value": true},
+    "sheenStart": {"type": "color", "ref": "promptSheen.start"},
+    "sheenMiddle": {"type": "color", "ref": "promptSheen.middle"},
+    "sheenEnd": {"type": "color", "ref": "promptSheen.end"},
+    "sheenStop": {"type": "alpha", "ref": "promptSheen.stop"}
+  },
+  "promptContrast": {
+    "$extends": "promptGlass",
+    "sheenEnabled": {"type": "flag", "value": false}
+  },
+  "promptPaper": {
+    "grooveAlpha": {"type": "alpha", "ref": "promptWaffle.grooveAlpha"},
+    "pitch": {"type": "positive", "ref": "promptWaffle.pitch"},
+    "stroke": {"type": "px", "ref": "promptWaffle.stroke"}
+  },
+  "promptLayout": {
+    "leadingExtent": {"type": "px", "ref": "prompt.tileExtent"},
+    "leadingGap": {"type": "px", "ref": "promptBase.paperLeadingGap"},
+    "busySize": {"type": "px", "ref": "promptBase.busySize"},
+    "padding": {"type": "insets", "ref": "promptBase.paperPadding"}
+  },
+  "promptDarkLayout": {
+    "$extends": "promptLayout",
+    "leadingExtent": {"type": "px", "ref": "promptBase.glassLeadingExtent"},
+    "leadingGap": {"type": "px", "ref": "licoContentSpacing.compact"},
+    "padding": {"type": "insets", "ref": "promptBase.glassPadding"}
+  },
+  "promptAction": {
+    "fontSize": {"type": "sp", "ref": "promptBase.actionSize"},
+    "radius": {"type": "px", "ref": "prompt.controlRadius"},
+    "padding": {"type": "insets", "ref": "promptBase.actionPadding"},
+    "weight": {"type": "weight", "ref": "promptBase.actionWeight"},
+    "lineHeight": {"type": "ratio", "ref": "promptBase.actionHeight"}
+  },
+  "promptDarkAction": {
+    "$extends": "promptAction",
+    "fontSize": {"type": "sp", "ref": "promptBase.compactActionSize"},
+    "radius": {"type": "px", "ref": "promptBase.compactActionRadius"},
+    "padding": {"type": "insets", "ref": "promptBase.compactActionPadding"}
+  },
+  "approval": {
+    "lockSize": {"type": "px", "ref": "promptBase.lockSize"},
+    "titleSize": {"type": "sp", "ref": "promptBase.titleSize"},
+    "detailSize": {"type": "sp", "ref": "promptBase.detailSize"},
+    "lineHeight": {"type": "ratio", "ref": "promptBase.textHeight"}
+  }
+}

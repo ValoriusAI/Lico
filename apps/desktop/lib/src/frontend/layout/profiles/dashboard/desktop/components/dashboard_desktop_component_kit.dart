@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_component_kit.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/layout/layout_visual_tokens.dart';
@@ -40,28 +41,48 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
       label: label,
       child: Tooltip(
         message: label,
-        waitDuration: const Duration(milliseconds: 500),
+        waitDuration: DsDashboardDesktopComponentKit.navigationItemWaitDuration,
         child: Material(
           key: key,
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onPressed,
             mouseCursor: SystemMouseCursors.click,
-            borderRadius: BorderRadius.circular(10),
-            focusColor: colors.primary.withValues(alpha: 0.10),
-            hoverColor: colors.text.withValues(alpha: 0.04),
-            highlightColor: colors.primary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(
+              DsDashboardDesktopComponentKit.navigationItemBorderRadius2,
+            ),
+            focusColor: colors.primary.withValues(
+              alpha:
+                  DsDashboardDesktopComponentKit.navigationItemFocusColorAlpha,
+            ),
+            hoverColor: colors.text.withValues(
+              alpha:
+                  DsDashboardDesktopComponentKit.navigationItemHoverColorAlpha,
+            ),
+            highlightColor: colors.primary.withValues(
+              alpha: DsDashboardDesktopComponentKit
+                  .navigationItemHighlightColorAlpha,
+            ),
             child: AnimatedContainer(
               duration: duration,
               curve: Curves.easeOutCubic,
-              constraints: const BoxConstraints(minHeight: 32),
+              constraints: const BoxConstraints(
+                minHeight: DsDashboardDesktopComponentKit
+                    .navigationItemConstraintsMinHeight,
+              ),
               decoration: BoxDecoration(
                 color: selected
                     ? colors.primary.withValues(
-                        alpha: colors.isDark ? 0.14 : 0.10,
+                        alpha: colors.isDark
+                            ? DsDashboardDesktopComponentKit
+                                  .navigationItemColorDarkAlpha
+                            : DsDashboardDesktopComponentKit
+                                  .navigationItemColorLightAlpha,
                       )
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(
+                  DsDashboardDesktopComponentKit.navigationItemBorderRadius,
+                ),
               ),
               padding: EdgeInsetsDirectional.only(
                 start: tokens.spacingUnit * 1.5,
@@ -71,7 +92,8 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
                 children: [
                   IconTheme(
                     data: IconThemeData(
-                      size: 17,
+                      size:
+                          DsDashboardDesktopComponentKit.navigationItemIconSize,
                       color: selected ? colors.selectionInk : colors.textMuted,
                     ),
                     child: icon,
@@ -86,9 +108,12 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
                         color: selected ? colors.text : colors.textMuted,
                         fontSize: 12 * tokens.typographyScale,
                         fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                        letterSpacing: 0.05,
+                            ? DsDashboardDesktopComponentKit
+                                  .navigationItemSelectedFontWeight
+                            : DsDashboardDesktopComponentKit
+                                  .navigationItemUnselectedFontWeight,
+                        letterSpacing: DsDashboardDesktopComponentKit
+                            .navigationItemLetterSpacing,
                       ),
                     ),
                   ),
@@ -114,7 +139,9 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
       decoration: continuousHairlineDecoration(
         color: emphasized ? colors.surfaceRaised : colors.surface,
         borderRadius: BorderRadius.zero,
-        stroke: colors.line.withAlpha(90),
+        stroke: colors.line.withAlpha(
+          DsDashboardDesktopComponentKit.panelStrokeAlphaByte,
+        ),
       ),
       child: child,
     );
@@ -139,7 +166,11 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
       elevation: tokens.elevation,
       shape: ContinuousRoundedBorder(
         borderRadius: BorderRadius.circular(tokens.cardRadius),
-        side: BorderSide(color: colors.line.withAlpha(110)),
+        side: BorderSide(
+          color: colors.line.withAlpha(
+            DsDashboardDesktopComponentKit.cardShapeSideColorAlphaByte,
+          ),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: onPressed == null
@@ -178,7 +209,9 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
         ),
         decoration: continuousHairlineDecoration(
           color: colors.background,
-          stroke: colors.line.withAlpha(110),
+          stroke: colors.line.withAlpha(
+            DsDashboardDesktopComponentKit.fieldFrameStrokeAlphaByte,
+          ),
           borderRadius: BorderRadius.circular(tokens.cardRadius),
         ),
         child: child,
@@ -196,13 +229,21 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
     final tokens = context.layoutVisualTokens;
     return ConstrainedBox(
       key: key,
-      constraints: const BoxConstraints(maxWidth: 720),
+      constraints: const BoxConstraints(
+        maxWidth:
+            DsDashboardDesktopComponentKit.dialogSurfaceConstraintsMaxWidth,
+      ),
       child: Material(
         color: colors.surface,
         elevation: tokens.elevation,
         shape: ContinuousRoundedBorder(
           borderRadius: BorderRadius.circular(tokens.cardRadius + 2),
-          side: BorderSide(color: colors.line.withAlpha(130)),
+          side: BorderSide(
+            color: colors.line.withAlpha(
+              DsDashboardDesktopComponentKit
+                  .dialogSurfaceShapeSideColorAlphaByte,
+            ),
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: child,
@@ -229,10 +270,28 @@ final class DashboardDesktopComponentKit implements LayoutComponentKit {
       decoration: BoxDecoration(
         color: attention ? colors.brandSurface : colors.surfaceLow,
         border: Border(
-          left: BorderSide(color: accent, width: 2),
-          top: BorderSide(color: colors.line.withAlpha(90)),
-          right: BorderSide(color: colors.line.withAlpha(90)),
-          bottom: BorderSide(color: colors.line.withAlpha(90)),
+          left: BorderSide(
+            color: accent,
+            width: DsDashboardDesktopComponentKit.statusSurfaceBorderLeftWidth,
+          ),
+          top: BorderSide(
+            color: colors.line.withAlpha(
+              DsDashboardDesktopComponentKit
+                  .statusSurfaceBorderTopColorAlphaByte,
+            ),
+          ),
+          right: BorderSide(
+            color: colors.line.withAlpha(
+              DsDashboardDesktopComponentKit
+                  .statusSurfaceBorderRightColorAlphaByte,
+            ),
+          ),
+          bottom: BorderSide(
+            color: colors.line.withAlpha(
+              DsDashboardDesktopComponentKit
+                  .statusSurfaceBorderBottomColorAlphaByte,
+            ),
+          ),
         ),
       ),
       child: child,

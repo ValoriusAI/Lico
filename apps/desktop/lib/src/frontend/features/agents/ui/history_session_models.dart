@@ -1,6 +1,11 @@
-const double historySessionRowHeight = 72;
-const double historySessionGroupedRowHeight = 36;
-const double historySessionGroupHeaderHeight = 34;
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
+const double historySessionRowHeight =
+    DsHistorySessionModels.historySessionRowHeight;
+const double historySessionGroupedRowHeight =
+    DsHistorySessionModels.historySessionGroupedRowHeight;
+const double historySessionGroupHeaderHeight =
+    DsHistorySessionModels.historySessionGroupHeaderHeight;
 const String historySessionLoadMoreStorageKey =
     'history-session-list-load-more';
 

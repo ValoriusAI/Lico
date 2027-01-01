@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/native_approval_card.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation_execution_binding_viewer.dart';
 import 'dart:math' as math;
@@ -733,9 +734,11 @@ class _AgentConversationWorkspaceState
         border: Border(
           right: BorderSide(
             color: context.licoColors.isDark
-                ? const Color(0x0FFFFFFF)
+                ? DsAgentConversationWorkspace
+                      .avatarWorkspaceColumnBorderRightDarkColor
                 : context.licoColors.line,
-            width: 0.5,
+            width: DsAgentConversationWorkspace
+                .avatarWorkspaceColumnBorderRightWidth,
           ),
         ),
       ),
@@ -773,8 +776,16 @@ class _AgentConversationWorkspaceState
         children: [
           column,
           ColoredBox(
-            color: colors.line.withAlpha(colors.isDark ? 70 : 110),
-            child: const SizedBox(width: 0.5),
+            color: colors.line.withAlpha(
+              colors.isDark
+                  ? DsAgentConversationWorkspace
+                        .avatarWorkspaceColorDarkAlphaByte
+                  : DsAgentConversationWorkspace
+                        .avatarWorkspaceColorLightAlphaByte,
+            ),
+            child: const SizedBox(
+              width: DsAgentConversationWorkspace.avatarWorkspaceWidth,
+            ),
           ),
           Expanded(
             child: Stack(
@@ -1496,12 +1507,16 @@ class _EmptyConversation extends StatelessWidget {
     }
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: DsEmptyConversation.padding,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.psychology_outlined, color: colors.textMuted, size: 28),
-            const SizedBox(height: 10),
+            Icon(
+              Icons.psychology_outlined,
+              color: colors.textMuted,
+              size: DsEmptyConversation.size,
+            ),
+            const SizedBox(height: DsEmptyConversation.height2),
             Text(
               hasGroups
                   ? strings.messagingEmptyConversationGuide
@@ -1510,10 +1525,10 @@ class _EmptyConversation extends StatelessWidget {
               style: TextStyle(color: colors.textMuted),
             ),
             if (onAddTarget != null) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: DsEmptyConversation.height),
               OutlinedButton.icon(
                 onPressed: onAddTarget,
-                icon: const Icon(Icons.add, size: 18),
+                icon: const Icon(Icons.add, size: DsEmptyConversation.iconSize),
                 label: Text(strings.addTarget),
               ),
             ],
@@ -1548,10 +1563,10 @@ final class _AvatarRailExpandControl extends StatelessWidget {
               onTap: onTap,
               customBorder: const CircleBorder(),
               child: SizedBox.square(
-                dimension: 36,
+                dimension: DsAvatarRailExpandControl.dimension,
                 child: Icon(
                   Icons.keyboard_double_arrow_left_rounded,
-                  size: 18,
+                  size: DsAvatarRailExpandControl.size,
                   color: colors.textMuted,
                 ),
               ),

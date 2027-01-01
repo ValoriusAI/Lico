@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/appearance/appearance_preset_config.dart';
 
 ThemeMode themeModeForAppearance(
@@ -100,12 +101,17 @@ ResolvedAppearancePreset resolveAppearancePresetConfig(
     final resolvedId = platformBrightness == Brightness.dark
         ? selected.darkPresetId
         : selected.lightPresetId;
+    final fixed = configs
+        .where(
+          (p) => p.id == resolvedId && p.mode != AppearancePresetMode.system,
+        )
+        .firstOrNull;
+    final fallback = platformBrightness == Brightness.dark
+        ? AppearancePresetIds.starlitGold
+        : AppearancePresetIds.taroWaffle;
     final resolved = resolveAppearancePresetConfig(
-      resolvedId ??
-          (platformBrightness == Brightness.dark
-              ? AppearancePresetIds.starlitGold
-              : AppearancePresetIds.taroWaffle),
-      configs,
+      fixed?.id ?? fallback,
+      fixed == null ? builtInAppearancePresetConfigs : configs,
       platformBrightness,
     );
     return resolved.copyWith(selectedId: selected.id);
@@ -131,10 +137,12 @@ ResolvedAppearancePreset resolveAppearancePresetConfig(
   });
 
   return ResolvedAppearancePreset(
+    preset: selected,
+    base: base,
     selectedId: selectedId,
     resolvedId: selected.id,
     mode: selected.mode,
-    tokens: tokens,
+    tokens: Map.unmodifiable(tokens),
   );
 }
 
@@ -154,10 +162,25 @@ Color colorFromAppearanceToken(
 class ResolvedAppearancePreset {
   const ResolvedAppearancePreset({
     required this.selectedId,
+    required this.preset,
+    this.base,
     required this.resolvedId,
     required this.mode,
     required this.tokens,
   });
+
+  final AppearancePresetConfig preset;
+  final AppearancePresetConfig? base;
+
+  String sourceOf(String key) {
+    if (preset.tokens.containsKey(key)) return preset.sourceOf(key);
+    if (key != 'selection-ink' &&
+        key != 'user-bubble' &&
+        base?.tokens.containsKey(key) == true) {
+      return '${base!.sourceOf(key)} → inherited:$resolvedId';
+    }
+    return tokens.containsKey(key) ? 'derived:$resolvedId' : 'absent';
+  }
 
   final String selectedId;
   final String resolvedId;
@@ -166,6 +189,8 @@ class ResolvedAppearancePreset {
 
   ResolvedAppearancePreset copyWith({String? selectedId}) {
     return ResolvedAppearancePreset(
+      preset: preset,
+      base: base,
       selectedId: selectedId ?? this.selectedId,
       resolvedId: resolvedId,
       mode: mode,
@@ -186,70 +211,141 @@ Map<String, String> _deriveTokens(
   Map<String, String> tokens,
 ) {
   final isDark = mode == AppearancePresetMode.dark;
-  final brand = tokens['brand'] ?? (isDark ? '#e9bc4c' : '#6c5ba3');
-  final accent = tokens['accent'] ?? (isDark ? '#a98cf6' : '#9a5f2c');
+  final brand =
+      tokens['brand'] ??
+      (isDark ? DsPaletteFallback.brandDark : DsPaletteFallback.brandLight);
+  final accent =
+      tokens['accent'] ??
+      (isDark ? DsPaletteFallback.accentDark : DsPaletteFallback.accentLight);
   final textPrimary =
-      tokens['text-primary'] ?? (isDark ? '#f7f2ff' : '#3b2a1f');
-  final bgSubtle = tokens['bg-subtle'] ?? (isDark ? '#201a38' : '#f7efe3');
-  final bgRaised = tokens['bg-raised'] ?? (isDark ? '#271f45' : '#ffffff');
+      tokens['text-primary'] ??
+      (isDark
+          ? DsPaletteFallback.textPrimaryDark
+          : DsPaletteFallback.textPrimaryLight);
+  final bgSubtle =
+      tokens['bg-subtle'] ??
+      (isDark
+          ? DsPaletteFallback.bgSubtleDark
+          : DsPaletteFallback.bgSubtleLight);
+  final bgRaised =
+      tokens['bg-raised'] ??
+      (isDark
+          ? DsPaletteFallback.bgRaisedDark
+          : DsPaletteFallback.bgRaisedLight);
   final borderSubtle =
-      tokens['border-subtle'] ?? (isDark ? '#30284f' : '#ece0cf');
+      tokens['border-subtle'] ??
+      (isDark
+          ? DsPaletteFallback.borderSubtleDark
+          : DsPaletteFallback.borderSubtleLight);
   // A preset that predates `selection-ink` keeps its interaction color inside
   // its own palette: the accent in dark, the emphatic brand in light.
   final selectionInk =
       tokens['selection-ink'] ??
       (isDark
-          ? tokens['accent'] ?? '#b8a4ff'
-          : tokens['brand-strong'] ?? '#56448a');
+          ? tokens['accent'] ?? DsPaletteFallback.selectionInkDark
+          : tokens['brand-strong'] ?? DsPaletteFallback.selectionInkLight);
 
   return {
     'color-scheme': mode.id,
 
     // Neutral depth. `bg-raised` is the highest neutral step and must never
     // be substituted by a brand tint.
-    'bg-inset': isDark ? '#07060c' : '#f2e9da',
+    'bg-inset': isDark
+        ? DsPaletteFallback.bgInsetDark
+        : DsPaletteFallback.bgInsetLight,
     'bg-raised': bgRaised,
     'border-subtle': borderSubtle,
-    'border-strong': isDark ? '#504580' : '#c6b093',
+    'border-strong': isDark
+        ? DsPaletteFallback.borderStrongDark
+        : DsPaletteFallback.borderStrongLight,
 
     // Text ramp.
-    'text-secondary': isDark ? '#d2c8ee' : '#654f3f',
-    'text-disabled': isDark ? '#6a6093' : '#bba894',
-    'text-on-brand': isDark ? '#1f1604' : '#ffffff',
+    'text-secondary': isDark
+        ? DsPaletteFallback.textSecondaryDark
+        : DsPaletteFallback.textSecondaryLight,
+    'text-disabled': isDark
+        ? DsPaletteFallback.textDisabledDark
+        : DsPaletteFallback.textDisabledLight,
+    'text-on-brand': isDark
+        ? DsPaletteFallback.textOnBrandDark
+        : DsPaletteFallback.textOnBrandLight,
 
     // Brand is fill-and-mark. `brand-border` is the mandatory hairline for a
     // brand fill, whose own contrast against the surface can be below 3:1.
-    'brand-border': isDark ? '#8c6b1f' : '#beb9d6',
+    'brand-border': isDark
+        ? DsPaletteFallback.brandBorderDark
+        : DsPaletteFallback.brandBorderLight,
 
     // Accent is the companion hue and must stay legible as text.
     'accent': accent,
-    'accent-strong': isDark ? '#c9b6ff' : '#7e4b20',
-    'accent-surface': isDark ? '#261c52' : '#f7e8d4',
-    'accent-border': isDark ? '#5c45ae' : '#e4c79f',
-    'text-on-accent': isDark ? '#140b30' : '#ffffff',
+    'accent-strong': isDark
+        ? DsPaletteFallback.accentStrongDark
+        : DsPaletteFallback.accentStrongLight,
+    'accent-surface': isDark
+        ? DsPaletteFallback.accentSurfaceDark
+        : DsPaletteFallback.accentSurfaceLight,
+    'accent-border': isDark
+        ? DsPaletteFallback.accentBorderDark
+        : DsPaletteFallback.accentBorderLight,
+    'text-on-accent': isDark
+        ? DsPaletteFallback.textOnAccentDark
+        : DsPaletteFallback.textOnAccentLight,
 
     // Interaction ink for links, focus and selected marks, and its ink-on.
     'selection-ink': selectionInk,
     'text-on-selection':
-        tokens['text-on-selection'] ?? (isDark ? '#140b30' : '#ffffff'),
+        tokens['text-on-selection'] ??
+        (isDark
+            ? DsPaletteFallback.textOnSelectionDark
+            : DsPaletteFallback.textOnSelectionLight),
 
     // State washes, composited over whatever surface is underneath.
-    'hover-overlay': _rgba(textPrimary, isDark ? 0.07 : 0.05),
-    'pressed-overlay': _rgba(textPrimary, isDark ? 0.12 : 0.09),
-    'selected-surface': isDark ? _rgba(selectionInk, 0.14) : '#e5e3f4',
-    'user-bubble': _mix(brand, bgRaised, 0.20),
+    'hover-overlay': _rgba(
+      textPrimary,
+      isDark
+          ? DsPaletteFallback.hoverDarkAlpha
+          : DsPaletteFallback.hoverLightAlpha,
+    ),
+    'pressed-overlay': _rgba(
+      textPrimary,
+      isDark
+          ? DsPaletteFallback.pressedDarkAlpha
+          : DsPaletteFallback.pressedLightAlpha,
+    ),
+    'selected-surface': isDark
+        ? _rgba(selectionInk, DsPaletteFallback.selectedDarkAlpha)
+        : DsPaletteFallback.selectedSurfaceLight,
+    'user-bubble': _mix(brand, bgRaised, DsPaletteFallback.userBubbleMix),
 
     // Luminous brand and interaction moments.
-    'brand-glow': _rgba(brand, isDark ? 0.22 : 0.30),
-    'accent-glow': _rgba(accent, isDark ? 0.26 : 0.22),
+    'brand-glow': _rgba(
+      brand,
+      isDark
+          ? DsPaletteFallback.brandGlowDarkAlpha
+          : DsPaletteFallback.brandGlowLightAlpha,
+    ),
+    'accent-glow': _rgba(
+      accent,
+      isDark
+          ? DsPaletteFallback.accentGlowDarkAlpha
+          : DsPaletteFallback.accentGlowLightAlpha,
+    ),
 
     // Loading placeholders.
     'skeleton-base': bgSubtle,
     'skeleton-highlight': bgRaised,
 
     // Retained for preset authors that tint marks with the emphatic brand.
-    'brand-muted': tokens['brand-strong'] ?? (isDark ? '#f7d57e' : '#56448a'),
-    'brand-subtle': tokens['brand-subtle'] ?? (isDark ? '#292212' : '#eeedf7'),
+    'brand-muted':
+        tokens['brand-strong'] ??
+        (isDark
+            ? DsPaletteFallback.brandMutedDark
+            : DsPaletteFallback.brandMutedLight),
+    'brand-subtle':
+        tokens['brand-subtle'] ??
+        (isDark
+            ? DsPaletteFallback.brandSubtleDark
+            : DsPaletteFallback.brandSubtleLight),
     'brand': brand,
 
     ...tokens,
@@ -261,7 +357,8 @@ Color _colorFromToken(String value, String fallback) {
   if (parsed != null) {
     return parsed;
   }
-  return _tryParseColor(fallback) ?? const Color(0xFF000000);
+  return _tryParseColor(fallback) ??
+      DsAppearancePresetConfig.colorFromTokenColor;
 }
 
 Color? _tryParseColor(String value) {
@@ -294,8 +391,8 @@ Color? _tryParseColor(String value) {
 /// The opaque result of laying [top] over [bottom] at [alpha].
 String _mix(String top, String bottom, double alpha) {
   final mixed = Color.alphaBlend(
-    _colorFromToken(top, '#000000').withValues(alpha: alpha),
-    _colorFromToken(bottom, '#ffffff'),
+    _colorFromToken(top, DsPaletteFallback.mixTop).withValues(alpha: alpha),
+    _colorFromToken(bottom, DsPaletteFallback.mixBottom),
   );
   final rgb = mixed.toARGB32() & 0xFFFFFF;
   return '#${rgb.toRadixString(16).padLeft(6, '0')}';

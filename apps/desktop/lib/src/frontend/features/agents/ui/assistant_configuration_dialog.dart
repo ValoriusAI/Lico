@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/shared/ui/apple_popup_select.dart';
 import 'package:licoup/src/frontend/binding/effect_listener.dart';
@@ -27,7 +28,10 @@ Future<void> showAssistantConfigurationDialog(
 }) {
   return showDialog<void>(
     context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.14),
+    barrierColor: Colors.black.withValues(
+      alpha: DsAssistantConfigurationDialog
+          .showAssistantConfigurationDialogBarrierColorAlpha,
+    ),
     builder: (context) =>
         ProjectionBuilder<AgentsProjection, AgentsDialogSlice>(
           source: agents.projection,
@@ -222,20 +226,30 @@ final class _AssistantConfigurationDialogState
         ? _draft.permissionMode
         : modes.first;
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: DsAssistantConfigurationDialog.permissionModeRowPadding,
       child: Row(
         children: [
-          Icon(Icons.shield_outlined, size: 15, color: colors.textMuted),
-          const SizedBox(width: 8),
+          Icon(
+            Icons.shield_outlined,
+            size: DsAssistantConfigurationDialog.permissionModeRowSize,
+            color: colors.textMuted,
+          ),
+          const SizedBox(
+            width: DsAssistantConfigurationDialog.permissionModeRowWidth2,
+          ),
           Text(
             strings.permissionMode,
             style: TextStyle(
               color: colors.textSecondary,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+              fontSize:
+                  DsAssistantConfigurationDialog.permissionModeRowFontSize,
+              fontWeight:
+                  DsAssistantConfigurationDialog.permissionModeRowFontWeight,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(
+            width: DsAssistantConfigurationDialog.permissionModeRowWidth,
+          ),
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
@@ -292,48 +306,68 @@ final class _AssistantConfigurationDialogState
       child: LicoGlassDialog(
         key: const Key('assistant-configuration-dialog'),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760, maxHeight: 464),
+          constraints: const BoxConstraints(
+            maxWidth: DsAssistantConfigurationDialog.constraintsMaxWidth,
+            maxHeight: DsAssistantConfigurationDialog.constraintsMaxHeight,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 12, 13),
+                padding: DsAssistantConfigurationDialog.padding4,
                 child: Row(
                   children: [
-                    AssistantSparklesIcon(color: colors.accent, size: 19),
-                    const SizedBox(width: 10),
+                    AssistantSparklesIcon(
+                      color: colors.accent,
+                      size: DsAssistantConfigurationDialog
+                          .assistantSparklesIconSize,
+                    ),
+                    const SizedBox(
+                      width: DsAssistantConfigurationDialog.width2,
+                    ),
                     Expanded(
                       child: Text(
                         strings.assistantProfileTitle,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
+                          fontSize: DsAssistantConfigurationDialog.fontSize2,
+                          fontWeight: DsAssistantConfigurationDialog.fontWeight,
                         ),
                       ),
                     ),
                     IconButton(
                       tooltip: strings.close,
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close, size: 18),
+                      icon: const Icon(
+                        Icons.close,
+                        size: DsAssistantConfigurationDialog.iconSize,
+                      ),
                     ),
                   ],
                 ),
               ),
-              Divider(height: 1, color: colors.line),
+              Divider(
+                height: DsAssistantConfigurationDialog.height4,
+                color: colors.line,
+              ),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                  padding: DsAssistantConfigurationDialog.padding3,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (loading) ...[
                         LinearProgressIndicator(
-                          minHeight: 2,
+                          minHeight: DsAssistantConfigurationDialog.minHeight,
                           color: colors.selectionInk,
-                          backgroundColor: colors.line.withValues(alpha: 0.25),
+                          backgroundColor: colors.line.withValues(
+                            alpha: DsAssistantConfigurationDialog
+                                .backgroundColorAlpha,
+                          ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(
+                          height: DsAssistantConfigurationDialog.height3,
+                        ),
                       ],
                       AgentRuntimeAssignmentCascadeCards(
                         keyPrefix: 'assistant-configuration',
@@ -341,7 +375,7 @@ final class _AssistantConfigurationDialogState
                         borderRadius: BorderRadius.circular(
                           AppleControlMetrics.menuCornerRadius,
                         ),
-                        maxHeight: 224,
+                        maxHeight: DsAssistantConfigurationDialog.maxHeight,
                         agentCardWidth: 188,
                         modelCardWidth: 288,
                         settingsCardWidth: 184,
@@ -376,19 +410,21 @@ final class _AssistantConfigurationDialogState
                       ),
                       if (_draft.modelName.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 8),
+                          padding: DsAssistantConfigurationDialog.padding2,
                           child: Text(
                             strings.selectScannedModel,
                             key: const Key('assistant-model-unset'),
                             style: TextStyle(
                               color: colors.textMuted,
-                              fontSize: 12,
+                              fontSize: DsAssistantConfigurationDialog.fontSize,
                             ),
                           ),
                         ),
                       _permissionModeRow(strings, colors),
                       if (_validationError.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(
+                          height: DsAssistantConfigurationDialog.height2,
+                        ),
                         Text(
                           _validationError,
                           key: const Key('assistant-configuration-error'),
@@ -399,9 +435,12 @@ final class _AssistantConfigurationDialogState
                   ),
                 ),
               ),
-              Divider(height: 1, color: colors.line),
+              Divider(
+                height: DsAssistantConfigurationDialog.height,
+                color: colors.line,
+              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                padding: DsAssistantConfigurationDialog.padding,
                 child: Row(
                   children: [
                     const Spacer(),
@@ -409,7 +448,7 @@ final class _AssistantConfigurationDialogState
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(strings.cancel),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: DsAssistantConfigurationDialog.width),
                     FilledButton(
                       key: const Key('assistant-configuration-save'),
                       onPressed: loading || !widget.groupSelected
@@ -417,8 +456,12 @@ final class _AssistantConfigurationDialogState
                           : _save,
                       child: _savePending
                           ? const SizedBox.square(
-                              dimension: 14,
-                              child: LicoLoadingIndicator(strokeWidth: 2),
+                              dimension:
+                                  DsAssistantConfigurationDialog.dimension,
+                              child: LicoLoadingIndicator(
+                                strokeWidth:
+                                    DsAssistantConfigurationDialog.strokeWidth,
+                              ),
                             )
                           : Text(strings.save),
                     ),

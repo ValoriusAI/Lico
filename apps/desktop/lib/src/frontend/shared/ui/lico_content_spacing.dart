@@ -1,12 +1,14 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+
 /// Project-wide content rhythm. Adjacent peer content must use [item] or a
 /// larger token; compact spacing is reserved for content inside one component.
 abstract final class LicoContentSpacing {
-  static const double inline = 4;
-  static const double compact = 8;
-  static const double item = 16;
-  static const double section = 24;
+  static const double inline = DsLicoContentSpacing.inline;
+  static const double compact = DsLicoContentSpacing.compact;
+  static const double item = DsLicoContentSpacing.item;
+  static const double section = DsLicoContentSpacing.section;
 
   static const EdgeInsets page = EdgeInsets.all(item);
   static const EdgeInsets peerItem = EdgeInsets.only(bottom: item);
@@ -17,7 +19,7 @@ abstract final class LicoContentSpacing {
 
   /// Equal gap above the title and between the title and the content
   /// container.
-  static const double paneTitleGap = 18;
+  static const double paneTitleGap = DsLicoContentSpacing.paneTitleGap;
 
   /// Inner padding of the feature-pane content container. Top matches
   /// [paneTitleGap]; the other sides keep [paneInset] so cards stay aligned

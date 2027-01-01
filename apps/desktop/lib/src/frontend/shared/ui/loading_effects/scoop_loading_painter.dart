@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/loading_effects/loading_loop.dart';
 
 /// A scoop drops onto a cone, jiggles, is eaten, and the next flavor follows.
@@ -99,16 +100,26 @@ class ScoopLoadingPainter extends LoadingLoopPainter {
     required bool glossy,
   }) {
     final body = Path()
-      ..addOval(Rect.fromCircle(center: const Offset(0, -0.21), radius: 0.28));
+      ..addOval(
+        Rect.fromCircle(
+          center: const Offset(0, -0.21),
+          radius: DsScoopLoadingPainter.paintBallBodyRadius,
+        ),
+      );
     for (final x in const [-0.2, 0.0, 0.2]) {
-      body.addOval(Rect.fromCircle(center: Offset(x, -0.045), radius: 0.1));
+      body.addOval(
+        Rect.fromCircle(
+          center: Offset(x, -0.045),
+          radius: DsScoopLoadingPainter.paintBallRadius2,
+        ),
+      );
     }
     final fill = color.withValues(alpha: color.a * opacity);
     final paint = Paint()..color = fill;
     if (!palette.mono) {
       paint.shader = RadialGradient(
         center: const Alignment(-0.45, -0.6),
-        radius: 1.05,
+        radius: DsScoopLoadingPainter.paintBallRadius,
         colors: [
           Color.lerp(color, Colors.white, 0.36)!.withValues(alpha: opacity),
           fill,

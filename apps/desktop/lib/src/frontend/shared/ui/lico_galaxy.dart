@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_ambient_clock.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_window_ground_scope.dart';
@@ -274,6 +275,9 @@ final class LicoGalaxy extends StatefulWidget {
 final class _LicoGalaxyState extends State<LicoGalaxy> {
   final ValueNotifier<double> _clock = ValueNotifier<double>(0);
   double _lastT = 0;
+  // An ambient tick can arrive between markNeedsLayout and the next frame.
+  // The expanding painter uses the last constraints committed by layout.
+  Size? _viewport;
   bool _ambientSubscribed = false;
 
   /// The pointer trail and parallax spring live here — the painter only
@@ -369,7 +373,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy> {
       trail.recordExit();
     }
     trail.advance(dt);
-    final size = context.size;
+    final size = _viewport;
     final target = animate && pointer != null && size != null
         ? Offset.zero - pointer + size.center(Offset.zero)
         : Offset.zero;
@@ -406,19 +410,24 @@ final class _LicoGalaxyState extends State<LicoGalaxy> {
     return IgnorePointer(
       child: ExcludeSemantics(
         child: RepaintBoundary(
-          child: CustomPaint(
-            key: const Key('lico-galaxy-paint'),
-            painter: LicoGalaxyPainter(
-              clock: _clock,
-              site: widget.site,
-              animate: _animate,
-              dpr: MediaQuery.devicePixelRatioOf(context),
-              fallbackColor: colors.background,
-              shader: _shader,
-              trail: trail,
-              parallax: () => _parallax,
-            ),
-            child: const SizedBox.expand(),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              _viewport = constraints.biggest;
+              return CustomPaint(
+                key: const Key('lico-galaxy-paint'),
+                painter: LicoGalaxyPainter(
+                  clock: _clock,
+                  site: widget.site,
+                  animate: _animate,
+                  dpr: MediaQuery.devicePixelRatioOf(context),
+                  fallbackColor: colors.background,
+                  shader: _shader,
+                  trail: trail,
+                  parallax: () => _parallax,
+                ),
+                child: const SizedBox.expand(),
+              );
+            },
           ),
         ),
       ),
@@ -436,7 +445,7 @@ final class LicoGalaxyPainter extends CustomPainter {
     this.site,
     this.animate = true,
     this.dpr = 1,
-    this.fallbackColor = const Color(0xFF060609),
+    this.fallbackColor = DsLicoGalaxyPainter.color,
     this.shader,
     required this.trail,
     required this.parallax,

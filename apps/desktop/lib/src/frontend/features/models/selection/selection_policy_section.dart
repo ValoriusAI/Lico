@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/models/selection/selection_policy_view.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -86,7 +87,7 @@ final class _SelectionPolicySectionState extends State<SelectionPolicySection> {
     final theme = Theme.of(context);
     final view = widget.view;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: DsSelectionPolicySection.padding3,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -95,7 +96,7 @@ final class _SelectionPolicySectionState extends State<SelectionPolicySection> {
             key: const Key('selection-policy-title'),
             style: theme.textTheme.titleMedium,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: DsSelectionPolicySection.height3),
           _FactLine(
             label: strings.selectionPolicyRevisionInForce,
             value: view.hasAdoptedPolicy
@@ -121,7 +122,7 @@ final class _SelectionPolicySectionState extends State<SelectionPolicySection> {
             ),
           if (_refusalCode != null)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: DsSelectionPolicySection.padding2,
               child: Text(
                 _refusalCode == selectionPolicyOwnerAbsentCode
                     ? strings.selectionPolicyOwnerAbsent
@@ -132,19 +133,19 @@ final class _SelectionPolicySectionState extends State<SelectionPolicySection> {
             ),
           if (_dismissed)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: DsSelectionPolicySection.padding,
               child: Text(
                 strings.selectionPolicyKeptCurrent,
                 key: const Key('selection-policy-kept'),
                 style: theme.textTheme.bodySmall,
               ),
             ),
-          const SizedBox(height: 12),
+          const SizedBox(height: DsSelectionPolicySection.height2),
           Text(
             strings.selectionPolicySuggestions,
             style: theme.textTheme.titleSmall,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: DsSelectionPolicySection.height),
           if (view.phase == PresentationPhase.loading)
             Text(
               strings.selectionFactsLoading,
@@ -196,14 +197,14 @@ final class _SuggestionCard extends StatelessWidget {
     final strings = LicoStrings.of(context);
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: DsSuggestionCard.padding4,
       child: DecoratedBox(
         decoration: continuousHairlineDecoration(
           stroke: context.licoColors.line,
           borderRadius: BorderRadius.circular(LicoRadius.floating),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: DsSuggestionCard.padding3,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -212,7 +213,7 @@ final class _SuggestionCard extends StatelessWidget {
                 key: Key('selection-suggestion-${suggestion.suggestionId}'),
                 style: theme.textTheme.titleSmall,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: DsSuggestionCard.height2),
               // The evaluating Agent is shown before any approve control: a
               // proposal without an author is not attributable evidence.
               _FactLine(
@@ -254,7 +255,7 @@ final class _SuggestionCard extends StatelessWidget {
               ),
               if (!suggestion.speaksToContext)
                 Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: DsSuggestionCard.padding2,
                   child: Text(
                     strings.selectionPolicyRoutingOnlyNote,
                     key: Key(
@@ -266,7 +267,7 @@ final class _SuggestionCard extends StatelessWidget {
                 ),
               if (suggestion.invalidated)
                 Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: DsSuggestionCard.padding,
                   child: Text(
                     strings.selectionPolicyInvalidated,
                     key: Key(
@@ -276,7 +277,7 @@ final class _SuggestionCard extends StatelessWidget {
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
-              const SizedBox(height: 4),
+              const SizedBox(height: DsSuggestionCard.height),
               Row(
                 children: <Widget>[
                   // Approve is offered only for a usable, still-current
@@ -325,12 +326,12 @@ final class _FactLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 2),
+      padding: DsFactLine.padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SizedBox(
-            width: 112,
+            width: DsFactLine.width,
             child: Text(label, style: theme.textTheme.bodySmall),
           ),
           Expanded(

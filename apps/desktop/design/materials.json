@@ -1,0 +1,39 @@
+{
+  "glass": {
+    "ambientBase": {"type": "color", "value": "#E0141419"},
+    "chroma": {"type": "alpha", "value": 0.04},
+    "contrastCeiling": {"type": "alpha", "value": 0.92},
+    "contrastLift": {"type": "alpha", "value": 0.65},
+    "flexX": {"type": "ratio", "value": 1.06},
+    "flexY": {"type": "ratio", "value": 1.03},
+    "focusWidth": {"type": "px", "value": 2},
+    "lensLarge": {"type": "px", "value": 6},
+    "lensSmall": {"type": "px", "value": 4},
+    "luminosity": {"type": "matrix", "value": [1.247, -0.26, -0.026, 0.0, -5.1, -0.077, 1.075, -0.026, 0.0, -5.1, -0.077, -0.26, 1.308, 0.0, -5.1, 0.0, 0.0, 0.0, 1.0, 0.0]},
+    "modalBlur": {"type": "blur", "value": 20, "token": "glass-modal-blur"},
+    "opaqueCutoff": {"type": "alpha", "value": 0.98},
+    "popoverBlur": {"type": "blur", "value": 18, "token": "glass-popover-blur"},
+    "popoverFill": {"type": "color", "value": "#6B0A0B10", "token": "glass-popover-fill"},
+    "promptAmbient": {"type": "color", "ref": "promptBase.ambientSmoke", "token": "glass-prompt-ambient"},
+    "promptFill": {"type": "color", "ref": "promptBase.smoke", "token": "glass-prompt-fill"},
+    "rimWidth": {"type": "px", "value": 1},
+    "smallBlur": {"type": "blur", "value": 8, "token": "glass-small-blur"},
+    "standardBlur": {"type": "blur", "value": 12, "token": "glass-standard-blur"},
+    "standardFill": {"type": "color", "value": "#B807070A", "token": "glass-standard-fill"}
+  },
+  "promptSheen": {
+    "start": {"type": "color", "ref": "promptBase.sheenStart"},
+    "middle": {"type": "color", "ref": "promptBase.sheenMiddle"},
+    "end": {"type": "color", "ref": "promptBase.sheenEnd"},
+    "stop": {"type": "alpha", "ref": "promptBase.sheenStop"}
+  },
+  "promptWaffle": {
+    "grooveAlpha": {"type": "alpha", "ref": "promptBase.waffleGrooveAlpha"},
+    "pitch": {"type": "positive", "ref": "promptBase.wafflePitch"},
+    "stroke": {"type": "px", "ref": "promptBase.waffleStroke"}
+  },
+  "promptActionTint": {
+    "fill": {"type": "alpha", "ref": "promptBase.primaryFillAlpha"},
+    "stroke": {"type": "alpha", "ref": "promptBase.primaryStrokeAlpha"}
+  }
+}

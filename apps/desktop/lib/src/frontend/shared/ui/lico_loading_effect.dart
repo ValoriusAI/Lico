@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/messaging/conversation_motion/conversation_motion_geometry.dart';
 import 'package:licoup/src/frontend/shared/ui/loading_effects/loading_loop.dart';
 
@@ -65,7 +66,11 @@ class LicoLoadingEffect {
 
   Widget buildWaiting(BuildContext context, double height) =>
       waitingBuilder?.call(context, height, 2, null) ??
-      buildIndicator(context, size: height, strokeWidth: 2);
+      buildIndicator(
+        context,
+        size: height,
+        strokeWidth: DsLicoLoadingEffect.buildWaitingStrokeWidth,
+      );
 }
 
 /// Replace this scope to load another renderer without replacing its content.

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/collaboration/ui/collaboration_card_model.dart';
 import 'package:licoup/src/frontend/features/collaboration/ui/collaboration_flowchart_style.dart';
 import 'package:licoup/src/frontend/features/collaboration/ui/collaboration_graph_layout.dart';
@@ -158,8 +159,8 @@ final class CollaborationEdgePainter extends CustomPainter {
   final Set<String> dispatchKeys;
   final bool _flowing;
 
-  static const double _activeDash = 7;
-  static const double _activeGap = 5;
+  static const double _activeDash = DsCollaborationEdgePainter.activeDash;
+  static const double _activeGap = DsCollaborationEdgePainter.activeGap;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -264,7 +265,7 @@ final class CollaborationGridPainter extends CustomPainter {
   final ValueListenable<Matrix4> transform;
   final Color color;
 
-  static const double spacing = 22;
+  static const double spacing = DsCollaborationGridPainter.spacing;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -305,7 +306,7 @@ final class CollaborationSweepPainter extends CustomPainter {
   final Animation<double> progress;
   final LicoThemeColors colors;
 
-  static const double band = 130;
+  static const double band = DsCollaborationSweepPainter.band;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -321,10 +322,14 @@ final class CollaborationSweepPainter extends CustomPainter {
           begin: const Alignment(-1, -0.18),
           end: const Alignment(1, 0.18),
           colors: [
-            colors.brandGlow.withValues(alpha: 0),
+            colors.brandGlow.withValues(
+              alpha: DsCollaborationSweepPainter.paintColorsAlpha2,
+            ),
             colors.brandGlow,
             colors.accentGlow,
-            colors.accentGlow.withValues(alpha: 0),
+            colors.accentGlow.withValues(
+              alpha: DsCollaborationSweepPainter.paintColorsAlpha,
+            ),
           ],
           stops: const [0, 0.45, 0.55, 1],
         ).createShader(rect),
@@ -392,19 +397,29 @@ final class CollaborationMinimapPainter extends CustomPainter {
       final color = switch (tone) {
         CollaborationMinimapTone.idle =>
           isDark
-              ? Colors.white.withValues(alpha: 0.18)
-              : colors.lineStrong.withValues(alpha: 0.4),
+              ? Colors.white.withValues(
+                  alpha: DsCollaborationMinimapPainter.paintColorAlpha7,
+                )
+              : colors.lineStrong.withValues(
+                  alpha: DsCollaborationMinimapPainter.paintColorAlpha6,
+                ),
         CollaborationMinimapTone.done =>
           isDark
-              ? Colors.white.withValues(alpha: 0.30)
-              : colors.lineStrong.withValues(alpha: 0.75),
+              ? Colors.white.withValues(
+                  alpha: DsCollaborationMinimapPainter.paintColorAlpha5,
+                )
+              : colors.lineStrong.withValues(
+                  alpha: DsCollaborationMinimapPainter.paintColorAlpha4,
+                ),
         CollaborationMinimapTone.active => colors.selectionInk.withValues(
-          alpha: 0.7,
+          alpha: DsCollaborationMinimapPainter.paintColorAlpha3,
         ),
         CollaborationMinimapTone.waiting => colors.primary.withValues(
-          alpha: 0.8,
+          alpha: DsCollaborationMinimapPainter.paintColorAlpha2,
         ),
-        CollaborationMinimapTone.failed => colors.error.withValues(alpha: 0.7),
+        CollaborationMinimapTone.failed => colors.error.withValues(
+          alpha: DsCollaborationMinimapPainter.paintColorAlpha,
+        ),
       };
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -414,7 +429,7 @@ final class CollaborationMinimapPainter extends CustomPainter {
             math.max(2.5, mapped.width),
             math.max(2.5, mapped.height),
           ),
-          const Radius.circular(2),
+          const Radius.circular(DsCollaborationMinimapPainter.paintRadius),
         ),
         Paint()..color = color,
       );
@@ -432,7 +447,7 @@ final class CollaborationMinimapPainter extends CustomPainter {
         math.max(6, visible.width),
         math.max(6, visible.height),
       ),
-      const Radius.circular(2),
+      const Radius.circular(DsCollaborationMinimapPainter.paintViewRadius),
     );
     final isDark = colors.isDark;
     canvas
@@ -440,8 +455,12 @@ final class CollaborationMinimapPainter extends CustomPainter {
         view,
         Paint()
           ..color = isDark
-              ? Colors.white.withValues(alpha: 0.04)
-              : colors.text.withValues(alpha: 0.03),
+              ? Colors.white.withValues(
+                  alpha: DsCollaborationMinimapPainter.paintAlpha4,
+                )
+              : colors.text.withValues(
+                  alpha: DsCollaborationMinimapPainter.paintAlpha3,
+                ),
       )
       ..drawRRect(
         view,
@@ -449,8 +468,12 @@ final class CollaborationMinimapPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2
           ..color = isDark
-              ? Colors.white.withValues(alpha: 0.55)
-              : colors.text.withValues(alpha: 0.45),
+              ? Colors.white.withValues(
+                  alpha: DsCollaborationMinimapPainter.paintAlpha2,
+                )
+              : colors.text.withValues(
+                  alpha: DsCollaborationMinimapPainter.paintAlpha,
+                ),
       );
   }
 

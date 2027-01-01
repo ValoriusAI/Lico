@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'dart:math' as math;
 
@@ -942,23 +943,29 @@ final class _MessagingFoldedOlderHistoryRow extends StatelessWidget {
     );
     return Padding(
       key: const Key('messaging-folded-older-history'),
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: DsMessagingFoldedOlderHistoryRow.padding4,
       child: Center(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.isDark ? const Color(0xCC181924) : colors.surfaceLow,
-            borderRadius: BorderRadius.circular(999),
+            color: colors.isDark
+                ? DsMessagingFoldedOlderHistoryRow.darkColor
+                : colors.surfaceLow,
+            borderRadius: BorderRadius.circular(
+              DsMessagingFoldedOlderHistoryRow.borderRadius3,
+            ),
             border: Border.all(
               color: colors.isDark
-                  ? const Color(0x26FFFFFF)
-                  : colors.line.withAlpha(150),
+                  ? DsMessagingFoldedOlderHistoryRow.borderDarkColor
+                  : colors.line.withAlpha(
+                      DsMessagingFoldedOlderHistoryRow.borderColorAlphaByte,
+                    ),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: DsMessagingFoldedOlderHistoryRow.padding3,
             child: Wrap(
-              spacing: 10,
-              runSpacing: 6,
+              spacing: DsMessagingFoldedOlderHistoryRow.spacing,
+              runSpacing: DsMessagingFoldedOlderHistoryRow.runSpacing,
               crossAxisAlignment: WrapCrossAlignment.center,
               alignment: WrapAlignment.center,
               children: [
@@ -967,16 +974,18 @@ final class _MessagingFoldedOlderHistoryRow extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.unfold_more_rounded,
-                      size: 15,
+                      size: DsMessagingFoldedOlderHistoryRow.size,
                       color: colors.textMuted,
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(
+                      width: DsMessagingFoldedOlderHistoryRow.width,
+                    ),
                     Text(
                       isZh
                           ? '已折叠更早的 $foldedCount 条对话记录以保持流畅'
                           : '$foldedCount older entries folded for performance',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: DsMessagingFoldedOlderHistoryRow.fontSize3,
                         color: colors.textSecondary,
                       ),
                     ),
@@ -984,18 +993,18 @@ final class _MessagingFoldedOlderHistoryRow extends StatelessWidget {
                 ),
                 InkWell(
                   key: const Key('messaging-unfold-older-batch'),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(
+                    DsMessagingFoldedOlderHistoryRow.borderRadius2,
+                  ),
                   onTap: onUnfoldBatch,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
+                    padding: DsMessagingFoldedOlderHistoryRow.padding2,
                     child: Text(
                       isZh ? '展开更早 $batchCount 条' : 'Show $batchCount earlier',
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontSize: DsMessagingFoldedOlderHistoryRow.fontSize2,
+                        fontWeight:
+                            DsMessagingFoldedOlderHistoryRow.fontWeight2,
                         color: colors.selectionInk,
                       ),
                     ),
@@ -1004,18 +1013,18 @@ final class _MessagingFoldedOlderHistoryRow extends StatelessWidget {
                 if (foldedCount > batchCount)
                   InkWell(
                     key: const Key('messaging-unfold-older-all'),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(
+                      DsMessagingFoldedOlderHistoryRow.borderRadius,
+                    ),
                     onTap: onUnfoldAll,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
+                      padding: DsMessagingFoldedOlderHistoryRow.padding,
                       child: Text(
                         isZh ? '展开全部' : 'Expand all',
                         style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                          fontSize: DsMessagingFoldedOlderHistoryRow.fontSize,
+                          fontWeight:
+                              DsMessagingFoldedOlderHistoryRow.fontWeight,
                           color: colors.textMuted,
                         ),
                       ),
@@ -1044,7 +1053,7 @@ final class _MessagingEarlierPageRow extends StatelessWidget {
   /// Fixed extent for the oldest-edge slot. The row sits exactly where the
   /// reader parks while a page loads; a height swap there would shift
   /// maxScrollExtent mid-gesture and cancel the in-flight scroll.
-  static const double extent = 48;
+  static const double extent = DsMessagingEarlierPageRow.extent;
 
   @override
   Widget build(BuildContext context) {
@@ -1053,15 +1062,20 @@ final class _MessagingEarlierPageRow extends StatelessWidget {
       child: Center(
         child: loading
             ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: LicoLoadingIndicator(strokeWidth: 2),
+                width: DsMessagingEarlierPageRow.width,
+                height: DsMessagingEarlierPageRow.height,
+                child: LicoLoadingIndicator(
+                  strokeWidth: DsMessagingEarlierPageRow.strokeWidth,
+                ),
               )
             : errorCode.isNotEmpty
             ? TextButton.icon(
                 key: const Key('messaging-message-page-retry'),
                 onPressed: onRetry == null ? null : () => onRetry!.call(),
-                icon: const Icon(Icons.refresh_rounded, size: 17),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  size: DsMessagingEarlierPageRow.iconSize,
+                ),
                 label: Text('History page failed: $errorCode'),
               )
             : const SizedBox.shrink(),
@@ -1088,22 +1102,32 @@ class _MessagingDayDividerRow extends StatelessWidget {
         : MaterialLocalizations.of(context).formatMediumDate(day);
     return Padding(
       key: const Key('messaging-day-divider'),
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: DsMessagingDayDividerRow.padding2,
       child: Row(
         children: [
-          Expanded(child: Divider(height: 1, color: colors.line)),
+          Expanded(
+            child: Divider(
+              height: DsMessagingDayDividerRow.height2,
+              color: colors.line,
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: DsMessagingDayDividerRow.padding,
             child: Text(
               label,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+                fontSize: DsMessagingDayDividerRow.fontSize,
+                fontWeight: DsMessagingDayDividerRow.fontWeight,
               ),
             ),
           ),
-          Expanded(child: Divider(height: 1, color: colors.line)),
+          Expanded(
+            child: Divider(
+              height: DsMessagingDayDividerRow.height,
+              color: colors.line,
+            ),
+          ),
         ],
       ),
     );

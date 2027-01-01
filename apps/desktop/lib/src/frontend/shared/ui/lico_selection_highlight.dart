@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_ambient_clock.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
@@ -86,8 +87,8 @@ final class LicoSelectionLight extends StatelessWidget {
       return colors.hoverOverlay;
     }
     return switch (LicoSelectionTreatmentScope.of(context)) {
-      LicoSelectionTreatment.starlight => const Color(0x0AFFFFFF),
-      LicoSelectionTreatment.lamp => const Color(0x0FFFFFFF),
+      LicoSelectionTreatment.starlight => DsLicoSelectionLight.hoverFillColor2,
+      LicoSelectionTreatment.lamp => DsLicoSelectionLight.hoverFillColor,
     };
   }
 
@@ -207,14 +208,28 @@ final class LicoSelectionHighlightPainter extends CustomPainter {
     final wash = LinearGradient(
       begin: begin,
       end: end,
-      colors: [accent.withValues(alpha: 0.20), accent.withValues(alpha: 0)],
+      colors: [
+        accent.withValues(
+          alpha: DsLicoSelectionHighlightPainter.paintWashColorsAlpha2,
+        ),
+        accent.withValues(
+          alpha: DsLicoSelectionHighlightPainter.paintWashColorsAlpha,
+        ),
+      ],
       stops: const [0.0, 0.62],
     ).createShader(rect);
     // The rim: the border nearest the lamp catches the most light.
     final rim = LinearGradient(
       begin: begin,
       end: end,
-      colors: [accent.withValues(alpha: 0.40), accent.withValues(alpha: 0.05)],
+      colors: [
+        accent.withValues(
+          alpha: DsLicoSelectionHighlightPainter.paintRimColorsAlpha2,
+        ),
+        accent.withValues(
+          alpha: DsLicoSelectionHighlightPainter.paintRimColorsAlpha,
+        ),
+      ],
       stops: const [0.0, 0.7],
     ).createShader(rect);
     canvas
@@ -235,7 +250,9 @@ final class LicoSelectionHighlightPainter extends CustomPainter {
             size.height - 4,
             size.width / 2 + 10,
             size.height - 1,
-            const Radius.circular(1.5),
+            const Radius.circular(
+              DsLicoSelectionHighlightPainter.paintPillRadius2,
+            ),
           )
         // 3×20 pill at the leading edge, vertically centred.
         : RRect.fromLTRBR(
@@ -243,7 +260,9 @@ final class LicoSelectionHighlightPainter extends CustomPainter {
             (size.height - 20) / 2,
             3,
             (size.height + 20) / 2,
-            const Radius.circular(1.5),
+            const Radius.circular(
+              DsLicoSelectionHighlightPainter.paintPillRadius,
+            ),
           );
     canvas
       ..drawRRect(
@@ -402,14 +421,26 @@ final class LicoStarlightHighlightPainter extends CustomPainter {
         Offset.zero,
         1,
         Paint()
-          ..shader = RadialGradient(
-            colors: [
-              accent.withValues(alpha: 0.20),
-              accent.withValues(alpha: 0.08),
-              accent.withValues(alpha: 0),
-            ],
-            stops: const [0.0, 0.45, 1.0],
-          ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)),
+          ..shader =
+              RadialGradient(
+                colors: [
+                  accent.withValues(
+                    alpha: DsLicoStarlightHighlightPainter.paintColorsAlpha3,
+                  ),
+                  accent.withValues(
+                    alpha: DsLicoStarlightHighlightPainter.paintColorsAlpha2,
+                  ),
+                  accent.withValues(
+                    alpha: DsLicoStarlightHighlightPainter.paintColorsAlpha,
+                  ),
+                ],
+                stops: const [0.0, 0.45, 1.0],
+              ).createShader(
+                Rect.fromCircle(
+                  center: Offset.zero,
+                  radius: DsLicoStarlightHighlightPainter.paintRadius,
+                ),
+              ),
       )
       ..restore();
     // The bar: a 3×18 light floating just inside the leading edge, halo
@@ -420,14 +451,14 @@ final class LicoStarlightHighlightPainter extends CustomPainter {
       barTop,
       5,
       barTop + 18,
-      const Radius.circular(1.5),
+      const Radius.circular(DsLicoStarlightHighlightPainter.paintBarRadius),
     );
     final halo = RRect.fromLTRBR(
       0,
       barTop - 4,
       7,
       barTop + 22,
-      const Radius.circular(3.5),
+      const Radius.circular(DsLicoStarlightHighlightPainter.paintHaloRadius),
     );
     canvas
       ..drawRRect(
@@ -442,7 +473,11 @@ final class LicoStarlightHighlightPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [accent, const Color(0xFFF1ECFF), accent],
+            colors: [
+              accent,
+              DsLicoStarlightHighlightPainter.paintColorsColor,
+              accent,
+            ],
           ).createShader(bar.outerRect),
       );
     // Stardust: four motes drifting rightward off the bar, fading in then
@@ -454,7 +489,9 @@ final class LicoStarlightHighlightPainter extends CustomPainter {
       if (alpha <= 0) {
         continue;
       }
-      final mote = i.isEven ? const Color(0xFFFFFFFF) : accentStrong;
+      final mote = i.isEven
+          ? DsLicoStarlightHighlightPainter.paintMoteEvenColor
+          : accentStrong;
       canvas.drawCircle(
         Offset(
           6 + t * 0.42 * size.width,
@@ -512,14 +549,26 @@ final class LicoStarlightTabHighlightPainter extends CustomPainter {
         Offset.zero,
         1,
         Paint()
-          ..shader = RadialGradient(
-            colors: [
-              accent.withValues(alpha: 0.18),
-              accent.withValues(alpha: 0.06),
-              accent.withValues(alpha: 0),
-            ],
-            stops: const [0.0, 0.5, 1.0],
-          ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)),
+          ..shader =
+              RadialGradient(
+                colors: [
+                  accent.withValues(
+                    alpha: DsLicoStarlightTabHighlightPainter.paintColorsAlpha3,
+                  ),
+                  accent.withValues(
+                    alpha: DsLicoStarlightTabHighlightPainter.paintColorsAlpha2,
+                  ),
+                  accent.withValues(
+                    alpha: DsLicoStarlightTabHighlightPainter.paintColorsAlpha,
+                  ),
+                ],
+                stops: const [0.0, 0.5, 1.0],
+              ).createShader(
+                Rect.fromCircle(
+                  center: Offset.zero,
+                  radius: DsLicoStarlightTabHighlightPainter.paintRadius,
+                ),
+              ),
       )
       ..restore();
     // The bar: a 20×3 light centred on the bottom edge — the same seat
@@ -529,14 +578,14 @@ final class LicoStarlightTabHighlightPainter extends CustomPainter {
       size.height - 4,
       size.width / 2 + 10,
       size.height - 1,
-      const Radius.circular(1.5),
+      const Radius.circular(DsLicoStarlightTabHighlightPainter.paintBarRadius),
     );
     final halo = RRect.fromLTRBR(
       bar.left - 4,
       bar.top - 2,
       bar.right + 4,
       bar.bottom + 2,
-      const Radius.circular(3.5),
+      const Radius.circular(DsLicoStarlightTabHighlightPainter.paintHaloRadius),
     );
     canvas
       ..drawRRect(
@@ -549,7 +598,11 @@ final class LicoStarlightTabHighlightPainter extends CustomPainter {
         bar,
         Paint()
           ..shader = LinearGradient(
-            colors: [accent, const Color(0xFFF1ECFF), accent],
+            colors: [
+              accent,
+              DsLicoStarlightTabHighlightPainter.paintColorsColor,
+              accent,
+            ],
           ).createShader(bar.outerRect),
       );
   }

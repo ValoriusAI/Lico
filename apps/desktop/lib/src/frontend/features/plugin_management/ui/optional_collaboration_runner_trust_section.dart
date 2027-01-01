@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/presentation/plugin_management/optional_collaboration_presentation_actions.dart';
 import 'package:licoup/src/contracts/optional_collaboration_models.dart';
 
@@ -48,7 +49,7 @@ final class _OptionalCollaborationRunnerTrustSectionState
       key: const Key('collaboration-runner-trust-section'),
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: DsOptionalCollaborationRunnerTrustSection.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -56,18 +57,23 @@ final class _OptionalCollaborationRunnerTrustSectionState
               widget.isChinese
                   ? '本机服务端 runner 信任根'
                   : 'Local server runner trust',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight:
+                    DsOptionalCollaborationRunnerTrustSection.fontWeight,
+              ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(
+              height: DsOptionalCollaborationRunnerTrustSection.height8,
+            ),
             Text(
               widget.isChinese
                   ? '信任根只用于验证指定 GitHub 仓库中、固定 identity 的 Lico runner。导入不会下载、安装、组装或启动 runner。'
                   : 'This trust root verifies only the fixed-identity Lico runner from the named GitHub repository. Import does not download, install, assemble, or start a runner.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(
+              height: DsOptionalCollaborationRunnerTrustSection.height7,
+            ),
             if (trust != null) ...[
               _TrustFact(
                 label: widget.isChinese ? '已信任 key ID' : 'Trusted key ID',
@@ -79,7 +85,9 @@ final class _OptionalCollaborationRunnerTrustSectionState
               ),
               _TrustFact(label: 'Runner identity', value: trust.runnerIdentity),
               _TrustFact(label: 'SHA-256', value: trust.fingerprintSha256),
-              const Divider(height: 24),
+              const Divider(
+                height: DsOptionalCollaborationRunnerTrustSection.height6,
+              ),
             ],
             TextField(
               key: const Key('collaboration-runner-trust-key-id'),
@@ -89,7 +97,9 @@ final class _OptionalCollaborationRunnerTrustSectionState
                 labelText: widget.isChinese ? '信任 key ID' : 'Trust key ID',
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsOptionalCollaborationRunnerTrustSection.height5,
+            ),
             TextField(
               key: const Key('collaboration-runner-trust-public-key-base64url'),
               controller: _publicKeyController,
@@ -100,7 +110,9 @@ final class _OptionalCollaborationRunnerTrustSectionState
                     : 'Ed25519 public key (base64url, no padding)',
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsOptionalCollaborationRunnerTrustSection.height4,
+            ),
             TextField(
               key: const Key(
                 'collaboration-runner-trust-source-repository-url',
@@ -114,7 +126,9 @@ final class _OptionalCollaborationRunnerTrustSectionState
                 hintText: 'https://github.com/owner/repository',
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsOptionalCollaborationRunnerTrustSection.height3,
+            ),
             TextField(
               key: const Key('collaboration-runner-trust-fingerprint-sha256'),
               controller: _fingerprintController,
@@ -125,7 +139,9 @@ final class _OptionalCollaborationRunnerTrustSectionState
                     : 'Expected SHA-256 public-key fingerprint',
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(
+              height: DsOptionalCollaborationRunnerTrustSection.height2,
+            ),
             _TrustFact(
               label: 'Runner identity',
               value: optionalCollaborationOfficialRunnerIdentity,
@@ -149,14 +165,19 @@ final class _OptionalCollaborationRunnerTrustSectionState
               child: FilledButton.icon(
                 key: const Key('collaboration-runner-trust-import'),
                 onPressed: editable && _importConfirmed ? _import : null,
-                icon: const Icon(Icons.verified_user_outlined, size: 16),
+                icon: const Icon(
+                  Icons.verified_user_outlined,
+                  size: DsOptionalCollaborationRunnerTrustSection.iconSize,
+                ),
                 label: Text(
                   widget.isChinese ? '导入精确信任根' : 'Import exact trust',
                 ),
               ),
             ),
             if (trust != null) ...[
-              const Divider(height: 24),
+              const Divider(
+                height: DsOptionalCollaborationRunnerTrustSection.height,
+              ),
               CheckboxListTile(
                 key: const Key('collaboration-runner-trust-remove-confirm'),
                 contentPadding: EdgeInsets.zero,
@@ -216,11 +237,11 @@ final class _TrustFact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: DsTrustFact.padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 132, child: Text(label)),
+          SizedBox(width: DsTrustFact.width, child: Text(label)),
           Expanded(child: SelectableText(value, key: valueKey)),
         ],
       ),

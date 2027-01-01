@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/layout/profiles/dashboard/mobile/dashboard_mobile_tokens.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
@@ -72,7 +73,9 @@ final class _DashboardPreviewRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.layoutPalette;
     return SizedBox(
-      width: compact ? 27 : 34,
+      width: compact
+          ? DsDashboardPreviewRail.compactWidth2
+          : DsDashboardPreviewRail.regularWidth2,
       child: DecoratedBox(
         decoration: BoxDecoration(color: colors.surface),
         child: CustomPaint(
@@ -82,21 +85,35 @@ final class _DashboardPreviewRail extends StatelessWidget {
           ),
           child: Column(
             children: [
-              SizedBox(height: compact ? 9 : 12),
+              SizedBox(
+                height: compact
+                    ? DsDashboardPreviewRail.compactHeight2
+                    : DsDashboardPreviewRail.regularHeight2,
+              ),
               for (var index = 0; index < 4; index++) ...[
                 Container(
-                  width: compact ? 18 : 23,
-                  height: compact ? 18 : 23,
+                  width: compact
+                      ? DsDashboardPreviewRail.compactWidth
+                      : DsDashboardPreviewRail.regularWidth,
+                  height: compact
+                      ? DsDashboardPreviewRail.compactHeight
+                      : DsDashboardPreviewRail.regularHeight,
                   decoration: BoxDecoration(
                     color: index == 0
-                        ? colors.primary.withAlpha(colors.isDark ? 52 : 34)
+                        ? colors.primary.withAlpha(
+                            colors.isDark
+                                ? DsDashboardPreviewRail.colorDarkAlphaByte
+                                : DsDashboardPreviewRail.colorLightAlphaByte,
+                          )
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(
+                      DsDashboardPreviewRail.borderRadius,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: Container(
-                    width: 7,
-                    height: 7,
+                    width: DsDashboardPreviewRail.width,
+                    height: DsDashboardPreviewRail.height2,
                     decoration: BoxDecoration(
                       color: index == 0
                           ? colors.selectionInk
@@ -105,7 +122,7 @@ final class _DashboardPreviewRail extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: DsDashboardPreviewRail.height),
               ],
             ],
           ),
@@ -126,7 +143,9 @@ final class _DashboardPreviewConversation extends StatelessWidget {
     return Column(
       children: [
         SizedBox(
-          height: compact ? 26 : 32,
+          height: compact
+              ? DsDashboardPreviewConversation.compactHeight6
+              : DsDashboardPreviewConversation.regularHeight6,
           child: DecoratedBox(
             decoration: BoxDecoration(color: colors.surface),
             child: CustomPaint(
@@ -135,24 +154,42 @@ final class _DashboardPreviewConversation extends StatelessWidget {
                 edge: AxisDirection.down,
               ),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: compact ? 7 : 10),
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact
+                      ? DsDashboardPreviewConversation.compactHorizontal
+                      : DsDashboardPreviewConversation.regularHorizontal,
+                ),
                 child: Row(
                   children: [
                     Container(
-                      width: compact ? 12 : 15,
-                      height: compact ? 12 : 15,
+                      width: compact
+                          ? DsDashboardPreviewConversation.compactWidth5
+                          : DsDashboardPreviewConversation.regularWidth5,
+                      height: compact
+                          ? DsDashboardPreviewConversation.compactHeight5
+                          : DsDashboardPreviewConversation.regularHeight5,
                       decoration: BoxDecoration(
                         color: colors.primary.withAlpha(
-                          colors.isDark ? 52 : 34,
+                          colors.isDark
+                              ? DsDashboardPreviewConversation
+                                    .colorDarkAlphaByte2
+                              : DsDashboardPreviewConversation
+                                    .colorLightAlphaByte2,
                         ),
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(
+                      width: DsDashboardPreviewConversation.width2,
+                    ),
                     Container(
-                      width: compact ? 44 : 60,
-                      height: 5,
-                      color: colors.text.withAlpha(120),
+                      width: compact
+                          ? DsDashboardPreviewConversation.compactWidth4
+                          : DsDashboardPreviewConversation.regularWidth4,
+                      height: DsDashboardPreviewConversation.height6,
+                      color: colors.text.withAlpha(
+                        DsDashboardPreviewConversation.colorAlphaByte5,
+                      ),
                     ),
                   ],
                 ),
@@ -163,9 +200,15 @@ final class _DashboardPreviewConversation extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              compact ? 7 : 10,
-              compact ? 6 : 8,
-              compact ? 7 : 10,
+              compact
+                  ? DsDashboardPreviewConversation.compactPadding3
+                  : DsDashboardPreviewConversation.regularPadding3,
+              compact
+                  ? DsDashboardPreviewConversation.compactPadding2
+                  : DsDashboardPreviewConversation.regularPadding2,
+              compact
+                  ? DsDashboardPreviewConversation.compactPadding
+                  : DsDashboardPreviewConversation.regularPadding,
               0,
             ),
             child: Column(
@@ -176,39 +219,65 @@ final class _DashboardPreviewConversation extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: compact ? 12 : 15,
-                        height: compact ? 12 : 15,
+                        width: compact
+                            ? DsDashboardPreviewConversation.compactWidth3
+                            : DsDashboardPreviewConversation.regularWidth3,
+                        height: compact
+                            ? DsDashboardPreviewConversation.compactHeight4
+                            : DsDashboardPreviewConversation.regularHeight4,
                         decoration: BoxDecoration(
                           color: group == 1
                               ? colors.primary.withAlpha(
-                                  colors.isDark ? 52 : 34,
+                                  colors.isDark
+                                      ? DsDashboardPreviewConversation
+                                            .colorDarkAlphaByte
+                                      : DsDashboardPreviewConversation
+                                            .colorLightAlphaByte,
                                 )
-                              : colors.line.withAlpha(170),
+                              : colors.line.withAlpha(
+                                  DsDashboardPreviewConversation
+                                      .colorAlphaByte4,
+                                ),
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(
+                        width: DsDashboardPreviewConversation.width,
+                      ),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              width: compact ? 40 : 54,
-                              height: 4,
-                              color: colors.text.withAlpha(120),
+                              width: compact
+                                  ? DsDashboardPreviewConversation.compactWidth2
+                                  : DsDashboardPreviewConversation
+                                        .regularWidth2,
+                              height: DsDashboardPreviewConversation.height5,
+                              color: colors.text.withAlpha(
+                                DsDashboardPreviewConversation.colorAlphaByte3,
+                              ),
                             ),
-                            const SizedBox(height: 3),
+                            const SizedBox(
+                              height: DsDashboardPreviewConversation.height4,
+                            ),
                             Container(
                               width: double.infinity,
-                              height: 4,
-                              color: colors.textMuted.withAlpha(90),
+                              height: DsDashboardPreviewConversation.height3,
+                              color: colors.textMuted.withAlpha(
+                                DsDashboardPreviewConversation.colorAlphaByte2,
+                              ),
                             ),
-                            const SizedBox(height: 3),
+                            const SizedBox(
+                              height: DsDashboardPreviewConversation.height2,
+                            ),
                             FractionallySizedBox(
                               widthFactor: 0.7,
                               child: Container(
-                                height: 4,
-                                color: colors.textMuted.withAlpha(70),
+                                height: DsDashboardPreviewConversation.height,
+                                color: colors.textMuted.withAlpha(
+                                  DsDashboardPreviewConversation.colorAlphaByte,
+                                ),
                               ),
                             ),
                           ],
@@ -216,11 +285,17 @@ final class _DashboardPreviewConversation extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: compact ? 6 : 8),
+                  SizedBox(
+                    height: compact
+                        ? DsDashboardPreviewConversation.compactHeight3
+                        : DsDashboardPreviewConversation.regularHeight3,
+                  ),
                 ],
                 const Spacer(),
                 Container(
-                  height: compact ? 21 : 27,
+                  height: compact
+                      ? DsDashboardPreviewConversation.compactHeight2
+                      : DsDashboardPreviewConversation.regularHeight2,
                   decoration: continuousHairlineDecoration(
                     color: colors.surface,
                     stroke: colors.line,
@@ -231,16 +306,24 @@ final class _DashboardPreviewConversation extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Container(
-                      margin: const EdgeInsets.all(3),
-                      width: compact ? 18 : 22,
+                      margin: DsDashboardPreviewConversation.margin,
+                      width: compact
+                          ? DsDashboardPreviewConversation.compactWidth
+                          : DsDashboardPreviewConversation.regularWidth,
                       decoration: BoxDecoration(
                         color: colors.primary,
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(
+                          DsDashboardPreviewConversation.borderRadius,
+                        ),
                       ),
                     ),
                   ),
                 ),
-                SizedBox(height: compact ? 5 : 7),
+                SizedBox(
+                  height: compact
+                      ? DsDashboardPreviewConversation.compactHeight
+                      : DsDashboardPreviewConversation.regularHeight,
+                ),
               ],
             ),
           ),

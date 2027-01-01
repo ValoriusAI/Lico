@@ -1,3 +1,4 @@
+import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
 import 'dart:collection';
@@ -77,8 +78,8 @@ class AgentConversationImageAttachmentList extends StatelessWidget {
   const AgentConversationImageAttachmentList({
     super.key,
     required this.images,
-    this.maxWidth = 340,
-    this.maxHeight = 280,
+    this.maxWidth = DsAgentConversationImageAttachmentList.maxWidth,
+    this.maxHeight = DsAgentConversationImageAttachmentList.maxHeight,
   });
 
   final List<AgentConversationImageAttachment> images;
@@ -92,7 +93,10 @@ class AgentConversationImageAttachmentList extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var index = 0; index < images.length; index++) ...[
-          if (index > 0) const SizedBox(height: 8),
+          if (index > 0)
+            const SizedBox(
+              height: DsAgentConversationImageAttachmentList.height,
+            ),
           ConversationImageAttachmentFrame(
             key: ValueKey<String>('conversation-image-attachment-$index'),
             attachment: images[index],
@@ -272,7 +276,9 @@ class _ConversationImageFrameDecoration extends StatelessWidget {
             ? LicoPaneGlass.contentInnerCardFill
             : colors.surfaceLow),
         borderRadius: BorderRadius.circular(LicoRadius.card),
-        stroke: colors.line.withAlpha(110),
+        stroke: colors.line.withAlpha(
+          DsConversationImageFrameDecoration.strokeAlphaByte,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
@@ -295,12 +301,12 @@ class ConversationImageLoadingPlaceholder extends StatelessWidget {
     return _ConversationImageFrameDecoration(
       child: SizedBox(
         width: maxWidth * 0.6,
-        height: 120,
+        height: DsConversationImageLoadingPlaceholder.height,
         child: Center(
           child: SizedBox.square(
-            dimension: 18,
+            dimension: DsConversationImageLoadingPlaceholder.dimension,
             child: LicoLoadingIndicator(
-              strokeWidth: 1.6,
+              strokeWidth: DsConversationImageLoadingPlaceholder.strokeWidth,
               color: colors.textMuted,
             ),
           ),
@@ -330,22 +336,25 @@ class ConversationImageUnavailablePlaceholder extends StatelessWidget {
       child: SizedBox(
         key: const Key('conversation-image-unavailable'),
         width: maxWidth * 0.6,
-        height: 120,
+        height: DsConversationImageUnavailablePlaceholder.height2,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.broken_image_outlined,
-              size: 22,
+              size: DsConversationImageUnavailablePlaceholder.size,
               color: colors.textMuted,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(
+              height: DsConversationImageUnavailablePlaceholder.height,
+            ),
             Text(
               strings.imageUnavailable,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w500,
+                fontSize: DsConversationImageUnavailablePlaceholder.fontSize,
+                fontWeight:
+                    DsConversationImageUnavailablePlaceholder.fontWeight,
               ),
             ),
           ],
@@ -364,7 +373,10 @@ void showConversationImageViewer(
 }) {
   showDialog<void>(
     context: context,
-    barrierColor: Colors.black.withAlpha(216),
+    barrierColor: Colors.black.withAlpha(
+      DsAgentConversationImageAttachments
+          .showConversationImageViewerBarrierColorAlphaByte,
+    ),
     builder: (dialogContext) {
       final strings = LicoStrings.of(dialogContext);
       return GestureDetector(
@@ -374,9 +386,15 @@ void showConversationImageViewer(
         child: Dialog(
           key: const Key('conversation-image-viewer'),
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(24),
+          insetPadding: DsAgentConversationImageAttachments
+              .showConversationImageViewerInsetPadding,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960, maxHeight: 720),
+            constraints: const BoxConstraints(
+              maxWidth: DsAgentConversationImageAttachments
+                  .showConversationImageViewerConstraintsMaxWidth,
+              maxHeight: DsAgentConversationImageAttachments
+                  .showConversationImageViewerConstraintsMaxHeight,
+            ),
             child: Semantics(
               image: true,
               label: label.isEmpty ? strings.imageAttachment : label,
@@ -388,7 +406,11 @@ void showConversationImageViewer(
                   return Center(
                     child: Text(
                       strings.imageUnavailable,
-                      style: TextStyle(color: colors.textMuted, fontSize: 13),
+                      style: TextStyle(
+                        color: colors.textMuted,
+                        fontSize: DsAgentConversationImageAttachments
+                            .showConversationImageViewerErrorBuilderFontSize,
+                      ),
                     ),
                   );
                 },
