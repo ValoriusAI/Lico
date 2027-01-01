@@ -202,6 +202,8 @@ Future<void> _captureEvidence(WidgetTester tester, String name) async {
 }
 
 void main() {
+  setUpAll(loadBundledVisualFonts);
+
   testWidgets(
     'workcard starts expanded by default while native activity loads lazily on disclosure tap',
     (tester) async {
@@ -819,7 +821,6 @@ void main() {
   testWidgets('evidence: expanded workcard native activity tree', (
     tester,
   ) async {
-    await loadBundledVisualFonts();
     final message = _workcardMessage(
       status: RoomWorkStatus.completed,
       text: 'Reviewed the staged changes and reran the focused checks.',
@@ -876,7 +877,6 @@ void main() {
   testWidgets('evidence: unavailable and partial honest states', (
     tester,
   ) async {
-    await loadBundledVisualFonts();
     final partial = _workcardMessage(
       id: 'dynamic-room-workcard:run-partial',
       runId: 'run-partial',

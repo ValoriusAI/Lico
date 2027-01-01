@@ -17,6 +17,8 @@ import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import '../support/bundled_font_loader.dart';
 
 void main() {
+  setUpAll(loadBundledVisualFonts);
+
   const evidenceDirectory = String.fromEnvironment(
     'LICO_EXECUTION_EVIDENCE_DIR',
   );
@@ -39,7 +41,6 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await loadBundledVisualFonts();
       final source = ValueNotifier(
         const ConversationExecutionSnapshot(
           records: [
