@@ -26,7 +26,7 @@ class ConversationMetadataFields extends StatelessWidget {
         data,
         style: TextStyle(
           color: foreground,
-          fontSize: DsConversationMetadataFields.fontSize,
+          fontSize: DsConversationMetadataFields.emptyRowsFontSize,
         ),
       );
     }
@@ -36,7 +36,7 @@ class ConversationMetadataFields extends StatelessWidget {
       children: [
         for (var index = 0; index < rows.length; index += 1) ...[
           if (index > 0)
-            const SizedBox(height: DsConversationMetadataFields.height),
+            const SizedBox(height: DsConversationMetadataFields.rowGap),
           _MetadataRow(
             label: rows[index].key,
             value: rows[index].value,
@@ -68,27 +68,27 @@ final class _MetadataRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: DsMetadataRow.width2,
+          width: DsMetadataRow.keyWidth,
           child: Text(
             '$label:',
             style: TextStyle(
               color: keyColor,
-              fontSize: DsMetadataRow.fontSize2,
-              fontWeight: DsMetadataRow.fontWeight,
-              letterSpacing: DsMetadataRow.letterSpacing,
+              fontSize: DsMetadataRow.labelFontSize,
+              fontWeight: DsMetadataRow.labelFontWeight,
+              letterSpacing: DsMetadataRow.labelLetterSpacing,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(width: DsMetadataRow.width),
+        const SizedBox(width: DsMetadataRow.valueGap),
         Expanded(
           child: Text(
             value,
             style: TextStyle(
               color: valueColor,
-              fontSize: DsMetadataRow.fontSize,
-              height: DsMetadataRow.lineHeight,
+              fontSize: DsMetadataRow.valueFontSize,
+              height: DsMetadataRow.valueLineHeight,
             ),
           ),
         ),

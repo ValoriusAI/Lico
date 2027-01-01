@@ -70,7 +70,9 @@ class OpencodeServeStatusChip extends StatelessWidget {
       key: const Key('opencode-serve-status'),
       padding: DsOpencodeServeStatusChip.padding,
       decoration: continuousHairlineDecoration(
-        color: color.withValues(alpha: DsOpencodeServeStatusChip.colorAlpha),
+        color: color.withValues(
+          alpha: DsOpencodeServeStatusChip.backgroundAlpha,
+        ),
         borderRadius: BorderRadius.circular(LicoRadius.chip),
         stroke: color.withValues(alpha: DsOpencodeServeStatusChip.strokeAlpha),
       ),

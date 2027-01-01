@@ -48,18 +48,18 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: DsCanonicalGroupConversationSidebar.height,
+            height: DsCanonicalGroupConversationSidebar.headerHeight,
             child: Padding(
-              padding: DsCanonicalGroupConversationSidebar.padding3,
+              padding: DsCanonicalGroupConversationSidebar.headerPadding,
               child: Row(
                 children: [
                   Icon(
                     Icons.push_pin_rounded,
-                    size: DsCanonicalGroupConversationSidebar.size,
+                    size: DsCanonicalGroupConversationSidebar.pinIconSize,
                     color: colors.textMuted,
                   ),
                   const SizedBox(
-                    width: DsCanonicalGroupConversationSidebar.width,
+                    width: DsCanonicalGroupConversationSidebar.titleGap,
                   ),
                   Expanded(
                     child: Text(
@@ -68,9 +68,10 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize: DsCanonicalGroupConversationSidebar.fontSize2,
-                        fontWeight:
-                            DsCanonicalGroupConversationSidebar.fontWeight,
+                        fontSize:
+                            DsCanonicalGroupConversationSidebar.headingFontSize,
+                        fontWeight: DsCanonicalGroupConversationSidebar
+                            .headingFontWeight,
                       ),
                     ),
                   ),
@@ -80,7 +81,7 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
                     onPressed: onCreate,
                     icon: const Icon(
                       Icons.add_rounded,
-                      size: DsCanonicalGroupConversationSidebar.iconSize,
+                      size: DsCanonicalGroupConversationSidebar.addIconSize,
                     ),
                     color: colors.textMuted,
                   ),
@@ -100,7 +101,7 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
             ),
             for (final child in conversation.children)
               Padding(
-                padding: DsCanonicalGroupConversationSidebar.padding2,
+                padding: DsCanonicalGroupConversationSidebar.entryPadding,
                 child: ContinuousAssistantChildEntry(
                   task: _childTaskView(conversation.id, child),
                   highlighted: highlightedChildConversationId == child.id,
@@ -118,7 +119,7 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
           ),
           if (conversations.isEmpty)
             Padding(
-              padding: DsCanonicalGroupConversationSidebar.padding,
+              padding: DsCanonicalGroupConversationSidebar.emptyPadding,
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -127,7 +128,7 @@ class CanonicalGroupConversationSidebar extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsCanonicalGroupConversationSidebar.fontSize,
+                    fontSize: DsCanonicalGroupConversationSidebar.emptyFontSize,
                   ),
                 ),
               ),
@@ -199,12 +200,12 @@ class _CanonicalArchivedContinuityChildrenState
           expanded: visible,
           onToggle: () => setState(() => _expanded = !_expanded),
           toggleKey: widget.toggleKey,
-          padding: DsCanonicalArchivedContinuityChildren.padding2,
+          padding: DsCanonicalArchivedContinuityChildren.togglePadding,
         ),
         if (visible)
           for (final child in widget.children)
             Padding(
-              padding: DsCanonicalArchivedContinuityChildren.padding,
+              padding: DsCanonicalArchivedContinuityChildren.entryPadding,
               child: ContinuousAssistantChildEntry(
                 task: _childTaskView(child.parentConversationId ?? '', child),
                 highlighted: widget.highlightedChildConversationId == child.id,
@@ -262,7 +263,7 @@ class _CanonicalGroupSidebarRow extends StatelessWidget {
         ? LicoSelectionLight.contentInk(context)
         : null;
     return Padding(
-      padding: DsCanonicalGroupSidebarRow.padding2,
+      padding: DsCanonicalGroupSidebarRow.outerPadding,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -274,7 +275,7 @@ class _CanonicalGroupSidebarRow extends StatelessWidget {
             radius: LicoRadius.floating,
             child: Container(
               height: DsCanonicalGroupSidebarRow.height,
-              padding: DsCanonicalGroupSidebarRow.padding,
+              padding: DsCanonicalGroupSidebarRow.contentPadding,
               decoration: BoxDecoration(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(LicoRadius.floating),
@@ -283,12 +284,12 @@ class _CanonicalGroupSidebarRow extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.groups_2_rounded,
-                    size: DsCanonicalGroupSidebarRow.size,
+                    size: DsCanonicalGroupSidebarRow.groupIconSize,
                     color:
                         selectedInk ??
                         ConversationVisualTokens.groupIdentityMark(colors),
                   ),
-                  const SizedBox(width: DsCanonicalGroupSidebarRow.width),
+                  const SizedBox(width: DsCanonicalGroupSidebarRow.identityGap),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,

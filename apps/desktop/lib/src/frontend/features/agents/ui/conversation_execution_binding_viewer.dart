@@ -73,10 +73,9 @@ Future<void> showBoundConversationExecution({
       source: source,
       agentIcon: MessagingAgentAvatar(
         target: target,
-        size: DsConversationExecutionBindingViewer
-            .showBoundConversationExecutionAgentIconMessagingAgentAvatarSize,
-        iconSize: DsConversationExecutionBindingViewer
-            .showBoundConversationExecutionAgentIconIconSize,
+        size:
+            DsConversationExecutionBindingViewer.agentMessagingAgentAvatarSize,
+        iconSize: DsConversationExecutionBindingViewer.agentIconSize,
       ),
       agentName: message.participantLabel.trim().isNotEmpty
           ? message.participantLabel

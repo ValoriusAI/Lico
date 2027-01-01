@@ -105,9 +105,7 @@ final class _ConversationArchiveDialogState
               },
             ),
             if (exact) ...[
-              const SizedBox(
-                height: DsConversationArchiveDialog.contentHeight2,
-              ),
+              const SizedBox(height: DsConversationArchiveDialog.inputGap),
               TextField(
                 key: const Key('conversation-archive-exact-query'),
                 controller: _queryController,
@@ -116,7 +114,9 @@ final class _ConversationArchiveDialogState
                 decoration: InputDecoration(labelText: strings.exactKeyword),
               ),
             ],
-            const SizedBox(height: DsConversationArchiveDialog.contentHeight),
+            const SizedBox(
+              height: DsConversationArchiveDialog.destinationHintGap,
+            ),
             Text(
               destination.isEmpty
                   ? strings.archiveDestinationRequired

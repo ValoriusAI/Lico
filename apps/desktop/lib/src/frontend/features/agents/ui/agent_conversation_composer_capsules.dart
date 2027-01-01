@@ -16,9 +16,7 @@ import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_compos
 
 /// Stadium ends for messaging composer context capsules.
 const BorderRadius kComposerCapsuleBorderRadius = BorderRadius.all(
-  Radius.circular(
-    DsAgentConversationComposerCapsules.kComposerCapsuleBorderRadius,
-  ),
+  Radius.circular(DsAgentConversationComposerCapsules.capsuleRadius),
 );
 
 /// Glass capsule row pinned directly above the messaging composer: workspace
@@ -1411,13 +1409,15 @@ class _LicoProfileChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: kComposerCapsuleBorderRadius,
       child: AnimatedContainer(
-        duration: DsLicoProfileChip.duration,
-        padding: DsLicoProfileChip.padding,
+        duration: DsLicoProfileChip.transitionDuration,
+        padding: DsLicoProfileChip.chipPadding,
         decoration: BoxDecoration(
           borderRadius: kComposerCapsuleBorderRadius,
           color: selected
               ? (colors.isDark
-                    ? Colors.white.withAlpha(DsLicoProfileChip.colorAlphaByte)
+                    ? Colors.white.withAlpha(
+                        DsLicoProfileChip.darkSelectedAlphaByte,
+                      )
                     : colors.selectedSurface)
               : Colors.transparent,
         ),

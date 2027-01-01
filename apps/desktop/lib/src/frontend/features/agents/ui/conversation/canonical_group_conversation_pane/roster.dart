@@ -146,10 +146,8 @@ class CanonicalGroupRoster extends StatelessWidget {
                                 key: Key(
                                   'canonical-group-roster-relay-dot-${target.target}',
                                 ),
-                                width: DsCanonicalGroupRoster
-                                    .memberItemBuilderWidth,
-                                height: DsCanonicalGroupRoster
-                                    .memberItemBuilderHeight,
+                                width: DsCanonicalGroupRoster.relayDotWidth,
+                                height: DsCanonicalGroupRoster.relayDotHeight,
                                 decoration: BoxDecoration(
                                   color: target.canRelayRuntime
                                       ? colors.success
@@ -158,7 +156,7 @@ class CanonicalGroupRoster extends StatelessWidget {
                                   border: Border.all(
                                     color: colors.surface,
                                     width: DsCanonicalGroupRoster
-                                        .memberItemBuilderBorderAllWidth,
+                                        .relayDotBorderWidth,
                                   ),
                                 ),
                               ),
@@ -276,7 +274,7 @@ Future<void> showCanonicalGroupMemberMenu({
         label: strings.mentionAgent(label),
         leading: const Icon(
           Icons.alternate_email_rounded,
-          size: DsRoster.showCanonicalGroupMemberMenuActionActionsLeadingSize,
+          size: DsRoster.memberMenuIconSize,
         ),
       ),
     ],
@@ -311,7 +309,7 @@ final class _CanonicalGroupRosterScrollBehavior extends MaterialScrollBehavior {
     controller: details.controller,
     thickness: MessagingDesktopMetrics.groupRosterScrollbarThickness,
     radius: const Radius.circular(
-      DsCanonicalGroupRosterScrollBehavior.buildScrollbarRadius,
+      DsCanonicalGroupRosterScrollBehavior.thumbRadius,
     ),
     interactive: true,
     child: child,

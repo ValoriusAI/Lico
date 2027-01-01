@@ -100,7 +100,7 @@ class _CanonicalGroupFailureCapsuleState
       },
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: DsCanonicalGroupFailureCapsule.constraintsMaxWidth,
+          maxWidth: DsCanonicalGroupFailureCapsule.maxWidth,
         ),
         child: DecoratedBox(
           key: const Key('canonical-group-failure'),
@@ -115,8 +115,8 @@ class _CanonicalGroupFailureCapsuleState
               BoxShadow(
                 color: Colors.black.withValues(
                   alpha: colors.isDark
-                      ? DsCanonicalGroupFailureCapsule.shadowsColorDarkAlpha
-                      : DsCanonicalGroupFailureCapsule.shadowsColorLightAlpha,
+                      ? DsCanonicalGroupFailureCapsule.shadowsDarkAlpha
+                      : DsCanonicalGroupFailureCapsule.shadowsLightAlpha,
                 ),
                 blurRadius: DsCanonicalGroupFailureCapsule.shadowsBlurRadius,
                 offset: const Offset(0, 4),
@@ -130,10 +130,12 @@ class _CanonicalGroupFailureCapsuleState
               children: [
                 Icon(
                   Icons.error_outline_rounded,
-                  size: DsCanonicalGroupFailureCapsule.size,
+                  size: DsCanonicalGroupFailureCapsule.errorIconSize,
                   color: colors.error,
                 ),
-                const SizedBox(width: DsCanonicalGroupFailureCapsule.width3),
+                const SizedBox(
+                  width: DsCanonicalGroupFailureCapsule.messageGap,
+                ),
                 Flexible(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -148,13 +150,15 @@ class _CanonicalGroupFailureCapsuleState
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.error,
-                          fontSize: DsCanonicalGroupFailureCapsule.fontSize2,
-                          fontWeight: DsCanonicalGroupFailureCapsule.fontWeight,
+                          fontSize:
+                              DsCanonicalGroupFailureCapsule.referenceFontSize,
+                          fontWeight: DsCanonicalGroupFailureCapsule
+                              .referenceFontWeight,
                         ),
                       ),
                       if (guidance.isNotEmpty) ...[
                         const SizedBox(
-                          height: DsCanonicalGroupFailureCapsule.height,
+                          height: DsCanonicalGroupFailureCapsule.guidanceGap,
                         ),
                         Text(
                           guidance,
@@ -162,15 +166,17 @@ class _CanonicalGroupFailureCapsuleState
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: DsCanonicalGroupFailureCapsule.fontSize,
-                            height: DsCanonicalGroupFailureCapsule.lineHeight,
+                            fontSize:
+                                DsCanonicalGroupFailureCapsule.guidanceFontSize,
+                            height: DsCanonicalGroupFailureCapsule
+                                .guidanceLineHeight,
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                const SizedBox(width: DsCanonicalGroupFailureCapsule.width2),
+                const SizedBox(width: DsCanonicalGroupFailureCapsule.copyGap),
                 LicoIconButton(
                   key: const Key('canonical-group-failure-copy'),
                   icon: Icon(Icons.copy_outlined, color: colors.error),
@@ -181,7 +187,9 @@ class _CanonicalGroupFailureCapsuleState
                   onPressed: () => unawaited(widget.onCopy(widget.copyBlob)),
                 ),
                 if (widget.onDismiss != null) ...[
-                  const SizedBox(width: DsCanonicalGroupFailureCapsule.width),
+                  const SizedBox(
+                    width: DsCanonicalGroupFailureCapsule.dismissGap,
+                  ),
                   LicoIconButton(
                     key: const Key('canonical-group-failure-dismiss'),
                     icon: Icon(Icons.close_rounded, color: colors.textMuted),
@@ -219,10 +227,10 @@ class CanonicalGroupLoadingOrEmpty extends StatelessWidget {
           else
             Icon(
               Icons.groups_2_outlined,
-              size: DsCanonicalGroupLoadingOrEmpty.size,
+              size: DsCanonicalGroupLoadingOrEmpty.groupIconSize,
               color: colors.textMuted,
             ),
-          const SizedBox(height: DsCanonicalGroupLoadingOrEmpty.height),
+          const SizedBox(height: DsCanonicalGroupLoadingOrEmpty.labelGap),
           Text(
             loading
                 ? strings.loadingNativeHistories

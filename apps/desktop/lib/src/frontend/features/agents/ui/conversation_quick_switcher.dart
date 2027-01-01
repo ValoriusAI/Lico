@@ -49,8 +49,7 @@ Future<void> showConversationQuickSwitcher(
   return showDialog<void>(
     context: context,
     barrierColor: Colors.black.withAlpha(
-      DsConversationQuickSwitcher
-          .showConversationQuickSwitcherBarrierColorAlphaByte,
+      DsConversationQuickSwitcher.dialogBarrierAlphaByte,
     ),
     builder: (dialogContext) => _ConversationQuickSwitcher(
       conversations: [...groups, ...agentItems],
@@ -76,8 +75,7 @@ Future<void> showNewConversationAgentPicker(
 }) => showDialog<void>(
   context: context,
   barrierColor: Colors.black.withAlpha(
-    DsConversationQuickSwitcher
-        .showNewConversationAgentPickerBarrierColorAlphaByte,
+    DsConversationQuickSwitcher.agentPickerBarrierAlphaByte,
   ),
   builder: (_) => _ConversationQuickSwitcher(
     agentsOnly: true,
@@ -205,7 +203,7 @@ final class _ConversationQuickSwitcherState
       if (items.isEmpty) return;
       rows.add(
         Padding(
-          padding: DsConversationQuickSwitcher.padding4,
+          padding: DsConversationQuickSwitcher.sectionPadding,
           child: Text(
             label,
             style: LicoTypography.eyebrow(color: colors.textDisabled),
@@ -240,8 +238,8 @@ final class _ConversationQuickSwitcherState
       insetPadding: DsConversationQuickSwitcher.insetPadding,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: DsConversationQuickSwitcher.constraintsMaxWidth,
-          maxHeight: DsConversationQuickSwitcher.constraintsMaxHeight,
+          maxWidth: DsConversationQuickSwitcher.maxWidth,
+          maxHeight: DsConversationQuickSwitcher.maxHeight,
         ),
         child: MessagingGlassOptionCard(
           borderRadius: BorderRadius.circular(
@@ -253,7 +251,7 @@ final class _ConversationQuickSwitcherState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: DsConversationQuickSwitcher.padding3,
+                padding: DsConversationQuickSwitcher.searchPadding,
                 child: Focus(
                   onKeyEvent: (node, event) =>
                       _handleKey(node, event, ordered.length),
@@ -272,7 +270,7 @@ final class _ConversationQuickSwitcherState
                           : strings.quickSwitcherHint,
                       prefixIcon: const Icon(
                         Icons.search_rounded,
-                        size: DsConversationQuickSwitcher.prefixIconSize,
+                        size: DsConversationQuickSwitcher.searchIconSize,
                       ),
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -283,13 +281,13 @@ final class _ConversationQuickSwitcherState
                 ),
               ),
               Divider(
-                height: DsConversationQuickSwitcher.height,
+                height: DsConversationQuickSwitcher.dividerHeight,
                 color: colors.line,
               ),
               Flexible(
                 child: ordered.isEmpty
                     ? Padding(
-                        padding: DsConversationQuickSwitcher.padding2,
+                        padding: DsConversationQuickSwitcher.emptyPadding,
                         child: Text(
                           strings.noConversationSearchResults,
                           textAlign: TextAlign.center,
@@ -298,7 +296,7 @@ final class _ConversationQuickSwitcherState
                       )
                     : ListView(
                         key: const Key('conversation-quick-switcher-results'),
-                        padding: DsConversationQuickSwitcher.padding,
+                        padding: DsConversationQuickSwitcher.resultsPadding,
                         shrinkWrap: true,
                         children: rows,
                       ),
@@ -330,12 +328,12 @@ final class _SwitcherRow extends StatelessWidget {
     final Widget leading = target != null
         ? MessagingAgentAvatar(
             target: target,
-            size: DsSwitcherRow.leadingMessagingAgentAvatarSize,
-            iconSize: DsSwitcherRow.leadingIconSize,
+            size: DsSwitcherRow.agentAvatarSize,
+            iconSize: DsSwitcherRow.avatarIconSize,
           )
         : Icon(
             item.icon,
-            size: DsSwitcherRow.leadingSize,
+            size: DsSwitcherRow.fallbackIconSize,
             color: colors.textSecondary,
           );
     return Padding(
@@ -343,14 +341,14 @@ final class _SwitcherRow extends StatelessWidget {
       child: MessagingGlassMenuItem(
         label: item.label,
         leading: SizedBox.square(
-          dimension: DsSwitcherRow.leadingDimension,
+          dimension: DsSwitcherRow.leadingSlotExtent,
           child: Center(child: leading),
         ),
         selected: selected,
         trailing: item.kind == _SwitcherKind.app
             ? Icon(
                 Icons.north_east_rounded,
-                size: DsSwitcherRow.trailingSize,
+                size: DsSwitcherRow.appLaunchIconSize,
                 color: colors.textMuted,
               )
             : const SizedBox.shrink(),

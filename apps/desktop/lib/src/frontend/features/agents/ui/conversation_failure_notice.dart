@@ -39,11 +39,11 @@ class ConversationFailureNotice extends StatelessWidget {
           padding: DsConversationFailureNotice.padding,
           child: Icon(
             Icons.error_outline_rounded,
-            size: DsConversationFailureNotice.size,
+            size: DsConversationFailureNotice.errorIconSize,
             color: colors.error,
           ),
         ),
-        const SizedBox(width: DsConversationFailureNotice.width),
+        const SizedBox(width: DsConversationFailureNotice.labelGap),
         Expanded(
           child: Text(
             label,

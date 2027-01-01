@@ -172,8 +172,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
               MessagingDesktopMetrics.conversationAvatarExtent + 14 + 48) ...[
             avatar,
             const SizedBox(
-              width:
-                  DsCanonicalGroupConversationHeader.buildHeaderIdentityWidth,
+              width: DsCanonicalGroupConversationHeader.identityGap,
             ),
           ],
           Flexible(
@@ -188,10 +187,10 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: DsCanonicalGroupConversationHeader
-                          .buildHeaderIdentityFontSize2,
-                      fontWeight: DsCanonicalGroupConversationHeader
-                          .buildHeaderIdentityFontWeight,
+                      fontSize:
+                          DsCanonicalGroupConversationHeader.titleFontSize,
+                      fontWeight:
+                          DsCanonicalGroupConversationHeader.titleFontWeight,
                     ),
                   ),
                 ),
@@ -203,8 +202,8 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize: DsCanonicalGroupConversationHeader
-                            .buildHeaderIdentityFontSize,
+                        fontSize:
+                            DsCanonicalGroupConversationHeader.subtitleFontSize,
                       ),
                     ),
                   ),
@@ -220,7 +219,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
     );
     if (isMobileClientPlatform(context)) {
       return Padding(
-        padding: DsCanonicalGroupConversationHeader.buildHeaderPadding,
+        padding: DsCanonicalGroupConversationHeader.mobileHeaderPadding,
         child: Row(
           children: [
             Expanded(child: identity),
@@ -235,7 +234,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
     // True stadium on both capsules: 999 clamps to half the capsule height,
     // so the ends are full semicircles at any content height.
     final capsuleRadius = BorderRadius.circular(
-      DsCanonicalGroupConversationHeader.buildHeaderCapsuleRadius,
+      DsCanonicalGroupConversationHeader.identityCapsuleRadius,
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(

@@ -68,8 +68,8 @@ class _AgentConversationSearchPaletteState
       insetPadding: DsAgentConversationSearchPalette.insetPadding,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: DsAgentConversationSearchPalette.constraintsMaxWidth,
-          maxHeight: DsAgentConversationSearchPalette.constraintsMaxHeight,
+          maxWidth: DsAgentConversationSearchPalette.maxWidth,
+          maxHeight: DsAgentConversationSearchPalette.maxHeight,
         ),
         child: ProjectionBuilder<SearchProjection, SearchProjection>(
           source: widget.binding.projection,
@@ -78,7 +78,7 @@ class _AgentConversationSearchPaletteState
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: DsAgentConversationSearchPalette.padding,
+                padding: DsAgentConversationSearchPalette.searchPadding,
                 child: Focus(
                   onKeyEvent: _handleKeyEvent,
                   child: TextField(
@@ -110,7 +110,9 @@ class _AgentConversationSearchPaletteState
                   ),
                 ),
               ),
-              const Divider(height: DsAgentConversationSearchPalette.height),
+              const Divider(
+                height: DsAgentConversationSearchPalette.dividerHeight,
+              ),
               Flexible(
                 child: _SearchResults(
                   projection: projection,
@@ -182,7 +184,7 @@ class _SearchResults extends StatelessWidget {
     if (projection.results.isEmpty) {
       return Center(
         child: Padding(
-          padding: DsSearchResults.padding3,
+          padding: DsSearchResults.emptyPadding,
           child: Text(
             projection.query.trim().isEmpty
                 ? strings.searchConversationsHint
@@ -204,10 +206,10 @@ class _SearchResults extends StatelessWidget {
             count: projection.results
                 .where((candidate) => candidate.groupId == result.groupId)
                 .length,
-            padding: DsSearchResults.padding2,
+            padding: DsSearchResults.groupPadding,
             leading: Icon(
               _iconFor(result),
-              size: DsSearchResults.leadingSize,
+              size: DsSearchResults.groupIconSize,
               color: context.licoColors.textMuted,
             ),
           ),
@@ -229,7 +231,7 @@ class _SearchResults extends StatelessWidget {
               style: TextStyle(
                 fontWeight: result.emphasized
                     ? DsSearchResults.titleEmphasizedFontWeight
-                    : DsSearchResults.titleWithoutEmphasizedFontWeight,
+                    : DsSearchResults.regularTitleFontWeight,
               ),
             ),
             subtitle: result.subtitle.trim().isEmpty
@@ -242,7 +244,7 @@ class _SearchResults extends StatelessWidget {
             trailing: result.resultKind == 'feature'
                 ? const Icon(
                     Icons.north_east_rounded,
-                    size: DsSearchResults.trailingSize,
+                    size: DsSearchResults.trailingIconSize,
                   )
                 : null,
             onTap: () => onSelect(result.id),
@@ -252,7 +254,7 @@ class _SearchResults extends StatelessWidget {
     }
     return ListView(
       key: const Key('agent-conversation-search-results'),
-      padding: DsSearchResults.padding,
+      padding: DsSearchResults.resultsPadding,
       shrinkWrap: true,
       children: rows,
     );

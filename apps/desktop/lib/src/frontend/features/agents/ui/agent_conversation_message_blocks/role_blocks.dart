@@ -46,13 +46,14 @@ class AgentConversationUserMessageBlock extends StatelessWidget {
                     strings.you,
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontSize: DsAgentConversationUserMessageBlock.fontSize,
-                      fontWeight:
-                          DsAgentConversationUserMessageBlock.fontWeight,
+                      fontSize:
+                          DsAgentConversationUserMessageBlock.userRoleFontSize,
+                      fontWeight: DsAgentConversationUserMessageBlock
+                          .userRoleFontWeight,
                     ),
                   ),
                   const SizedBox(
-                    height: DsAgentConversationUserMessageBlock.height,
+                    height: DsAgentConversationUserMessageBlock.messageGap,
                   ),
                 ],
                 AgentConversationMessageContent(
@@ -111,14 +112,14 @@ class AgentConversationAssistantDocumentBlock extends StatelessWidget {
                   strings.agent,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize:
-                        DsAgentConversationAssistantDocumentBlock.fontSize,
-                    fontWeight:
-                        DsAgentConversationAssistantDocumentBlock.fontWeight,
+                    fontSize: DsAgentConversationAssistantDocumentBlock
+                        .assistantRoleFontSize,
+                    fontWeight: DsAgentConversationAssistantDocumentBlock
+                        .assistantRoleFontWeight,
                   ),
                 ),
                 const SizedBox(
-                  height: DsAgentConversationAssistantDocumentBlock.height,
+                  height: DsAgentConversationAssistantDocumentBlock.messageGap,
                 ),
               ],
               AgentConversationMessageContent(

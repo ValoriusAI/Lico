@@ -33,13 +33,13 @@ class ConversationVirtualMachineDestinationChip extends StatelessWidget {
         child: Container(
           key: const Key('conversation-virtual-machine-destination'),
           constraints: const BoxConstraints(
-            maxWidth:
-                DsConversationVirtualMachineDestinationChip.constraintsMaxWidth,
+            maxWidth: DsConversationVirtualMachineDestinationChip.maxWidth,
           ),
           padding: DsConversationVirtualMachineDestinationChip.padding,
           decoration: continuousHairlineDecoration(
             color: colors.primary.withValues(
-              alpha: DsConversationVirtualMachineDestinationChip.colorAlpha,
+              alpha:
+                  DsConversationVirtualMachineDestinationChip.backgroundAlpha,
             ),
             borderRadius: BorderRadius.circular(LicoRadius.chip),
             stroke: colors.primary.withValues(
@@ -51,11 +51,12 @@ class ConversationVirtualMachineDestinationChip extends StatelessWidget {
             children: [
               Icon(
                 Icons.dns_outlined,
-                size: DsConversationVirtualMachineDestinationChip.size,
+                size: DsConversationVirtualMachineDestinationChip.hostIconSize,
                 color: colors.selectionInk,
               ),
               const SizedBox(
-                width: DsConversationVirtualMachineDestinationChip.width,
+                width:
+                    DsConversationVirtualMachineDestinationChip.destinationGap,
               ),
               Flexible(
                 child: Text(

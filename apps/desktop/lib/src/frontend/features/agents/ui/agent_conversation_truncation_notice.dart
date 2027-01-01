@@ -31,10 +31,10 @@ final class ConversationTruncationNotice extends StatelessWidget {
           children: [
             Icon(
               Icons.info_outline_rounded,
-              size: DsConversationTruncationNotice.size,
+              size: DsConversationTruncationNotice.infoIconSize,
               color: colors.textMuted,
             ),
-            const SizedBox(width: DsConversationTruncationNotice.width),
+            const SizedBox(width: DsConversationTruncationNotice.messageGap),
             Expanded(
               child: Text(
                 message,

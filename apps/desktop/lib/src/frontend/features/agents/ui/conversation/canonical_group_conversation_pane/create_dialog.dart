@@ -120,14 +120,14 @@ class _CreateCanonicalGroupConversationDialogState
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(
-              height: DsCreateCanonicalGroupConversationDialog.contentHeight3,
+              height: DsCreateCanonicalGroupConversationDialog.promptGap,
             ),
             Text(
               strings.selectGroupConversationAgents,
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(
-              height: DsCreateCanonicalGroupConversationDialog.contentHeight2,
+              height: DsCreateCanonicalGroupConversationDialog.candidatesGap,
             ),
             if (widget.candidates.isEmpty && profiles.isEmpty)
               Text(
@@ -138,7 +138,7 @@ class _CreateCanonicalGroupConversationDialogState
               ConstrainedBox(
                 constraints: const BoxConstraints(
                   maxHeight: DsCreateCanonicalGroupConversationDialog
-                      .contentConstraintsMaxHeight,
+                      .candidateListMaxHeight,
                 ),
                 child: ListView(
                   shrinkWrap: true,
@@ -155,9 +155,9 @@ class _CreateCanonicalGroupConversationDialogState
                         secondary: MessagingAgentAvatar(
                           target: candidate,
                           size: DsCreateCanonicalGroupConversationDialog
-                              .contentSecondaryMessagingAgentAvatarSize,
+                              .agentAvatarSize,
                           iconSize: DsCreateCanonicalGroupConversationDialog
-                              .contentSecondaryIconSize,
+                              .agentIconSize,
                         ),
                         controlAffinity: ListTileControlAffinity.trailing,
                         onChanged: (value) => setState(() {
@@ -179,7 +179,7 @@ class _CreateCanonicalGroupConversationDialogState
                             profile.mascotAvatarId,
                             semanticLabel: profile.name,
                             size: DsCreateCanonicalGroupConversationDialog
-                                .contentSecondaryAvatarSize,
+                                .profileAvatarSize,
                           ),
                         ),
                         controlAffinity: ListTileControlAffinity.trailing,
@@ -194,7 +194,7 @@ class _CreateCanonicalGroupConversationDialogState
               ),
             if (_failureCode.isNotEmpty) ...[
               const SizedBox(
-                height: DsCreateCanonicalGroupConversationDialog.contentHeight,
+                height: DsCreateCanonicalGroupConversationDialog.failureGap,
               ),
               Text(
                 key: const Key('canonical-group-create-failure'),
@@ -221,7 +221,7 @@ class _CreateCanonicalGroupConversationDialogState
                         : colors.surfaceLow)
                     .withValues(
                       alpha: DsCreateCanonicalGroupConversationDialog
-                          .actionsBackgroundColorAlpha,
+                          .disabledActionFillAlpha,
                     );
               }
               if (states.contains(WidgetState.pressed) ||
@@ -238,11 +238,11 @@ class _CreateCanonicalGroupConversationDialogState
           ),
           child: _creating
               ? const SizedBox.square(
-                  dimension:
-                      DsCreateCanonicalGroupConversationDialog.actionsDimension,
+                  dimension: DsCreateCanonicalGroupConversationDialog
+                      .createSpinnerExtent,
                   child: LicoLoadingIndicator(
                     strokeWidth: DsCreateCanonicalGroupConversationDialog
-                        .actionsStrokeWidth,
+                        .createSpinnerStrokeWidth,
                   ),
                 )
               : Text(strings.createGroupConversation),

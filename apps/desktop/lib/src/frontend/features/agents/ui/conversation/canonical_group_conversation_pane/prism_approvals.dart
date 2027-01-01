@@ -520,7 +520,7 @@ final class _DecisionMarkState extends State<_DecisionMark>
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: DsDecisionMark.dimension,
+    dimension: DsDecisionMark.markExtent,
     child: RepaintBoundary(
       child: CustomPaint(
         painter: _DecisionMarkPainter(
@@ -533,7 +533,7 @@ final class _DecisionMarkState extends State<_DecisionMark>
           child: switch (widget.decision.authority) {
             PrismApprovalAuthority.permissionMode => Icon(
               Icons.lock_open_rounded,
-              size: DsDecisionMark.size,
+              size: DsDecisionMark.unlockIconSize,
               color: widget.ink,
             ),
             _ => AssistantSparklesIcon(

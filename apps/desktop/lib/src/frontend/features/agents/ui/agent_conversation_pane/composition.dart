@@ -448,7 +448,7 @@ class _AgentConversationActivePaneState
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       MessagingDesktopMetrics.conversationHeaderCapsuleInsetH,
-                      DsAgentConversationActivePane.topChromePadding,
+                      DsAgentConversationActivePane.topBannerPadding,
                       MessagingDesktopMetrics.conversationHeaderCapsuleInsetH,
                       0,
                     ),
@@ -472,12 +472,14 @@ class _AgentConversationActivePaneState
                 // transcript; messaging keeps them inside the details sheet.
                 if (!messagingFlow)
                   Padding(
-                    padding: DsAgentConversationActivePane.padding2,
+                    padding: DsAgentConversationActivePane.mobileActionsPadding,
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Wrap(
-                        spacing: DsAgentConversationActivePane.spacing,
-                        runSpacing: DsAgentConversationActivePane.runSpacing,
+                        spacing:
+                            DsAgentConversationActivePane.mobileActionSpacing,
+                        runSpacing: DsAgentConversationActivePane
+                            .mobileActionRunSpacing,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           ConversationParityDisclosurePanel(
@@ -495,7 +497,7 @@ class _AgentConversationActivePaneState
                   ),
                 if (widget.topBanner != null)
                   Padding(
-                    padding: DsAgentConversationActivePane.padding,
+                    padding: DsAgentConversationActivePane.mobileBannerPadding,
                     child: Center(child: widget.topBanner!),
                   ),
                 Expanded(child: messages),
@@ -610,7 +612,7 @@ class _AgentConversationActivePaneState
                         ),
                       ),
                       SizedBox(
-                        width: DsAgentConversationActivePane.contentWidth,
+                        width: DsAgentConversationActivePane.planPanelWidth,
                         child: LicoPlanDocumentPanel(
                           planPath: state.planDocumentPath,
                           loader: state.planDocumentLoader,
@@ -636,7 +638,7 @@ class _AgentConversationActivePaneState
                             const _ConversationEmptyGreeting(expanded: false),
                             const SizedBox(
                               height:
-                                  DsAgentConversationActivePane.contentHeight3,
+                                  DsAgentConversationActivePane.bottomDockGap,
                             ),
                             bottomDock,
                             const Spacer(flex: 6),
@@ -652,14 +654,18 @@ class _AgentConversationActivePaneState
           )
         else ...[
           header,
-          const Divider(height: DsAgentConversationActivePane.contentHeight2),
+          const Divider(
+            height: DsAgentConversationActivePane.headerDividerHeight,
+          ),
           if (widget.topBanner != null)
             Padding(
-              padding: DsAgentConversationActivePane.contentPadding,
+              padding: DsAgentConversationActivePane.desktopBannerPadding,
               child: Center(child: widget.topBanner!),
             ),
           Expanded(child: messages),
-          const Divider(height: DsAgentConversationActivePane.contentHeight),
+          const Divider(
+            height: DsAgentConversationActivePane.messagesDividerHeight,
+          ),
           ?sendUnavailable,
           ?sendFailure,
           ?permissionRetry,
@@ -739,10 +745,10 @@ final class ConversationTranscriptHeaderFade extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: const [
-            DsConversationTranscriptHeaderFade.shaderCallbackColorsColor4,
-            DsConversationTranscriptHeaderFade.shaderCallbackColorsColor3,
-            DsConversationTranscriptHeaderFade.shaderCallbackColorsColor2,
-            DsConversationTranscriptHeaderFade.shaderCallbackColorsColor,
+            DsConversationTranscriptHeaderFade.topColor,
+            DsConversationTranscriptHeaderFade.headerEdgeColor,
+            DsConversationTranscriptHeaderFade.fullyVisibleColor,
+            DsConversationTranscriptHeaderFade.bottomColor,
           ],
           stops: [0, edge, full, 1],
         ).createShader(rect);
@@ -995,7 +1001,7 @@ class _ConversationEmptyGreeting extends StatelessWidget {
             chinese: strings.isChinese,
           ),
         ),
-        const SizedBox(height: DsConversationEmptyGreeting.greetingHeight),
+        const SizedBox(height: DsConversationEmptyGreeting.greetingGap),
         Text(
           strings.conversationEmptyGreeting,
           key: const Key('conversation-empty-greeting'),

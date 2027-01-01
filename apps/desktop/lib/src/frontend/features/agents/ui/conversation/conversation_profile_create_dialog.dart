@@ -239,8 +239,7 @@ class _ConversationProfileCreateDialogState
         fillColor: (colors.isDark
             ? LicoPaneGlass.contentInnerCardFill
             : colors.surfaceLow),
-        contentPadding: DsConversationProfileCreateDialog
-            .fieldDecorationThemeContentPadding,
+        contentPadding: DsConversationProfileCreateDialog.inputTextPadding,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LicoRadius.chip),
           borderSide: BorderSide(color: colors.line),
@@ -268,8 +267,7 @@ class _ConversationProfileCreateDialogState
       hintText: hintText,
       hintStyle: TextStyle(
         color: colors.textDisabled,
-        fontSize:
-            DsConversationProfileCreateDialog.fieldDecorationHintStyleFontSize,
+        fontSize: DsConversationProfileCreateDialog.inputHintFontSize,
       ),
     );
   }
@@ -277,22 +275,22 @@ class _ConversationProfileCreateDialogState
   Widget _advancedRow({required String label, required Widget child}) {
     final colors = context.licoColors;
     return Padding(
-      padding: DsConversationProfileCreateDialog.advancedRowPadding2,
+      padding: DsConversationProfileCreateDialog.advancedRowPadding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: DsConversationProfileCreateDialog.advancedRowWidth,
+            width: DsConversationProfileCreateDialog.advancedLabelWidth,
             child: Padding(
-              padding: DsConversationProfileCreateDialog.advancedRowPadding,
+              padding: DsConversationProfileCreateDialog.advancedLabelPadding,
               child: Text(
                 label,
                 style: TextStyle(
                   color: colors.textSecondary,
                   fontSize:
-                      DsConversationProfileCreateDialog.advancedRowFontSize,
+                      DsConversationProfileCreateDialog.advancedLabelFontSize,
                   fontWeight:
-                      DsConversationProfileCreateDialog.advancedRowFontWeight,
+                      DsConversationProfileCreateDialog.advancedLabelFontWeight,
                 ),
               ),
             ),
@@ -321,9 +319,10 @@ class _ConversationProfileCreateDialogState
                 strings.agentProfileAvatarLabel,
                 style: TextStyle(
                   color: colors.textSecondary,
-                  fontSize: DsConversationProfileCreateDialog.contentFontSize,
+                  fontSize:
+                      DsConversationProfileCreateDialog.avatarLabelFontSize,
                   fontWeight:
-                      DsConversationProfileCreateDialog.contentFontWeight,
+                      DsConversationProfileCreateDialog.avatarLabelFontWeight,
                 ),
               ),
               MessagingMascotPicker(
@@ -331,7 +330,7 @@ class _ConversationProfileCreateDialogState
                 onSelected: (id) => setState(() => _mascotId = id),
               ),
               const SizedBox(
-                height: DsConversationProfileCreateDialog.contentHeight3,
+                height: DsConversationProfileCreateDialog.inputGap,
               ),
               TextField(
                 key: const Key('agent-profile-name-field'),
@@ -344,7 +343,7 @@ class _ConversationProfileCreateDialogState
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(
-                height: DsConversationProfileCreateDialog.contentHeight2,
+                height: DsConversationProfileCreateDialog.candidatesGap,
               ),
               if (widget.candidates.isEmpty)
                 Text(
@@ -358,7 +357,8 @@ class _ConversationProfileCreateDialogState
                   borderRadius: BorderRadius.circular(
                     AppleControlMetrics.menuCornerRadius,
                   ),
-                  maxHeight: DsConversationProfileCreateDialog.contentMaxHeight,
+                  maxHeight:
+                      DsConversationProfileCreateDialog.assignmentMaxHeight,
                   agentCardWidth: 176,
                   modelCardWidth: 240,
                   settingsCardWidth: 160,
@@ -404,9 +404,9 @@ class _ConversationProfileCreateDialogState
                     style: TextStyle(
                       color: colors.textSecondary,
                       fontSize: DsConversationProfileCreateDialog
-                          .contentTitleFontSize,
+                          .advancedTitleFontSize,
                       fontWeight: DsConversationProfileCreateDialog
-                          .contentTitleFontWeight,
+                          .advancedTitleFontWeight,
                     ),
                   ),
                   tilePadding: EdgeInsets.zero,
@@ -459,7 +459,7 @@ class _ConversationProfileCreateDialogState
               ),
               if (_failureCode.isNotEmpty) ...[
                 const SizedBox(
-                  height: DsConversationProfileCreateDialog.contentHeight,
+                  height: DsConversationProfileCreateDialog.failureGap,
                 ),
                 Text(
                   key: const Key('agent-profile-create-failure'),
@@ -487,7 +487,7 @@ class _ConversationProfileCreateDialogState
                         : colors.surfaceLow)
                     .withValues(
                       alpha: DsConversationProfileCreateDialog
-                          .actionsBackgroundColorAlpha,
+                          .disabledActionFillAlpha,
                     );
               }
               if (states.contains(WidgetState.pressed) ||
@@ -504,10 +504,11 @@ class _ConversationProfileCreateDialogState
           ),
           child: _creating
               ? const SizedBox.square(
-                  dimension: DsConversationProfileCreateDialog.actionsDimension,
+                  dimension:
+                      DsConversationProfileCreateDialog.createSpinnerExtent,
                   child: LicoLoadingIndicator(
-                    strokeWidth:
-                        DsConversationProfileCreateDialog.actionsStrokeWidth,
+                    strokeWidth: DsConversationProfileCreateDialog
+                        .createSpinnerStrokeWidth,
                   ),
                 )
               : Text(strings.agentProfileCreate),

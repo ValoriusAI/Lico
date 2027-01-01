@@ -779,13 +779,11 @@ class _AgentConversationWorkspaceState
           ColoredBox(
             color: colors.line.withAlpha(
               colors.isDark
-                  ? DsAgentConversationWorkspace
-                        .avatarWorkspaceColorDarkAlphaByte
-                  : DsAgentConversationWorkspace
-                        .avatarWorkspaceColorLightAlphaByte,
+                  ? DsAgentConversationWorkspace.avatarWorkspaceDarkAlphaByte
+                  : DsAgentConversationWorkspace.avatarWorkspaceLightAlphaByte,
             ),
             child: const SizedBox(
-              width: DsAgentConversationWorkspace.avatarWorkspaceWidth,
+              width: DsAgentConversationWorkspace.workspaceGap,
             ),
           ),
           Expanded(
@@ -1515,9 +1513,9 @@ class _EmptyConversation extends StatelessWidget {
             Icon(
               Icons.psychology_outlined,
               color: colors.textMuted,
-              size: DsEmptyConversation.size,
+              size: DsEmptyConversation.emptyIconSize,
             ),
-            const SizedBox(height: DsEmptyConversation.height2),
+            const SizedBox(height: DsEmptyConversation.hintGap),
             Text(
               hasGroups
                   ? strings.messagingEmptyConversationGuide
@@ -1526,10 +1524,13 @@ class _EmptyConversation extends StatelessWidget {
               style: TextStyle(color: colors.textMuted),
             ),
             if (onAddTarget != null) ...[
-              const SizedBox(height: DsEmptyConversation.height),
+              const SizedBox(height: DsEmptyConversation.actionGap),
               OutlinedButton.icon(
                 onPressed: onAddTarget,
-                icon: const Icon(Icons.add, size: DsEmptyConversation.iconSize),
+                icon: const Icon(
+                  Icons.add,
+                  size: DsEmptyConversation.addIconSize,
+                ),
                 label: Text(strings.addTarget),
               ),
             ],
@@ -1564,10 +1565,10 @@ final class _AvatarRailExpandControl extends StatelessWidget {
               onTap: onTap,
               customBorder: const CircleBorder(),
               child: SizedBox.square(
-                dimension: DsAvatarRailExpandControl.dimension,
+                dimension: DsAvatarRailExpandControl.expandButtonExtent,
                 child: Icon(
                   Icons.keyboard_double_arrow_left_rounded,
-                  size: DsAvatarRailExpandControl.size,
+                  size: DsAvatarRailExpandControl.iconSize,
                   color: colors.textMuted,
                 ),
               ),

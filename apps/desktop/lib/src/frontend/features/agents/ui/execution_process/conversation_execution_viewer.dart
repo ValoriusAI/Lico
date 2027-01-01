@@ -42,14 +42,11 @@ Future<void> showConversationExecutionViewer({
     builder: (dialogContext) => Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: DsConversationExecutionViewer
-          .showConversationExecutionViewerInsetPadding,
+      insetPadding: DsConversationExecutionViewer.dialogInsetPadding,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: DsConversationExecutionViewer
-              .showConversationExecutionViewerConstraintsMaxWidth,
-          maxHeight: DsConversationExecutionViewer
-              .showConversationExecutionViewerConstraintsMaxHeight,
+          maxWidth: DsConversationExecutionViewer.dialogMaxWidth,
+          maxHeight: DsConversationExecutionViewer.dialogMaxHeight,
         ),
         child: ConversationExecutionViewer(
           source: source,
@@ -351,8 +348,8 @@ class _ConversationExecutionViewerState
           child: Material(
             color: colors.surface.withAlpha(
               colors.isDark
-                  ? DsConversationExecutionViewer.colorDarkAlphaByte
-                  : DsConversationExecutionViewer.colorLightAlphaByte,
+                  ? DsConversationExecutionViewer.darkFillAlphaByte
+                  : DsConversationExecutionViewer.lightFillAlphaByte,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -372,8 +369,8 @@ class _ConversationExecutionViewerState
                   matchIndex: _matchIndex,
                 ),
                 Divider(
-                  height: DsConversationExecutionViewer.height,
-                  thickness: DsConversationExecutionViewer.thickness,
+                  height: DsConversationExecutionViewer.dividerHeight,
+                  thickness: DsConversationExecutionViewer.dividerThickness,
                   color: colors.line,
                 ),
                 Expanded(

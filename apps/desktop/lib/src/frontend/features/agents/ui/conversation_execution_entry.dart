@@ -64,20 +64,20 @@ class _ConversationExecutionMenuState extends State<ConversationExecutionMenu> {
     final open = ConversationExecutionScope.maybeOf(context);
     final strings = LicoStrings.of(context);
     return SizedBox(
-      width: DsConversationExecutionMenu.width,
-      height: DsConversationExecutionMenu.height,
+      width: DsConversationExecutionMenu.buttonWidth,
+      height: DsConversationExecutionMenu.buttonHeight,
       child: IconButton(
         key: const Key('conversation-execution-menu'),
         focusNode: _focusNode,
         tooltip: strings.executionProcess,
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints.tightFor(
-          width: DsConversationExecutionMenu.constraintsTightForWidth,
-          height: DsConversationExecutionMenu.constraintsTightForHeight,
+          width: DsConversationExecutionMenu.menuButtonWidth,
+          height: DsConversationExecutionMenu.menuButtonHeight,
         ),
         icon: Icon(
           Icons.more_horiz_rounded,
-          size: DsConversationExecutionMenu.iconSize,
+          size: DsConversationExecutionMenu.menuIconSize,
           color: context.licoColors.textMuted,
         ),
         onPressed: open == null
@@ -96,8 +96,7 @@ class _ConversationExecutionMenuState extends State<ConversationExecutionMenu> {
                       label: strings.executionProcess,
                       leading: Icon(
                         Icons.visibility_outlined,
-                        size: DsConversationExecutionMenu
-                            .selectedActionsLeadingSize,
+                        size: DsConversationExecutionMenu.viewProcessIconSize,
                         color: context.licoColors.textMuted,
                       ),
                     ),

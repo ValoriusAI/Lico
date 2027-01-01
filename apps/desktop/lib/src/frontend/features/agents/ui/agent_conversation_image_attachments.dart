@@ -95,7 +95,7 @@ class AgentConversationImageAttachmentList extends StatelessWidget {
         for (var index = 0; index < images.length; index++) ...[
           if (index > 0)
             const SizedBox(
-              height: DsAgentConversationImageAttachmentList.height,
+              height: DsAgentConversationImageAttachmentList.attachmentGap,
             ),
           ConversationImageAttachmentFrame(
             key: ValueKey<String>('conversation-image-attachment-$index'),
@@ -304,9 +304,10 @@ class ConversationImageLoadingPlaceholder extends StatelessWidget {
         height: DsConversationImageLoadingPlaceholder.height,
         child: Center(
           child: SizedBox.square(
-            dimension: DsConversationImageLoadingPlaceholder.dimension,
+            dimension: DsConversationImageLoadingPlaceholder.spinnerExtent,
             child: LicoLoadingIndicator(
-              strokeWidth: DsConversationImageLoadingPlaceholder.strokeWidth,
+              strokeWidth:
+                  DsConversationImageLoadingPlaceholder.spinnerStrokeWidth,
               color: colors.textMuted,
             ),
           ),
@@ -336,17 +337,17 @@ class ConversationImageUnavailablePlaceholder extends StatelessWidget {
       child: SizedBox(
         key: const Key('conversation-image-unavailable'),
         width: maxWidth * 0.6,
-        height: DsConversationImageUnavailablePlaceholder.height2,
+        height: DsConversationImageUnavailablePlaceholder.panelHeight,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.broken_image_outlined,
-              size: DsConversationImageUnavailablePlaceholder.size,
+              size: DsConversationImageUnavailablePlaceholder.iconSize,
               color: colors.textMuted,
             ),
             const SizedBox(
-              height: DsConversationImageUnavailablePlaceholder.height,
+              height: DsConversationImageUnavailablePlaceholder.labelGap,
             ),
             Text(
               strings.imageUnavailable,
@@ -374,8 +375,7 @@ void showConversationImageViewer(
   showDialog<void>(
     context: context,
     barrierColor: Colors.black.withAlpha(
-      DsAgentConversationImageAttachments
-          .showConversationImageViewerBarrierColorAlphaByte,
+      DsAgentConversationImageAttachments.viewerBarrierAlphaByte,
     ),
     builder: (dialogContext) {
       final strings = LicoStrings.of(dialogContext);
@@ -386,14 +386,11 @@ void showConversationImageViewer(
         child: Dialog(
           key: const Key('conversation-image-viewer'),
           backgroundColor: Colors.transparent,
-          insetPadding: DsAgentConversationImageAttachments
-              .showConversationImageViewerInsetPadding,
+          insetPadding: DsAgentConversationImageAttachments.viewerInsetPadding,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              maxWidth: DsAgentConversationImageAttachments
-                  .showConversationImageViewerConstraintsMaxWidth,
-              maxHeight: DsAgentConversationImageAttachments
-                  .showConversationImageViewerConstraintsMaxHeight,
+              maxWidth: DsAgentConversationImageAttachments.viewerMaxWidth,
+              maxHeight: DsAgentConversationImageAttachments.viewerMaxHeight,
             ),
             child: Semantics(
               image: true,
@@ -409,7 +406,7 @@ void showConversationImageViewer(
                       style: TextStyle(
                         color: colors.textMuted,
                         fontSize: DsAgentConversationImageAttachments
-                            .showConversationImageViewerErrorBuilderFontSize,
+                            .viewerUnavailableFontSize,
                       ),
                     ),
                   );

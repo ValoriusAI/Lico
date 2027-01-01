@@ -52,9 +52,7 @@ class ConversationPaneHeader extends StatelessWidget {
                           : state.collapseHistoryTooltip,
                       onPressed: actions.onToggleHistory,
                     ),
-                    const SizedBox(
-                      width: DsConversationPaneHeader.consoleIdentityWidth,
-                    ),
+                    const SizedBox(width: DsConversationPaneHeader.identityGap),
                   ],
                   Expanded(
                     child: Align(

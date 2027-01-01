@@ -653,7 +653,7 @@ class _CanonicalGroupConversationPaneState
             Align(
               alignment: Alignment.topCenter,
               child: Padding(
-                padding: DsCanonicalGroupConversationPane.buildPanePadding,
+                padding: DsCanonicalGroupConversationPane.failureBannerPadding,
                 child: _failureCapsule(),
               ),
             ),
@@ -1059,7 +1059,7 @@ class _CanonicalGroupConversationPaneState
         strategy.messageStyle == AgentsMessageStyle.participantFlow;
     Widget buildResizableOverview(double width) => PaneEdgeDragHandle(
       dragHandleKey: const Key('prism-overview-resize-handle'),
-      width: DsCanonicalGroupConversationPane.buildPanePaneEdgeDragHandleWidth,
+      width: DsCanonicalGroupConversationPane.overviewResizeHandleWidth,
       onDragDelta: (delta) => setState(
         () => _overviewPanelWidth = (_overviewPanelWidth - delta)
             .clamp(_overviewPanelMinWidth, _overviewPanelMaxWidth)
@@ -1107,7 +1107,7 @@ class _CanonicalGroupConversationPaneState
                         'canonical-group-members-resize-handle',
                       ),
                       width: DsCanonicalGroupConversationPane
-                          .buildPanePanelPaneEdgeDragHandleWidth,
+                          .membersResizeHandleWidth,
                       onDragDelta: (delta) => setState(
                         () => _membersPanelWidth = (_membersPanelWidth - delta)
                             .clamp(_membersPanelMinWidth, _membersPanelMaxWidth)
@@ -1309,8 +1309,7 @@ class _CanonicalGroupConversationPaneState
               child: Align(
                 alignment: Alignment.centerRight,
                 child: SizedBox(
-                  width: DsCanonicalGroupConversationPane
-                      .buildPaneContinuousBodyWidth,
+                  width: DsCanonicalGroupConversationPane.overviewWidth,
                   child: overview,
                 ),
               ),

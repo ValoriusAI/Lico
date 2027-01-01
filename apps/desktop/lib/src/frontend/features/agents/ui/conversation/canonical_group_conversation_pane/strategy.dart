@@ -957,8 +957,7 @@ final class _CanonicalGroupAssistantActionsState
                         onTap: () => _runAction(widget.onDiscardImages),
                       ),
                       const SizedBox(
-                        height: DsCanonicalGroupAssistantActions
-                            .overlayChildBuilderHeight,
+                        height: DsCanonicalGroupAssistantActions.actionGap,
                       ),
                     ],
                     _AssistantActionCircle(

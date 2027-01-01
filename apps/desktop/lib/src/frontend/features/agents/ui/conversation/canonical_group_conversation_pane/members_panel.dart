@@ -130,10 +130,10 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
           color: colors.background,
           child: ListView(
             key: const Key('canonical-group-members-list'),
-            padding: DsCanonicalGroupMembersPanel.padding3,
+            padding: DsCanonicalGroupMembersPanel.listPadding,
             children: [
               Padding(
-                padding: DsCanonicalGroupMembersPanel.padding2,
+                padding: DsCanonicalGroupMembersPanel.headerPadding,
                 child: Row(
                   children: [
                     Expanded(
@@ -160,14 +160,15 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(
                           minWidth:
-                              DsCanonicalGroupMembersPanel.constraintsMinWidth,
+                              DsCanonicalGroupMembersPanel.addButtonMinWidth,
                           minHeight:
-                              DsCanonicalGroupMembersPanel.constraintsMinHeight,
+                              DsCanonicalGroupMembersPanel.addButtonMinHeight,
                         ),
-                        iconSize: DsCanonicalGroupMembersPanel.iconSize2,
+                        iconSize:
+                            DsCanonicalGroupMembersPanel.addButtonIconSize,
                         icon: Icon(
                           Icons.person_add_alt_1_outlined,
-                          size: DsCanonicalGroupMembersPanel.iconSize,
+                          size: DsCanonicalGroupMembersPanel.addPersonIconSize,
                           color: colors.textMuted,
                         ),
                         onSelected: onAddMember,
@@ -184,11 +185,11 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
                                   MessagingAgentAvatar(
                                     target: target,
                                     size: DsCanonicalGroupMembersPanel
-                                        .itemBuilderMessagingAgentAvatarSize,
+                                        .memberAvatarSize,
                                   ),
                                   const SizedBox(
-                                    width: DsCanonicalGroupMembersPanel
-                                        .itemBuilderWidth,
+                                    width:
+                                        DsCanonicalGroupMembersPanel.labelGap,
                                   ),
                                   Flexible(
                                     child: Text(
@@ -213,10 +214,11 @@ class CanonicalGroupMembersPanel extends StatelessWidget {
                           borderRadius: BorderRadius.circular(LicoRadius.well),
                           onTap: onCollapse,
                           child: Padding(
-                            padding: DsCanonicalGroupMembersPanel.padding,
+                            padding: DsCanonicalGroupMembersPanel.rowPadding,
                             child: Icon(
                               Icons.chevron_right_rounded,
-                              size: DsCanonicalGroupMembersPanel.size,
+                              size: DsCanonicalGroupMembersPanel
+                                  .disclosureIconSize,
                               color: colors.textMuted,
                             ),
                           ),
@@ -470,7 +472,7 @@ final class _CanonicalGroupMemberRowState
       child: Row(
         children: [
           widget.avatar,
-          const SizedBox(width: DsCanonicalGroupMemberRow.rowWidth3),
+          const SizedBox(width: DsCanonicalGroupMemberRow.identityGap),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -485,16 +487,14 @@ final class _CanonicalGroupMemberRowState
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: DsCanonicalGroupMemberRow.rowFontSize2,
-                          fontWeight: DsCanonicalGroupMemberRow.rowFontWeight,
-                          height: DsCanonicalGroupMemberRow.rowLineHeight2,
+                          fontSize: DsCanonicalGroupMemberRow.nameFontSize,
+                          fontWeight: DsCanonicalGroupMemberRow.nameFontWeight,
+                          height: DsCanonicalGroupMemberRow.nameLineHeight,
                         ),
                       ),
                     ),
                     if (tag != null) ...[
-                      const SizedBox(
-                        width: DsCanonicalGroupMemberRow.rowWidth2,
-                      ),
+                      const SizedBox(width: DsCanonicalGroupMemberRow.tagGap),
                       _CanonicalGroupMemberTag(
                         label: tag,
                         assistant: widget.assistantTag,
@@ -502,7 +502,7 @@ final class _CanonicalGroupMemberRowState
                     ],
                   ],
                 ),
-                const SizedBox(height: DsCanonicalGroupMemberRow.rowHeight),
+                const SizedBox(height: DsCanonicalGroupMemberRow.statusGap),
                 Row(
                   children: [
                     LicoStatusDot(
@@ -510,7 +510,9 @@ final class _CanonicalGroupMemberRowState
                       pulsing:
                           widget.status == CanonicalGroupMemberStatus.working,
                     ),
-                    const SizedBox(width: DsCanonicalGroupMemberRow.rowWidth),
+                    const SizedBox(
+                      width: DsCanonicalGroupMemberRow.statusLabelGap,
+                    ),
                     Flexible(
                       child: Text(
                         statusLabel,
@@ -519,8 +521,8 @@ final class _CanonicalGroupMemberRowState
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: statusInk,
-                          fontSize: DsCanonicalGroupMemberRow.rowFontSize,
-                          height: DsCanonicalGroupMemberRow.rowLineHeight,
+                          fontSize: DsCanonicalGroupMemberRow.statusFontSize,
+                          height: DsCanonicalGroupMemberRow.statusLineHeight,
                         ),
                       ),
                     ),

@@ -393,7 +393,7 @@ class AgentConversationMessageListState
     if (!_hasMessages) {
       return Center(
         child: Padding(
-          padding: DsAgentConversationMessageListState.padding,
+          padding: DsAgentConversationMessageListState.emptyPadding,
           child: Text(
             strings.noMessagesInHistory,
             textAlign: TextAlign.center,
@@ -653,10 +653,10 @@ final class _ConversationEarlierPageRow extends StatelessWidget {
       child: Center(
         child: loading
             ? const SizedBox(
-                width: DsConversationEarlierPageRow.width,
-                height: DsConversationEarlierPageRow.height,
+                width: DsConversationEarlierPageRow.spinnerWidth,
+                height: DsConversationEarlierPageRow.spinnerHeight,
                 child: LicoLoadingIndicator(
-                  strokeWidth: DsConversationEarlierPageRow.strokeWidth,
+                  strokeWidth: DsConversationEarlierPageRow.spinnerStrokeWidth,
                 ),
               )
             : errorCode.isNotEmpty
@@ -665,7 +665,7 @@ final class _ConversationEarlierPageRow extends StatelessWidget {
                 onPressed: onRetry == null ? null : () => onRetry!.call(),
                 icon: const Icon(
                   Icons.refresh_rounded,
-                  size: DsConversationEarlierPageRow.iconSize,
+                  size: DsConversationEarlierPageRow.retryIconSize,
                 ),
                 label: Text('History page failed: $errorCode'),
               )
@@ -980,15 +980,15 @@ class _ConversationArtifactsPanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(LicoRadius.card),
       ),
       child: Padding(
-        padding: DsConversationArtifactsPanel.padding2,
+        padding: DsConversationArtifactsPanel.panelPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Artifacts', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: DsConversationArtifactsPanel.height),
+            const SizedBox(height: DsConversationArtifactsPanel.artifactGap),
             for (final artifact in artifacts)
               Padding(
-                padding: DsConversationArtifactsPanel.padding,
+                padding: DsConversationArtifactsPanel.entryPadding,
                 child: Text(
                   '${artifact.label} (${artifact.kind})'
                   '${artifact.ref.isEmpty ? '' : ' → ${artifact.ref}'}',
@@ -1034,7 +1034,7 @@ class _ConversationDiagnosticsPanel extends StatelessWidget {
             onTap: onToggle,
             borderRadius: BorderRadius.circular(LicoRadius.card),
             child: Padding(
-              padding: DsConversationDiagnosticsPanel.padding2,
+              padding: DsConversationDiagnosticsPanel.headerPadding,
               child: Row(
                 children: [
                   Expanded(
@@ -1053,7 +1053,7 @@ class _ConversationDiagnosticsPanel extends StatelessWidget {
           ),
           if (expanded && semantic != null)
             Padding(
-              padding: DsConversationDiagnosticsPanel.padding,
+              padding: DsConversationDiagnosticsPanel.bodyPadding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1061,11 +1061,12 @@ class _ConversationDiagnosticsPanel extends StatelessWidget {
                     'Audit',
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontWeight: DsConversationDiagnosticsPanel.fontWeight2,
+                      fontWeight:
+                          DsConversationDiagnosticsPanel.auditTitleFontWeight,
                     ),
                   ),
                   const SizedBox(
-                    height: DsConversationDiagnosticsPanel.height4,
+                    height: DsConversationDiagnosticsPanel.adapterGap,
                   ),
                   Text(
                     'Adapter: ${semantic.audit.adapterId}\n'
@@ -1077,38 +1078,43 @@ class _ConversationDiagnosticsPanel extends StatelessWidget {
                     'Evidence: ${semantic.audit.sourceEvidence.pathRef}',
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontSize: DsConversationDiagnosticsPanel.fontSize3,
+                      fontSize: DsConversationDiagnosticsPanel.adapterFontSize,
                     ),
                   ),
                   if (semantic.audit.parseWarnings.isNotEmpty) ...[
                     const SizedBox(
-                      height: DsConversationDiagnosticsPanel.height3,
+                      height: DsConversationDiagnosticsPanel.warningsGap,
                     ),
                     Text(
                       'Parse warnings: ${semantic.audit.parseWarnings.join('; ')}',
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize: DsConversationDiagnosticsPanel.fontSize2,
+                        fontSize:
+                            DsConversationDiagnosticsPanel.warningFontSize,
                       ),
                     ),
                   ],
                   const SizedBox(
-                    height: DsConversationDiagnosticsPanel.height2,
+                    height: DsConversationDiagnosticsPanel.evidenceTitleGap,
                   ),
                   Text(
                     'Raw evidence',
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontWeight: DsConversationDiagnosticsPanel.fontWeight,
+                      fontWeight: DsConversationDiagnosticsPanel
+                          .evidenceTitleFontWeight,
                     ),
                   ),
-                  const SizedBox(height: DsConversationDiagnosticsPanel.height),
+                  const SizedBox(
+                    height: DsConversationDiagnosticsPanel.evidenceGap,
+                  ),
                   for (final evidence in semantic.rawEvidence)
                     Text(
                       '${evidence.kind}: ${evidence.pathRef} (${evidence.contentHash})',
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize: DsConversationDiagnosticsPanel.fontSize,
+                        fontSize:
+                            DsConversationDiagnosticsPanel.evidenceFontSize,
                       ),
                     ),
                 ],

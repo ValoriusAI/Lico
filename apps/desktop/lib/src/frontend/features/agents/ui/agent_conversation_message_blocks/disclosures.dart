@@ -164,8 +164,8 @@ class _MessageDetailsDisclosureState extends State<_MessageDetailsDisclosure> {
         blockBackground: widget.blockBackground,
         borderColor: Colors.white.withAlpha(
           colors.isDark
-              ? DsMessageDetailsDisclosure.borderColorDarkAlphaByte
-              : DsMessageDetailsDisclosure.borderColorLightAlphaByte,
+              ? DsMessageDetailsDisclosure.borderDarkAlphaByte
+              : DsMessageDetailsDisclosure.borderLightAlphaByte,
         ),
         renderStyle: widget.renderStyle,
       ),
@@ -207,7 +207,7 @@ class _RecommendedPluginsDisclosureState
       title: '$title$countSuffix',
       leading: Icon(
         Icons.extension_outlined,
-        size: DsRecommendedPluginsDisclosure.leadingSize,
+        size: DsRecommendedPluginsDisclosure.leadingIconSize,
         color: colors.textMuted,
       ),
       child: MessageMarkdown(
@@ -218,8 +218,8 @@ class _RecommendedPluginsDisclosureState
         blockBackground: widget.blockBackground,
         borderColor: Colors.white.withAlpha(
           colors.isDark
-              ? DsRecommendedPluginsDisclosure.borderColorDarkAlphaByte
-              : DsRecommendedPluginsDisclosure.borderColorLightAlphaByte,
+              ? DsRecommendedPluginsDisclosure.borderDarkAlphaByte
+              : DsRecommendedPluginsDisclosure.borderLightAlphaByte,
         ),
         renderStyle: widget.renderStyle,
       ),
@@ -249,16 +249,16 @@ class _DisclosureSurface extends StatelessWidget {
       decoration: continuousHairlineDecoration(
         color: Colors.white.withAlpha(
           colors.isDark
-              ? DsDisclosureSurface.colorDarkAlphaByte2
-              : DsDisclosureSurface.colorLightAlphaByte2,
+              ? DsDisclosureSurface.headerDarkAlphaByte
+              : DsDisclosureSurface.headerLightAlphaByte,
         ),
         borderRadius: BorderRadius.circular(
           AppleControlMetrics.controlCornerRadius,
         ),
         stroke: Colors.white.withAlpha(
           colors.isDark
-              ? DsDisclosureSurface.strokeDarkAlphaByte
-              : DsDisclosureSurface.strokeLightAlphaByte,
+              ? DsDisclosureSurface.headerDarkStrokeAlphaByte
+              : DsDisclosureSurface.headerLightStrokeAlphaByte,
         ),
         strokeWidth: AppleControlMetrics.hairline,
       ),
@@ -272,7 +272,7 @@ class _DisclosureSurface extends StatelessWidget {
             ),
             onTap: onToggle,
             child: Padding(
-              padding: DsDisclosureSurface.padding2,
+              padding: DsDisclosureSurface.headerPadding,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -280,13 +280,13 @@ class _DisclosureSurface extends StatelessWidget {
                     expanded
                         ? Icons.keyboard_arrow_down_rounded
                         : Icons.keyboard_arrow_right_rounded,
-                    size: DsDisclosureSurface.size,
+                    size: DsDisclosureSurface.iconSize,
                     color: colors.textMuted,
                   ),
-                  const SizedBox(width: DsDisclosureSurface.width2),
+                  const SizedBox(width: DsDisclosureSurface.disclosureGap),
                   if (leading != null) ...[
                     leading!,
-                    const SizedBox(width: DsDisclosureSurface.width),
+                    const SizedBox(width: DsDisclosureSurface.leadingGap),
                   ],
                   Flexible(
                     child: Text(
@@ -305,14 +305,14 @@ class _DisclosureSurface extends StatelessWidget {
           ),
           if (expanded) ...[
             Divider(
-              height: DsDisclosureSurface.height,
+              height: DsDisclosureSurface.dividerHeight,
               color: Colors.white.withAlpha(
                 colors.isDark
-                    ? DsDisclosureSurface.colorDarkAlphaByte
-                    : DsDisclosureSurface.colorLightAlphaByte,
+                    ? DsDisclosureSurface.bodyDarkAlphaByte
+                    : DsDisclosureSurface.bodyLightAlphaByte,
               ),
             ),
-            Padding(padding: DsDisclosureSurface.padding, child: child),
+            Padding(padding: DsDisclosureSurface.bodyPadding, child: child),
           ],
         ],
       ),
