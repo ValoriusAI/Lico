@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:licoup/src/frontend/shared/ui/lico_ambient_interaction.dart';
@@ -13,11 +14,12 @@ abstract interface class LicoGlassRegionSurface {
   bool get softens;
 }
 
-/// Live registry of the glass regions under one ground. Ambient painters
-/// merge it into their repaint listenable so a region mounting or leaving
-/// repaints once; position changes are resolved per paint.
+/// Membership changes must reach the sky before the new surface paints.
+/// Movement is sampled on ambient ticks or checked after still frames.
 final class LicoGlassRegionRegistry extends ChangeNotifier {
   final List<LicoGlassRegionSurface> _regions = <LicoGlassRegionSurface>[];
+  final List<RRect> _painted = [];
+  final List<RRect> _current = [];
 
   /// Read-only view; painters iterate it per frame without allocating.
   Iterable<LicoGlassRegionSurface> get regions => _regions;
@@ -28,8 +30,29 @@ final class LicoGlassRegionRegistry extends ChangeNotifier {
   }
 
   void unregister(LicoGlassRegionSurface region) {
-    if (_regions.remove(region)) {
-      notifyListeners();
+    if (_regions.remove(region)) notifyListeners();
+  }
+
+  List<RRect> resolveForPaint(RenderBox? ground) {
+    _resolve(ground, _painted);
+    return _painted;
+  }
+
+  void checkGeometry(RenderBox? ground) {
+    if (_regions.isEmpty && _painted.isEmpty) return;
+    _resolve(ground, _current);
+    if (!listEquals(_painted, _current)) notifyListeners();
+  }
+
+  void _resolve(RenderBox? ground, List<RRect> rects) {
+    rects.clear();
+    if (ground == null || !ground.hasSize) return;
+    for (final region in _regions) {
+      if (!region.softens) continue;
+      final box = region.renderBox;
+      if (box == null || !box.hasSize) continue;
+      final topLeft = ground.globalToLocal(box.localToGlobal(Offset.zero));
+      rects.add(region.borderRadius.toRRect(topLeft & box.size).scaleRadii());
     }
   }
 }

@@ -51,24 +51,16 @@ final class _LicoGlassRegionState extends State<LicoGlassRegion>
   bool get softens => widget.softens;
 
   LicoGlassRegionRegistry? _registry;
-  bool _active = true;
-
-  // findRenderObject throws while the element is inactive — the brief
-  // deactivate→dispose window — so the getter reports no box then; the
-  // unregister on dispose removes the region a frame later.
-  @override
-  RenderBox? get renderBox =>
-      _active ? context.findRenderObject() as RenderBox? : null;
 
   @override
-  void activate() {
-    super.activate();
-    _active = true;
-  }
+  RenderBox? get renderBox => context.findRenderObject() as RenderBox?;
 
   @override
   void deactivate() {
-    _active = false;
+    // Disposal happens after paint, too late to remove smoke this frame.
+    // A reparented region rejoins its new ground on rebuild.
+    _registry?.unregister(this);
+    _registry = null;
     super.deactivate();
   }
 
@@ -76,8 +68,7 @@ final class _LicoGlassRegionState extends State<LicoGlassRegion>
   BorderRadius get borderRadius => widget.borderRadius;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  Widget build(BuildContext context) {
     final next = LicoWindowGroundScope.maybeOf(context)?.glassRegions;
     final joined = widget.softens ? next : null;
     if (!identical(joined, _registry)) {
@@ -85,14 +76,6 @@ final class _LicoGlassRegionState extends State<LicoGlassRegion>
       _registry = joined;
       _registry?.register(this);
     }
+    return _GlassRegionMarker(child: widget.child);
   }
-
-  @override
-  void dispose() {
-    _registry?.unregister(this);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => _GlassRegionMarker(child: widget.child);
 }

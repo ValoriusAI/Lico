@@ -279,6 +279,7 @@ final class _LicoGalaxyState extends State<LicoGalaxy> {
   // The expanding painter uses the last constraints committed by layout.
   Size? _viewport;
   bool _ambientSubscribed = false;
+  bool _geometryCheckPending = false;
 
   /// The pointer trail and parallax spring live here — the painter only
   /// reads them; the ticker steps them at the capped ambient cadence.
@@ -341,6 +342,23 @@ final class _LicoGalaxyState extends State<LicoGalaxy> {
       return;
     }
     _releaseAmbientClock();
+    _watchStillGeometry();
+  }
+
+  // A retained pane can move with an ancestor without laying out or
+  // painting itself. Observe completed frames without requesting a frame.
+  void _watchStillGeometry() {
+    if (_geometryCheckPending) return;
+    _geometryCheckPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _geometryCheckPending = false;
+      if (!mounted || _ambientSubscribed) return;
+      final site = widget.site;
+      if (_shader != null && site != null && _wantsGalaxy) {
+        site.glassRegions.checkGeometry(site.renderBox);
+      }
+      _watchStillGeometry();
+    });
   }
 
   void _releaseAmbientClock() {
@@ -449,17 +467,11 @@ final class LicoGalaxyPainter extends CustomPainter {
     this.shader,
     required this.trail,
     required this.parallax,
-  }) : super(
-         repaint: Listenable.merge([
-           clock,
-           site?.interaction.pointer,
-           site?.glassRegions,
-         ]),
-       );
+  }) : super(repaint: Listenable.merge([clock, site?.glassRegions]));
 
   /// Ceiling on ambient repaint notifications: one emit per ~33.3 ms keeps
-  /// the drift at or under 30 repaints per second. Interaction repaints
-  /// (pointer, region mounts) are input-driven and uncapped.
+  /// the drift at or under 30 repaints per second. Only ticks update
+  /// pointer uniforms; a still sky tracks changes in glass geometry.
   static const frameInterval = LicoMotion.ambientFrame;
   static const maxFramesPerSecond = 30;
 
@@ -478,7 +490,6 @@ final class LicoGalaxyPainter extends CustomPainter {
   final Offset Function() parallax;
 
   final Float32List _uniforms = Float32List(LicoGalaxyUniforms.floatCount);
-  final List<RRect> _regionRects = <RRect>[];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -489,27 +500,15 @@ final class LicoGalaxyPainter extends CustomPainter {
       return;
     }
 
-    _regionRects.clear();
     final site = this.site;
-    final ground = site?.renderBox;
-    if (ground != null && ground.hasSize) {
-      for (final region in site!.glassRegions.regions) {
-        if (!region.softens) continue;
-        final box = region.renderBox;
-        if (box == null || !box.hasSize) continue;
-        final topLeft = ground.globalToLocal(box.localToGlobal(Offset.zero));
-        _regionRects.add(
-          region.borderRadius.toRRect(topLeft & box.size).scaleRadii(),
-        );
-      }
-    }
+    final regions = site?.glassRegions.resolveForPaint(site.renderBox);
 
     LicoGalaxyUniforms.packInto(
       _uniforms,
       size: size,
       dpr: dpr,
       time: animate ? clock.value : 0,
-      glassRects: _regionRects,
+      glassRects: regions ?? const [],
       trail: animate ? trail.points : const [],
       parallax: animate ? parallax() : Offset.zero,
     );
@@ -522,6 +521,8 @@ final class LicoGalaxyPainter extends CustomPainter {
   @override
   bool shouldRepaint(LicoGalaxyPainter oldDelegate) {
     return !identical(oldDelegate.clock, clock) ||
+        !identical(oldDelegate.shader, shader) ||
+        oldDelegate.dpr != dpr ||
         !identical(oldDelegate.site, site) ||
         oldDelegate.animate != animate ||
         oldDelegate.fallbackColor != fallbackColor;

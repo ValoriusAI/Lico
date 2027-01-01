@@ -213,17 +213,20 @@ void main() {
   group('LicoGalaxy', () {
     const paintKey = Key('lico-galaxy-paint');
 
-    Widget scene({required String presetId, bool reduced = true}) =>
-        MaterialApp(
-          theme: buildLicoTheme(
-            presetId: presetId,
-            platformBrightness: Brightness.dark,
-          ),
-          home: MediaQuery(
-            data: MediaQueryData(disableAnimations: reduced),
-            child: const SizedBox.expand(child: LicoGalaxy()),
-          ),
-        );
+    Widget scene({
+      required String presetId,
+      bool reduced = true,
+      LicoWindowGroundSite? site,
+    }) => MaterialApp(
+      theme: buildLicoTheme(
+        presetId: presetId,
+        platformBrightness: Brightness.dark,
+      ),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: SizedBox.expand(child: LicoGalaxy(site: site)),
+      ),
+    );
 
     Future<Uint8List> capture(WidgetTester tester) async {
       final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -337,6 +340,41 @@ void main() {
       expect(listEquals(first, second), isTrue);
     });
 
+    testWidgets(
+      'pointer motion repaints only on a tick, with the latest sample',
+      (tester) async {
+        final interaction = LicoAmbientInteraction();
+        addTearDown(interaction.dispose);
+        final site = _FakeGroundSite(interaction);
+        await tester.pumpWidget(
+          scene(
+            presetId: AppearancePresetIds.starlitGold,
+            site: site,
+            reduced: false,
+          ),
+        );
+        await tester.pump();
+        final render = tester.renderObject<RenderCustomPaint>(
+          find.byKey(paintKey),
+        );
+        final painter = render.painter! as LicoGalaxyPainter;
+        var repaints = 0;
+        void record() => repaints++;
+        painter.addListener(record);
+        interaction.pointer.value = const Offset(40, 50);
+        interaction.pointer.value = const Offset(160, 110);
+        expect(render.debugNeedsPaint, isFalse);
+        expect(repaints, 0);
+        expect(painter.trail.newestAmplitude, 0);
+        await tester.pump(LicoGalaxyPainter.frameInterval);
+        painter.removeListener(record);
+        expect(repaints, 1);
+        expect(painter.trail.points.first.x, 160);
+        expect(painter.trail.newestAmplitude, greaterThan(0));
+        expect(painter.parallax().dx, greaterThan(0));
+      },
+    );
+
     testWidgets('reduced motion ignores the pointer', (tester) async {
       final interaction = LicoAmbientInteraction();
       addTearDown(interaction.dispose);
@@ -355,6 +393,12 @@ void main() {
       );
       final idle = await capture(tester);
       interaction.pointer.value = const Offset(320, 280);
+      expect(
+        tester
+            .renderObject<RenderCustomPaint>(find.byKey(paintKey))
+            .debugNeedsPaint,
+        isFalse,
+      );
       await tester.pump();
       expect(listEquals(idle, await capture(tester)), isTrue);
     });
