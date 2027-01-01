@@ -35,8 +35,8 @@ final class AcativaWorkflowLayout {
       return const AcativaWorkflowLayout(
         positions: {},
         size: Size(
-          DsAcativaWorkflowLayout.sizeWidth,
-          DsAcativaWorkflowLayout.sizeHeight,
+          DsAcativaWorkflowLayout.emptyCanvasWidth,
+          DsAcativaWorkflowLayout.emptyCanvasHeight,
         ),
         routes: [],
       );

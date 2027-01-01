@@ -22,31 +22,26 @@ Future<void> showAcativaWorkflowDiagram(
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: DsAcativaWorkflowDiagram
-              .showAcativaWorkflowDiagramConstraintsMaxWidth,
-          maxHeight: DsAcativaWorkflowDiagram
-              .showAcativaWorkflowDiagramConstraintsMaxHeight,
+          maxWidth: DsAcativaWorkflowDiagram.diagramMaxWidth,
+          maxHeight: DsAcativaWorkflowDiagram.diagramMaxHeight,
         ),
         child: Column(
           children: [
             Padding(
-              padding:
-                  DsAcativaWorkflowDiagram.showAcativaWorkflowDiagramPadding,
+              padding: DsAcativaWorkflowDiagram.dialogHeaderPadding,
               child: Row(
                 children: [
                   const Icon(Icons.account_tree_outlined),
                   const SizedBox(
-                    width: DsAcativaWorkflowDiagram
-                        .showAcativaWorkflowDiagramWidth,
+                    width: DsAcativaWorkflowDiagram.dialogTitleGap,
                   ),
                   Expanded(
                     child: Text(
                       zh ? '工作流程' : 'Workflow',
                       style: const TextStyle(
-                        fontSize: DsAcativaWorkflowDiagram
-                            .showAcativaWorkflowDiagramFontSize,
-                        fontWeight: DsAcativaWorkflowDiagram
-                            .showAcativaWorkflowDiagramFontWeight,
+                        fontSize: DsAcativaWorkflowDiagram.dialogTitleFontSize,
+                        fontWeight:
+                            DsAcativaWorkflowDiagram.dialogTitleFontWeight,
                       ),
                     ),
                   ),
@@ -56,15 +51,14 @@ Future<void> showAcativaWorkflowDiagram(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
                       Icons.close,
-                      size: DsAcativaWorkflowDiagram
-                          .showAcativaWorkflowDiagramIconSize,
+                      size: DsAcativaWorkflowDiagram.dialogCloseIconSize,
                     ),
                   ),
                 ],
               ),
             ),
             Divider(
-              height: DsAcativaWorkflowDiagram.showAcativaWorkflowDiagramHeight,
+              height: DsAcativaWorkflowDiagram.dialogDividerHeight,
               color: context.licoColors.line,
             ),
             Expanded(child: AcativaWorkflowDiagram(inspection: inspection)),

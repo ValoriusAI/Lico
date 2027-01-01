@@ -47,12 +47,12 @@ class ExecutionViewerHeader extends StatelessWidget {
         Padding(
           padding: DsExecutionViewerHeader.identityPadding,
           child: SizedBox(
-            width: DsExecutionViewerHeader.identityWidth2,
-            height: DsExecutionViewerHeader.identityHeight2,
+            width: DsExecutionViewerHeader.agentIconWidth,
+            height: DsExecutionViewerHeader.agentIconHeight,
             child: agentIcon,
           ),
         ),
-        const SizedBox(width: DsExecutionViewerHeader.identityWidth),
+        const SizedBox(width: DsExecutionViewerHeader.titleGap),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,16 +61,16 @@ class ExecutionViewerHeader extends StatelessWidget {
                 agentName,
                 style: TextStyle(
                   color: colors.text,
-                  fontSize: DsExecutionViewerHeader.identityFontSize2,
-                  fontWeight: DsExecutionViewerHeader.identityFontWeight,
+                  fontSize: DsExecutionViewerHeader.agentFontSize,
+                  fontWeight: DsExecutionViewerHeader.agentFontWeight,
                 ),
               ),
-              const SizedBox(height: DsExecutionViewerHeader.identityHeight),
+              const SizedBox(height: DsExecutionViewerHeader.conversationGap),
               Text(
                 conversationTitle,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: DsExecutionViewerHeader.identityFontSize,
+                  fontSize: DsExecutionViewerHeader.conversationFontSize,
                 ),
               ),
             ],
@@ -88,7 +88,7 @@ class ExecutionViewerHeader extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: DsExecutionViewerHeader.padding,
+      padding: DsExecutionViewerHeader.headerPadding,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -97,9 +97,9 @@ class ExecutionViewerHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: identity),
-                const SizedBox(width: DsExecutionViewerHeader.width3),
+                const SizedBox(width: DsExecutionViewerHeader.inlineSearchGap),
                 Expanded(flex: 2, child: _buildSearch(context)),
-                const SizedBox(width: DsExecutionViewerHeader.width2),
+                const SizedBox(width: DsExecutionViewerHeader.trailingGap),
                 Expanded(
                   child: Align(alignment: Alignment.topRight, child: close),
                 ),
@@ -113,11 +113,11 @@ class ExecutionViewerHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: identity),
-                  const SizedBox(width: DsExecutionViewerHeader.width),
+                  const SizedBox(width: DsExecutionViewerHeader.closeGap),
                   close,
                 ],
               ),
-              const SizedBox(height: DsExecutionViewerHeader.height),
+              const SizedBox(height: DsExecutionViewerHeader.stackedSearchGap),
               _buildSearch(context),
             ],
           );
@@ -147,7 +147,7 @@ class ExecutionViewerHeader extends StatelessWidget {
             textInputAction: TextInputAction.search,
             style: TextStyle(
               color: colors.text,
-              fontSize: DsExecutionViewerHeader.buildSearchFontSize2,
+              fontSize: DsExecutionViewerHeader.inputFontSize,
             ),
             decoration: InputDecoration(
               hintText: strings.executionProcessSearch,
@@ -155,7 +155,7 @@ class ExecutionViewerHeader extends StatelessWidget {
               prefixIcon: Icon(
                 Icons.search_rounded,
                 color: colors.textMuted,
-                size: DsExecutionViewerHeader.buildSearchPrefixIconSize,
+                size: DsExecutionViewerHeader.searchPrefixIconSize,
               ),
               suffixIcon: searchController.text.isEmpty
                   ? null
@@ -167,8 +167,7 @@ class ExecutionViewerHeader extends StatelessWidget {
                       },
                       icon: const Icon(
                         Icons.close_rounded,
-                        size: DsExecutionViewerHeader
-                            .buildSearchSuffixIconIconSize,
+                        size: DsExecutionViewerHeader.searchSuffixIconSize,
                       ),
                     ),
               isDense: true,
@@ -197,7 +196,7 @@ class ExecutionViewerHeader extends StatelessWidget {
                   key: const Key('execution-process-match-count'),
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsExecutionViewerHeader.buildSearchFontSize,
+                    fontSize: DsExecutionViewerHeader.matchCountFontSize,
                   ),
                 ),
               ),
@@ -207,7 +206,7 @@ class ExecutionViewerHeader extends StatelessWidget {
                 onPressed: matchCount == 0 ? null : onPreviousMatch,
                 icon: const Icon(
                   Icons.keyboard_arrow_up_rounded,
-                  size: DsExecutionViewerHeader.buildSearchIconSize2,
+                  size: DsExecutionViewerHeader.previousIconSize,
                 ),
               ),
               IconButton(
@@ -216,7 +215,7 @@ class ExecutionViewerHeader extends StatelessWidget {
                 onPressed: matchCount == 0 ? null : onNextMatch,
                 icon: const Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: DsExecutionViewerHeader.buildSearchIconSize,
+                  size: DsExecutionViewerHeader.nextIconSize,
                 ),
               ),
             ],

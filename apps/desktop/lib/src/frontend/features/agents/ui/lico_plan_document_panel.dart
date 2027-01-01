@@ -78,14 +78,14 @@ class _LicoPlanDocumentPanelState extends State<LicoPlanDocumentPanel> {
                   : colors.surfaceLow)
               .withAlpha(
                 colors.isDark
-                    ? DsLicoPlanDocumentPanel.colorDarkAlphaByte
-                    : DsLicoPlanDocumentPanel.colorLightAlphaByte,
+                    ? DsLicoPlanDocumentPanel.darkFillAlphaByte
+                    : DsLicoPlanDocumentPanel.lightFillAlphaByte,
               ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: DsLicoPlanDocumentPanel.padding2,
+            padding: DsLicoPlanDocumentPanel.headerPadding,
             child: Row(
               children: [
                 Expanded(
@@ -103,7 +103,7 @@ class _LicoPlanDocumentPanelState extends State<LicoPlanDocumentPanel> {
                   onPressed: _reload,
                   icon: const Icon(
                     Icons.refresh,
-                    size: DsLicoPlanDocumentPanel.iconSize,
+                    size: DsLicoPlanDocumentPanel.refreshIconSize,
                   ),
                 ),
               ],
@@ -111,7 +111,7 @@ class _LicoPlanDocumentPanelState extends State<LicoPlanDocumentPanel> {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: DsLicoPlanDocumentPanel.padding,
+              padding: DsLicoPlanDocumentPanel.documentPadding,
               child: SelectableText(
                 _error != null
                     ? strings.planDocumentUnavailable

@@ -24,32 +24,35 @@ class AgentsToolbar extends StatelessWidget {
     final colors = context.licoColors;
     final strings = LicoStrings.of(context);
     return Wrap(
-      spacing: DsAgentsToolbar.spacing2,
-      runSpacing: DsAgentsToolbar.runSpacing2,
+      spacing: DsAgentsToolbar.toolbarSpacing,
+      runSpacing: DsAgentsToolbar.toolbarRunSpacing,
       alignment: WrapAlignment.start,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Wrap(
-          spacing: DsAgentsToolbar.spacing,
-          runSpacing: DsAgentsToolbar.runSpacing,
+          spacing: DsAgentsToolbar.controlsSpacing,
+          runSpacing: DsAgentsToolbar.controlsRunSpacing,
           children: [
             OutlinedButton.icon(
               onPressed: adding ? null : onAddTarget,
-              icon: const Icon(Icons.add, size: DsAgentsToolbar.iconSize2),
+              icon: const Icon(Icons.add, size: DsAgentsToolbar.addIconSize),
               label: Text(adding ? strings.adding : strings.addTarget),
             ),
             FilledButton.icon(
               onPressed: scanning ? null : onRescan,
               icon: scanning
                   ? SizedBox(
-                      width: DsAgentsToolbar.iconWidth,
-                      height: DsAgentsToolbar.iconHeight,
+                      width: DsAgentsToolbar.spinnerWidth,
+                      height: DsAgentsToolbar.spinnerHeight,
                       child: LicoLoadingIndicator(
-                        strokeWidth: DsAgentsToolbar.iconStrokeWidth,
+                        strokeWidth: DsAgentsToolbar.scanSpinnerStrokeWidth,
                         color: colors.selectionInk,
                       ),
                     )
-                  : const Icon(Icons.refresh, size: DsAgentsToolbar.iconSize),
+                  : const Icon(
+                      Icons.refresh,
+                      size: DsAgentsToolbar.refreshIconSize,
+                    ),
               label: Text(scanning ? strings.scanning : strings.rescan),
             ),
           ],

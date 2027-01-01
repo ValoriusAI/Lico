@@ -50,7 +50,7 @@ final class NativeApprovalCards extends StatelessWidget {
           LicoPromptBubble(
             leading: Icon(
               Icons.error_outline,
-              size: DsNativeApprovalCards.leadingSize,
+              size: DsNativeApprovalCards.leadingIconSize,
               color: context.licoColors.error,
             ),
             child: Text(
@@ -58,8 +58,8 @@ final class NativeApprovalCards extends StatelessWidget {
               key: const Key('native-approval-error'),
               style: TextStyle(
                 color: context.licoColors.error,
-                fontSize: DsNativeApprovalCards.fontSize,
-                height: DsNativeApprovalCards.lineHeight,
+                fontSize: DsNativeApprovalCards.errorFontSize,
+                height: DsNativeApprovalCards.errorLineHeight,
               ),
             ),
           ),

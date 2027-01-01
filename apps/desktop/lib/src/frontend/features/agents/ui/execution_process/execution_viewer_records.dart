@@ -58,7 +58,7 @@ class ExecutionViewerRecords extends StatelessWidget {
                 child: ListView.builder(
                   key: const Key('execution-process-records'),
                   controller: scrollController,
-                  padding: DsExecutionViewerRecords.padding2,
+                  padding: DsExecutionViewerRecords.recordsPadding,
                   itemCount: document.rows.length,
                   itemExtentBuilder: (index, _) => index < document.rows.length
                       ? document.rows[index].height
@@ -81,13 +81,13 @@ class ExecutionViewerRecords extends StatelessWidget {
                   borderRadius: BorderRadius.circular(LicoRadius.chip),
                 ),
                 child: Padding(
-                  padding: DsExecutionViewerRecords.padding,
+                  padding: DsExecutionViewerRecords.preparingPadding,
                   child: Text(
                     strings.executionProcessPreparing,
                     key: const Key('execution-process-preparing'),
                     style: TextStyle(
                       color: colors.textMuted,
-                      fontSize: DsExecutionViewerRecords.fontSize,
+                      fontSize: DsExecutionViewerRecords.preparingFontSize,
                     ),
                   ),
                 ),
@@ -103,7 +103,7 @@ class ExecutionViewerRecords extends StatelessWidget {
               onPressed: onBackToLatest,
               icon: const Icon(
                 Icons.arrow_downward_rounded,
-                size: DsExecutionViewerRecords.iconSize,
+                size: DsExecutionViewerRecords.latestIconSize,
               ),
               label: Text(strings.executionProcessLatest),
               style: FilledButton.styleFrom(
@@ -130,13 +130,13 @@ class ExecutionViewerRecords extends StatelessWidget {
     if (row.isHeader) {
       return SelectionContainer.disabled(
         child: Padding(
-          padding: DsExecutionViewerRecords.buildDocumentRowPadding3,
+          padding: DsExecutionViewerRecords.headerPadding,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Padding(
-                  padding: DsExecutionViewerRecords.buildDocumentRowPadding2,
+                  padding: DsExecutionViewerRecords.labelPadding,
                   child: Text(
                     document.headerLabels[row.recordIndex],
                     style: document.headerStyle,
@@ -144,22 +144,18 @@ class ExecutionViewerRecords extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(
-                width: DsExecutionViewerRecords.buildDocumentRowWidth,
-              ),
+              const SizedBox(width: DsExecutionViewerRecords.copyGap),
               IconButton(
                 key: ValueKey('execution-process-copy-${record.id}'),
                 tooltip: LicoStrings.of(context).executionProcessCopyRecord,
                 onPressed: () => unawaited(onCopyText(record.rawText)),
                 constraints: const BoxConstraints(
-                  minWidth: DsExecutionViewerRecords
-                      .buildDocumentRowConstraintsMinWidth,
-                  minHeight: DsExecutionViewerRecords
-                      .buildDocumentRowConstraintsMinHeight,
+                  minWidth: DsExecutionViewerRecords.copyButtonMinWidth,
+                  minHeight: DsExecutionViewerRecords.copyButtonMinHeight,
                 ),
                 icon: Icon(
                   Icons.copy_outlined,
-                  size: DsExecutionViewerRecords.buildDocumentRowIconSize,
+                  size: DsExecutionViewerRecords.copyIconSize,
                   color: colors.textMuted,
                 ),
               ),
@@ -170,7 +166,7 @@ class ExecutionViewerRecords extends StatelessWidget {
     }
     final chunk = row.chunk!;
     return Padding(
-      padding: DsExecutionViewerRecords.buildDocumentRowPadding,
+      padding: DsExecutionViewerRecords.bodyPadding,
       child: Text.rich(
         _highlightedText(context, document, row),
         key: ValueKey('execution-process-text-${record.id}-${chunk.start}'),

@@ -386,14 +386,14 @@ final class _AcativaMultiCapsuleSectionState
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colors.text,
-                    fontWeight: DsAcativaMultiCapsuleSection.fontWeight,
-                    fontSize: DsAcativaMultiCapsuleSection.fontSize2,
+                    fontWeight: DsAcativaMultiCapsuleSection.titleFontWeight,
+                    fontSize: DsAcativaMultiCapsuleSection.titleFontSize,
                   ),
                 ),
               ),
               if (widget.onRenameRole != null || widget.onDeleteRole != null)
                 Padding(
-                  padding: DsAcativaMultiCapsuleSection.padding2,
+                  padding: DsAcativaMultiCapsuleSection.roleMenuPadding,
                   child: _RoleHeaderMenuButton(
                     keyPrefix: widget.keyPrefix,
                     roleTitle: widget.title,
@@ -404,16 +404,16 @@ final class _AcativaMultiCapsuleSectionState
             ],
           ),
           if (widget.description.trim().isNotEmpty) ...[
-            const SizedBox(height: DsAcativaMultiCapsuleSection.height2),
+            const SizedBox(height: DsAcativaMultiCapsuleSection.descriptionGap),
             Text(
               widget.description,
               style: TextStyle(
                 color: colors.textMuted,
-                fontSize: DsAcativaMultiCapsuleSection.fontSize,
+                fontSize: DsAcativaMultiCapsuleSection.descriptionFontSize,
               ),
             ),
           ],
-          const SizedBox(height: DsAcativaMultiCapsuleSection.height),
+          const SizedBox(height: DsAcativaMultiCapsuleSection.capsulesGap),
           CompositedTransformTarget(
             key: _stadiumKey,
             link: _stadiumLink,
@@ -437,7 +437,7 @@ final class _AcativaMultiCapsuleSectionState
               child: ClipRRect(
                 borderRadius: kComposerCapsuleBorderRadius,
                 child: Padding(
-                  padding: DsAcativaMultiCapsuleSection.padding,
+                  padding: DsAcativaMultiCapsuleSection.contentPadding,
                   // Single-row shell only — cascade cards float in the overlay.
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -466,7 +466,7 @@ final class _AcativaMultiCapsuleSectionState
                                         index == widget.assignments.length - 1
                                         ? 0
                                         : DsAcativaMultiCapsuleSection
-                                              .itemBuilderRight,
+                                              .assignmentTrailingInset,
                                   ),
                                   child: ReorderableDelayedDragStartListener(
                                     index: index,
@@ -492,7 +492,7 @@ final class _AcativaMultiCapsuleSectionState
                           ),
                         ),
                         const SizedBox(
-                          width: DsAcativaMultiCapsuleSection.width2,
+                          width: DsAcativaMultiCapsuleSection.chipGap,
                         ),
                       ],
                       // Plus / search capsule sits after saved chips; the confirm
@@ -556,10 +556,10 @@ final class _AcativaMultiCapsuleSectionState
                                                 Icons.add_rounded,
                                                 size:
                                                     DsAcativaMultiCapsuleSection
-                                                        .size2,
+                                                        .collapsedAddIconSize,
                                                 color: colors.textMuted.withAlpha(
                                                   DsAcativaMultiCapsuleSection
-                                                      .colorAlphaByte2,
+                                                      .collapsedAddIconAlphaByte,
                                                 ),
                                               ),
                                             ),
@@ -573,7 +573,7 @@ final class _AcativaMultiCapsuleSectionState
                       ),
                       if (_expanded) ...[
                         const SizedBox(
-                          width: DsAcativaMultiCapsuleSection.width,
+                          width: DsAcativaMultiCapsuleSection.searchGap,
                         ),
                         AppleGlassSurface(
                           borderRadius: BorderRadius.circular(
@@ -595,11 +595,12 @@ final class _AcativaMultiCapsuleSectionState
                                 dimension: _circleExtent,
                                 child: Icon(
                                   Icons.check_rounded,
-                                  size: DsAcativaMultiCapsuleSection.size,
+                                  size: DsAcativaMultiCapsuleSection
+                                      .checkIconSize,
                                   color: _draft.agentId.trim().isEmpty
                                       ? colors.textMuted.withAlpha(
                                           DsAcativaMultiCapsuleSection
-                                              .colorAlphaByte,
+                                              .unassignedCheckAlphaByte,
                                         )
                                       : colors.selectionInk,
                                 ),
@@ -941,13 +942,14 @@ final class _AgentRuntimeAssignmentCascadeCardsState
     }
     final gap = MessagingDesktopMetrics.composerRuntimeSelectorSubmenuGap;
     Widget sectionHeader(String label) => Padding(
-      padding: DsAgentRuntimeAssignmentCascadeCards.padding3,
+      padding: DsAgentRuntimeAssignmentCascadeCards.columnHeadingPadding,
       child: Text(
         label,
         style: TextStyle(
           color: colors.textMuted,
-          fontSize: DsAgentRuntimeAssignmentCascadeCards.fontSize3,
-          fontWeight: DsAgentRuntimeAssignmentCascadeCards.fontWeight,
+          fontSize: DsAgentRuntimeAssignmentCascadeCards.columnHeadingFontSize,
+          fontWeight:
+              DsAgentRuntimeAssignmentCascadeCards.columnHeadingFontWeight,
           height: 14 / 11,
         ),
       ),
@@ -967,7 +969,7 @@ final class _AgentRuntimeAssignmentCascadeCardsState
             ?header,
             ...children,
             const SizedBox(
-              height: DsAgentRuntimeAssignmentCascadeCards.bodyHeight,
+              height: DsAgentRuntimeAssignmentCascadeCards.bodyBottomGap,
             ),
           ],
         ),
@@ -1015,13 +1017,14 @@ final class _AgentRuntimeAssignmentCascadeCardsState
               children: [
                 if (widget.targets.isEmpty)
                   Padding(
-                    padding: DsAgentRuntimeAssignmentCascadeCards.padding2,
+                    padding:
+                        DsAgentRuntimeAssignmentCascadeCards.emptyAgentsPadding,
                     child: Text(
                       strings.noAgentsFound,
                       style: TextStyle(
                         color: colors.textMuted,
-                        fontSize:
-                            DsAgentRuntimeAssignmentCascadeCards.fontSize2,
+                        fontSize: DsAgentRuntimeAssignmentCascadeCards
+                            .emptyAgentsFontSize,
                       ),
                     ),
                   )
@@ -1069,23 +1072,23 @@ final class _AgentRuntimeAssignmentCascadeCardsState
                         if (refreshing && modelCatalog!.models.isEmpty)
                           Padding(
                             key: Key('${widget.keyPrefix}-model-loading'),
-                            padding:
-                                DsAgentRuntimeAssignmentCascadeCards.padding,
+                            padding: DsAgentRuntimeAssignmentCascadeCards
+                                .loadingModelsPadding,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Center(
                                   child: LicoLoadingIndicator(
                                     size: DsAgentRuntimeAssignmentCascadeCards
-                                        .size,
+                                        .spinnerSize,
                                     strokeWidth:
                                         DsAgentRuntimeAssignmentCascadeCards
-                                            .strokeWidth,
+                                            .spinnerStrokeWidth,
                                   ),
                                 ),
                                 const SizedBox(
                                   height: DsAgentRuntimeAssignmentCascadeCards
-                                      .height,
+                                      .loadingLabelGap,
                                 ),
                                 Text(
                                   strings.loadingModels,
@@ -1093,7 +1096,7 @@ final class _AgentRuntimeAssignmentCascadeCardsState
                                     color: colors.textMuted,
                                     fontSize:
                                         DsAgentRuntimeAssignmentCascadeCards
-                                            .fontSize,
+                                            .loadingModelsFontSize,
                                   ),
                                 ),
                               ],
@@ -1223,7 +1226,8 @@ final class _AgentRuntimeAssignmentCascadeCardsState
         message: strings.selectScannedModel,
         child: IgnorePointer(
           child: Opacity(
-            opacity: DsAgentRuntimeAssignmentCascadeCards.effortRowOpacity,
+            opacity: DsAgentRuntimeAssignmentCascadeCards
+                .unconfiguredModelEffortOpacity,
             child: row,
           ),
         ),
@@ -1288,21 +1292,19 @@ final class _AgentRuntimeAssignmentCascadeCardsState
       required ValueChanged<String> onChanged,
     }) {
       return Padding(
-        padding:
-            DsAgentRuntimeAssignmentCascadeCards.buildFusionSectionPadding3,
+        padding: DsAgentRuntimeAssignmentCascadeCards.fusionRowPadding,
         child: Row(
           children: [
             SizedBox(
-              width:
-                  DsAgentRuntimeAssignmentCascadeCards.buildFusionSectionWidth2,
+              width: DsAgentRuntimeAssignmentCascadeCards.fusionLeadingWidth,
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: DsAgentRuntimeAssignmentCascadeCards
-                      .buildFusionSectionFontSize3,
+                  fontSize:
+                      DsAgentRuntimeAssignmentCascadeCards.fusionLabelFontSize,
                 ),
               ),
             ),
@@ -1316,30 +1318,29 @@ final class _AgentRuntimeAssignmentCascadeCardsState
                     PopupMenuItem<String>(
                       value: option,
                       height: DsAgentRuntimeAssignmentCascadeCards
-                          .buildFusionSectionItemBuilderHeight,
+                          .fusionOptionHeight,
                       child: Text(
                         option,
                         style: const TextStyle(
                           fontSize: DsAgentRuntimeAssignmentCascadeCards
-                              .buildFusionSectionItemBuilderFontSize,
+                              .fusionOptionFontSize,
                         ),
                       ),
                     ),
                 ],
                 child: Container(
-                  padding: DsAgentRuntimeAssignmentCascadeCards
-                      .buildFusionSectionPadding2,
+                  padding:
+                      DsAgentRuntimeAssignmentCascadeCards.fusionValuePadding,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(
-                      DsAgentRuntimeAssignmentCascadeCards
-                          .buildFusionSectionBorderRadius2,
+                      DsAgentRuntimeAssignmentCascadeCards.fusionValueRadius,
                     ),
                     color: colors.textMuted.withValues(
                       alpha: _fusionMode
                           ? DsAgentRuntimeAssignmentCascadeCards
-                                .buildFusionSectionColorAlpha2
+                                .fusionValueActiveAlpha
                           : DsAgentRuntimeAssignmentCascadeCards
-                                .buildFusionSectionColorAlpha,
+                                .fusionValueInactiveAlpha,
                     ),
                   ),
                   child: Text(
@@ -1348,7 +1349,7 @@ final class _AgentRuntimeAssignmentCascadeCardsState
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: DsAgentRuntimeAssignmentCascadeCards
-                          .buildFusionSectionFontSize2,
+                          .fusionValueFontSize,
                       color: _fusionMode ? colors.text : colors.textMuted,
                     ),
                   ),
@@ -1365,13 +1366,11 @@ final class _AgentRuntimeAssignmentCascadeCardsState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding:
-              DsAgentRuntimeAssignmentCascadeCards.buildFusionSectionPadding,
+          padding: DsAgentRuntimeAssignmentCascadeCards.fusionTogglePadding,
           child: InkWell(
             key: Key('${widget.keyPrefix}-fusion-toggle'),
             borderRadius: BorderRadius.circular(
-              DsAgentRuntimeAssignmentCascadeCards
-                  .buildFusionSectionBorderRadius,
+              DsAgentRuntimeAssignmentCascadeCards.fusionToggleRadius,
             ),
             onTap: () {
               final next = !_fusionMode;
@@ -1386,21 +1385,19 @@ final class _AgentRuntimeAssignmentCascadeCardsState
                   _fusionMode
                       ? Icons.check_box_rounded
                       : Icons.check_box_outline_blank_rounded,
-                  size: DsAgentRuntimeAssignmentCascadeCards
-                      .buildFusionSectionSize,
+                  size: DsAgentRuntimeAssignmentCascadeCards.fusionIconSize,
                   color: _fusionMode ? colors.selectionInk : colors.textMuted,
                 ),
                 const SizedBox(
-                  width: DsAgentRuntimeAssignmentCascadeCards
-                      .buildFusionSectionWidth,
+                  width: DsAgentRuntimeAssignmentCascadeCards.fusionLabelGap,
                 ),
                 Text(
                   'Fusion 双模型',
                   style: TextStyle(
                     fontSize: DsAgentRuntimeAssignmentCascadeCards
-                        .buildFusionSectionFontSize,
+                        .fusionToggleFontSize,
                     fontWeight: DsAgentRuntimeAssignmentCascadeCards
-                        .buildFusionSectionFontWeight,
+                        .fusionToggleFontWeight,
                     color: _fusionMode ? colors.text : colors.textMuted,
                   ),
                 ),
@@ -1424,8 +1421,7 @@ final class _AgentRuntimeAssignmentCascadeCardsState
             onChanged: (value) => commit(nextSidekick: value),
           ),
           const SizedBox(
-            height:
-                DsAgentRuntimeAssignmentCascadeCards.buildFusionSectionHeight,
+            height: DsAgentRuntimeAssignmentCascadeCards.fusionBottomGap,
           ),
         ],
       ],
@@ -1454,7 +1450,7 @@ final class _AgentRuntimeAssignmentCascadeCardsState
     if (sources.length == 2) {
       return Padding(
         key: Key('${widget.keyPrefix}-source-switcher'),
-        padding: DsAgentRuntimeAssignmentCascadeCards.sourceSwitcherPadding2,
+        padding: DsAgentRuntimeAssignmentCascadeCards.segmentedSourcePadding,
         child: SizedBox(
           height: DsAgentRuntimeAssignmentCascadeCards.sourceSwitcherHeight,
           child: _SourceSegmentedPill(
@@ -1468,7 +1464,7 @@ final class _AgentRuntimeAssignmentCascadeCardsState
     }
     return Padding(
       key: Key('${widget.keyPrefix}-source-switcher'),
-      padding: DsAgentRuntimeAssignmentCascadeCards.sourceSwitcherPadding,
+      padding: DsAgentRuntimeAssignmentCascadeCards.popupSourcePadding,
       child: ApplePopupSelect<String>(
         key: Key('${widget.keyPrefix}-source-select'),
         value: selectedId,
@@ -1513,21 +1509,20 @@ final class _AgentRuntimeAssignmentCascadeCardsState
     required bool refreshing,
   }) {
     return Padding(
-      padding: DsAgentRuntimeAssignmentCascadeCards.modelSearchFieldPadding2,
+      padding: DsAgentRuntimeAssignmentCascadeCards.searchFieldPadding,
       child: SizedBox(
         height: DsAgentRuntimeAssignmentCascadeCards.modelSearchFieldHeight,
         child: Row(
           children: [
             Icon(
               Icons.search_rounded,
-              size: DsAgentRuntimeAssignmentCascadeCards.modelSearchFieldSize3,
+              size: DsAgentRuntimeAssignmentCascadeCards.searchIconSize,
               color: colors.textMuted.withAlpha(
-                DsAgentRuntimeAssignmentCascadeCards
-                    .modelSearchFieldColorAlphaByte2,
+                DsAgentRuntimeAssignmentCascadeCards.searchLeadingAlphaByte,
               ),
             ),
             const SizedBox(
-              width: DsAgentRuntimeAssignmentCascadeCards.modelSearchFieldWidth,
+              width: DsAgentRuntimeAssignmentCascadeCards.searchInputGap,
             ),
             Expanded(
               child: TextField(
@@ -1546,9 +1541,9 @@ final class _AgentRuntimeAssignmentCascadeCardsState
                 ),
                 strutStyle: const StrutStyle(
                   fontSize: DsAgentRuntimeAssignmentCascadeCards
-                      .modelSearchFieldStrutStyleFontSize,
+                      .modelSearchFieldStrutFontSize,
                   height: DsAgentRuntimeAssignmentCascadeCards
-                      .modelSearchFieldStrutStyleStrutStyleHeight,
+                      .modelSearchFieldStrutHeight,
                   forceStrutHeight: true,
                 ),
                 decoration: _modelSearchDecoration.copyWith(
@@ -1558,11 +1553,11 @@ final class _AgentRuntimeAssignmentCascadeCardsState
                         ? MessagingDesktopMetrics.chromeSearchPlaceholder()
                         : colors.textDisabled,
                     fontSize: DsAgentRuntimeAssignmentCascadeCards
-                        .modelSearchFieldHintStyleFontSize,
+                        .modelSearchFieldHintFontSize,
                     fontWeight: DsAgentRuntimeAssignmentCascadeCards
-                        .modelSearchFieldHintStyleFontWeight,
+                        .modelSearchFieldHintFontWeight,
                     height: DsAgentRuntimeAssignmentCascadeCards
-                        .modelSearchFieldHintStyleLineHeight,
+                        .modelSearchFieldHintLineHeight,
                   ),
                 ),
                 onChanged: (value) => setState(() => _modelQuery = value),
@@ -1570,13 +1565,12 @@ final class _AgentRuntimeAssignmentCascadeCardsState
             ),
             if (refreshing)
               const Padding(
-                padding: DsAgentRuntimeAssignmentCascadeCards
-                    .modelSearchFieldPadding,
+                padding:
+                    DsAgentRuntimeAssignmentCascadeCards.searchSpinnerPadding,
                 child: LicoLoadingIndicator(
-                  size: DsAgentRuntimeAssignmentCascadeCards
-                      .modelSearchFieldSize2,
+                  size: DsAgentRuntimeAssignmentCascadeCards.searchSpinnerSize,
                   strokeWidth: DsAgentRuntimeAssignmentCascadeCards
-                      .modelSearchFieldStrokeWidth,
+                      .searchSpinnerStrokeWidth,
                 ),
               ),
             if (_modelQuery.trim().isNotEmpty)
@@ -1585,15 +1579,14 @@ final class _AgentRuntimeAssignmentCascadeCardsState
                 customBorder: const CircleBorder(),
                 onTap: () => setState(_clearModelQuery),
                 child: SizedBox.square(
-                  dimension: DsAgentRuntimeAssignmentCascadeCards
-                      .modelSearchFieldDimension,
+                  dimension:
+                      DsAgentRuntimeAssignmentCascadeCards.searchClearExtent,
                   child: Icon(
                     Icons.close_rounded,
                     size: DsAgentRuntimeAssignmentCascadeCards
-                        .modelSearchFieldSize,
+                        .searchClearIconSize,
                     color: colors.textMuted.withAlpha(
-                      DsAgentRuntimeAssignmentCascadeCards
-                          .modelSearchFieldColorAlphaByte,
+                      DsAgentRuntimeAssignmentCascadeCards.searchClearAlphaByte,
                     ),
                   ),
                 ),
@@ -1679,10 +1672,10 @@ final class _CascadeAgentRow extends StatelessWidget {
                 children: [
                   AgentBrandIcon(
                     target: target,
-                    size: DsCascadeAgentRow.agentBrandIconSize,
-                    iconSize: DsCascadeAgentRow.iconSize,
+                    size: DsCascadeAgentRow.brandTileSize,
+                    iconSize: DsCascadeAgentRow.agentIconSize,
                   ),
-                  const SizedBox(width: DsCascadeAgentRow.width),
+                  const SizedBox(width: DsCascadeAgentRow.labelGap),
                   Expanded(
                     child: Text(
                       agentConversationTargetDisplayName(target),
@@ -1692,23 +1685,23 @@ final class _CascadeAgentRow extends StatelessWidget {
                         color: colors.text,
                         fontSize: DsCascadeAgentRow.fontSize,
                         fontWeight: selected || active
-                            ? DsCascadeAgentRow.fontWeight2
-                            : DsCascadeAgentRow.fontWeight,
+                            ? DsCascadeAgentRow.selectedOrActiveFontWeight
+                            : DsCascadeAgentRow.idleFontWeight,
                       ),
                     ),
                   ),
                   if (selected)
                     Icon(
                       Icons.check_rounded,
-                      size: DsCascadeAgentRow.size2,
+                      size: DsCascadeAgentRow.selectedCheckIconSize,
                       color: colors.selectionInk,
                     )
                   else if (hasModels)
                     Icon(
                       Icons.chevron_right_rounded,
-                      size: DsCascadeAgentRow.size,
+                      size: DsCascadeAgentRow.disclosureIconSize,
                       color: colors.textMuted.withAlpha(
-                        DsCascadeAgentRow.colorAlphaByte,
+                        DsCascadeAgentRow.disclosureAlphaByte,
                       ),
                     ),
                 ],
@@ -1766,7 +1759,7 @@ final class _CascadeOptionRow extends StatelessWidget {
                 if (selected)
                   Icon(
                     Icons.check_rounded,
-                    size: DsCascadeOptionRow.size,
+                    size: DsCascadeOptionRow.selectedCheckIconSize,
                     color: colors.selectionInk,
                   ),
               ],
@@ -1901,14 +1894,14 @@ final class _CapsuleSearchField extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const SizedBox(width: DsCapsuleSearchField.width2),
+          const SizedBox(width: DsCapsuleSearchField.leadingInset),
           if (selectedTarget case final target?) ...[
             AgentBrandIcon(
               target: target,
-              size: DsCapsuleSearchField.agentBrandIconSize,
-              iconSize: DsCapsuleSearchField.iconSize,
+              size: DsCapsuleSearchField.brandTileSize,
+              iconSize: DsCapsuleSearchField.agentIconSize,
             ),
-            const SizedBox(width: DsCapsuleSearchField.width),
+            const SizedBox(width: DsCapsuleSearchField.afterTargetGap),
           ],
           Expanded(
             child: TextField(
@@ -1921,13 +1914,13 @@ final class _CapsuleSearchField extends StatelessWidget {
               cursorWidth: 1.5,
               style: TextStyle(
                 color: colors.text,
-                fontSize: DsCapsuleSearchField.fontSize,
-                fontWeight: DsCapsuleSearchField.fontWeight,
-                height: DsCapsuleSearchField.lineHeight,
+                fontSize: DsCapsuleSearchField.inputFontSize,
+                fontWeight: DsCapsuleSearchField.inputFontWeight,
+                height: DsCapsuleSearchField.inputLineHeight,
               ),
               strutStyle: const StrutStyle(
-                fontSize: DsCapsuleSearchField.strutStyleFontSize,
-                height: DsCapsuleSearchField.strutStyleStrutStyleHeight,
+                fontSize: DsCapsuleSearchField.inputStrutFontSize,
+                height: DsCapsuleSearchField.inputStrutHeight,
                 forceStrutHeight: true,
               ),
               decoration: _borderless.copyWith(
@@ -1936,9 +1929,9 @@ final class _CapsuleSearchField extends StatelessWidget {
                   color: colors.isDark
                       ? MessagingDesktopMetrics.chromeSearchPlaceholder()
                       : colors.textDisabled,
-                  fontSize: DsCapsuleSearchField.hintStyleFontSize,
-                  fontWeight: DsCapsuleSearchField.hintStyleFontWeight,
-                  height: DsCapsuleSearchField.hintStyleLineHeight,
+                  fontSize: DsCapsuleSearchField.hintFontSize,
+                  fontWeight: DsCapsuleSearchField.hintFontWeight,
+                  height: DsCapsuleSearchField.hintLineHeight,
                 ),
               ),
               onSubmitted: readOnly ? null : onSubmitted,
@@ -1952,12 +1945,12 @@ final class _CapsuleSearchField extends StatelessWidget {
               customBorder: const CircleBorder(),
               onTap: onClose,
               child: SizedBox.square(
-                dimension: DsCapsuleSearchField.dimension,
+                dimension: DsCapsuleSearchField.clearButtonExtent,
                 child: Icon(
                   Icons.close_rounded,
-                  size: DsCapsuleSearchField.size,
+                  size: DsCapsuleSearchField.clearIconSize,
                   color: colors.textMuted.withAlpha(
-                    DsCapsuleSearchField.colorAlphaByte,
+                    DsCapsuleSearchField.clearIconAlphaByte,
                   ),
                 ),
               ),
@@ -2030,19 +2023,19 @@ final class _SelectedAgentCapsule extends StatelessWidget {
             if (target case final target?)
               AgentBrandIcon(
                 target: target,
-                size: DsSelectedAgentCapsule.chipAgentBrandIconSize,
-                iconSize: DsSelectedAgentCapsule.chipIconSize,
+                size: DsSelectedAgentCapsule.brandTileSize,
+                iconSize: DsSelectedAgentCapsule.brandIconSize,
               )
             else
               Icon(
                 Icons.smart_toy_outlined,
-                size: DsSelectedAgentCapsule.chipSize2,
+                size: DsSelectedAgentCapsule.fallbackAgentIconSize,
                 color: colors.textMuted,
               ),
-            const SizedBox(width: DsSelectedAgentCapsule.chipWidth2),
+            const SizedBox(width: DsSelectedAgentCapsule.nameGap),
             ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: DsSelectedAgentCapsule.chipConstraintsMaxWidth,
+                maxWidth: DsSelectedAgentCapsule.chipMaxWidth,
               ),
               child: Text(
                 label,
@@ -2055,7 +2048,7 @@ final class _SelectedAgentCapsule extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: DsSelectedAgentCapsule.chipWidth),
+            const SizedBox(width: DsSelectedAgentCapsule.closeGap),
             Tooltip(
               message: strings.close,
               waitDuration: LicoMotion.tooltipWait,
@@ -2064,12 +2057,12 @@ final class _SelectedAgentCapsule extends StatelessWidget {
                 customBorder: const CircleBorder(),
                 onTap: onRemove,
                 child: SizedBox.square(
-                  dimension: DsSelectedAgentCapsule.chipDimension,
+                  dimension: DsSelectedAgentCapsule.removeButtonExtent,
                   child: Icon(
                     Icons.close_rounded,
-                    size: DsSelectedAgentCapsule.chipSize,
+                    size: DsSelectedAgentCapsule.closeIconSize,
                     color: colors.textMuted.withAlpha(
-                      DsSelectedAgentCapsule.chipColorAlphaByte,
+                      DsSelectedAgentCapsule.removeIconAlphaByte,
                     ),
                   ),
                 ),
@@ -2178,9 +2171,9 @@ final class _RoleHeaderMenuButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(LicoRadius.chip),
         side: BorderSide(
           color: colors.line.withValues(
-            alpha: DsRoleHeaderMenuButton.sideColorAlpha,
+            alpha: DsRoleHeaderMenuButton.menuBorderAlpha,
           ),
-          width: DsRoleHeaderMenuButton.shapeSideWidth,
+          width: DsRoleHeaderMenuButton.menuBorderWidth,
         ),
       ),
       itemBuilder: (context) => [
@@ -2188,20 +2181,20 @@ final class _RoleHeaderMenuButton extends StatelessWidget {
           PopupMenuItem<String>(
             key: Key('$keyPrefix-role-rename'),
             value: 'rename',
-            height: DsRoleHeaderMenuButton.itemBuilderHeight2,
+            height: DsRoleHeaderMenuButton.renameItemHeight,
             child: Row(
               children: [
                 Icon(
                   Icons.edit_outlined,
-                  size: DsRoleHeaderMenuButton.itemBuilderSize2,
+                  size: DsRoleHeaderMenuButton.renameIconSize,
                   color: colors.textSecondary,
                 ),
-                const SizedBox(width: DsRoleHeaderMenuButton.itemBuilderWidth2),
+                const SizedBox(width: DsRoleHeaderMenuButton.renameLabelGap),
                 Text(
                   strings.isChinese ? '重命名' : 'Rename',
                   style: TextStyle(
                     color: colors.text,
-                    fontSize: DsRoleHeaderMenuButton.itemBuilderFontSize2,
+                    fontSize: DsRoleHeaderMenuButton.renameFontSize,
                   ),
                 ),
               ],
@@ -2211,20 +2204,20 @@ final class _RoleHeaderMenuButton extends StatelessWidget {
           PopupMenuItem<String>(
             key: Key('$keyPrefix-role-delete'),
             value: 'delete',
-            height: DsRoleHeaderMenuButton.itemBuilderHeight,
+            height: DsRoleHeaderMenuButton.deleteItemHeight,
             child: Row(
               children: [
                 Icon(
                   Icons.delete_outline,
-                  size: DsRoleHeaderMenuButton.itemBuilderSize,
+                  size: DsRoleHeaderMenuButton.deleteIconSize,
                   color: colors.error,
                 ),
-                const SizedBox(width: DsRoleHeaderMenuButton.itemBuilderWidth),
+                const SizedBox(width: DsRoleHeaderMenuButton.deleteLabelGap),
                 Text(
                   strings.isChinese ? '删除角色' : 'Delete role',
                   style: TextStyle(
                     color: colors.error,
-                    fontSize: DsRoleHeaderMenuButton.itemBuilderFontSize,
+                    fontSize: DsRoleHeaderMenuButton.deleteFontSize,
                   ),
                 ),
               ],
@@ -2239,10 +2232,10 @@ final class _RoleHeaderMenuButton extends StatelessWidget {
         }
       },
       child: SizedBox.square(
-        dimension: DsRoleHeaderMenuButton.dimension,
+        dimension: DsRoleHeaderMenuButton.menuButtonExtent,
         child: Icon(
           Icons.more_horiz,
-          size: DsRoleHeaderMenuButton.size,
+          size: DsRoleHeaderMenuButton.menuIconSize,
           color: colors.textMuted,
         ),
       ),
@@ -2301,13 +2294,13 @@ final class _RenameRoleDialogState extends State<_RenameRoleDialog> {
           autofocus: true,
           style: TextStyle(
             color: colors.text,
-            fontSize: DsRenameRoleDialog.contentFontSize,
+            fontSize: DsRenameRoleDialog.inputFontSize,
           ),
           decoration: InputDecoration(
             hintText: strings.isChinese ? '角色名称' : 'Role name',
             hintStyle: TextStyle(
               color: colors.textMuted,
-              fontSize: DsRenameRoleDialog.contentHintStyleFontSize,
+              fontSize: DsRenameRoleDialog.inputHintFontSize,
             ),
             isDense: true,
           ),
@@ -2349,12 +2342,10 @@ final class _SourceSegmentedPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return Container(
-      padding: DsSourceSegmentedPill.padding2,
+      padding: DsSourceSegmentedPill.trackPadding,
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(
-          DsSourceSegmentedPill.borderRadius3,
-        ),
+        borderRadius: BorderRadius.circular(DsSourceSegmentedPill.trackRadius),
         border: Border.all(color: colors.line),
       ),
       child: Row(
@@ -2364,17 +2355,17 @@ final class _SourceSegmentedPill extends StatelessWidget {
               child: InkWell(
                 key: Key('$keyPrefix-source-${source.sourceId}'),
                 borderRadius: BorderRadius.circular(
-                  DsSourceSegmentedPill.borderRadius2,
+                  DsSourceSegmentedPill.inkRadius,
                 ),
                 onTap: () => onSelected(source),
                 child: Container(
-                  padding: DsSourceSegmentedPill.padding,
+                  padding: DsSourceSegmentedPill.optionPadding,
                   decoration: BoxDecoration(
                     color: source.sourceId == selectedId
                         ? colors.selectionInk
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(
-                      DsSourceSegmentedPill.borderRadius,
+                      DsSourceSegmentedPill.selectionRadius,
                     ),
                   ),
                   child: Text(
@@ -2388,8 +2379,8 @@ final class _SourceSegmentedPill extends StatelessWidget {
                           : colors.textSecondary,
                       fontSize: DsSourceSegmentedPill.fontSize,
                       fontWeight: source.sourceId == selectedId
-                          ? DsSourceSegmentedPill.fontWeight2
-                          : DsSourceSegmentedPill.fontWeight,
+                          ? DsSourceSegmentedPill.selectedFontWeight
+                          : DsSourceSegmentedPill.idleFontWeight,
                       height: DsSourceSegmentedPill.lineHeight,
                     ),
                   ),

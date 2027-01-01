@@ -51,14 +51,16 @@ final class HistorySessionHeader extends StatelessWidget {
     final iconOnlyCollapsedHeader = collapsed && !showHeaderText && !searchable;
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: DsHistorySessionHeader.horizontal,
-        vertical: iconOnlyCollapsedHeader ? 0 : DsHistorySessionHeader.vertical,
+        horizontal: DsHistorySessionHeader.headerHorizontalInset,
+        vertical: iconOnlyCollapsedHeader
+            ? 0
+            : DsHistorySessionHeader.labelledVerticalInset,
       ),
       child: Row(
         children: [
           if (!collapsed && leading != null) ...[
             leading!,
-            const SizedBox(width: DsHistorySessionHeader.width4),
+            const SizedBox(width: DsHistorySessionHeader.afterLeadingGap),
           ],
           Expanded(
             child: searchable
@@ -68,7 +70,7 @@ final class HistorySessionHeader extends StatelessWidget {
                     textInputAction: TextInputAction.search,
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: DsHistorySessionHeader.fontSize3,
+                      fontSize: DsHistorySessionHeader.searchFontSize,
                     ),
                     decoration: InputDecoration(
                       isDense: true,
@@ -76,7 +78,7 @@ final class HistorySessionHeader extends StatelessWidget {
                       hintStyle: TextStyle(color: colors.textMuted),
                       prefixIcon: Icon(
                         Icons.search,
-                        size: DsHistorySessionHeader.prefixIconSize,
+                        size: DsHistorySessionHeader.searchIconSize,
                         color: colors.textMuted,
                       ),
                       suffixIcon: searchQuery.isEmpty
@@ -86,14 +88,15 @@ final class HistorySessionHeader extends StatelessWidget {
                               onPressed: onClearSearch,
                               icon: const Icon(
                                 Icons.close,
-                                size: DsHistorySessionHeader.suffixIconIconSize,
+                                size:
+                                    DsHistorySessionHeader.searchClearIconSize,
                               ),
                             ),
                       filled: true,
                       fillColor: (colors.isDark
                           ? LicoPaneGlass.contentInnerCardFill
                           : colors.surfaceLow),
-                      contentPadding: DsHistorySessionHeader.contentPadding,
+                      contentPadding: DsHistorySessionHeader.searchInputPadding,
                       border: _border(colors.line),
                       enabledBorder: _border(colors.line),
                       focusedBorder: _border(colors.primary),
@@ -109,7 +112,7 @@ final class HistorySessionHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.text,
-                          fontWeight: DsHistorySessionHeader.fontWeight,
+                          fontWeight: DsHistorySessionHeader.titleFontWeight,
                         ),
                       ),
                       Text(
@@ -118,7 +121,8 @@ final class HistorySessionHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.textMuted,
-                          fontSize: DsHistorySessionHeader.fontSize2,
+                          fontSize:
+                              DsHistorySessionHeader.headerSubtitleFontSize,
                         ),
                       ),
                     ],
@@ -126,10 +130,10 @@ final class HistorySessionHeader extends StatelessWidget {
                 : const SizedBox.shrink(),
           ),
           if (searchable) ...[
-            const SizedBox(width: DsHistorySessionHeader.width3),
+            const SizedBox(width: DsHistorySessionHeader.subtitleGap),
             ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: DsHistorySessionHeader.constraintsMaxWidth,
+                maxWidth: DsHistorySessionHeader.searchSubtitleMaxWidth,
               ),
               child: Text(
                 subtitle,
@@ -138,17 +142,17 @@ final class HistorySessionHeader extends StatelessWidget {
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   color: colors.textMuted,
-                  fontSize: DsHistorySessionHeader.fontSize,
+                  fontSize: DsHistorySessionHeader.trailingSubtitleFontSize,
                 ),
               ),
             ),
           ],
           if (!collapsed && trailing != null) ...[
-            const SizedBox(width: DsHistorySessionHeader.width2),
+            const SizedBox(width: DsHistorySessionHeader.trailingGap),
             trailing!,
           ],
           if (collapsible) ...[
-            const SizedBox(width: DsHistorySessionHeader.width),
+            const SizedBox(width: DsHistorySessionHeader.collapseGap),
             IconButton(
               tooltip: collapsed ? expandTooltip : collapseTooltip,
               onPressed: onToggleCollapsed,
@@ -156,12 +160,12 @@ final class HistorySessionHeader extends StatelessWidget {
               hoverColor: colors.hoverOverlay,
               style: IconButton.styleFrom(
                 fixedSize: const Size(
-                  DsHistorySessionHeader.fixedSizeWidth,
-                  DsHistorySessionHeader.fixedSizeHeight,
+                  DsHistorySessionHeader.collapseButtonWidth,
+                  DsHistorySessionHeader.collapseButtonHeight,
                 ),
                 minimumSize: const Size(
-                  DsHistorySessionHeader.minimumSizeWidth,
-                  DsHistorySessionHeader.minimumSizeHeight,
+                  DsHistorySessionHeader.collapseButtonMinWidth,
+                  DsHistorySessionHeader.collapseButtonMinHeight,
                 ),
                 padding: EdgeInsets.zero,
                 shape: RoundedRectangleBorder(
@@ -172,7 +176,7 @@ final class HistorySessionHeader extends StatelessWidget {
                 collapsed
                     ? Icons.keyboard_double_arrow_right_rounded
                     : Icons.keyboard_double_arrow_left_rounded,
-                size: DsHistorySessionHeader.iconSize,
+                size: DsHistorySessionHeader.collapseIconSize,
               ),
             ),
           ],

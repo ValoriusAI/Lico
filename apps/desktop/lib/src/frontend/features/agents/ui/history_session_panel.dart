@@ -224,7 +224,9 @@ final class _HistorySessionPanelState extends State<HistorySessionPanel> {
             if (!_collapsed && widget.loading)
               LinearProgressIndicator(color: colors.primary)
             else if (!_collapsed)
-              const Divider(height: DsHistorySessionPanel.contentHeight),
+              const Divider(
+                height: DsHistorySessionPanel.expandedDividerHeight,
+              ),
             if (!_collapsed)
               if (constraints.hasBoundedHeight)
                 Flexible(child: listRegion)

@@ -131,7 +131,7 @@ class _AgentsWorkspaceSidebarState extends State<AgentsWorkspaceSidebar> {
           SizedBox(
             height: conversationHeaderHeight,
             child: Padding(
-              padding: DsAgentsWorkspaceSidebar.padding3,
+              padding: DsAgentsWorkspaceSidebar.headerPadding,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -149,13 +149,14 @@ class _AgentsWorkspaceSidebarState extends State<AgentsWorkspaceSidebar> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.text,
-                            fontSize: DsAgentsWorkspaceSidebar.fontSize2,
-                            fontWeight: DsAgentsWorkspaceSidebar.fontWeight2,
-                            height: DsAgentsWorkspaceSidebar.lineHeight2,
+                            fontSize: DsAgentsWorkspaceSidebar.headingFontSize,
+                            fontWeight:
+                                DsAgentsWorkspaceSidebar.headingFontWeight,
+                            height: DsAgentsWorkspaceSidebar.headingLineHeight,
                           ),
                         ),
                         const SizedBox(
-                          height: DsAgentsWorkspaceSidebar.height2,
+                          height: DsAgentsWorkspaceSidebar.countGap,
                         ),
                         Text(
                           strings.conversationCount(entries.length),
@@ -163,9 +164,10 @@ class _AgentsWorkspaceSidebarState extends State<AgentsWorkspaceSidebar> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: DsAgentsWorkspaceSidebar.fontSize,
-                            fontWeight: DsAgentsWorkspaceSidebar.fontWeight,
-                            height: DsAgentsWorkspaceSidebar.lineHeight,
+                            fontSize: DsAgentsWorkspaceSidebar.countFontSize,
+                            fontWeight:
+                                DsAgentsWorkspaceSidebar.countFontWeight,
+                            height: DsAgentsWorkspaceSidebar.countLineHeight,
                           ),
                         ),
                       ],
@@ -180,7 +182,9 @@ class _AgentsWorkspaceSidebarState extends State<AgentsWorkspaceSidebar> {
                     ),
                     if (widget.allowManualTargetActions &&
                         widget.onAddTarget != null)
-                      const SizedBox(width: DsAgentsWorkspaceSidebar.width),
+                      const SizedBox(
+                        width: DsAgentsWorkspaceSidebar.manualActionGap,
+                      ),
                   ],
                   if (widget.allowManualTargetActions &&
                       widget.onAddTarget != null)
@@ -194,9 +198,9 @@ class _AgentsWorkspaceSidebarState extends State<AgentsWorkspaceSidebar> {
               ),
             ),
           ),
-          const Divider(height: DsAgentsWorkspaceSidebar.height),
+          const Divider(height: DsAgentsWorkspaceSidebar.dividerHeight),
           Padding(
-            padding: DsAgentsWorkspaceSidebar.padding2,
+            padding: DsAgentsWorkspaceSidebar.newConversationPadding,
             child: _NewConversationGuideButton(
               onPressed: widget.onNewConversation,
               label: strings.newConversation,
@@ -204,7 +208,7 @@ class _AgentsWorkspaceSidebarState extends State<AgentsWorkspaceSidebar> {
           ),
           if (widget.onArchive != null)
             Padding(
-              padding: DsAgentsWorkspaceSidebar.padding,
+              padding: DsAgentsWorkspaceSidebar.archivePadding,
               child: _NewConversationGuideButton(
                 onPressed: widget.onArchive!,
                 label: strings.backupConversations,
@@ -936,18 +940,18 @@ class _SidebarConversationListViewState
         child: ListView.builder(
           key: const Key('agents-sidebar-conversation-scroll'),
           physics: messagingListScrollPhysics,
-          padding: DsSidebarConversationListView.padding,
+          padding: DsSidebarConversationListView.listPadding,
           scrollCacheExtent: const ScrollCacheExtent.pixels(400),
           itemCount: items.isEmpty ? 1 : items.length,
           itemBuilder: (context, index) {
             if (items.isEmpty) {
               return Padding(
-                padding: DsSidebarConversationListView.itemBuilderPadding,
+                padding: DsSidebarConversationListView.emptyPadding,
                 child: Text(
                   strings.noConversationsYet,
                   style: TextStyle(
                     color: colors.textMuted,
-                    fontSize: DsSidebarConversationListView.itemBuilderFontSize,
+                    fontSize: DsSidebarConversationListView.emptyFontSize,
                   ),
                 ),
               );
@@ -1015,8 +1019,8 @@ class _SidebarConversationListViewState
         _ => null,
       },
       padding: collapsible
-          ? DsSidebarConversationListView.buildHeaderCollapsiblePadding
-          : DsSidebarConversationListView.buildHeaderWithoutCollapsiblePadding,
+          ? DsSidebarConversationListView.collapsibleHeaderPadding
+          : DsSidebarConversationListView.fixedHeaderPadding,
     );
   }
 }
@@ -1080,7 +1084,7 @@ class _SidebarConversationRow extends StatelessWidget {
       selected: selected,
     );
     return Padding(
-      padding: DsSidebarConversationRow.padding4,
+      padding: DsSidebarConversationRow.outerPadding,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -1091,8 +1095,8 @@ class _SidebarConversationRow extends StatelessWidget {
             selected: selected,
             radius: LicoRadius.floating,
             child: AnimatedContainer(
-              duration: DsSidebarConversationRow.duration,
-              padding: DsSidebarConversationRow.padding3,
+              duration: DsSidebarConversationRow.transitionDuration,
+              padding: DsSidebarConversationRow.contentPadding,
               decoration: BoxDecoration(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(LicoRadius.floating),
@@ -1109,11 +1113,12 @@ class _SidebarConversationRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: titleColor,
-                            fontSize: DsSidebarConversationRow.fontSize2,
-                            fontWeight: DsSidebarConversationRow.fontWeight2,
+                            fontSize: DsSidebarConversationRow.titleFontSize,
+                            fontWeight:
+                                DsSidebarConversationRow.titleFontWeight,
                             letterSpacing:
-                                DsSidebarConversationRow.letterSpacing,
-                            height: DsSidebarConversationRow.lineHeight2,
+                                DsSidebarConversationRow.titleLetterSpacing,
+                            height: DsSidebarConversationRow.titleLineHeight,
                           ),
                         ),
                       ),
@@ -1121,12 +1126,14 @@ class _SidebarConversationRow extends StatelessWidget {
                         Tooltip(
                           message: strings.working,
                           child: Padding(
-                            padding: DsSidebarConversationRow.padding2,
+                            padding:
+                                DsSidebarConversationRow.runIndicatorPadding,
                             child: SizedBox.square(
                               key: Key('agents-sidebar-running-${session.id}'),
-                              dimension: DsSidebarConversationRow.dimension,
+                              dimension: DsSidebarConversationRow
+                                  .runningIndicatorExtent,
                               child: LicoSpinningRefreshIcon(
-                                size: DsSidebarConversationRow.size,
+                                size: DsSidebarConversationRow.refreshSize,
                                 color: selected
                                     ? colors.text
                                     : colors.textMuted,
@@ -1138,7 +1145,7 @@ class _SidebarConversationRow extends StatelessWidget {
                         Tooltip(
                           message: activityTooltip,
                           child: Padding(
-                            padding: DsSidebarConversationRow.padding,
+                            padding: DsSidebarConversationRow.projectPadding,
                             child:
                                 entry.activity ==
                                     AgentConversationTabActivity.workFinished
@@ -1148,18 +1155,20 @@ class _SidebarConversationRow extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: DsSidebarConversationRow.height),
+                  const SizedBox(height: DsSidebarConversationRow.subtitleGap),
                   Row(
                     children: [
                       if (showAgentIcon) ...[
                         AgentBrandIcon(
                           target: entry.brandTarget,
-                          size: DsSidebarConversationRow.agentBrandIconSize,
-                          iconSize: DsSidebarConversationRow.iconSize,
+                          size: DsSidebarConversationRow.brandTileSize,
+                          iconSize: DsSidebarConversationRow.agentIconSize,
                           selected: selected,
                           detected: entry.brandDetected,
                         ),
-                        const SizedBox(width: DsSidebarConversationRow.width),
+                        const SizedBox(
+                          width: DsSidebarConversationRow.agentIconGap,
+                        ),
                       ],
                       Expanded(
                         child: Text(
@@ -1168,9 +1177,10 @@ class _SidebarConversationRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: subtitleColor,
-                            fontSize: DsSidebarConversationRow.fontSize,
-                            fontWeight: DsSidebarConversationRow.fontWeight,
-                            height: DsSidebarConversationRow.lineHeight,
+                            fontSize: DsSidebarConversationRow.projectFontSize,
+                            fontWeight:
+                                DsSidebarConversationRow.projectFontWeight,
+                            height: DsSidebarConversationRow.projectLineHeight,
                           ),
                         ),
                       ),
@@ -1204,7 +1214,7 @@ class _NewConversationGuideButton extends StatelessWidget {
     final colors = context.licoColors;
     final interactionColor = colors.isDark
         ? Colors.white.withAlpha(
-            DsNewConversationGuideButton.interactionColorAlphaByte,
+            DsNewConversationGuideButton.darkInteractionAlphaByte,
           )
         : colors.hoverOverlay;
     return Material(
@@ -1216,7 +1226,7 @@ class _NewConversationGuideButton extends StatelessWidget {
         hoverColor: interactionColor,
         focusColor: interactionColor,
         splashColor: colors.primary.withAlpha(
-          DsNewConversationGuideButton.splashColorAlphaByte,
+          DsNewConversationGuideButton.splashAlphaByte,
         ),
         child: SizedBox(
           height: DsNewConversationGuideButton.height,
@@ -1226,10 +1236,10 @@ class _NewConversationGuideButton extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  size: DsNewConversationGuideButton.size,
+                  size: DsNewConversationGuideButton.iconSize,
                   color: colors.textSecondary,
                 ),
-                const SizedBox(width: DsNewConversationGuideButton.width),
+                const SizedBox(width: DsNewConversationGuideButton.labelGap),
                 Expanded(
                   child: Text(
                     label,
@@ -1308,10 +1318,13 @@ class _SidebarEmptyAgents extends StatelessWidget {
             ),
           ),
           if (allowManualTargetActions && onAddTarget != null) ...[
-            const SizedBox(height: DsSidebarEmptyAgents.height),
+            const SizedBox(height: DsSidebarEmptyAgents.actionGap),
             TextButton.icon(
               onPressed: adding ? null : onAddTarget,
-              icon: const Icon(Icons.add, size: DsSidebarEmptyAgents.iconSize),
+              icon: const Icon(
+                Icons.add,
+                size: DsSidebarEmptyAgents.addIconSize,
+              ),
               label: Text(strings.addTarget),
             ),
           ],

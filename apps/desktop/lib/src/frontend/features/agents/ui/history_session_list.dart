@@ -47,7 +47,7 @@ final class HistorySessionList extends StatelessWidget {
     };
     return ListView.builder(
       controller: controller,
-      padding: DsHistorySessionList.buildGroupedPadding,
+      padding: DsHistorySessionList.groupedListPadding,
       shrinkWrap: true,
       scrollCacheExtent: ScrollCacheExtent.pixels(
         historySessionGroupedRowHeight * 6 +
@@ -117,9 +117,9 @@ final class HistorySessionList extends StatelessWidget {
               ),
               if (index + 1 < itemCount)
                 Divider(
-                  height: DsHistorySessionList.buildFlatItemBuilderHeight,
+                  height: DsHistorySessionList.flatDividerHeight,
                   color: colors.line.withAlpha(
-                    DsHistorySessionList.buildFlatItemBuilderColorAlphaByte,
+                    DsHistorySessionList.flatDividerAlphaByte,
                   ),
                 ),
             ],
@@ -150,21 +150,21 @@ final class HistorySessionLoadMoreRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     return SizedBox(
-      height: DsHistorySessionLoadMoreRow.height2,
+      height: DsHistorySessionLoadMoreRow.rowHeight,
       child: Center(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (loading) ...[
               SizedBox(
-                width: DsHistorySessionLoadMoreRow.width2,
-                height: DsHistorySessionLoadMoreRow.height,
+                width: DsHistorySessionLoadMoreRow.spinnerWidth,
+                height: DsHistorySessionLoadMoreRow.spinnerHeight,
                 child: LicoLoadingIndicator(
-                  strokeWidth: DsHistorySessionLoadMoreRow.strokeWidth,
+                  strokeWidth: DsHistorySessionLoadMoreRow.spinnerStrokeWidth,
                   color: colors.selectionInk,
                 ),
               ),
-              const SizedBox(width: DsHistorySessionLoadMoreRow.width),
+              const SizedBox(width: DsHistorySessionLoadMoreRow.labelGap),
             ],
             Flexible(
               child: Text(
@@ -201,10 +201,10 @@ final class HistorySessionProjectHeader extends StatelessWidget {
           children: [
             Icon(
               Icons.folder_outlined,
-              size: DsHistorySessionProjectHeader.size,
+              size: DsHistorySessionProjectHeader.folderIconSize,
               color: colors.textMuted,
             ),
-            const SizedBox(width: DsHistorySessionProjectHeader.width),
+            const SizedBox(width: DsHistorySessionProjectHeader.labelGap),
             Expanded(
               child: Text(
                 label,
@@ -242,7 +242,7 @@ final class HistorySessionGroupedRow extends StatelessWidget {
     final strings = LicoStrings.of(context);
     final background = item.active ? colors.brandSurface : Colors.transparent;
     return Padding(
-      padding: DsHistorySessionGroupedRow.padding2,
+      padding: DsHistorySessionGroupedRow.outerPadding,
       child: Material(
         key: Key('history-session-row-${item.id}'),
         color: background,
@@ -253,28 +253,31 @@ final class HistorySessionGroupedRow extends StatelessWidget {
           child: SizedBox(
             height: historySessionGroupedRowHeight,
             child: Padding(
-              padding: DsHistorySessionGroupedRow.padding,
+              padding: DsHistorySessionGroupedRow.contentPadding,
               child: Row(
                 children: [
                   Expanded(child: _HistorySessionTitle(item: item)),
                   if (item.running) ...[
-                    const SizedBox(width: DsHistorySessionGroupedRow.width2),
+                    const SizedBox(
+                      width: DsHistorySessionGroupedRow.refreshGap,
+                    ),
                     LicoSpinningRefreshIcon(
-                      size: DsHistorySessionGroupedRow.size,
+                      size: DsHistorySessionGroupedRow.refreshSize,
                       color: colors.textMuted,
                     ),
                   ] else if (item.meta.isNotEmpty) ...[
-                    const SizedBox(width: DsHistorySessionGroupedRow.width),
+                    const SizedBox(width: DsHistorySessionGroupedRow.metaGap),
                     Text(
                       item.meta,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: colors.textMuted.withAlpha(
-                          DsHistorySessionGroupedRow.colorAlphaByte,
+                          DsHistorySessionGroupedRow.metadataAlphaByte,
                         ),
-                        fontSize: DsHistorySessionGroupedRow.fontSize,
-                        fontWeight: DsHistorySessionGroupedRow.fontWeight,
+                        fontSize: DsHistorySessionGroupedRow.metadataFontSize,
+                        fontWeight:
+                            DsHistorySessionGroupedRow.metadataFontWeight,
                       ),
                     ),
                   ],
@@ -292,15 +295,13 @@ final class HistorySessionGroupedRow extends StatelessWidget {
                       ),
                       visualDensity: VisualDensity.compact,
                       constraints: const BoxConstraints(
-                        minWidth:
-                            DsHistorySessionGroupedRow.constraintsMinWidth,
-                        minHeight:
-                            DsHistorySessionGroupedRow.constraintsMinHeight,
+                        minWidth: DsHistorySessionGroupedRow.deleteMinWidth,
+                        minHeight: DsHistorySessionGroupedRow.deleteMinHeight,
                       ),
                       padding: EdgeInsets.zero,
                       icon: const Icon(
                         Icons.delete_outline,
-                        size: DsHistorySessionGroupedRow.iconSize,
+                        size: DsHistorySessionGroupedRow.deleteIconSize,
                       ),
                     ),
                 ],
@@ -340,7 +341,7 @@ final class HistorySessionRow extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(
-                width: DsHistorySessionRow.width,
+                width: DsHistorySessionRow.activeMarkerWidth,
                 height: double.infinity,
                 child: ColoredBox(
                   color: item.active ? colors.selectionInk : Colors.transparent,
@@ -348,13 +349,13 @@ final class HistorySessionRow extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: DsHistorySessionRow.padding2,
+                  padding: DsHistorySessionRow.contentPadding,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _HistorySessionTitle(item: item, bold: true),
                       if (item.preview.isNotEmpty)
-                        const SizedBox(height: DsHistorySessionRow.height),
+                        const SizedBox(height: DsHistorySessionRow.previewGap),
                       if (item.preview.isNotEmpty)
                         Text(
                           item.preview,
@@ -362,7 +363,7 @@ final class HistorySessionRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.textMuted,
-                            fontSize: DsHistorySessionRow.fontSize2,
+                            fontSize: DsHistorySessionRow.previewFontSize,
                           ),
                         ),
                       if (item.meta.isNotEmpty) const Spacer(),
@@ -373,10 +374,10 @@ final class HistorySessionRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.textMuted.withAlpha(
-                              DsHistorySessionRow.colorAlphaByte,
+                              DsHistorySessionRow.metadataAlphaByte,
                             ),
-                            fontSize: DsHistorySessionRow.fontSize,
-                            fontWeight: DsHistorySessionRow.fontWeight,
+                            fontSize: DsHistorySessionRow.metadataFontSize,
+                            fontWeight: DsHistorySessionRow.metadataFontWeight,
                           ),
                         ),
                     ],
@@ -385,9 +386,9 @@ final class HistorySessionRow extends StatelessWidget {
               ),
               if (item.running)
                 Padding(
-                  padding: DsHistorySessionRow.padding,
+                  padding: DsHistorySessionRow.refreshPadding,
                   child: LicoSpinningRefreshIcon(
-                    size: DsHistorySessionRow.size,
+                    size: DsHistorySessionRow.refreshSize,
                     color: colors.textMuted,
                   ),
                 ),
@@ -401,7 +402,7 @@ final class HistorySessionRow extends StatelessWidget {
                   hoverColor: Color.lerp(colors.surface, colors.error, 0.12),
                   icon: const Icon(
                     Icons.delete_outline,
-                    size: DsHistorySessionRow.iconSize,
+                    size: DsHistorySessionRow.deleteIconSize,
                   ),
                 ),
             ],
@@ -422,10 +423,10 @@ final class _HistorySessionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(
       color: context.licoColors.text,
-      fontSize: bold ? null : DsHistorySessionTitle.styleWithoutBoldFontSize,
+      fontSize: bold ? null : DsHistorySessionTitle.regularFontSize,
       fontWeight: bold || item.active
-          ? DsHistorySessionTitle.styleActiveFontWeight
-          : DsHistorySessionTitle.styleWithoutActiveFontWeight,
+          ? DsHistorySessionTitle.boldOrActiveFontWeight
+          : DsHistorySessionTitle.regularFontWeight,
     );
     return item.running
         ? LicoShimmerText(text: item.title, enabled: true, style: style)

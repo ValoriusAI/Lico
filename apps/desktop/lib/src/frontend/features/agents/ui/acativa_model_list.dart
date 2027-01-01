@@ -138,12 +138,12 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
     final colors = context.licoColors;
     if (_rows.isEmpty) {
       return Padding(
-        padding: DsAgentRuntimeModelList.padding2,
+        padding: DsAgentRuntimeModelList.emptyPadding,
         child: Text(
           widget.emptyLabel,
           style: TextStyle(
             color: colors.textMuted,
-            fontSize: DsAgentRuntimeModelList.fontSize,
+            fontSize: DsAgentRuntimeModelList.emptyFontSize,
           ),
         ),
       );
@@ -157,7 +157,7 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
           child: ListView.custom(
             key: Key('${widget.keyPrefix}-model-list'),
             controller: _scrollController,
-            padding: DsAgentRuntimeModelList.padding,
+            padding: DsAgentRuntimeModelList.listPadding,
             itemExtentBuilder: (index, _) => index < _rows.length
                 ? _offsets[index + 1] - _offsets[index]
                 : null,
@@ -171,7 +171,7 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
                 if (model == null) {
                   return Padding(
                     key: row.key,
-                    padding: DsAgentRuntimeModelList.childrenDelegatePadding2,
+                    padding: DsAgentRuntimeModelList.sectionPadding,
                     child: Text(
                       row.label,
                       style: _rowStyle(
@@ -188,7 +188,7 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
                   child: InkWell(
                     onTap: () => widget.onModelSelected(model),
                     child: Padding(
-                      padding: DsAgentRuntimeModelList.childrenDelegatePadding,
+                      padding: DsAgentRuntimeModelList.optionPadding,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -208,7 +208,7 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
                             Icon(
                               Icons.check_rounded,
                               size:
-                                  DsAgentRuntimeModelList.childrenDelegateSize,
+                                  DsAgentRuntimeModelList.selectedCheckIconSize,
                               color: colors.selectionInk,
                             ),
                         ],
@@ -226,11 +226,11 @@ final class _AgentRuntimeModelListState extends State<AgentRuntimeModelList> {
 
   static TextStyle _rowStyle(bool isHeader, bool selected) => TextStyle(
     fontSize: isHeader
-        ? DsAgentRuntimeModelList.rowStyleHeaderFontSize
-        : DsAgentRuntimeModelList.rowStyleWithoutHeaderFontSize,
+        ? DsAgentRuntimeModelList.rowHeaderFontSize
+        : DsAgentRuntimeModelList.rowOptionFontSize,
     fontWeight: isHeader || selected
-        ? DsAgentRuntimeModelList.rowStyleHeaderSelectedFontWeight
-        : DsAgentRuntimeModelList.rowStyleWithoutHeaderSelectedFontWeight,
+        ? DsAgentRuntimeModelList.rowHeaderOrSelectedFontWeight
+        : DsAgentRuntimeModelList.rowUnselectedOptionFontWeight,
     height: isHeader ? 14 / 11 : null,
   );
 }

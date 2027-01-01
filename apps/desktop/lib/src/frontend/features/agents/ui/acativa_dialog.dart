@@ -34,7 +34,7 @@ import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 
 /// Shared height for the strategy selector and the import button.
 const double kAcativaToolbarControlHeight =
-    DsAcativaDialog.kAcativaToolbarControlHeight;
+    DsAcativaDialog.toolbarControlHeight;
 
 /// Shared corner radius for the toolbar controls and the workflow card.
 const double kAcativaToolbarControlRadius =
@@ -42,7 +42,7 @@ const double kAcativaToolbarControlRadius =
 
 /// Fixed viewport for the expanded workflow diagram inside the card.
 const double kAcativaWorkflowExpandedHeight =
-    DsAcativaDialog.kAcativaWorkflowExpandedHeight;
+    DsAcativaDialog.expandedWorkflowHeight;
 
 Future<void> showAcativaDialog(
   BuildContext context, {
@@ -53,7 +53,7 @@ Future<void> showAcativaDialog(
   return showDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(
-      alpha: DsAcativaDialog.showAcativaDialogBarrierColorAlpha,
+      alpha: DsAcativaDialog.dialogScrimAlpha,
     ),
     builder: (context) => ProjectionBuilder<AgentsProjection, AgentsProjection>(
       source: agents.projection,
@@ -252,16 +252,14 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
             _copy('删除策略', 'Delete strategy'),
             style: TextStyle(
               color: colors.text,
-              fontSize: DsAcativaDialog
-                  .confirmDeleteSelectedDefinitionConfirmedTitleFontSize,
+              fontSize: DsAcativaDialog.deleteConfirmTitleFontSize,
             ),
           ),
           content: Text(
             _copy('确定删除策略「$name」吗？', 'Delete strategy "$name"?'),
             style: TextStyle(
               color: colors.textSecondary,
-              fontSize: DsAcativaDialog
-                  .confirmDeleteSelectedDefinitionConfirmedContentFontSize,
+              fontSize: DsAcativaDialog.deleteConfirmContentFontSize,
             ),
           ),
           actions: [
@@ -395,27 +393,27 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
         key: const Key('acativa-dialog'),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            maxWidth: DsAcativaDialog.constraintsMaxWidth,
-            maxHeight: DsAcativaDialog.constraintsMaxHeight,
+            maxWidth: DsAcativaDialog.maxWidth,
+            maxHeight: DsAcativaDialog.maxHeight,
           ),
           child: Column(
             children: [
               Padding(
-                padding: DsAcativaDialog.padding3,
+                padding: DsAcativaDialog.headerPadding,
                 child: Row(
                   children: [
                     Icon(
                       Icons.account_tree_outlined,
                       color: colors.textSecondary,
                     ),
-                    const SizedBox(width: DsAcativaDialog.width4),
+                    const SizedBox(width: DsAcativaDialog.titleGap),
                     Expanded(
                       child: Text(
                         'Acativa',
                         style: TextStyle(
                           color: colors.text,
-                          fontSize: DsAcativaDialog.fontSize,
-                          fontWeight: DsAcativaDialog.fontWeight,
+                          fontSize: DsAcativaDialog.titleFontSize,
+                          fontWeight: DsAcativaDialog.titleFontWeight,
                         ),
                       ),
                     ),
@@ -424,23 +422,26 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(
                         Icons.close,
-                        size: DsAcativaDialog.iconSize3,
+                        size: DsAcativaDialog.closeIconSize,
                       ),
                     ),
                   ],
                 ),
               ),
-              Divider(height: DsAcativaDialog.height7, color: colors.line),
+              Divider(
+                height: DsAcativaDialog.headerRuleHeight,
+                color: colors.line,
+              ),
               Expanded(
                 child: ListView(
                   key: const Key('main-agent-settings'),
-                  padding: DsAcativaDialog.padding2,
+                  padding: DsAcativaDialog.contentPadding,
                   children: [
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(child: _strategySelector(colors)),
-                        const SizedBox(width: DsAcativaDialog.width3),
+                        const SizedBox(width: DsAcativaDialog.importGap),
                         SizedBox.square(
                           dimension: kAcativaToolbarControlHeight,
                           child: IconButton(
@@ -450,12 +451,12 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                             style: _toolbarIconButtonStyle(colors),
                             icon: Icon(
                               Icons.file_upload_outlined,
-                              size: DsAcativaDialog.iconSize2,
+                              size: DsAcativaDialog.importIconSize,
                               color: colors.text,
                             ),
                           ),
                         ),
-                        const SizedBox(width: DsAcativaDialog.width2),
+                        const SizedBox(width: DsAcativaDialog.deleteGap),
                         SizedBox.square(
                           dimension: kAcativaToolbarControlHeight,
                           child: IconButton(
@@ -469,28 +470,28 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                             style: _toolbarIconButtonStyle(colors),
                             icon: Icon(
                               Icons.delete_outline_rounded,
-                              size: DsAcativaDialog.iconSize,
+                              size: DsAcativaDialog.deleteIconSize,
                               color: colors.error,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: DsAcativaDialog.height6),
+                    const SizedBox(height: DsAcativaDialog.workflowGap),
                     _AcativaWorkflowCard(inspection: inspection),
                     if (_adaptive.busy) ...[
-                      const SizedBox(height: DsAcativaDialog.height5),
+                      const SizedBox(height: DsAcativaDialog.progressGap),
                       LinearProgressIndicator(
-                        minHeight: DsAcativaDialog.minHeight,
+                        minHeight: DsAcativaDialog.busyProgressMinHeight,
                         color: colors.selectionInk,
                         backgroundColor: colors.line.withValues(
-                          alpha: DsAcativaDialog.backgroundColorAlpha,
+                          alpha: DsAcativaDialog.backgroundAlpha,
                         ),
                       ),
                     ],
                     if (_adaptive.error.isNotEmpty ||
                         _validationError.isNotEmpty) ...[
-                      const SizedBox(height: DsAcativaDialog.height4),
+                      const SizedBox(height: DsAcativaDialog.validationGap),
                       Text(
                         _validationError.isNotEmpty
                             ? _validationError
@@ -499,7 +500,7 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                         style: TextStyle(color: colors.error),
                       ),
                     ],
-                    const SizedBox(height: DsAcativaDialog.height3),
+                    const SizedBox(height: DsAcativaDialog.adaptiveGap),
                     if (_adaptive.definitions.isEmpty)
                       Text(
                         _copy(
@@ -541,14 +542,17 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                               _deleteRoleSlot(actorSlots[index].id),
                         ),
                         if (index != actorSlots.length - 1)
-                          const SizedBox(height: DsAcativaDialog.height2),
+                          const SizedBox(height: DsAcativaDialog.roleGap),
                       ],
                   ],
                 ),
               ),
-              Divider(height: DsAcativaDialog.height, color: colors.line),
+              Divider(
+                height: DsAcativaDialog.footerRuleHeight,
+                color: colors.line,
+              ),
               Padding(
-                padding: DsAcativaDialog.padding,
+                padding: DsAcativaDialog.footerPadding,
                 child: Row(
                   children: [
                     const Spacer(),
@@ -556,7 +560,7 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(strings.cancel),
                     ),
-                    const SizedBox(width: DsAcativaDialog.width),
+                    const SizedBox(width: DsAcativaDialog.saveGap),
                     FilledButton(
                       key: const Key('main-agent-save'),
                       onPressed: _adaptive.busy || _adaptive.inspection == null
@@ -564,9 +568,9 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                           : _save,
                       child: _savePending
                           ? const SizedBox.square(
-                              dimension: DsAcativaDialog.dimension,
+                              dimension: DsAcativaDialog.saveSpinnerExtent,
                               child: LicoLoadingIndicator(
-                                strokeWidth: DsAcativaDialog.strokeWidth,
+                                strokeWidth: DsAcativaDialog.spinnerStrokeWidth,
                               ),
                             )
                           : Text(strings.save),
@@ -645,8 +649,7 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                     borderRadius: radius,
                     mouseCursor: SystemMouseCursors.click,
                     child: Padding(
-                      padding:
-                          DsAcativaDialog.strategySelectorTriggerBuilderPadding,
+                      padding: DsAcativaDialog.strategyTriggerPadding,
                       child: Row(
                         children: [
                           Expanded(
@@ -663,16 +666,15 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                                   color: empty || selected == null
                                       ? colors.textMuted
                                       : colors.text,
-                                  fontSize: DsAcativaDialog
-                                      .strategySelectorTriggerBuilderFontSize,
+                                  fontSize:
+                                      DsAcativaDialog.strategyLabelFontSize,
                                 ),
                               ),
                             ),
                           ),
                           Icon(
                             Icons.expand_more,
-                            size: DsAcativaDialog
-                                .strategySelectorTriggerBuilderSize,
+                            size: DsAcativaDialog.strategyDisclosureIconSize,
                             color: colors.textMuted,
                           ),
                         ],
@@ -712,7 +714,7 @@ ButtonStyle _toolbarIconButtonStyle(LicoThemeColors colors) {
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     side: BorderSide(
       color: colors.line,
-      width: DsAcativaDialog.toolbarIconButtonStyleSideWidth,
+      width: DsAcativaDialog.toolbarButtonBorderWidth,
     ),
     shape: ContinuousRoundedBorder(
       borderRadius: BorderRadius.circular(kAcativaToolbarControlRadius),
@@ -762,10 +764,10 @@ final class _AcativaWorkflowCardState extends State<_AcativaWorkflowCard> {
                   children: [
                     Icon(
                       Icons.account_tree_outlined,
-                      size: DsAcativaWorkflowCard.size2,
+                      size: DsAcativaWorkflowCard.workflowIconSize,
                       color: enabled ? colors.text : colors.textMuted,
                     ),
-                    const SizedBox(width: DsAcativaWorkflowCard.width),
+                    const SizedBox(width: DsAcativaWorkflowCard.titleGap),
                     Expanded(
                       child: Text(
                         zh ? '工作流程' : 'Workflow',
@@ -780,7 +782,7 @@ final class _AcativaWorkflowCardState extends State<_AcativaWorkflowCard> {
                       _expanded
                           ? Icons.expand_less_rounded
                           : Icons.expand_more_rounded,
-                      size: DsAcativaWorkflowCard.size,
+                      size: DsAcativaWorkflowCard.expandIconSize,
                       color: colors.textMuted,
                     ),
                   ],
