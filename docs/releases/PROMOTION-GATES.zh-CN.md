@@ -78,8 +78,8 @@ node tools/scripts/macos-release/build.mjs
    并附安全时间戳。验证全部签名后，将应用打包为 ZIP 提交公证。获接受后审阅日志，
    在应用上装订并验证票据，确认应用通过 Gatekeeper 检查。
 2. 从全新的 `build/macos-release/` 输出目录开始，运行 `node tools/scripts/macos-release/package-artifacts.mjs`。
-   脚本将已装订的应用打包为 `LicoUp-macos-arm64-update.zip`，并将同一应用连同许可证、开源声明和隐私政策
-   放入 `LicoUp-macos-arm64.dmg`。若已装订的应用不在构建路径，请用 `--app <path>` 指定。
+   脚本将已装订的应用打包为 `Lico-macos-arm64-update.zip`，并将同一应用连同许可证、开源声明和隐私政策
+   放入 `Lico-macos-arm64.dmg`。若已装订的应用不在构建路径，请用 `--app <path>` 指定。
    对 DMG 签名并提交公证；获接受后审阅日志，装订并验证票据，再通过 Gatekeeper 检查。
 3. 运行 `node tools/scripts/macos-release/package-artifacts.mjs --checksums-only`，刷新两个 `.sha256`
    文件而不重新打包。将 `version` 设为
@@ -98,9 +98,9 @@ node tools/scripts/macos-release/build.mjs
 指向本次构建所用且已通过验证的 `origin/nightly` 提交。先核对远程标签确实指向该提交，
 **再替换** `nightly` GitHub 预发布版本的五项资产。两种通道都仅附上 `build/macos-release/` 下的以下文件：
 
-- `LicoUp-macos-arm64.dmg` 和 `LicoUp-macos-arm64.dmg.sha256`
-- `LicoUp-macos-arm64-update.zip` 和 `LicoUp-macos-arm64-update.zip.sha256`
-- `LicoUp-update-manifest.json`
+- `Lico-macos-arm64.dmg` 和 `Lico-macos-arm64.dmg.sha256`
+- `Lico-macos-arm64-update.zip` 和 `Lico-macos-arm64-update.zip.sha256`
+- `Lico-update-manifest.json`
 
 如 Stable 标签或资产有冲突，应停止发布，不得替换已发布的版本。匿名下载全部五项资产，
 并与本地发布记录逐一核对摘要。从下载的 DMG 安装并确认应用启动后持续运行。收据记录冻结

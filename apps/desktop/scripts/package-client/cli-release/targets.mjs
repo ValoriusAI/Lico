@@ -101,5 +101,5 @@ export function cliReleaseVersion(repositoryRoot = packageClientRuntime.workspac
 }
 
 export function cliReleaseArchiveName(version, target) {
-  return `licoup-${version}-${target}.tar.gz`;
+  return `lico-${version}-${target}.tar.gz`;
 }

@@ -205,8 +205,8 @@ for (const [releaseTrack, branch] of [["nightly", "nightly"], ["stable", "releas
       packageArtifacts(override ? ["--app", app] : [], root);
       const dir = path.dirname(manifest);
       assert.equal(statSync(dir).mode & 0o777, 0o755);
-      const disk = path.join(dir, "LicoUp-macos-arm64.dmg");
-      const zip = path.join(dir, "LicoUp-macos-arm64-update.zip");
+      const disk = path.join(dir, "Lico-macos-arm64.dmg");
+      const zip = path.join(dir, "Lico-macos-arm64-update.zip");
       const zipEntries = execFileSync("/usr/bin/zipinfo", ["-1", zip], { encoding: "utf8" })
         .split(/\r?\n/)
         .filter(Boolean);
@@ -247,11 +247,11 @@ for (const [releaseTrack, branch] of [["nightly", "nightly"], ["stable", "releas
     assert.deepEqual(profile.source, { branch, remote: "origin", requiredChecks: ["verify"] });
     assert.equal(profile.github.tagTemplate, releaseTrack === "nightly" ? "nightly" : "v{version}");
     assert.deepEqual(profile.artifacts, [
-      ["installer", "LicoUp-macos-arm64.dmg"],
-      ["installer-digest", "LicoUp-macos-arm64.dmg.sha256"],
-      ["update-archive", "LicoUp-macos-arm64-update.zip"],
-      ["update-digest", "LicoUp-macos-arm64-update.zip.sha256"],
-      ["update-manifest", "LicoUp-update-manifest.json"],
+      ["installer", "Lico-macos-arm64.dmg"],
+      ["installer-digest", "Lico-macos-arm64.dmg.sha256"],
+      ["update-archive", "Lico-macos-arm64-update.zip"],
+      ["update-digest", "Lico-macos-arm64-update.zip.sha256"],
+      ["update-manifest", "Lico-update-manifest.json"],
     ].map(([role, publicName]) => ({ role, publicName, path: `build/macos-release/${publicName}` })));
     assert.equal(profileForBranch(branch).track, releaseTrack);
   });

@@ -34,7 +34,7 @@ the station only ever relays ciphertext.
 Download the latest macOS (Apple silicon) installer and drag Lico into
 Applications:
 
-**[LicoUp-macos-arm64.dmg](https://github.com/ValoriusAI/Lico/releases/latest/download/LicoUp-macos-arm64.dmg)**
+**[Lico-macos-arm64.dmg](https://github.com/ValoriusAI/Lico/releases/latest/download/Lico-macos-arm64.dmg)**
 
 Every release is Developer ID signed, notarized, and staple-verified, and
 in-app updates only install a build that passes the same Developer ID

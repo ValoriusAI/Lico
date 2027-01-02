@@ -812,11 +812,11 @@ async function buildAndVerifyReleaseDmg(options, env) {
     symlinkSync("/Applications", path.join(volumeDir, "Applications"));
 
     const legalMaterials = [
-      [path.join(repoRoot, "LICENSE"), "LicoUp License.txt"],
-      [path.join(repoRoot, "NOTICE"), "LicoUp Open Source Notice.txt"],
+      [path.join(repoRoot, "LICENSE"), "Lico License.txt"],
+      [path.join(repoRoot, "NOTICE"), "Lico Open Source Notice.txt"],
       [
-        path.join(desktopRoot, "packaging", "macos", "LicoUp Privacy Policy.html"),
-        "LicoUp Privacy Policy.html",
+        path.join(desktopRoot, "packaging", "macos", "Lico Privacy Policy.html"),
+        "Lico Privacy Policy.html",
       ],
     ];
     const hiddenFileNames = [];

@@ -98,8 +98,8 @@ node tools/scripts/macos-release/build.mjs
    require Gatekeeper to accept it.
 2. Run `node tools/scripts/macos-release/package-artifacts.mjs` with a fresh
    `build/macos-release/` output directory. It archives the stapled app in
-   `LicoUp-macos-arm64-update.zip` and puts the same app, license, notice, and
-   privacy policy in `LicoUp-macos-arm64.dmg`. Use `--app <path>` if the
+   `Lico-macos-arm64-update.zip` and puts the same app, license, notice, and
+   privacy policy in `Lico-macos-arm64.dmg`. Use `--app <path>` if the
    stapled bundle is not at the build path. Sign and notarize the DMG; after
    acceptance, review the log, staple and validate its ticket, and assess it
    with Gatekeeper.
@@ -124,9 +124,9 @@ commit used for the build. Confirm the remote tag resolves to that commit
 **before replacing** the five assets on the `nightly` GitHub prerelease.
 For either track, attach exactly these files from `build/macos-release/`:
 
-- `LicoUp-macos-arm64.dmg` and `LicoUp-macos-arm64.dmg.sha256`
-- `LicoUp-macos-arm64-update.zip` and `LicoUp-macos-arm64-update.zip.sha256`
-- `LicoUp-update-manifest.json`
+- `Lico-macos-arm64.dmg` and `Lico-macos-arm64.dmg.sha256`
+- `Lico-macos-arm64-update.zip` and `Lico-macos-arm64-update.zip.sha256`
+- `Lico-update-manifest.json`
 
 Stop on a Stable tag or asset conflict; never replace a published version.
 Download all five assets anonymously and compare their digests with the local

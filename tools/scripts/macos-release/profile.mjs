@@ -23,9 +23,9 @@ export function releaseProfile(track, root = workspace) {
     build: {
       app: "build/apps/desktop/runnable/macos/release/Lico.app",
       materials: [
-        { path: "LICENSE", publicName: "LicoUp License.txt" },
-        { path: "NOTICE", publicName: "LicoUp Open Source Notice.txt" },
-        { path: "apps/desktop/packaging/macos/LicoUp Privacy Policy.html", publicName: "LicoUp Privacy Policy.html" },
+        { path: "LICENSE", publicName: "Lico License.txt" },
+        { path: "NOTICE", publicName: "Lico Open Source Notice.txt" },
+        { path: "apps/desktop/packaging/macos/Lico Privacy Policy.html", publicName: "Lico Privacy Policy.html" },
       ],
     },
     apple: {
@@ -39,7 +39,7 @@ export function releaseProfile(track, root = workspace) {
       ["installer-digest", file("checksum", "installer")],
       ["update-archive", file("update")],
       ["update-digest", file("checksum", "update")],
-      ["update-manifest", "LicoUp-update-manifest.json"],
+      ["update-manifest", "Lico-update-manifest.json"],
     ].map(([role, publicName]) => ({ role, publicName, path: `build/macos-release/${publicName}` })),
   };
 }

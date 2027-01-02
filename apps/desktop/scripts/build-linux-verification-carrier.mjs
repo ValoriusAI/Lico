@@ -86,7 +86,7 @@ function main() {
   const bundleManifestDigest = sha256(manifestPath);
 
   mkdirSync(verificationRoot, { recursive: true });
-  const archivePath = path.join(verificationRoot, "LicoUp-linux-arm64-verification.tar.gz");
+  const archivePath = path.join(verificationRoot, "Lico-linux-arm64-verification.tar.gz");
   execFileSync("/usr/bin/tar", ["-czf", archivePath, "-C", path.dirname(bundleRoot), path.basename(bundleRoot)], {
     stdio: "inherit"
   });

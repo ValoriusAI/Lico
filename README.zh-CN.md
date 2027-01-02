@@ -30,7 +30,7 @@ Lico 是一款开源、本地优先的通讯客户端（Messenger），把人与
 
 下载最新的 macOS（Apple 芯片）安装包，打开后将 Lico 拖入“应用程序”：
 
-**[LicoUp-macos-arm64.dmg](https://github.com/ValoriusAI/Lico/releases/latest/download/LicoUp-macos-arm64.dmg)**
+**[Lico-macos-arm64.dmg](https://github.com/ValoriusAI/Lico/releases/latest/download/Lico-macos-arm64.dmg)**
 
 每个版本都经过 Developer ID 签名、公证与 stapled 票据校验；应用内更新只安装
 与首次安装一样通过相同 Developer ID 签名、公证与 Gatekeeper 检查的构建。摘要

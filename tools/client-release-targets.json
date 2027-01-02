@@ -20,133 +20,133 @@
       "artifacts": [
         {
           "role": "installer",
-          "file": "LicoUp-macos-arm64.dmg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-macos-arm64.dmg"
+          "file": "Lico-macos-arm64.dmg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-macos-arm64.dmg"
         },
         {
           "role": "checksum",
-          "file": "LicoUp-macos-arm64.dmg.sha256",
+          "file": "Lico-macos-arm64.dmg.sha256",
           "for": "installer"
         },
         {
           "role": "update",
-          "file": "LicoUp-macos-arm64-update.zip",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-macos-arm64-update.zip"
+          "file": "Lico-macos-arm64-update.zip",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-macos-arm64-update.zip"
         },
         {
           "role": "checksum",
-          "file": "LicoUp-macos-arm64-update.zip.sha256",
+          "file": "Lico-macos-arm64-update.zip.sha256",
           "for": "update"
         },
         {
           "role": "migration-tool",
-          "file": "LicoUp-migrate-macos-arm64",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-migrate-macos-arm64"
+          "file": "Lico-migrate-macos-arm64",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-migrate-macos-arm64"
         },
         {
           "role": "checksum",
-          "file": "LicoUp-migrate-macos-arm64.sha256",
+          "file": "Lico-migrate-macos-arm64.sha256",
           "for": "migration-tool"
         },
         {
           "role": "build-manifest",
-          "file": "LicoUp-macos-arm64.build.json",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-macos-arm64.build.json"
+          "file": "Lico-macos-arm64.build.json",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-macos-arm64.build.json"
         },
         {
           "role": "claude-code-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.claude-code.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.claude-code.licopkg"
+          "file": "Lico-package-org.licoland.adapter.claude-code.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.claude-code.licopkg"
         },
         {
           "role": "antigravity-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.antigravity.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.antigravity.licopkg"
+          "file": "Lico-package-org.licoland.adapter.antigravity.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.antigravity.licopkg"
         },
         {
           "role": "kilo-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.kilo.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.kilo.licopkg"
+          "file": "Lico-package-org.licoland.adapter.kilo.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.kilo.licopkg"
         },
         {
           "role": "codex-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.codex.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.codex.licopkg"
+          "file": "Lico-package-org.licoland.adapter.codex.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.codex.licopkg"
         },
         {
           "role": "openclaw-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.openclaw.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.openclaw.licopkg"
+          "file": "Lico-package-org.licoland.adapter.openclaw.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.openclaw.licopkg"
         },
         {
           "role": "copilot-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.copilot.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.copilot.licopkg"
+          "file": "Lico-package-org.licoland.adapter.copilot.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.copilot.licopkg"
         },
         {
           "role": "pi-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.pi.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.pi.licopkg"
+          "file": "Lico-package-org.licoland.adapter.pi.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.pi.licopkg"
         },
         {
           "role": "appearance-converter-package-payload",
-          "file": "LicoUp-package-org.licoland.converter.appearance.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.converter.appearance.licopkg"
+          "file": "Lico-package-org.licoland.converter.appearance.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.converter.appearance.licopkg"
         },
         {
           "role": "analytics-package-payload",
-          "file": "LicoUp-package-org.licoland.feature.analytics.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.feature.analytics.licopkg"
+          "file": "Lico-package-org.licoland.feature.analytics.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.feature.analytics.licopkg"
         },
         {
           "role": "gateway-package-payload",
-          "file": "LicoUp-package-org.licoland.feature.gateway.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.feature.gateway.licopkg"
+          "file": "Lico-package-org.licoland.feature.gateway.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.feature.gateway.licopkg"
         },
         {
           "role": "deepseek-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.deepseek.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.deepseek.licopkg"
+          "file": "Lico-package-org.licoland.adapter.deepseek.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.deepseek.licopkg"
         },
         {
           "role": "kimi-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.kimi.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.kimi.licopkg"
+          "file": "Lico-package-org.licoland.adapter.kimi.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.kimi.licopkg"
         },
         {
           "role": "hermes-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.hermes.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.hermes.licopkg"
+          "file": "Lico-package-org.licoland.adapter.hermes.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.hermes.licopkg"
         },
         {
           "role": "lico-agent-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.lico-agent.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.lico-agent.licopkg"
+          "file": "Lico-package-org.licoland.adapter.lico-agent.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.lico-agent.licopkg"
         },
         {
           "role": "opencode-adapter-package-payload",
-          "file": "LicoUp-package-org.licoland.adapter.opencode.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.adapter.opencode.licopkg"
+          "file": "Lico-package-org.licoland.adapter.opencode.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.adapter.opencode.licopkg"
         },
         {
           "role": "mcp-package-payload",
-          "file": "LicoUp-package-org.licoland.feature.mcp.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.feature.mcp.licopkg"
+          "file": "Lico-package-org.licoland.feature.mcp.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.feature.mcp.licopkg"
         },
         {
           "role": "telegram-channel-package-payload",
-          "file": "LicoUp-package-org.licoland.channel.telegram.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-org.licoland.channel.telegram.licopkg"
+          "file": "Lico-package-org.licoland.channel.telegram.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-org.licoland.channel.telegram.licopkg"
         },
         {
           "role": "package-payload",
-          "file": "LicoUp-package-fixture-native-converter.licopkg",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-fixture-native-converter.licopkg"
+          "file": "Lico-package-fixture-native-converter.licopkg",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-fixture-native-converter.licopkg"
         },
         {
           "role": "package-index",
-          "file": "LicoUp-package-index.json",
-          "source": "build/apps/desktop/native-release/macos-direct-arm64/LicoUp-package-index.json"
+          "file": "Lico-package-index.json",
+          "source": "build/apps/desktop/native-release/macos-direct-arm64/Lico-package-index.json"
         }
       ],
       "update": {
@@ -194,18 +194,18 @@
       "artifacts": [
         {
           "role": "submission",
-          "file": "LicoUp-macos-arm64.pkg",
-          "source": "build/apps/desktop/native-release/macos-app-store-arm64/LicoUp-macos-arm64.pkg"
+          "file": "Lico-macos-arm64.pkg",
+          "source": "build/apps/desktop/native-release/macos-app-store-arm64/Lico-macos-arm64.pkg"
         },
         {
           "role": "checksum",
-          "file": "LicoUp-macos-arm64.pkg.sha256",
+          "file": "Lico-macos-arm64.pkg.sha256",
           "for": "submission"
         },
         {
           "role": "build-manifest",
-          "file": "LicoUp-macos-arm64-app-store.build.json",
-          "source": "build/apps/desktop/native-release/macos-app-store-arm64/LicoUp-macos-arm64-app-store.build.json"
+          "file": "Lico-macos-arm64-app-store.build.json",
+          "source": "build/apps/desktop/native-release/macos-app-store-arm64/Lico-macos-arm64-app-store.build.json"
         }
       ],
       "update": {
@@ -331,18 +331,18 @@
       "artifacts": [
         {
           "role": "submission",
-          "file": "LicoUp-windows-x64.msixupload",
-          "source": "build/apps/desktop/native-release/windows-store-x64/LicoUp-windows-x64.msixupload"
+          "file": "Lico-windows-x64.msixupload",
+          "source": "build/apps/desktop/native-release/windows-store-x64/Lico-windows-x64.msixupload"
         },
         {
           "role": "checksum",
-          "file": "LicoUp-windows-x64.msixupload.sha256",
+          "file": "Lico-windows-x64.msixupload.sha256",
           "for": "submission"
         },
         {
           "role": "build-manifest",
-          "file": "LicoUp-windows-x64-store.build.json",
-          "source": "build/apps/desktop/native-release/windows-store-x64/LicoUp-windows-x64-store.build.json"
+          "file": "Lico-windows-x64-store.build.json",
+          "source": "build/apps/desktop/native-release/windows-store-x64/Lico-windows-x64-store.build.json"
         }
       ],
       "update": {
@@ -872,18 +872,18 @@
       "artifacts": [
         {
           "role": "installer",
-          "file": "LicoUp-{version}-linux-arm64.AppImage",
-          "source": "build/apps/desktop/native-release/linux-appimage-arm64/LicoUp-{version}-linux-arm64.AppImage"
+          "file": "Lico-{version}-linux-arm64.AppImage",
+          "source": "build/apps/desktop/native-release/linux-appimage-arm64/Lico-{version}-linux-arm64.AppImage"
         },
         {
           "role": "checksum",
-          "file": "LicoUp-{version}-linux-arm64.AppImage.sha256",
+          "file": "Lico-{version}-linux-arm64.AppImage.sha256",
           "for": "installer"
         },
         {
           "role": "build-manifest",
-          "file": "LicoUp-{version}-linux-arm64-appimage.build.json",
-          "source": "build/apps/desktop/native-release/linux-appimage-arm64/LicoUp-{version}-linux-arm64-appimage.build.json"
+          "file": "Lico-{version}-linux-arm64-appimage.build.json",
+          "source": "build/apps/desktop/native-release/linux-appimage-arm64/Lico-{version}-linux-arm64-appimage.build.json"
         }
       ],
       "update": {
@@ -936,18 +936,18 @@
       "artifacts": [
         {
           "role": "installer",
-          "file": "LicoUp-{version}-linux-x64.AppImage",
-          "source": "build/apps/desktop/native-release/linux-appimage-x64/LicoUp-{version}-linux-x64.AppImage"
+          "file": "Lico-{version}-linux-x64.AppImage",
+          "source": "build/apps/desktop/native-release/linux-appimage-x64/Lico-{version}-linux-x64.AppImage"
         },
         {
           "role": "checksum",
-          "file": "LicoUp-{version}-linux-x64.AppImage.sha256",
+          "file": "Lico-{version}-linux-x64.AppImage.sha256",
           "for": "installer"
         },
         {
           "role": "build-manifest",
-          "file": "LicoUp-{version}-linux-x64-appimage.build.json",
-          "source": "build/apps/desktop/native-release/linux-appimage-x64/LicoUp-{version}-linux-x64-appimage.build.json"
+          "file": "Lico-{version}-linux-x64-appimage.build.json",
+          "source": "build/apps/desktop/native-release/linux-appimage-x64/Lico-{version}-linux-x64-appimage.build.json"
         }
       ],
       "update": {
