@@ -663,6 +663,10 @@ extension LicoStringsLabels on LicoStrings {
       isChinese ? '加入队列逐条处理 (↵)' : 'Queue and process sequentially (↵)';
   String composerQueuedCount(int count) =>
       isChinese ? '排队中 · $count 条待处理' : 'Queued · $count pending';
+  String get composerQueueSteerNow => isChinese ? '立即插话' : 'Steer now';
+  String get composerQueueEdit => isChinese ? '取回编辑' : 'Edit in composer';
+  String get composerQueueCancel => isChinese ? '取消排队' : 'Remove from queue';
+  String get prismFollowUpRun => isChinese ? '插话 / 追问' : 'Steer / follow up';
   String prismUsage(int loaded, String input, String output, String cache) =>
       isChinese
       ? '已加载 $loaded · Token 入 $input / 出 $output · KV 缓存读取 $cache'

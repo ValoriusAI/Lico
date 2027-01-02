@@ -18,7 +18,7 @@ Each source below is a dictionary of typed values. The ID is the group and field
 | [shell.json](../../apps/desktop/design/shell.json) | 17 | 70 |
 | [panels.json](../../apps/desktop/design/panels.json) | 197 | 1158 |
 | [agents.json](../../apps/desktop/design/agents.json) | 73 | 672 |
-| [conversation.json](../../apps/desktop/design/conversation.json) | 120 | 1039 |
+| [conversation.json](../../apps/desktop/design/conversation.json) | 121 | 1076 |
 | [messaging.json](../../apps/desktop/design/messaging.json) | 60 | 515 |
 | [shared.json](../../apps/desktop/design/shared.json) | 91 | 490 |
 | [palette.json](../../apps/desktop/design/palette.json) | 1 | 85 |

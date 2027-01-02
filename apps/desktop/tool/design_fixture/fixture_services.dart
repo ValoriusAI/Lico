@@ -269,17 +269,18 @@ Map<String, dynamic> _fixturePostMessage(Map<String, dynamic> params) {
   };
 }
 
-Map<String, dynamic> _fixtureDispatchAfterPost(Map<String, dynamic> params) => {
-  'event': {'id': (params['eventId'] ?? '').toString()},
-  'directTurns': const <Object>[],
-  'turns': const <Object>[],
-  'dispatchPending': false,
-};
+Map<String, dynamic> _fixtureDispatchAfterPost(Map<String, dynamic> params) =>
+    fixtureDispatchAfterPost(params);
 
 Map<String, dynamic> _fixturePostThreadNotice(Map<String, dynamic> params) {
   final event = fixtureAppendThreadNoticeEvent(params);
   return {'event': event};
 }
+
+Map<String, dynamic> _fixtureQueueList() => {
+  'ok': true,
+  'queuedMessages': fixtureQueuedMessagesSnapshot(),
+};
 
 Future<Map<String, dynamic>> _fixtureCommand(
   ConversationProtocolMethod method,
@@ -306,6 +307,9 @@ Future<Map<String, dynamic>> _fixtureCommand(
             params,
           ),
           'conversation.thread.notice' => _fixturePostThreadNotice(params),
+          'conversation.queue.list' => _fixtureQueueList(),
+          'conversation.queue.cancel' => fixtureCancelQueuedMessage(params),
+          'conversation.queue.steer' => fixtureSteerQueuedMessage(params),
           'conversation.list' => fixtureConversationList(),
           'conversation.get' => fixtureConversationGet(),
           'conversation.events.page' => fixtureEventPage(),

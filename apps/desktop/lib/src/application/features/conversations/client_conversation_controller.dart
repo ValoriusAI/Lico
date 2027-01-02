@@ -92,7 +92,7 @@ final class ClientConversationController extends ApplicationStateOwner {
   var _failureSeq = 0;
   List<Map<String, dynamic>> _liveTurns = const [];
   bool _dispatchPending = false;
-  final Map<String, List<({String eventId, String preview})>>
+  final Map<String, List<ClientConversationQueuedMessage>>
   _queuedPostsByConversation = {};
   List<ClientConversationSummary> _summaries = const [];
   List<ClientConversationSummary> _archivedSummaries = const [];
@@ -142,10 +142,229 @@ final class ClientConversationController extends ApplicationStateOwner {
   List<Map<String, dynamic>> get liveTurns => _liveTurns;
   bool get dispatchPending => _dispatchPending;
 
+  List<ClientConversationQueuedMessage> queuedMessagesFor(
+    String conversationId,
+  ) {
+    final items = _queuedPostsByConversation[conversationId];
+    if (items == null || items.isEmpty) return const [];
+    return List<ClientConversationQueuedMessage>.unmodifiable(items);
+  }
+
   List<String> queuedMessagePreviewsFor(String conversationId) {
     final items = _queuedPostsByConversation[conversationId];
     if (items == null || items.isEmpty) return const [];
     return List<String>.unmodifiable([for (final item in items) item.preview]);
+  }
+
+  void _syncQueuedMessagesFromPayload(
+    String conversationId,
+    Object? rawQueued,
+  ) {
+    if (rawQueued is! List) return;
+    final parsed = <ClientConversationQueuedMessage>[
+      for (final entry in rawQueued)
+        if (entry is Map)
+          ClientConversationQueuedMessage.fromJson(
+            Map<String, dynamic>.from(entry),
+          ),
+    ]..removeWhere((item) => item.eventId.isEmpty);
+    if (parsed.isEmpty) {
+      _queuedPostsByConversation.remove(conversationId);
+    } else {
+      _queuedPostsByConversation[conversationId] = parsed;
+    }
+  }
+
+  Future<List<ClientConversationQueuedMessage>> refreshQueuedMessages({
+    String? conversationId,
+  }) async {
+    final targetId = (conversationId ?? _selectedConversationId).trim();
+    if (_disposed || targetId.isEmpty) return const [];
+    try {
+      final response = await _service.execute({
+        'action': 'conversation.queue.list',
+        'conversationId': targetId,
+      });
+      if (_disposed) return const [];
+      if (response is Map && response['queuedMessages'] is List) {
+        _syncQueuedMessagesFromPayload(targetId, response['queuedMessages']);
+        _publishChange();
+      }
+      return queuedMessagesFor(targetId);
+    } on ClientConversationServiceFailure {
+      return queuedMessagesFor(targetId);
+    }
+  }
+
+  Future<bool> cancelQueuedMessage(String eventId) async {
+    final conversation = _selectedConversation;
+    final owner = conversation?.localOwnerMembership;
+    final targetEventId = eventId.trim();
+    if (_disposed ||
+        conversation == null ||
+        owner == null ||
+        targetEventId.isEmpty) {
+      return false;
+    }
+    try {
+      final response = await _service.execute({
+        'action': 'conversation.queue.cancel',
+        'conversationId': conversation.id,
+        'ownerMembershipId': owner.id,
+        'eventId': targetEventId,
+      });
+      if (_disposed) return false;
+      final map = response is Map
+          ? Map<String, dynamic>.from(response)
+          : const <String, dynamic>{};
+      if (map['queuedMessages'] is List) {
+        _syncQueuedMessagesFromPayload(conversation.id, map['queuedMessages']);
+      } else {
+        final existing = _queuedPostsByConversation[conversation.id];
+        existing?.removeWhere(
+          (item) =>
+              item.eventId == targetEventId || item.queueId == targetEventId,
+        );
+        if (existing != null && existing.isEmpty) {
+          _queuedPostsByConversation.remove(conversation.id);
+        }
+      }
+      final ok = map['ok'] != false;
+      if (ok) {
+        await _loadConversation(conversation.id);
+      }
+      _publishChange();
+      return ok;
+    } on ClientConversationServiceFailure catch (failure) {
+      _recordFailure(
+        'queue-cancel',
+        failure.code,
+        conversationId: conversation.id,
+      );
+      return false;
+    }
+  }
+
+  Future<({String text, String threadRootEventId, String replyToEventId})?>
+  editQueuedMessage(String eventId) async {
+    final conversation = _selectedConversation;
+    final owner = conversation?.localOwnerMembership;
+    final targetEventId = eventId.trim();
+    if (_disposed ||
+        conversation == null ||
+        owner == null ||
+        targetEventId.isEmpty) {
+      return null;
+    }
+    ClientConversationQueuedMessage? cached;
+    for (final item in queuedMessagesFor(conversation.id)) {
+      if (item.eventId == targetEventId || item.queueId == targetEventId) {
+        cached = item;
+        break;
+      }
+    }
+    try {
+      final response = await _service.execute({
+        'action': 'conversation.queue.cancel',
+        'conversationId': conversation.id,
+        'ownerMembershipId': owner.id,
+        'eventId': targetEventId,
+      });
+      if (_disposed) return null;
+      final map = response is Map
+          ? Map<String, dynamic>.from(response)
+          : const <String, dynamic>{};
+      if (map['queuedMessages'] is List) {
+        _syncQueuedMessagesFromPayload(conversation.id, map['queuedMessages']);
+      } else {
+        final existing = _queuedPostsByConversation[conversation.id];
+        existing?.removeWhere(
+          (item) =>
+              item.eventId == targetEventId || item.queueId == targetEventId,
+        );
+        if (existing != null && existing.isEmpty) {
+          _queuedPostsByConversation.remove(conversation.id);
+        }
+      }
+      if (map['ok'] == false) {
+        _publishChange();
+        return null;
+      }
+      final recalledText = map['text'] is String
+          ? map['text'] as String
+          : (cached?.text ?? '');
+      final threadRoot =
+          (map['threadRootEventId'] ?? '').toString().trim().isNotEmpty
+          ? map['threadRootEventId'].toString().trim()
+          : (cached?.threadRootEventId ?? '');
+      final replyTo = (map['replyToEventId'] ?? '').toString().trim().isNotEmpty
+          ? map['replyToEventId'].toString().trim()
+          : (cached?.replyToEventId ?? '');
+      await _loadConversation(conversation.id);
+      _publishChange();
+      return (
+        text: recalledText,
+        threadRootEventId: threadRoot,
+        replyToEventId: replyTo,
+      );
+    } on ClientConversationServiceFailure catch (failure) {
+      _recordFailure(
+        'queue-edit',
+        failure.code,
+        conversationId: conversation.id,
+      );
+      return null;
+    }
+  }
+
+  Future<bool> steerQueuedMessage(String eventId) async {
+    final conversation = _selectedConversation;
+    final owner = conversation?.localOwnerMembership;
+    final targetEventId = eventId.trim();
+    if (_disposed ||
+        conversation == null ||
+        owner == null ||
+        targetEventId.isEmpty) {
+      return false;
+    }
+    try {
+      final response = await _service.execute({
+        'action': 'conversation.queue.steer',
+        'conversationId': conversation.id,
+        'ownerMembershipId': owner.id,
+        'eventId': targetEventId,
+      });
+      if (_disposed) return false;
+      final map = response is Map
+          ? Map<String, dynamic>.from(response)
+          : const <String, dynamic>{};
+      if (map['queuedMessages'] is List) {
+        _syncQueuedMessagesFromPayload(conversation.id, map['queuedMessages']);
+      }
+      final ok = map['ok'] != false;
+      if (ok) {
+        if (map['queuedMessages'] is! List) {
+          final existing = _queuedPostsByConversation[conversation.id];
+          existing?.removeWhere(
+            (item) =>
+                item.eventId == targetEventId || item.queueId == targetEventId,
+          );
+          if (existing != null && existing.isEmpty) {
+            _queuedPostsByConversation.remove(conversation.id);
+          }
+        }
+        await _loadConversation(conversation.id);
+      }
+      _publishChange();
+      return ok;
+    } on ClientConversationServiceFailure catch (failure) {
+      _recordFailure(
+        'queue-steer',
+        failure.code,
+        conversationId: conversation.id,
+      );
+      return false;
+    }
   }
 
   /// Drops the composer busy latch once no Membership turn is live.
@@ -1419,18 +1638,51 @@ final class ClientConversationController extends ApplicationStateOwner {
           _liveTurns = _postedLiveTurns(dispatched);
           _dispatchPending = _liveTurns.isNotEmpty;
           if (dispatched is Map) {
-            final directTurns = dispatched['directTurns'];
-            if (directTurns is List &&
-                directTurns.any(
-                  (entry) => entry is Map && entry['state'] == 'pending',
-                )) {
-              final preview = content.isNotEmpty
-                  ? content
-                  : '[${attachments.length} 张图片]';
-              (_queuedPostsByConversation[conversation.id] ??= []).add((
-                eventId: eventId,
-                preview: preview,
-              ));
+            if (dispatched['queuedMessages'] is List) {
+              _syncQueuedMessagesFromPayload(
+                conversation.id,
+                dispatched['queuedMessages'],
+              );
+            } else {
+              final directTurns = dispatched['directTurns'];
+              if (directTurns is List &&
+                  directTurns.any(
+                    (entry) => entry is Map && entry['state'] == 'pending',
+                  )) {
+                final preview = content.isNotEmpty
+                    ? content
+                    : '[${attachments.length} 张图片]';
+                final membershipIds = <String>[
+                  for (final entry in directTurns)
+                    if (entry is Map &&
+                        entry['state'] == 'pending' &&
+                        (entry['membershipId'] ?? '')
+                            .toString()
+                            .trim()
+                            .isNotEmpty)
+                      entry['membershipId'].toString().trim(),
+                ];
+                final agentIds = <String>[
+                  for (final entry in directTurns)
+                    if (entry is Map &&
+                        entry['state'] == 'pending' &&
+                        (entry['agentId'] ?? '').toString().trim().isNotEmpty)
+                      entry['agentId'].toString().trim(),
+                ];
+                (_queuedPostsByConversation[conversation.id] ??= []).add(
+                  ClientConversationQueuedMessage(
+                    queueId: eventId,
+                    eventId: eventId,
+                    membershipIds: membershipIds,
+                    agentIds: agentIds,
+                    preview: preview,
+                    text: content,
+                    hasImages: attachments.isNotEmpty,
+                    threadRootEventId: threadRootEventId.trim(),
+                    replyToEventId: replyToEventId.trim(),
+                  ),
+                );
+              }
             }
             final strategyError = dispatched['strategyError'];
             if (strategyError is Map) {
@@ -2499,18 +2751,29 @@ final class ClientConversationController extends ApplicationStateOwner {
   ) {
     _selectedConversation = conversation;
     _events = events;
-    final queued = _queuedPostsByConversation[conversation.id];
-    if (queued != null && queued.isNotEmpty) {
-      final ownerId = conversation.localOwnerMembership?.id ?? '';
-      final claimedEventIds = <String>{
-        for (final ev in events)
-          if (ev.authorMembershipId != ownerId &&
-              ev.causationId.trim().isNotEmpty)
-            ev.causationId.trim(),
-      };
-      queued.removeWhere((entry) => claimedEventIds.contains(entry.eventId));
-      if (queued.isEmpty) {
+    if (conversation.hasQueuedMessagesSnapshot) {
+      if (conversation.queuedMessages.isEmpty) {
         _queuedPostsByConversation.remove(conversation.id);
+      } else {
+        _queuedPostsByConversation[conversation.id] =
+            List<ClientConversationQueuedMessage>.of(
+              conversation.queuedMessages,
+            );
+      }
+    } else {
+      final queued = _queuedPostsByConversation[conversation.id];
+      if (queued != null && queued.isNotEmpty) {
+        final ownerId = conversation.localOwnerMembership?.id ?? '';
+        final claimedEventIds = <String>{
+          for (final ev in events)
+            if (ev.authorMembershipId != ownerId &&
+                ev.causationId.trim().isNotEmpty)
+              ev.causationId.trim(),
+        };
+        queued.removeWhere((entry) => claimedEventIds.contains(entry.eventId));
+        if (queued.isEmpty) {
+          _queuedPostsByConversation.remove(conversation.id);
+        }
       }
     }
     _onSnapshotApplied?.call(conversation);

@@ -42,7 +42,7 @@ void main() {
       // composition and service state, not pixels, and a full-size surface
       // makes every pump (plus the initializing spinner's free-running
       // frames during runAsync) cost seconds of raster time.
-      tester.view.physicalSize = const Size(480, 360);
+      tester.view.physicalSize = const Size(640, 480);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
@@ -120,6 +120,7 @@ void main() {
       }
       expect(disposeSettled, isTrue);
       await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 11));
     },
   );
 }

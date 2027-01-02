@@ -1080,6 +1080,24 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
       ):
         fixture.lastPost = intent;
         unawaited(_post(content, dispatchCanonical, suppressAssistant, intent));
+      case CancelQueuedConversationMessage(:final queueItemId):
+        unawaited(controller.cancelQueuedMessage(queueItemId));
+      case EditQueuedConversationMessage(
+        :final conversationId,
+        :final queueItemId,
+      ):
+        unawaited(() async {
+          final recalled = await controller.editQueuedMessage(queueItemId);
+          if (recalled == null || recalled.text.trim().isEmpty) return;
+          final current = fixture._drafts.composerDraftFor(conversationId);
+          final merged = current.trim().isEmpty
+              ? recalled.text
+              : '${recalled.text}\n$current';
+          fixture._drafts.replaceComposerDraft(conversationId, merged);
+          controller.updateDraft(merged);
+        }());
+      case SteerQueuedConversationMessage(:final queueItemId):
+        unawaited(controller.steerQueuedMessage(queueItemId));
       case PostThreadNotice(
         :final targetEventId,
         :final threadRootEventId,

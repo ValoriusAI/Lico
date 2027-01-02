@@ -135,6 +135,12 @@ final class ConversationTurnQueue {
   bool hasPendingScope(String scopeKey) =>
       _pending.any((turn) => turn.scopeKey == scopeKey);
 
+  List<ConversationQueuedTurn> pendingTurnsForScope(String scopeKey) =>
+      List<ConversationQueuedTurn>.unmodifiable([
+        for (final turn in _pending)
+          if (turn.scopeKey == scopeKey) turn,
+      ]);
+
   List<String> pendingPreviews(String scopeKey) => [
     for (final turn in _pending)
       if (turn.scopeKey == scopeKey)
@@ -158,6 +164,37 @@ final class ConversationTurnQueue {
     _pending.addLast(turn);
     _pendingSubmissionIds.add(turn.submissionId);
     return ConversationTurnEnqueueResult.accepted;
+  }
+
+  /// Re-inserts a previously removed turn at the head of the queue (for
+  /// example when an attempted promotion to Steer cannot execute).
+  bool addFront(ConversationQueuedTurn turn) {
+    if (_pendingSubmissionIds.contains(turn.submissionId) ||
+        _pending.length >= capacity) {
+      return false;
+    }
+    _pending.addFirst(turn);
+    _pendingSubmissionIds.add(turn.submissionId);
+    return true;
+  }
+
+  ConversationQueuedTurn? removeBySubmissionId(int submissionId) {
+    if (!_pendingSubmissionIds.contains(submissionId)) return null;
+    ConversationQueuedTurn? removed;
+    final retained = ListQueue<ConversationQueuedTurn>();
+    for (final turn in _pending) {
+      if (removed == null && turn.submissionId == submissionId) {
+        removed = turn;
+        continue;
+      }
+      retained.addLast(turn);
+    }
+    if (removed == null) return null;
+    _pending
+      ..clear()
+      ..addAll(retained);
+    _pendingSubmissionIds.remove(submissionId);
+    return removed;
   }
 
   ConversationQueuedTurn? removeFirst() {

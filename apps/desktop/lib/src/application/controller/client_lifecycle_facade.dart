@@ -298,7 +298,7 @@ mixin ClientLifecycleFacade
   Future<void> checkClientUpdateSilently() async {
     try {
       await hydrateClientUpdateIdentity();
-      await checkClientUpdateFromGithub();
+      await checkClientUpdateFromGithub(silent: true);
     } catch (_) {}
   }
 

@@ -199,7 +199,14 @@ final class ClientUpdateController extends ApplicationStateOwner {
 
   /// One-click GitHub release source check that uses the bundled public keys
   /// and requires no local manifest or keys files.
-  Future<void> checkGithub({String repo = kClientUpdateGithubRepo}) async {
+  ///
+  /// When [silent] is true (background startup auto-check), status remains
+  /// scoped to [ClientUpdateController.status] and never reports errors into
+  /// the global client status/error sink.
+  Future<void> checkGithub({
+    String repo = kClientUpdateGithubRepo,
+    bool silent = false,
+  }) async {
     if (_busy) return;
     _clearArtifactBinding();
     _source = 'github';
@@ -210,6 +217,7 @@ final class ClientUpdateController extends ApplicationStateOwner {
     }
     await _runCheck(
       force: true,
+      silent: silent,
       chinese: '正在从 GitHub 发布源检查已签名的客户端更新。',
       english:
           'Checking the signed client update from the GitHub release source.',
@@ -253,6 +261,7 @@ final class ClientUpdateController extends ApplicationStateOwner {
     required String chinese,
     required String english,
     bool force = false,
+    bool silent = false,
   }) async {
     _begin();
     _status = ClientUpdateStatus(
@@ -261,7 +270,9 @@ final class ClientUpdateController extends ApplicationStateOwner {
       runningReleaseTrack: _status.runningReleaseTrack,
       targetReleaseTrack: _status.targetReleaseTrack,
     );
-    _report(chinese, english);
+    if (!silent) {
+      _report(chinese, english);
+    }
     publishChange();
     try {
       await _resolveRoots();
@@ -301,28 +312,34 @@ final class ClientUpdateController extends ApplicationStateOwner {
       _status = _adopt(checked);
       _artifactReceiptId = checked.artifactReceiptId;
       if (_status.phase == ClientUpdatePhase.unavailable) {
-        _report(
-          '当前发布尚未提供客户端更新资料。',
-          'This release does not yet provide client update information.',
-          errorCode: 'client_update_metadata_unavailable',
-        );
+        if (!silent) {
+          _report(
+            '当前发布尚未提供客户端更新资料。',
+            'This release does not yet provide client update information.',
+            errorCode: 'client_update_metadata_unavailable',
+          );
+        }
         return;
       }
-      _report(
-        _status.updateAvailable
-            ? '发现已签名更新：${_status.availableVersion}'
-            : '已是最新版本。',
-        _status.updateAvailable
-            ? 'Signed update available: ${_status.availableVersion}'
-            : 'Already up to date.',
-      );
+      if (!silent || _status.updateAvailable) {
+        _report(
+          _status.updateAvailable
+              ? '发现已签名更新：${_status.availableVersion}'
+              : '已是最新版本。',
+          _status.updateAvailable
+              ? 'Signed update available: ${_status.availableVersion}'
+              : 'Already up to date.',
+        );
+      }
     } catch (_) {
       _fail('client_update_check_failed');
-      _report(
-        '客户端更新检查失败。',
-        'Client update check failed.',
-        errorCode: 'client_update_check_failed',
-      );
+      if (!silent) {
+        _report(
+          '客户端更新检查失败。',
+          'Client update check failed.',
+          errorCode: 'client_update_check_failed',
+        );
+      }
     } finally {
       _end();
     }

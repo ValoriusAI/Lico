@@ -12,6 +12,7 @@ import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/contracts/presentation/work_control_models.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_composer.dart';
 import 'package:licoup/src/presentation/conversation/conversation_intent.dart';
+import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_runtime_settings.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_overlay_glass.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -1504,6 +1505,133 @@ void main() {
       );
       await tester.pump();
       expect(cancelled, 1);
+    },
+  );
+
+  testWidgets(
+    'embedded interactive queue section exposes specialist target chip, steer, edit (with focus), and cancel actions inside the unified capsule',
+    (tester) async {
+      final steered = <String>[];
+      final edited = <String>[];
+      final cancelled = <String>[];
+
+      await tester.pumpWidget(
+        _ComposerTestApp(
+          child: RuntimeMessageComposer(
+            targetLabel: 'Prism',
+            initialDraft: '',
+            busy: true,
+            enabled: true,
+            floatingMatteCapsule: true,
+            queuedItems: const [
+              ComposerQueuedItem(
+                id: 'q-codex',
+                preview: '补一个回归测试',
+                text: '补一个回归测试',
+                targetAgentId: 'codex',
+                targetLabel: 'Codex',
+                canSteerNow: true,
+              ),
+              ComposerQueuedItem(
+                id: 'q-opencode',
+                preview: '带图片附件的排队项',
+                text: '带图片附件的排队项',
+                targetAgentId: 'opencode',
+                targetLabel: 'OpenCode',
+                canSteerNow: true,
+                hasAttachments: true,
+              ),
+            ],
+            modelOptions: const [],
+            selectedModel: '',
+            reasoningEffortOptions: const [],
+            selectedReasoningEffort: '',
+            onModelChanged: _noopModel,
+            onReasoningEffortChanged: _noopModel,
+            onDraftChanged: _noopModel,
+            onSend: _sendTrue,
+            onSteerQueuedItem: steered.add,
+            onEditQueuedItem: edited.add,
+            onCancelQueuedItem: cancelled.add,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final queueBar = find.byKey(
+        const Key('agent-conversation-composer-queue-bar'),
+      );
+      expect(queueBar, findsOneWidget);
+      // Embedded inside the unified composer field container, not detached above.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('agent-conversation-composer-field')),
+          matching: queueBar,
+        ),
+        findsOneWidget,
+      );
+      // Collapsed header shows next item's specialist badge and preview.
+      expect(find.text('→ Codex'), findsOneWidget);
+      expect(find.text('补一个回归测试'), findsOneWidget);
+
+      // Expand interactive rows.
+      await tester.tap(
+        find.byKey(const Key('agent-conversation-composer-queue-toggle')),
+      );
+      await tester.pump();
+
+      expect(
+        find.byKey(const Key('agent-conversation-composer-queue-item-q-codex')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const Key('agent-conversation-composer-queue-item-q-opencode'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('1. 补一个回归测试'), findsOneWidget);
+      expect(find.text('2. 带图片附件的排队项'), findsOneWidget);
+
+      // Steer-now button appears for text item with canSteerNow == true,
+      // and is hidden when item.hasAttachments == true.
+      expect(
+        find.byKey(
+          const Key('agent-conversation-composer-queue-steer-q-codex'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const Key('agent-conversation-composer-queue-steer-q-opencode'),
+        ),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.byKey(
+          const Key('agent-conversation-composer-queue-steer-q-codex'),
+        ),
+      );
+      await tester.pump();
+      expect(steered, ['q-codex']);
+
+      await tester.tap(
+        find.byKey(const Key('agent-conversation-composer-queue-edit-q-codex')),
+      );
+      await tester.pump();
+      expect(edited, ['q-codex']);
+      // Recalling an item to edit focuses the composer input.
+      final inputField = tester.widget<TextField>(find.byType(TextField));
+      expect(inputField.focusNode?.hasFocus, isTrue);
+
+      await tester.tap(
+        find.byKey(
+          const Key('agent-conversation-composer-queue-cancel-q-opencode'),
+        ),
+      );
+      await tester.pump();
+      expect(cancelled, ['q-opencode']);
     },
   );
 }

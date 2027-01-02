@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:licoup/src/contracts/conversation_execution.dart';
 import 'package:licoup/src/contracts/conversation_reconnect.dart';
 import 'package:licoup/src/contracts/agent_conversation_attachment.dart';
@@ -10,13 +12,30 @@ import 'package:licoup/src/platform/native_client/native_cli_ports.dart';
 /// transport even when stateless commands use an injected one-shot executor.
 final class StdioConversationNativePort
     implements ConversationNativePort, ConversationExecutionNativePort {
-  const StdioConversationNativePort({
+  StdioConversationNativePort({
     required this._transport,
     required this._desktopRuntime,
   });
 
   final NativeStdioRpcTransport _transport;
   final bool _desktopRuntime;
+  bool _disposed = false;
+  final Map<Timer, Completer<void>> _retryWaiters = {};
+
+  /// Cancels any pending reconnect backoff timers so closing the owning
+  /// service leaves no stray timers behind.
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    final entries = _retryWaiters.entries.toList(growable: false);
+    _retryWaiters.clear();
+    for (final entry in entries) {
+      entry.key.cancel();
+      if (!entry.value.isCompleted) {
+        entry.value.complete();
+      }
+    }
+  }
 
   @override
   Future<Map<String, dynamic>> open(
@@ -153,19 +172,37 @@ final class StdioConversationNativePort
               'conversation.events.page',
             }.contains(params['action']));
     for (var failures = 0; ; failures++) {
+      if (_disposed) {
+        throw const NativeConversationException('transport_closed');
+      }
       try {
         return await _transport.executeStructured(method.wireName, params);
       } on LicoClientRpcException catch (error) {
-        if (!recoverable ||
+        if (_disposed ||
+            !recoverable ||
             failures >= 5 ||
             !const {'transport_failed', 'setup_failed'}.contains(error.code)) {
           throw NativeConversationException(error.code);
         }
-        await Future<void>.delayed(conversationReconnectDelay(failures));
+        await _waitForRetry(conversationReconnectDelay(failures));
       } on Object {
         throw const NativeConversationException('transport_failed');
       }
     }
+  }
+
+  Future<void> _waitForRetry(Duration delay) {
+    if (_disposed) return Future.value();
+    final completer = Completer<void>();
+    late final Timer timer;
+    timer = Timer(delay, () {
+      _retryWaiters.remove(timer);
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+    });
+    _retryWaiters[timer] = completer;
+    return completer.future;
   }
 
   Stream<Map<String, dynamic>> _stream(

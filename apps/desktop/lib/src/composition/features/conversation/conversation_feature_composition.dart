@@ -300,6 +300,21 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
           threadRootEventId: threadRootEventId,
           replyToEventId: replyToEventId,
         );
+      case CancelQueuedConversationMessage(
+        :final conversationId,
+        :final queueItemId,
+      ):
+        _cancelQueuedMessage(conversationId, queueItemId, trace: trace);
+      case EditQueuedConversationMessage(
+        :final conversationId,
+        :final queueItemId,
+      ):
+        _editQueuedMessage(conversationId, queueItemId, trace: trace);
+      case SteerQueuedConversationMessage(
+        :final conversationId,
+        :final queueItemId,
+      ):
+        _steerQueuedMessage(conversationId, queueItemId, trace: trace);
       case PostThreadNotice(
         :final conversationId,
         :final targetEventId,
@@ -874,6 +889,119 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
       trace,
       stage: stage,
       conversationId: canonical ? canonicalId : scope,
+    );
+  }
+
+  void _cancelQueuedMessage(
+    String conversationId,
+    String queueItemId, {
+    TraceContext? trace,
+  }) {
+    final owner = _controller.clientConversationController;
+    final selected = owner.selectedConversationId;
+    final isCanonical =
+        selected.isNotEmpty &&
+        !_controller.viewingGroupMemberNativeSession &&
+        (conversationId == selected || conversationId == 'group:$selected');
+    if (isCanonical) {
+      _runResult(
+        () => owner.cancelQueuedMessage(queueItemId),
+        trace,
+        stage: 'canonical-queue-cancel',
+        conversationId: selected,
+      );
+      return;
+    }
+    final submissionId = int.tryParse(queueItemId.trim());
+    if (submissionId == null) return;
+    final removed = _controller.cancelQueuedConversationTurn(submissionId);
+    if (removed != null) {
+      _releaseAttachments(removed.attachments);
+    }
+    _projection.publishLocalChange(trace: trace);
+  }
+
+  void _editQueuedMessage(
+    String conversationId,
+    String queueItemId, {
+    TraceContext? trace,
+  }) {
+    final owner = _controller.clientConversationController;
+    final selected = owner.selectedConversationId;
+    final isCanonical =
+        selected.isNotEmpty &&
+        !_controller.viewingGroupMemberNativeSession &&
+        (conversationId == selected || conversationId == 'group:$selected');
+    if (isCanonical) {
+      final scope = 'group:$selected';
+      _run(
+        () async {
+          final recalled = await owner.editQueuedMessage(queueItemId);
+          if (recalled == null || recalled.text.trim().isEmpty) return;
+          final signals = _controller.conversationPresentationSignals;
+          final current = signals.composerDraftFor(scope);
+          final merged = current.trim().isEmpty
+              ? recalled.text
+              : '${recalled.text}\n$current';
+          signals.replaceComposerDraft(scope, merged);
+          _projection.publishComposerDraft(trace: trace);
+        },
+        trace,
+        stage: 'canonical-queue-edit',
+        conversationId: selected,
+      );
+      return;
+    }
+    final submissionId = int.tryParse(queueItemId.trim());
+    if (submissionId == null) return;
+    final removed = _controller.editQueuedConversationTurn(submissionId);
+    if (removed != null &&
+        removed.attachments.isNotEmpty &&
+        !identical(
+          _controller.conversationPresentationSignals.composerAttachmentsFor(
+            removed.scopeKey,
+          ),
+          removed.attachments,
+        )) {
+      final retained = _controller.conversationPresentationSignals
+          .composerAttachmentsFor(removed.scopeKey)
+          .map((item) => item.id)
+          .toSet();
+      _releaseAttachments([
+        for (final item in removed.attachments)
+          if (!retained.contains(item.id)) item,
+      ]);
+    }
+    _projection.publishLocalChange(trace: trace);
+  }
+
+  void _steerQueuedMessage(
+    String conversationId,
+    String queueItemId, {
+    TraceContext? trace,
+  }) {
+    final owner = _controller.clientConversationController;
+    final selected = owner.selectedConversationId;
+    final isCanonical =
+        selected.isNotEmpty &&
+        !_controller.viewingGroupMemberNativeSession &&
+        (conversationId == selected || conversationId == 'group:$selected');
+    if (isCanonical) {
+      _runResult(
+        () => owner.steerQueuedMessage(queueItemId),
+        trace,
+        stage: 'canonical-queue-steer',
+        conversationId: selected,
+      );
+      return;
+    }
+    final submissionId = int.tryParse(queueItemId.trim());
+    if (submissionId == null) return;
+    _runResult(
+      () => _controller.steerQueuedConversationTurn(submissionId),
+      trace,
+      stage: 'native-queue-steer',
+      conversationId: conversationId,
     );
   }
 

@@ -181,6 +181,42 @@ final class PostConversationMessage extends ConversationIntent {
   final String replyToEventId;
 }
 
+/// Cancels and removes one queued user message before it starts executing.
+final class CancelQueuedConversationMessage extends ConversationIntent {
+  const CancelQueuedConversationMessage({
+    required this.conversationId,
+    required this.queueItemId,
+    super.trace,
+  });
+
+  final String conversationId;
+  final String queueItemId;
+}
+
+/// Withdraws one queued user message back into the composer draft for editing.
+final class EditQueuedConversationMessage extends ConversationIntent {
+  const EditQueuedConversationMessage({
+    required this.conversationId,
+    required this.queueItemId,
+    super.trace,
+  });
+
+  final String conversationId;
+  final String queueItemId;
+}
+
+/// Promotes one queued user message into an immediate in-flight Steer.
+final class SteerQueuedConversationMessage extends ConversationIntent {
+  const SteerQueuedConversationMessage({
+    required this.conversationId,
+    required this.queueItemId,
+    super.trace,
+  });
+
+  final String conversationId;
+  final String queueItemId;
+}
+
 /// Posts a slim main-chat reminder that points at one reply inside a Thread
 /// (`conversation.thread.notice`).
 final class PostThreadNotice extends ConversationIntent {

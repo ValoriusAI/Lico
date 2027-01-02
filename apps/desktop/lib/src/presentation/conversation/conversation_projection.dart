@@ -620,32 +620,142 @@ final class PersistentTurnProjection {
   int get hashCode => Object.hash(conversationId, Object.hashAll(memberships));
 }
 
+/// Immutable projection of one queued user message waiting behind an active
+/// turn in either a 1:1 native session or a canonical group conversation.
+final class ComposerQueuedItem {
+  const ComposerQueuedItem({
+    required this.id,
+    required this.preview,
+    required this.text,
+    this.targetAgentId = '',
+    this.targetLabel = '',
+    this.canSteerNow = false,
+    this.hasAttachments = false,
+    this.threadRootEventId = '',
+    this.replyToEventId = '',
+  });
+
+  final String id;
+  final String preview;
+  final String text;
+  final String targetAgentId;
+  final String targetLabel;
+  final bool canSteerNow;
+  final bool hasAttachments;
+  final String threadRootEventId;
+  final String replyToEventId;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ComposerQueuedItem &&
+          other.id == id &&
+          other.preview == preview &&
+          other.text == text &&
+          other.targetAgentId == targetAgentId &&
+          other.targetLabel == targetLabel &&
+          other.canSteerNow == canSteerNow &&
+          other.hasAttachments == hasAttachments &&
+          other.threadRootEventId == threadRootEventId &&
+          other.replyToEventId == replyToEventId;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    preview,
+    text,
+    targetAgentId,
+    targetLabel,
+    canSteerNow,
+    hasAttachments,
+    threadRootEventId,
+    replyToEventId,
+  );
+}
+
 final class ComposerProjection {
-  ComposerProjection({
+  factory ComposerProjection({
+    required String conversationId,
+    required String draft,
+    Iterable<RoomMention> mentions = const [],
+    required bool inputEnabled,
+    required String sendLabel,
+    bool canSteer = true,
+    bool targetTurnActive = false,
+    Iterable<String> queuedMessages = const <String>[],
+    Iterable<ComposerQueuedItem> queuedItems = const <ComposerQueuedItem>[],
+    Iterable<String> modelOptions = const <String>[],
+    String selectedModel = '',
+    String defaultModel = '',
+    Iterable<String> reasoningEffortOptions = const <String>[],
+    String selectedReasoningEffort = '',
+    String defaultReasoningEffort = '',
+    String workingDirectory = '',
+    bool workingDirectorySelectable = false,
+    Iterable<String> permissionModeOptions = const <String>[],
+    String selectedPermissionMode = '',
+  }) {
+    final explicitItems = immutablePresentationList(queuedItems);
+    final explicitPreviews = immutablePresentationList(queuedMessages);
+    final resolvedItems = explicitItems.isNotEmpty
+        ? explicitItems
+        : immutablePresentationList([
+            for (var i = 0; i < explicitPreviews.length; i++)
+              ComposerQueuedItem(
+                id: 'queued-$i',
+                preview: explicitPreviews[i],
+                text: explicitPreviews[i],
+              ),
+          ]);
+    final resolvedPreviews = explicitPreviews.isNotEmpty
+        ? explicitPreviews
+        : immutablePresentationList([
+            for (final item in resolvedItems) item.preview,
+          ]);
+    return ComposerProjection._(
+      conversationId: conversationId,
+      draft: draft,
+      mentions: immutablePresentationList(mentions),
+      inputEnabled: inputEnabled,
+      sendLabel: sendLabel,
+      canSteer: canSteer,
+      targetTurnActive: targetTurnActive,
+      queuedMessages: resolvedPreviews,
+      queuedItems: resolvedItems,
+      modelOptions: immutablePresentationList(modelOptions),
+      selectedModel: selectedModel,
+      defaultModel: defaultModel,
+      reasoningEffortOptions: immutablePresentationList(reasoningEffortOptions),
+      selectedReasoningEffort: selectedReasoningEffort,
+      defaultReasoningEffort: defaultReasoningEffort,
+      workingDirectory: workingDirectory,
+      workingDirectorySelectable: workingDirectorySelectable,
+      permissionModeOptions: immutablePresentationList(permissionModeOptions),
+      selectedPermissionMode: selectedPermissionMode,
+    );
+  }
+
+  const ComposerProjection._({
     required this.conversationId,
     required this.draft,
-    Iterable<RoomMention> mentions = const [],
+    required this.mentions,
     required this.inputEnabled,
     required this.sendLabel,
-    this.canSteer = true,
-    Iterable<String> queuedMessages = const <String>[],
-    Iterable<String> modelOptions = const <String>[],
-    this.selectedModel = '',
-    this.defaultModel = '',
-    Iterable<String> reasoningEffortOptions = const <String>[],
-    this.selectedReasoningEffort = '',
-    this.defaultReasoningEffort = '',
-    this.workingDirectory = '',
-    this.workingDirectorySelectable = false,
-    Iterable<String> permissionModeOptions = const <String>[],
-    this.selectedPermissionMode = '',
-  }) : mentions = immutablePresentationList(mentions),
-       queuedMessages = immutablePresentationList(queuedMessages),
-       modelOptions = immutablePresentationList(modelOptions),
-       reasoningEffortOptions = immutablePresentationList(
-         reasoningEffortOptions,
-       ),
-       permissionModeOptions = immutablePresentationList(permissionModeOptions);
+    required this.canSteer,
+    required this.targetTurnActive,
+    required this.queuedMessages,
+    required this.queuedItems,
+    required this.modelOptions,
+    required this.selectedModel,
+    required this.defaultModel,
+    required this.reasoningEffortOptions,
+    required this.selectedReasoningEffort,
+    required this.defaultReasoningEffort,
+    required this.workingDirectory,
+    required this.workingDirectorySelectable,
+    required this.permissionModeOptions,
+    required this.selectedPermissionMode,
+  });
 
   final String conversationId;
   final String draft;
@@ -653,7 +763,9 @@ final class ComposerProjection {
   final bool inputEnabled;
   final String sendLabel;
   final bool canSteer;
+  final bool targetTurnActive;
   final List<String> queuedMessages;
+  final List<ComposerQueuedItem> queuedItems;
   final List<String> modelOptions;
   final String selectedModel;
   final String defaultModel;
@@ -675,7 +787,9 @@ final class ComposerProjection {
           other.inputEnabled == inputEnabled &&
           other.sendLabel == sendLabel &&
           other.canSteer == canSteer &&
+          other.targetTurnActive == targetTurnActive &&
           samePresentationList(other.queuedMessages, queuedMessages) &&
+          samePresentationList(other.queuedItems, queuedItems) &&
           samePresentationList(other.modelOptions, modelOptions) &&
           other.selectedModel == selectedModel &&
           other.defaultModel == defaultModel &&
@@ -701,7 +815,9 @@ final class ComposerProjection {
     inputEnabled,
     sendLabel,
     canSteer,
+    targetTurnActive,
     Object.hashAll(queuedMessages),
+    Object.hashAll(queuedItems),
     Object.hashAll(modelOptions),
     selectedModel,
     defaultModel,

@@ -457,6 +457,38 @@ class TargetCandidate {
   bool get supportsNativeInterruptSteer =>
       conversationCapabilityMatrix['interruptSteer'] == true;
 
+  /// Agents known to support native in-flight interrupt/steer when a scanned
+  /// capability matrix has not explicitly declared `interruptSteer`.
+  static const Set<String> defaultInterruptSteerAgentIds = {
+    'codex',
+    'claude-code',
+    'antigravity',
+    'pi',
+  };
+
+  /// Resolves whether [agentId] supports native in-flight interrupt/steer
+  /// against scanned [targets], falling back to [defaultInterruptSteerAgentIds]
+  /// when a target's capability matrix does not explicitly specify
+  /// `interruptSteer`.
+  static bool supportsInterruptSteerForAgent(
+    Iterable<TargetCandidate> targets,
+    String agentId,
+  ) {
+    final normalized = agentId.trim().toLowerCase();
+    if (normalized.isEmpty) return false;
+    for (final target in targets) {
+      if (target.target.trim().toLowerCase() != normalized &&
+          target.id.trim().toLowerCase() != normalized) {
+        continue;
+      }
+      if (target.conversationCapabilityMatrix.containsKey('interruptSteer')) {
+        return target.supportsNativeInterruptSteer;
+      }
+      break;
+    }
+    return defaultInterruptSteerAgentIds.contains(normalized);
+  }
+
   /// ACP lane support from adapter conversation metadata (not invented).
   bool get supportsAcpPlugin {
     final laneFamily = conversationCapabilityMatrix['laneFamily']

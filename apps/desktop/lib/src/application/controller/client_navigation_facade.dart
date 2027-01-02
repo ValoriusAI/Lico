@@ -307,12 +307,11 @@ mixin ClientNavigationFacade
       return false;
     }
     final restored = currentViewTracker.current;
-    if (restored == null ||
-        restored.conversationKind == ClientConversationViewKind.welcome) {
-      _currentConversationViewRestoreApplied = true;
-      return false;
-    }
-    if (restored.conversationKind == ClientConversationViewKind.agent) {
+    final defaultToPrismRoom =
+        restored == null ||
+        restored.conversationKind == ClientConversationViewKind.welcome;
+    if (!defaultToPrismRoom &&
+        restored.conversationKind == ClientConversationViewKind.agent) {
       return _tryRestoreCurrentAgentView();
     }
 
@@ -322,7 +321,15 @@ mixin ClientNavigationFacade
         currentViewTracker.current != restored) {
       return false;
     }
-    final requestedId = restored.groupConversationId;
+    if (defaultToPrismRoom &&
+        (selectedConversationAgentId.isNotEmpty ||
+            clientConversationController.selectedConversationId.isNotEmpty)) {
+      _currentConversationViewRestoreApplied = true;
+      return false;
+    }
+    final requestedId = defaultToPrismRoom
+        ? ClientConversation.defaultLocalAgentGroupId
+        : restored.groupConversationId;
     // The sidebar groups only contain roots. A direct chat or a room
     // opened from its parent can also be the last selected transcript.
     final conversationId =

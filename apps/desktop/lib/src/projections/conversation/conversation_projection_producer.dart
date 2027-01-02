@@ -20,6 +20,9 @@ import 'package:licoup/src/contracts/acativa_models.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/generated/conversation.g.dart';
 import 'package:licoup/src/contracts/generated/conversation_protocol.g.dart';
+import 'package:licoup/src/contracts/problem_codes/problem_code_catalog.dart';
+import 'package:licoup/src/contracts/problem_codes/problem_code_domain.dart';
+import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 import 'package:licoup/src/presentation/presentation_semantics.dart';
 import 'package:licoup/src/projections/conversation/conversation_execution_projection_producer.dart';
@@ -713,6 +716,26 @@ ConversationProjection _readRoot(ClientController controller) {
   );
 }
 
+/// Filters global [ClientController.lastError] so unrelated background domains
+/// (e.g. `client_update_check_failed`, devices, skills, plugins, gateway) and
+/// per-session message-page drift codes never bleed into the native catalog's
+/// [NativeConversationCatalogProjection.notice].
+String _nativeCatalogNoticeError(ClientController controller) {
+  final raw = controller.lastError.trim();
+  if (raw.isEmpty) return '';
+  if (raw.startsWith('native_history_message_page_') ||
+      raw == 'native_history_message_total_mismatch' ||
+      raw == 'native_history_message_identity_duplicate') {
+    return '';
+  }
+  final domain = ProblemCodeCatalog.resolve(raw).domain;
+  if (domain == ProblemDomain.agentConversation ||
+      domain == ProblemDomain.nativeAgent) {
+    return raw;
+  }
+  return '';
+}
+
 NativeConversationCatalogProjection _readNativeCatalog(
   ClientController controller,
 ) {
@@ -743,7 +766,7 @@ NativeConversationCatalogProjection _readNativeCatalog(
       ? (controller.groupNativeSessions.failedIdentities.isNotEmpty
             ? 'native_history_session_not_found'
             : '')
-      : controller.lastError;
+      : _nativeCatalogNoticeError(controller);
   final serve = controller.opencodeServeState;
   return NativeConversationCatalogProjection(
     sessions: [
@@ -1033,6 +1056,26 @@ ComposerProjection _readComposer(ClientController controller) {
   final groupId = canonical.selectedConversationId.trim();
   if (groupId.isNotEmpty && !controller.viewingGroupMemberNativeSession) {
     final scopeKey = 'group:$groupId';
+    final conversation = canonical.selectedConversation;
+    final membershipsById = {
+      if (conversation != null)
+        for (final membership in conversation.memberships)
+          membership.id: membership,
+    };
+    final assistantAgentId =
+        conversation?.assistantMembership?.principal.agentId.trim() ?? '';
+    final assistantLabel =
+        conversation?.assistantMembership?.principal.displayName.trim() ?? '';
+    final queuedItems = [
+      for (final item in canonical.queuedMessagesFor(groupId))
+        _projectGroupQueuedItem(
+          controller,
+          item,
+          membershipsById: membershipsById,
+          fallbackAgentId: assistantAgentId,
+          fallbackLabel: assistantLabel,
+        ),
+    ];
     return ComposerProjection(
       conversationId: scopeKey,
       draft: controller.conversationPresentationSignals.composerDraftFor(
@@ -1041,14 +1084,30 @@ ComposerProjection _readComposer(ClientController controller) {
       mentions: controller.conversationPresentationSignals.composerMentionsFor(
         scopeKey,
       ),
-      inputEnabled:
-          canonical.selectedConversation?.localOwnerMembership != null,
+      inputEnabled: conversation?.localOwnerMembership != null,
       sendLabel: canonical.dispatchPending ? 'Steer' : 'Send',
       canSteer: _groupAssistantSupportsSteer(controller),
-      queuedMessages: canonical.queuedMessagePreviewsFor(groupId),
+      targetTurnActive: canonical.dispatchPending,
+      queuedItems: queuedItems,
     );
   }
   final scopeKey = controller.conversationComposerScopeKey;
+  final queuedItems = [
+    for (final turn in controller.conversationTurnQueue.pendingTurnsForScope(
+      scopeKey,
+    ))
+      ComposerQueuedItem(
+        id: '${turn.submissionId}',
+        preview: turn.text.trim().isNotEmpty
+            ? turn.text.trim()
+            : '[${turn.attachments.length} image(s)]',
+        text: turn.text,
+        targetAgentId: turn.agent.target,
+        targetLabel: turn.agent.label,
+        canSteerNow: controller.canSteerQueuedTurn(turn),
+        hasAttachments: turn.attachments.isNotEmpty,
+      ),
+  ];
   return ComposerProjection(
     conversationId: scopeKey,
     draft: controller.conversationPresentationSignals.composerDraftFor(
@@ -1059,7 +1118,8 @@ ComposerProjection _readComposer(ClientController controller) {
     canSteer:
         controller.selectedConversationAgent?.supportsNativeInterruptSteer ??
         false,
-    queuedMessages: controller.conversationTurnQueue.pendingPreviews(scopeKey),
+    targetTurnActive: controller.isSendingConversationMessage,
+    queuedItems: queuedItems,
     modelOptions: controller.selectedConversationModelOptions,
     selectedModel: controller.selectedConversationModel,
     defaultModel: controller.selectedConversationDefaultModel,
@@ -1075,6 +1135,67 @@ ComposerProjection _readComposer(ClientController controller) {
         controller.canSelectNewConversationWorkingDirectory,
   );
 }
+
+ComposerQueuedItem _projectGroupQueuedItem(
+  ClientController controller,
+  ClientConversationQueuedMessage item, {
+  required Map<String, ClientConversationMembership> membershipsById,
+  required String fallbackAgentId,
+  required String fallbackLabel,
+}) {
+  var targetAgentId = item.agentIds.firstWhere(
+    (id) => id.trim().isNotEmpty,
+    orElse: () => '',
+  );
+  var targetLabel = '';
+  for (final membershipId in item.membershipIds) {
+    final membership = membershipsById[membershipId];
+    if (membership == null) continue;
+    if (targetAgentId.isEmpty) {
+      targetAgentId = membership.principal.agentId.trim();
+    }
+    if (targetLabel.isEmpty) {
+      targetLabel = membership.principal.displayName.trim();
+    }
+  }
+  if (targetAgentId.isEmpty) {
+    targetAgentId = fallbackAgentId;
+  }
+  if (targetLabel.isEmpty && targetAgentId.isNotEmpty) {
+    for (final target in controller.targetController.targets) {
+      if (target.target == targetAgentId || target.id == targetAgentId) {
+        targetLabel = target.label.trim();
+        break;
+      }
+    }
+    if (targetLabel.isEmpty && targetAgentId == fallbackAgentId) {
+      targetLabel = fallbackLabel;
+    }
+  }
+  return ComposerQueuedItem(
+    id: item.eventId.isNotEmpty ? item.eventId : item.queueId,
+    preview: item.preview,
+    text: item.text,
+    targetAgentId: targetAgentId,
+    targetLabel: targetLabel,
+    canSteerNow:
+        !item.hasImages &&
+        targetAgentId.isNotEmpty &&
+        agentSupportsInterruptSteer(controller, targetAgentId),
+    hasAttachments: item.hasImages,
+    threadRootEventId: item.threadRootEventId,
+    replyToEventId: item.replyToEventId,
+  );
+}
+
+/// Resolves whether [agentId] supports native in-flight interrupt/steer on
+/// [controller], checking scanned [TargetCandidate.supportsNativeInterruptSteer]
+/// with fallback to [TargetCandidate.defaultInterruptSteerAgentIds].
+bool agentSupportsInterruptSteer(ClientController controller, String agentId) =>
+    TargetCandidate.supportsInterruptSteerForAgent(
+      controller.targetController.targets,
+      agentId,
+    );
 
 ConversationAttachmentsProjection _readAttachments(
   ClientController controller,
@@ -1121,11 +1242,7 @@ bool _groupAssistantSupportsSteer(ClientController controller) {
       .agentId
       .trim();
   if (agentId == null || agentId.isEmpty) return false;
-  for (final target in controller.targetController.targets) {
-    if (target.target != agentId && target.id != agentId) continue;
-    return target.supportsNativeInterruptSteer;
-  }
-  return true;
+  return agentSupportsInterruptSteer(controller, agentId);
 }
 
 bool _groupAssistantAcceptsImages(ClientController controller) {

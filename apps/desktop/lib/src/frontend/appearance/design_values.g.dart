@@ -5902,6 +5902,46 @@ abstract final class DsRuntimeMessageComposer {
   static const double replyHeaderAfterGap = 8;
 }
 
+abstract final class DsComposerQueueSection {
+  static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(6, 4, 4, 6);
+  static const double headerIconSize = 14;
+  static const double headerGap = 6;
+  static const double headerTitleFontSize = 12;
+  static const FontWeight headerTitleFontWeight = FontWeight.w600;
+  static const double headerPreviewFontSize = 12;
+  static const int headerPreviewAlphaByte = 170;
+  static const double chevronSize = 16;
+  static const double dividerHeight = 1;
+  static const int dividerAlphaByte = 90;
+  static const double dividerVerticalGap = 4;
+  static const double listMaxHeight = 156;
+  static const EdgeInsets rowPadding = EdgeInsets.fromLTRB(6, 4, 4, 4);
+  static const double rowRadius = 8;
+  static const int rowHoverDarkAlphaByte = 16;
+  static const int rowHoverLightAlphaByte = 14;
+  static const double rowGap = 6;
+  static const double indexFontSize = 11.5;
+  static const FontWeight indexFontWeight = FontWeight.w600;
+  static const int indexAlphaByte = 155;
+  static const double previewFontSize = 12.5;
+  static const double previewLineHeight = 1.35;
+  static const EdgeInsets targetBadgePadding = EdgeInsets.fromLTRB(6, 2, 6, 2);
+  static const double targetBadgeRadius = 6;
+  static const double targetBadgeFontSize = 11;
+  static const FontWeight targetBadgeFontWeight = FontWeight.w600;
+  static const int targetBadgeFillAlphaByte = 34;
+  static const int targetBadgeBorderAlphaByte = 76;
+  static const double actionButtonSize = 24;
+  static const double actionIconSize = 14;
+  static const double actionRadius = 6;
+  static const double actionGap = 4;
+  static const int actionFillDarkAlphaByte = 20;
+  static const int actionFillLightAlphaByte = 14;
+  static const int steerFillAlphaByte = 40;
+  static const int cancelHoverAlphaByte = 32;
+  static const double headerAfterGap = 6;
+}
+
 abstract final class DsRuntimeModelSelect {
   static const double maxWidth = 240;
   static const double minWidth = 150;

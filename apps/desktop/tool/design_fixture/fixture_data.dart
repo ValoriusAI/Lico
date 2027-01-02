@@ -215,6 +215,7 @@ Map<String, dynamic> fixtureConversationGet() => {
   'eventCount': _fixtureVisibleEvents().length,
   'nativeSessionReferences': const <Object>[],
   'taskViews': const <Object>[],
+  'queuedMessages': fixtureQueuedMessagesSnapshot(),
 };
 
 Map<String, dynamic> _imagePart(
@@ -404,12 +405,197 @@ List<Map<String, dynamic>> fixtureInitialGroupEvents() => [
 final List<Map<String, dynamic>> fixtureGroupEvents =
     fixtureInitialGroupEvents();
 
-/// Restores [fixtureGroupEvents] to its initial deterministic M2 snapshot.
+/// Mutable in-memory pending queued posts for the design fixture group.
+final List<Map<String, dynamic>> fixtureQueuedMessages = [];
+
+/// Snapshot copy of pending queued posts in `@cli-thread`'s exact wire shape.
+List<Map<String, dynamic>> fixtureQueuedMessagesSnapshot() => [
+  for (final item in fixtureQueuedMessages) Map<String, dynamic>.from(item),
+];
+
+/// Restores [fixtureGroupEvents] and [fixtureQueuedMessages] to their initial
+/// deterministic snapshot.
 void resetFixtureGroupEvents() {
   fixtureGroupEvents
     ..clear()
     ..addAll(fixtureInitialGroupEvents());
+  fixtureQueuedMessages.clear();
   _fixtureGroupRevision = 3;
+}
+
+({String membershipId, String agentId}) _resolveFixtureDispatchTarget(
+  Map<String, dynamic>? event,
+) {
+  final replyTo = (event?['replyToEventId'] ?? '').toString().trim();
+  if (replyTo.isNotEmpty) {
+    for (final candidate in fixtureGroupEvents) {
+      if ((candidate['id'] ?? '').toString() != replyTo) continue;
+      final authorId = (candidate['authorMembershipId'] ?? '')
+          .toString()
+          .trim();
+      if (authorId.startsWith('m-') && authorId != ownerMembershipId) {
+        return (membershipId: authorId, agentId: authorId.substring(2));
+      }
+    }
+  }
+  return (
+    membershipId: agentMembershipId('antigravity'),
+    agentId: 'antigravity',
+  );
+}
+
+/// Dispatches a posted event in the design fixture, enqueuing it when
+/// `deliveryMode == 'queue'`.
+Map<String, dynamic> fixtureDispatchAfterPost(Map<String, dynamic> params) {
+  final eventId = (params['eventId'] ?? '').toString().trim();
+  final deliveryMode = (params['deliveryMode'] ?? '').toString().trim();
+  final directTurns = <Map<String, dynamic>>[];
+  if (deliveryMode == 'queue' && eventId.isNotEmpty) {
+    Map<String, dynamic>? posted;
+    for (final event in fixtureGroupEvents) {
+      if ((event['id'] ?? '').toString() == eventId) {
+        posted = event;
+        break;
+      }
+    }
+    final target = _resolveFixtureDispatchTarget(posted);
+    final parts = (posted?['parts'] as List<Object?>?) ?? const [];
+    final textBuffer = StringBuffer();
+    var hasImages = false;
+    for (final part in parts) {
+      if (part is! Map) continue;
+      final kind = (part['kind'] ?? '').toString();
+      if (kind == 'text') {
+        textBuffer.write((part['content'] ?? '').toString());
+      } else if (kind == 'image') {
+        hasImages = true;
+      }
+    }
+    final rawText = textBuffer.toString();
+    final preview = rawText.trim().isNotEmpty
+        ? rawText.trim().split('\n').first
+        : (hasImages ? '[图片]' : '');
+    final turnId = 'turn-$eventId';
+    directTurns.add({
+      'id': turnId,
+      'state': 'pending',
+      'membershipId': target.membershipId,
+      'agentId': target.agentId,
+    });
+    fixtureQueuedMessages.removeWhere(
+      (item) => (item['eventId'] ?? '').toString() == eventId,
+    );
+    fixtureQueuedMessages.add({
+      'queueId': eventId,
+      'eventId': eventId,
+      'turnIds': [turnId],
+      'membershipIds': [target.membershipId],
+      'agentIds': [target.agentId],
+      'preview': preview,
+      'text': rawText,
+      'hasImages': hasImages,
+      if ((posted?['threadRootEventId'] ?? '').toString().trim().isNotEmpty)
+        'threadRootEventId': (posted!['threadRootEventId']).toString().trim(),
+      if ((posted?['replyToEventId'] ?? '').toString().trim().isNotEmpty)
+        'replyToEventId': (posted!['replyToEventId']).toString().trim(),
+      'createdAtUnixMs':
+          (posted?['createdAtUnixMs'] as num?)?.toInt() ??
+          DateTime.now().millisecondsSinceEpoch,
+    });
+    _fixtureGroupRevision += 1;
+  }
+  return {
+    'event': {'id': eventId},
+    'directTurns': directTurns,
+    'turns': const <Object>[],
+    'dispatchPending': false,
+    'queuedMessages': fixtureQueuedMessagesSnapshot(),
+  };
+}
+
+/// Cancels and removes one pending queued post from the design fixture.
+Map<String, dynamic> fixtureCancelQueuedMessage(Map<String, dynamic> params) {
+  final targetId = (params['eventId'] ?? params['queueId'] ?? '')
+      .toString()
+      .trim();
+  final index = fixtureQueuedMessages.indexWhere(
+    (item) =>
+        (item['eventId'] ?? '').toString() == targetId ||
+        (item['queueId'] ?? '').toString() == targetId,
+  );
+  if (index < 0) {
+    return {
+      'ok': false,
+      'code': 'queue_item_already_dispatched',
+      'queuedMessages': fixtureQueuedMessagesSnapshot(),
+    };
+  }
+  final removed = fixtureQueuedMessages.removeAt(index);
+  final removedEventId = (removed['eventId'] ?? targetId).toString();
+  fixtureGroupEvents.removeWhere(
+    (event) => (event['id'] ?? '').toString() == removedEventId,
+  );
+  _fixtureGroupRevision += 1;
+  return {
+    'ok': true,
+    'cancelled': true,
+    'eventId': removedEventId,
+    'text': (removed['text'] ?? '').toString(),
+    if ((removed['threadRootEventId'] ?? '').toString().trim().isNotEmpty)
+      'threadRootEventId': removed['threadRootEventId'],
+    if ((removed['replyToEventId'] ?? '').toString().trim().isNotEmpty)
+      'replyToEventId': removed['replyToEventId'],
+    'queuedMessages': fixtureQueuedMessagesSnapshot(),
+  };
+}
+
+/// Promotes one pending queued post to an immediate Steer in the design
+/// fixture, rejecting attachments or non-steer specialists cleanly.
+Map<String, dynamic> fixtureSteerQueuedMessage(Map<String, dynamic> params) {
+  final targetId = (params['eventId'] ?? params['queueId'] ?? '')
+      .toString()
+      .trim();
+  final index = fixtureQueuedMessages.indexWhere(
+    (item) =>
+        (item['eventId'] ?? '').toString() == targetId ||
+        (item['queueId'] ?? '').toString() == targetId,
+  );
+  if (index < 0) {
+    return {
+      'ok': false,
+      'code': 'queue_item_already_dispatched',
+      'queuedMessages': fixtureQueuedMessagesSnapshot(),
+    };
+  }
+  final item = fixtureQueuedMessages[index];
+  if (item['hasImages'] == true) {
+    return {
+      'ok': false,
+      'code': 'steer_attachments_unsupported',
+      'queuedMessages': fixtureQueuedMessagesSnapshot(),
+    };
+  }
+  final agents = (item['agentIds'] as List<Object?>?) ?? const [];
+  final targetAgentId = agents.isNotEmpty
+      ? agents.first.toString().trim()
+      : 'antigravity';
+  if (!TargetCandidate.supportsInterruptSteerForAgent(
+    fixtureTargets(),
+    targetAgentId,
+  )) {
+    return {
+      'ok': false,
+      'code': 'steer_unsupported',
+      'queuedMessages': fixtureQueuedMessagesSnapshot(),
+    };
+  }
+  fixtureQueuedMessages.removeAt(index);
+  _fixtureGroupRevision += 1;
+  return {
+    'ok': true,
+    'disposition': 'steered',
+    'queuedMessages': fixtureQueuedMessagesSnapshot(),
+  };
 }
 
 int _nextFixtureEventSequence() {

@@ -806,18 +806,33 @@ mixin AgentConversationSessionController
           selectedConversationChildHistoryScope != scope) {
         return;
       }
-      final merged = previous == null
-          ? incoming
-          : earlier
-          ? previous.mergeExactMessagePage(
-              incoming,
-              allowMessageRevisions: true,
-            )
-          : await _mergeLatestConversationMessagePage(
-              agentId,
-              previous,
-              incoming,
-            );
+      AgentConversationSession merged;
+      if (previous == null) {
+        merged = incoming;
+      } else if (earlier) {
+        try {
+          merged = previous.mergeExactMessagePage(
+            incoming,
+            allowMessageRevisions: true,
+          );
+        } on Object catch (error) {
+          if (!_isRecoverableLivePageDrift(error)) rethrow;
+          final freshPage = await readConversationSessionPage(
+            agentId,
+            sessionId: childSessionId,
+            offset: 0,
+            pageSize: 1,
+            messageLimit: _conversationMessagePageSize,
+          );
+          merged = freshPage.sessions.single;
+        }
+      } else {
+        merged = await _mergeLatestConversationMessagePage(
+          agentId,
+          previous,
+          incoming,
+        );
+      }
       if (agentWorkspaceDisposed ||
           selectedConversationChildHistoryScope != scope) {
         return;
@@ -844,37 +859,64 @@ mixin AgentConversationSessionController
     }
   }
 
+  bool _isRecoverableLivePageDrift(Object error) {
+    final code = _conversationMessagePageErrorCode(error);
+    return code == 'native_history_message_page_overlap' ||
+        code == 'native_history_message_total_mismatch' ||
+        code == 'native_history_message_page_gap';
+  }
+
   Future<AgentConversationSession> _mergeLatestConversationMessagePage(
     String agentId,
     AgentConversationSession previous,
     AgentConversationSession incoming,
   ) async {
-    var latest = incoming;
-    // A busy native turn can append more than one page between observations.
-    // Fill only that gap, in ordinary 20-message pages, before joining it to
-    // the reader's retained history.
-    while (previous.messages.isNotEmpty &&
-        previous.messagePage.endExclusive < latest.messagePage.start) {
-      final before = latest.messagePage.nextBefore;
-      final AgentConversationSession earlier;
-      final page = await readConversationSessionPage(
-        agentId,
-        sessionId: latest.nativeSessionId,
-        offset: 0,
-        pageSize: 1,
-        messageBefore: before,
-        messageLimit: _conversationMessagePageSize,
-      );
-      earlier = page.sessions.single;
-      if (earlier.messagePage.start >= latest.messagePage.start) {
-        throw const FormatException('native_history_message_page_gap');
+    try {
+      var latest = incoming;
+      // A busy native turn can append more than one page between observations.
+      // Fill only that gap, in ordinary 20-message pages, before joining it to
+      // the reader's retained history.
+      while (previous.messages.isNotEmpty &&
+          previous.messagePage.endExclusive < latest.messagePage.start) {
+        final before = latest.messagePage.nextBefore;
+        final AgentConversationSession earlier;
+        final page = await readConversationSessionPage(
+          agentId,
+          sessionId: latest.nativeSessionId,
+          offset: 0,
+          pageSize: 1,
+          messageBefore: before,
+          messageLimit: _conversationMessagePageSize,
+        );
+        earlier = page.sessions.single;
+        if (earlier.messagePage.start >= latest.messagePage.start) {
+          throw const FormatException('native_history_message_page_gap');
+        }
+        latest = latest.mergeExactMessagePage(
+          earlier,
+          allowMessageRevisions: true,
+        );
       }
-      latest = latest.mergeExactMessagePage(
-        earlier,
+      return previous.mergeExactMessagePage(
+        latest,
         allowMessageRevisions: true,
       );
+    } on Object catch (error) {
+      if (!_isRecoverableLivePageDrift(error)) rethrow;
+      // Live external transcripts (e.g. an active Antigravity/Codex session)
+      // can mutate or re-index messages between two page reads. Reconcile
+      // cleanly with one fresh latest window instead of surfacing an error.
+      final freshPage = await readConversationSessionPage(
+        agentId,
+        sessionId: incoming.nativeSessionId,
+        offset: 0,
+        pageSize: 1,
+        messageLimit: _conversationMessagePageSize,
+      );
+      return freshPage.sessions.isNotEmpty
+          ? freshPage.sessions.single
+          : incoming;
     }
-    return previous.mergeExactMessagePage(latest, allowMessageRevisions: true);
   }
 
   Future<void> _loadSelectedConversationMessagePage({
@@ -917,16 +959,37 @@ mixin AgentConversationSessionController
         return;
       }
       final current = selectedConversationSession!;
-      final merged = earlier
-          ? current.mergeExactMessagePage(incoming, allowMessageRevisions: true)
-          : (current.messagePage.start < incoming.messagePage.start ||
+      AgentConversationSession merged;
+      if (earlier) {
+        try {
+          merged = current.mergeExactMessagePage(
+            incoming,
+            allowMessageRevisions: true,
+          );
+        } on Object catch (error) {
+          if (!_isRecoverableLivePageDrift(error)) rethrow;
+          final freshPage = await readConversationSessionPage(
+            agentId,
+            sessionId: nativeSessionId,
+            offset: 0,
+            pageSize: 1,
+            messageLimit: _conversationMessagePageSize,
+          );
+          merged = freshPage.sessions.isNotEmpty
+              ? freshPage.sessions.single
+              : incoming;
+        }
+      } else {
+        merged =
+            (current.messagePage.start < incoming.messagePage.start ||
                 current.messages.length > incoming.messages.length)
-          ? await _mergeLatestConversationMessagePage(
-              agentId,
-              current,
-              incoming,
-            )
-          : incoming;
+            ? await _mergeLatestConversationMessagePage(
+                agentId,
+                current,
+                incoming,
+              )
+            : incoming;
+      }
       if (agentWorkspaceDisposed ||
           groupGeneration != groupNativeSessions.generation ||
           selectedConversationAgentId.trim() != agentId ||

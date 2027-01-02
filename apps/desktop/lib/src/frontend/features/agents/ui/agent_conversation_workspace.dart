@@ -47,6 +47,7 @@ import 'package:licoup/src/frontend/layout/layout_palette.dart';
 import 'package:licoup/src/frontend/layout/layout_scope.dart';
 import 'package:licoup/src/frontend/shared/messaging/messaging_sidebar_column.dart';
 import 'package:licoup/src/frontend/shared/platform/client_platform.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_loading_indicator.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_window_ground.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
@@ -102,6 +103,7 @@ class _AgentConversationWorkspaceState
   String? _observedConversationSelection;
   String _warmedBrowseCatalogSignature = '';
   bool _localGroupAutoSelected = false;
+  bool _awaitingLocalGroupSelection = false;
 
   @override
   void initState() {
@@ -201,14 +203,26 @@ class _AgentConversationWorkspaceState
         : '';
     if (_observedConversationSelection == selection) return;
     _observedConversationSelection = selection;
+    if (selection.isNotEmpty) {
+      _awaitingLocalGroupSelection = false;
+    }
     _showAgentDetailInsideGroupList = false;
   }
 
-  /// Layout-directed default: shells that always show a conversation (the
-  /// Desktop split workspace) ask the workspace to open the pinned Prism
-  /// group once whenever it settles with nothing selected. A restored or
-  /// user-driven selection always wins; the request fires at most once per
-  /// mount so an explicit deselect is never overridden.
+  bool _hasDefaultLocalGroup(CanonicalConversationProjection canonical) {
+    for (final group in canonical.groupConversations) {
+      if (group.id == ClientConversation.defaultLocalAgentGroupId) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Layout-directed default: desktop split workspaces (both Dashboard and
+  /// Desktop shells) open the pinned Prism room once whenever they settle with
+  /// nothing selected. A restored or user-driven selection always wins; the
+  /// request fires at most once per mount so an explicit deselect is never
+  /// overridden.
   void _selectLocalGroupWhenIdle(
     ConversationProjection root,
     CanonicalConversationProjection canonical,
@@ -221,21 +235,19 @@ class _AgentConversationWorkspaceState
         : agents.selectedAgentId.trim().isNotEmpty;
     if (hasSelection) {
       _localGroupAutoSelected = true;
+      _awaitingLocalGroupSelection = false;
       return;
     }
-    String? localGroupId;
-    for (final group in canonical.groupConversations) {
-      if (group.id == ClientConversation.defaultLocalAgentGroupId) {
-        localGroupId = group.id;
-        break;
-      }
-    }
-    final selectedId = localGroupId;
-    if (selectedId == null) return;
+    if (!_hasDefaultLocalGroup(canonical)) return;
     _localGroupAutoSelected = true;
+    _awaitingLocalGroupSelection = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      widget.conversation.intents.send(SelectCanonicalConversation(selectedId));
+      widget.conversation.intents.send(
+        SelectCanonicalConversation(
+          ClientConversation.defaultLocalAgentGroupId,
+        ),
+      );
     });
   }
 
@@ -504,7 +516,10 @@ class _AgentConversationWorkspaceState
     _syncConversationSelection(agents, root, native, canonical);
     _scheduleAgentBrowseCatalogWarm(agents);
     final directive = LayoutAgentsDirectiveScope.maybeOf(context);
-    if (directive != null && directive.selectLocalGroupWhenIdle) {
+    final mobile = agents.mobileRuntime || isMobileClientPlatform(context);
+    final autoSelectLocalGroup =
+        !mobile && (directive == null || directive.selectLocalGroupWhenIdle);
+    if (autoSelectLocalGroup) {
       _selectLocalGroupWhenIdle(root, canonical, agents);
     }
     final sidebarCollapsed = directive?.sidebarCollapsed ?? _sidebarCollapsed;
@@ -513,7 +528,11 @@ class _AgentConversationWorkspaceState
     final hasGroups = canonical.groupConversations.isNotEmpty;
     final hasRows = hasGroups || agents.targetDetails.isNotEmpty;
     final selectedSession = _selectedSession(native);
-    final mobile = agents.mobileRuntime || isMobileClientPlatform(context);
+    final hydratingInitialConversation =
+        canonical.phase == PresentationPhase.loading ||
+        (autoSelectLocalGroup &&
+            _hasDefaultLocalGroup(canonical) &&
+            (!_localGroupAutoSelected || _awaitingLocalGroupSelection));
     final canonicalDetail =
         root.authority == ConversationAuthority.canonicalConversation &&
         !_showAgentDetailInsideGroupList;
@@ -544,6 +563,7 @@ class _AgentConversationWorkspaceState
             hasGroups: hasGroups,
             hasRows: hasRows,
             scanning: agents.scanning,
+            hydrating: hydratingInitialConversation,
             onAddTarget: widget.allowManualTargetActions
                 ? widget.onAddTarget
                 : null,
@@ -1151,34 +1171,37 @@ class _AgentConversationWorkspaceState
         !mobile && !target.hasValidVirtualMachineConnection;
     final composerEnabled =
         composer.inputEnabled && (turn?.inputEnabled ?? true);
+    // Only actual attachment or send-turn failures belong in the composer's
+    // send-failure banner; native catalog/history notices are never send
+    // failures.
     final gateReasonCode = composerEnabled
         ? (attachments.statusCode.isNotEmpty
               ? attachments.statusCode
-              : turn?.failureReasonCode ?? native.notice?.reasonCode ?? '')
+              : turn?.failureReasonCode ?? '')
         : target.conversationSendGateReason;
-    // Runtime-binding gate codes are provisional while a scan or the
-    // selection-time executable binding is still in flight: the gate area
-    // shows a loading indicator instead of a verdict that can resolve itself
-    // moments later. A settled scan that still reports the code keeps the
-    // honest unavailable row.
+    // Any provisional runtime-binding gate code while a scan or session load is
+    // still in flight shows a quiet loading indicator instead of a premature
+    // unavailable verdict. A settled scan keeps the honest unavailable row.
+    final agentsProjection = widget.agents.projection.current;
     final gateResolving =
-        const {
-          'native_agent_executable_not_detected',
-          'native_agent_runtime_profile_unavailable',
-          'runtime_message_send_unavailable',
-        }.contains(gateReasonCode) &&
+        !composerEnabled &&
+        gateReasonCode.trim().isNotEmpty &&
         (native.phase == PresentationPhase.loading ||
-            widget.agents.projection.current.scanning);
+            agentsProjection.scanning ||
+            agentsProjection.phase == PresentationPhase.loading);
+    final loading = native.phase == PresentationPhase.loading;
     return AgentConversationPaneState(
       target: target,
       session: session,
       liveMessages: turn?.messages ?? const <AgentConversationMessage>[],
       recentSessions: native.nativeSessions,
-      loading: native.phase == PresentationPhase.loading,
+      loading: loading,
       recentSessionsHasMore: native.hasMore,
       recentSessionsLoadingMore: native.loadingMore,
       messagePageLoading: native.messagePageLoading,
-      messagePageError: native.messagePageError,
+      messagePageError: (loading || native.messagePageLoading)
+          ? ''
+          : native.messagePageError,
       turnActive: active,
       inputEnabled: turn?.inputEnabled ?? true,
       cancelEnabled: turn?.cancelEnabled ?? false,
@@ -1190,6 +1213,7 @@ class _AgentConversationWorkspaceState
       hasAttachments: attachments.attachments.isNotEmpty,
       canSteer: composer.canSteer,
       queuedMessages: composer.queuedMessages,
+      queuedItems: composer.queuedItems,
       modelOptions: composer.modelOptions,
       selectedModel: composer.selectedModel,
       defaultModel: composer.defaultModel,
@@ -1313,6 +1337,24 @@ class _AgentConversationWorkspaceState
         );
         return null;
       },
+      onCancelQueuedItem: (queueItemId) => widget.conversation.intents.send(
+        CancelQueuedConversationMessage(
+          conversationId: composer.conversationId,
+          queueItemId: queueItemId,
+        ),
+      ),
+      onEditQueuedItem: (queueItemId) => widget.conversation.intents.send(
+        EditQueuedConversationMessage(
+          conversationId: composer.conversationId,
+          queueItemId: queueItemId,
+        ),
+      ),
+      onSteerQueuedItem: (queueItemId) => widget.conversation.intents.send(
+        SteerQueuedConversationMessage(
+          conversationId: composer.conversationId,
+          queueItemId: queueItemId,
+        ),
+      ),
       onCancel: turn?.cancelEnabled == true
           ? () async => widget.conversation.intents.send(
               InterruptConversationTurn(
@@ -1488,12 +1530,14 @@ class _EmptyConversation extends StatelessWidget {
     required this.hasGroups,
     required this.hasRows,
     required this.scanning,
+    this.hydrating = false,
     this.onAddTarget,
   });
 
   final bool hasGroups;
   final bool hasRows;
   final bool scanning;
+  final bool hydrating;
   final VoidCallback? onAddTarget;
 
   @override
@@ -1501,7 +1545,16 @@ class _EmptyConversation extends StatelessWidget {
     final strings = LicoStrings.of(context);
     final colors = context.licoColors;
     final recovery = PanelRecovery.maybeOf(context);
-    if (!hasRows && (scanning || recovery?.emptyPlaceholder(context) != null)) {
+    if (!hasRows && recovery?.emptyPlaceholder(context) != null) {
+      return const SizedBox.expand();
+    }
+    if (hydrating) {
+      return const Center(
+        key: Key('agents-workspace-hydrating-indicator'),
+        child: LicoLoadingIndicator(),
+      );
+    }
+    if (!hasRows && scanning) {
       return const SizedBox.expand();
     }
     return Center(

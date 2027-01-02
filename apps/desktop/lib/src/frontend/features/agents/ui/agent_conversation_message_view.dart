@@ -234,11 +234,16 @@ class AgentConversationMessageListState
   /// Slots carry an index into [_timelineItems] rather than the item itself, so
   /// a streamed text revision that swaps one item in place never changes this
   /// list's identity and never re-captures the reading anchor mid-reply.
+  String get _effectiveMessagePageError =>
+      (widget.loading || widget.messagePageLoading)
+      ? ''
+      : widget.messagePageError;
+
   void _syncTranscriptRows() {
     final showEarlierPage =
         _hasEarlierMessages ||
         widget.messagePageLoading ||
-        widget.messagePageError.isNotEmpty;
+        _effectiveMessagePageError.isNotEmpty;
     if (_rowsBuilt && showEarlierPage == _rowsShowEarlierPage) return;
     _rowsBuilt = true;
     _rowsShowEarlierPage = showEarlierPage;
@@ -433,7 +438,7 @@ class AgentConversationMessageListState
             topOverlayInset: widget.topOverlayInset,
             bottomOverlayInset: widget.bottomOverlayInset,
             messagePageLoading: widget.messagePageLoading,
-            messagePageError: widget.messagePageError,
+            messagePageError: _effectiveMessagePageError,
             hasEarlier: _hasEarlierMessages,
             onLoadEarlier: widget.onLoadEarlier,
             autoFoldOlderEntries: true,
@@ -550,7 +555,7 @@ class AgentConversationMessageListState
       case _TranscriptPanel.earlierPage:
         return _ConversationEarlierPageRow(
           loading: widget.messagePageLoading,
-          errorCode: widget.messagePageError,
+          errorCode: _effectiveMessagePageError,
           onRetry: widget.onLoadEarlier,
         );
       case null:

@@ -85,6 +85,7 @@ class PrismParallelOverviewPane extends ConsumerStatefulWidget {
     this.canonical,
     this.focusedRunId,
     this.focusRevision = 0,
+    this.onFollowUpRun,
   });
 
   final String conversationId;
@@ -104,6 +105,7 @@ class PrismParallelOverviewPane extends ConsumerStatefulWidget {
   final CanonicalConversationProjection? canonical;
   final String? focusedRunId;
   final int focusRevision;
+  final ValueChanged<PrismLiveRun>? onFollowUpRun;
 
   @override
   ConsumerState<PrismParallelOverviewPane> createState() =>
@@ -598,6 +600,7 @@ class _PrismParallelOverviewPaneState
                                       run.runId,
                                     ),
                                     focused: run.runId == _highlightedRunId,
+                                    onFollowUpRun: widget.onFollowUpRun,
                                     target:
                                         agents[run.agentId] ??
                                         TargetCandidate.synthesizedHistory(
@@ -1233,6 +1236,7 @@ class _RunCard extends ConsumerStatefulWidget {
     this.delegatedPrompt = '',
     this.isPrismBacked = true,
     this.focused = false,
+    this.onFollowUpRun,
   });
   final String conversationId;
   final PrismLiveRun run;
@@ -1241,6 +1245,7 @@ class _RunCard extends ConsumerStatefulWidget {
   final String delegatedPrompt;
   final bool isPrismBacked;
   final bool focused;
+  final ValueChanged<PrismLiveRun>? onFollowUpRun;
 
   @override
   ConsumerState<_RunCard> createState() => _RunCardState();
@@ -1486,7 +1491,7 @@ class _RunCardState extends ConsumerState<_RunCard> {
                       ),
                       const SizedBox(width: DsRunCard.titleGap),
                       Expanded(
-                        flex: 3,
+                        flex: 2,
                         child: Text(
                           titleText,
                           maxLines: 1,
@@ -1498,6 +1503,7 @@ class _RunCardState extends ConsumerState<_RunCard> {
                           ),
                         ),
                       ),
+                      const SizedBox(width: DsRunCard.spacing),
                       if (run.createdAtUnixMs > 0) ...[
                         if (run.isActive)
                           RepaintBoundary(
@@ -1512,10 +1518,11 @@ class _RunCardState extends ConsumerState<_RunCard> {
                           ),
                         const SizedBox(width: DsRunCard.statusGap),
                       ],
-                      Expanded(
+                      Flexible(
                         flex: 2,
                         child: Align(
                           alignment: AlignmentDirectional.centerEnd,
+                          widthFactor: 1,
                           child: _prismLiveStatusIndicator(
                             status,
                             tone,
@@ -1604,16 +1611,72 @@ class _RunCardState extends ConsumerState<_RunCard> {
                     ],
                   ),
                   const SizedBox(height: DsRunCard.capsulesGap),
-                  _prismMetadataRow(
-                    key: ValueKey('prism-capsules-${run.runId}'),
-                    roleLabel: roleLabel,
-                    roleInk: roleInk,
-                    metadataParts: [
-                      if (modelLabel.isNotEmpty) modelLabel,
-                      if (showEffort) effortLabel,
-                      if (processLabel.isNotEmpty) processLabel,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _prismMetadataRow(
+                          key: ValueKey('prism-capsules-${run.runId}'),
+                          roleLabel: roleLabel,
+                          roleInk: roleInk,
+                          metadataParts: [
+                            if (modelLabel.isNotEmpty) modelLabel,
+                            if (showEffort) effortLabel,
+                            if (processLabel.isNotEmpty) processLabel,
+                          ],
+                          colors: colors,
+                        ),
+                      ),
+                      if (run.isActive && widget.onFollowUpRun != null) ...[
+                        const SizedBox(width: DsRunCard.menuGap),
+                        Tooltip(
+                          message: strings.prismFollowUpRun,
+                          waitDuration: LicoMotion.tooltipWait,
+                          child: Material(
+                            color: colors.accentStrong.withAlpha(
+                              DsComposerQueueSection.targetBadgeFillAlphaByte,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              DsComposerQueueSection.actionRadius,
+                            ),
+                            child: InkWell(
+                              key: ValueKey('prism-followup-${run.runId}'),
+                              borderRadius: BorderRadius.circular(
+                                DsComposerQueueSection.actionRadius,
+                              ),
+                              onTap: () => widget.onFollowUpRun!(run),
+                              child: Padding(
+                                padding:
+                                    DsComposerQueueSection.targetBadgePadding,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.reply_rounded,
+                                      size:
+                                          DsComposerQueueSection.actionIconSize,
+                                      color: colors.accentStrong,
+                                    ),
+                                    const SizedBox(
+                                      width: DsComposerQueueSection.actionGap,
+                                    ),
+                                    Text(
+                                      strings.prismFollowUpRun,
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        color: colors.accentStrong,
+                                        fontSize: DsRunCard.badgeFontSize,
+                                        fontWeight: DsRunCard.badgeFontWeight,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                    colors: colors,
                   ),
                   if (bulletSteps.isNotEmpty) ...[
                     const SizedBox(height: DsRunCard.summaryGap),

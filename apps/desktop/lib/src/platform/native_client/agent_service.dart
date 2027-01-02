@@ -503,6 +503,9 @@ class AgentService
   }
 
   Future<void> dispose() {
+    if (_conversationNativePort case final StdioConversationNativePort port) {
+      port.dispose();
+    }
     return _stdioRpcTransport.dispose();
   }
 }

@@ -588,6 +588,80 @@ mixin AgentConversationMessageController
     return result == ConversationTurnEnqueueResult.accepted;
   }
 
+  bool canSteerQueuedTurn(ConversationQueuedTurn turn) {
+    final activeNativeSessionId = sendingConversationNativeSessionId.trim();
+    final activeTurnId = sendingConversationTurnId.trim();
+    return isSendingConversationMessage &&
+        turn.attachments.isEmpty &&
+        turn.agent.supportsNativeInterruptSteer &&
+        turn.agent.target == sendingConversationAgentId &&
+        activeNativeSessionId.isNotEmpty &&
+        activeTurnId.isNotEmpty &&
+        turn.nativeSessionId == activeNativeSessionId;
+  }
+
+  /// Removes one queued 1:1 follow-up turn before execution. Returns the
+  /// removed turn so callers can release any owned clipboard attachments.
+  ConversationQueuedTurn? cancelQueuedConversationTurn(int submissionId) {
+    if (agentWorkspaceDisposed) return null;
+    final removed = conversationTurnQueue.removeBySubmissionId(submissionId);
+    if (removed == null) return null;
+    agentWorkspaceNotifyStateChanged();
+    return removed;
+  }
+
+  /// Withdraws one queued 1:1 follow-up turn back into its scope's composer
+  /// draft (and attachments when the scope has none staged).
+  ConversationQueuedTurn? editQueuedConversationTurn(int submissionId) {
+    if (agentWorkspaceDisposed) return null;
+    final removed = conversationTurnQueue.removeBySubmissionId(submissionId);
+    if (removed == null) return null;
+    final signals = conversationPresentationSignals;
+    final current = signals.composerDraftFor(removed.scopeKey);
+    final mergedDraft = current.trim().isEmpty
+        ? removed.text
+        : removed.text.trim().isEmpty
+        ? current
+        : '${removed.text}\n$current';
+    signals.replaceComposerDraft(removed.scopeKey, mergedDraft);
+    if (removed.attachments.isNotEmpty &&
+        signals.composerAttachmentsFor(removed.scopeKey).isEmpty) {
+      signals.replaceComposerAttachments(removed.scopeKey, removed.attachments);
+    }
+    agentWorkspaceNotifyStateChanged();
+    return removed;
+  }
+
+  /// Promotes one queued 1:1 follow-up turn into an immediate in-flight Steer
+  /// when supported; if the active turn already finished, drains immediately;
+  /// if steering is unavailable or fails without fallback, preserves the turn
+  /// at the front of the queue so user input is never lost.
+  Future<bool> steerQueuedConversationTurn(int submissionId) async {
+    if (agentWorkspaceDisposed) return false;
+    final turn = conversationTurnQueue.removeBySubmissionId(submissionId);
+    if (turn == null) return false;
+    if (!isSendingConversationMessage) {
+      conversationTurnQueue.addFront(turn);
+      _scheduleNextConversationTurn();
+      agentWorkspaceNotifyStateChanged();
+      return true;
+    }
+    if (!canSteerQueuedTurn(turn)) {
+      conversationTurnQueue.addFront(turn);
+      agentWorkspaceNotifyStateChanged();
+      return false;
+    }
+    agentWorkspaceNotifyStateChanged();
+    final steered = await _steerOrEnqueueConversationTurn(turn);
+    if (!steered && !agentWorkspaceDisposed) {
+      // Preserve the message at the head if it was neither steered nor
+      // re-enqueued by the fallback path.
+      conversationTurnQueue.addFront(turn);
+      agentWorkspaceNotifyStateChanged();
+    }
+    return steered;
+  }
+
   Future<void> cancelActiveConversationTurn() async {
     conversationTurnCancellationRequested = true;
     _restoreUnsentQueue(cancelledScope: _sendingScopeKey);

@@ -8,6 +8,7 @@ import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/data/plan_document_loader.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_participant_runtime_profile.dart';
 import 'package:licoup/src/presentation/conversation/conversation_intent.dart';
+import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 
 /// Immutable data consumed by the conversation body. The workspace is the
 /// only production adapter from mutable application controllers to this view.
@@ -65,9 +66,11 @@ final class AgentConversationPaneState {
     this.composerAssistantCapsule,
     this.composerFieldTrailing,
     this.composerReplyHeader,
+    this.composerFocusRevision = 0,
     this.assistantActive = false,
     this.canSteer = true,
     List<String> queuedMessages = const [],
+    List<ComposerQueuedItem> queuedItems = const [],
     bool? composerBusy,
   }) : liveMessages = List.unmodifiable(liveMessages),
        recentSessions = List.unmodifiable(recentSessions),
@@ -83,7 +86,12 @@ final class AgentConversationPaneState {
          participantRuntimeProfiles,
        ),
        runningRecentSessionIds = Set.unmodifiable(runningRecentSessionIds),
-       queuedMessages = List.unmodifiable(queuedMessages),
+       queuedMessages = List.unmodifiable(
+         queuedMessages.isNotEmpty || queuedItems.isEmpty
+             ? queuedMessages
+             : [for (final item in queuedItems) item.preview],
+       ),
+       queuedItems = List.unmodifiable(queuedItems),
        composerBusy = composerBusy ?? turnActive;
 
   final TargetCandidate target;
@@ -153,12 +161,18 @@ final class AgentConversationPaneState {
   /// unified glass capsule directly above the text input.
   final Widget? composerReplyHeader;
 
+  /// Monotonic counter bumped by host panes to focus the composer text input
+  /// (for example after clicking `↩` on an active Prism Room card or recalling
+  /// a queued item to edit).
+  final int composerFocusRevision;
+
   /// Whether the group assistant lane is active; assistant message headers
   /// render the agent's brand mark while active and the sparkles mark while
   /// paused or unconfigured.
   final bool assistantActive;
   final bool canSteer;
   final List<String> queuedMessages;
+  final List<ComposerQueuedItem> queuedItems;
   final bool composerBusy;
 }
 
@@ -171,6 +185,9 @@ final class AgentConversationPaneActions {
     required this.onDraftChanged,
     required this.onSend,
     this.onSendWithMode,
+    this.onCancelQueuedItem,
+    this.onEditQueuedItem,
+    this.onSteerQueuedItem,
     this.onMentionOpen,
     this.onMentionSelected,
     this.onCancel,
@@ -199,6 +216,9 @@ final class AgentConversationPaneActions {
   final Future<bool?> Function(String) onSend;
   final Future<bool?> Function(String, ConversationDeliveryMode)?
   onSendWithMode;
+  final ValueChanged<String>? onCancelQueuedItem;
+  final ValueChanged<String>? onEditQueuedItem;
+  final ValueChanged<String>? onSteerQueuedItem;
   final VoidCallback? onMentionOpen;
   final void Function(String draft, RoomMention mention)? onMentionSelected;
   final Future<void> Function()? onCancel;

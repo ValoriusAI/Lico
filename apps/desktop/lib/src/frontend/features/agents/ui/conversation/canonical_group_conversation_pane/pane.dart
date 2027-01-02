@@ -119,6 +119,7 @@ class _CanonicalGroupConversationPaneState
   Timer? _highlightClearTimer;
   final Map<String, GlobalKey> _messageAnchorKeys = <String, GlobalKey>{};
   int _threadDecorationRevision = 0;
+  int _composerFocusRevision = 0;
   Map<String, String> _cachedSessionEventIdsByMessageId = const {};
 
   /// The self avatar identity is shared session state — see
@@ -206,6 +207,7 @@ class _CanonicalGroupConversationPaneState
       _highlightClearTimer = null;
       _messageAnchorKeys.clear();
       _threadDecorationRevision += 1;
+      _composerFocusRevision = 0;
       _rosterGeneration++;
       _rosterLoading = false;
       _roster = const [];
@@ -674,6 +676,161 @@ class _CanonicalGroupConversationPaneState
     });
   }
 
+  void _followUpPrismRun(
+    ClientConversation conversation,
+    PrismLiveRun run,
+    CanonicalGroupThreadsProjection threadsProjection,
+    List<TargetCandidate> allTargets,
+    List<TargetCandidate> rosterTargets,
+  ) {
+    final runId = run.runId.trim();
+    final runAgentId = run.agentId.trim();
+    final runRootId = run.threadRootEventId.trim();
+    final runBrand = canonicalAgentBrandKey(runAgentId);
+
+    CanonicalGroupThreadReply? matchedReply;
+    bool agentMatches(String candidate) {
+      final id = candidate.trim();
+      if (id.isEmpty || runAgentId.isEmpty) return false;
+      if (id == runAgentId) return true;
+      return runBrand != null && canonicalAgentBrandKey(id) == runBrand;
+    }
+
+    for (final thread in threadsProjection.threadsByRootId.values) {
+      for (final reply in thread.replies.reversed) {
+        if (reply.authorIsUser) continue;
+        final exactRun =
+            runId.isNotEmpty &&
+            (reply.correlationId.trim() == runId ||
+                reply.explicitRunId.trim() == runId);
+        if (exactRun) {
+          matchedReply = reply;
+          break;
+        }
+        if (matchedReply == null &&
+            runRootId.isNotEmpty &&
+            reply.threadRootEventId.trim() == runRootId &&
+            agentMatches(reply.authorAgentId)) {
+          matchedReply = reply;
+        }
+      }
+      if (matchedReply != null &&
+          runId.isNotEmpty &&
+          (matchedReply.correlationId.trim() == runId ||
+              matchedReply.explicitRunId.trim() == runId)) {
+        break;
+      }
+    }
+
+    if (matchedReply != null) {
+      setState(() {
+        _replyTarget = matchedReply!.toMessageRef();
+        _expandedThreadRootIds.add(matchedReply.threadRootEventId);
+        _threadDecorationRevision += 1;
+        _composerFocusRevision += 1;
+      });
+      return;
+    }
+
+    final resolvedTarget =
+        canonicalGroupParticipantTarget(rosterTargets, runAgentId) ??
+        canonicalGroupParticipantTarget(allTargets, runAgentId) ??
+        (runAgentId.isNotEmpty
+            ? TargetCandidate.synthesizedHistory(runAgentId)
+            : null);
+    if (resolvedTarget != null) {
+      _mentionAgent(conversation, resolvedTarget);
+    }
+    setState(() {
+      _composerFocusRevision += 1;
+    });
+  }
+
+  String _resolveTargetedComposerAgentId(
+    ClientConversation conversation,
+    Map<String, String> mentionLabels,
+  ) {
+    final draft = widget.composer.draft;
+    if (draft.trim().isNotEmpty) {
+      for (final mention in widget.composer.mentions) {
+        if (mention.agentId.trim().isNotEmpty && mention.matchesDraft(draft)) {
+          return mention.agentId.trim();
+        }
+      }
+      for (final entry in mentionLabels.entries) {
+        final displayName = entry.value.trim();
+        if (displayName.isEmpty) continue;
+        if (RoomMention(
+          agentId: entry.key,
+          displayName: displayName,
+        ).matchesDraft(draft)) {
+          return entry.key.trim();
+        }
+      }
+      for (final membership in conversation.activeAgentMemberships) {
+        final agentId = membership.principal.agentId.trim();
+        final displayName = membership.principal.displayName.trim();
+        if (agentId.isEmpty) continue;
+        final label = displayName.isNotEmpty ? displayName : agentId;
+        if (RoomMention(
+          agentId: agentId,
+          displayName: label,
+        ).matchesDraft(draft)) {
+          return agentId;
+        }
+      }
+    }
+    final replyTarget = _replyTarget;
+    if (replyTarget != null &&
+        !replyTarget.authorIsUser &&
+        replyTarget.authorAgentId.trim().isNotEmpty) {
+      return replyTarget.authorAgentId.trim();
+    }
+    return '';
+  }
+
+  bool _isAgentActiveInRoom(
+    ClientConversation conversation,
+    String targetAgentId,
+    Iterable<PrismLiveRun> liveRuns,
+  ) {
+    final normalized = targetAgentId.trim();
+    if (normalized.isEmpty) return false;
+    final targetBrand = canonicalAgentBrandKey(normalized);
+    bool matches(String candidate) {
+      final id = candidate.trim();
+      if (id.isEmpty) return false;
+      if (id == normalized) return true;
+      return targetBrand != null && canonicalAgentBrandKey(id) == targetBrand;
+    }
+
+    for (final run in liveRuns) {
+      if (run.isActive && matches(run.agentId)) return true;
+    }
+    final membersById = <String, ClientConversationMembership>{
+      for (final m in conversation.activeAgentMemberships) m.id: m,
+    };
+    if (widget.turns.conversationId == conversation.id) {
+      for (final turn in widget.turns.memberships) {
+        if (turn.phase != PersistentTurnPhase.running &&
+            turn.phase != PersistentTurnPhase.waiting) {
+          continue;
+        }
+        final agentId =
+            membersById[turn.membershipId]?.principal.agentId.trim() ??
+            turn.participantAgentId.trim();
+        if (matches(agentId)) return true;
+      }
+    }
+    for (final ev in widget.canonical.canonicalEvents) {
+      if (ev.finalized || ev.kind != ConversationEventKind.message) continue;
+      final agentId =
+          membersById[ev.authorMembershipId]?.principal.agentId.trim() ?? '';
+      if (matches(agentId)) return true;
+    }
+    return false;
+  }
+
   void _jumpToMessage(String targetEventId, {String rootEventId = ''}) {
     final root = rootEventId.trim();
     final target = targetEventId.trim();
@@ -1029,6 +1186,56 @@ class _CanonicalGroupConversationPaneState
               if (!_isAgentWorkcardOrProcessMessage(message)) message,
           ])
         : rawLiveMessages;
+    final targetedAgentId = conversation.group
+        ? _resolveTargetedComposerAgentId(conversation, mentionLabels)
+        : '';
+    final targetedIsAssistant =
+        targetedAgentId.isEmpty ||
+        (assistantAgentId.isNotEmpty &&
+            (targetedAgentId == assistantAgentId ||
+                (canonicalAgentBrandKey(targetedAgentId) != null &&
+                    canonicalAgentBrandKey(targetedAgentId) ==
+                        canonicalAgentBrandKey(assistantAgentId))));
+    final targetedAgentActive =
+        !targetedIsAssistant &&
+        _isAgentActiveInRoom(conversation, targetedAgentId, liveRuns);
+    final effectiveComposerBusy = targetedIsAssistant
+        ? (canonical.sending || _turnActive || assistantLiveRun != null)
+        : (canonical.sending || targetedAgentActive);
+    final effectiveCanSteer = !targetedIsAssistant
+        ? TargetCandidate.supportsInterruptSteerForAgent([
+            ...allTargets,
+            ...rosterTargets,
+          ], targetedAgentId)
+        : widget.composer.canSteer;
+    final effectiveQueuedItems = [
+      for (final item in widget.composer.queuedItems)
+        if (item.targetAgentId.trim().isNotEmpty)
+          ComposerQueuedItem(
+            id: item.id,
+            preview: item.preview,
+            text: item.text,
+            targetAgentId: item.targetAgentId,
+            targetLabel: item.targetLabel,
+            canSteerNow:
+                !item.hasAttachments &&
+                (item.canSteerNow ||
+                    _isAgentActiveInRoom(
+                      conversation,
+                      item.targetAgentId,
+                      liveRuns,
+                    )) &&
+                TargetCandidate.supportsInterruptSteerForAgent([
+                  ...allTargets,
+                  ...rosterTargets,
+                ], item.targetAgentId),
+            hasAttachments: item.hasAttachments,
+            threadRootEventId: item.threadRootEventId,
+            replyToEventId: item.replyToEventId,
+          )
+        else
+          item,
+    ];
     final state = AgentConversationPaneState(
       target: paneTarget,
       session: visibleSession,
@@ -1039,10 +1246,11 @@ class _CanonicalGroupConversationPaneState
       hasEarlierMessages: canonical.hasEarlier,
       messagePageLoading: canonical.earlierLoading,
       messagePageError: canonical.earlierError,
-      composerBusy:
-          canonical.sending || _turnActive || assistantLiveRun != null,
-      canSteer: widget.composer.canSteer,
+      composerBusy: effectiveComposerBusy,
+      canSteer: effectiveCanSteer,
       queuedMessages: widget.composer.queuedMessages,
+      queuedItems: effectiveQueuedItems,
+      composerFocusRevision: _composerFocusRevision,
       inputEnabled: widget.turns.memberships.every(
         (membership) => membership.inputEnabled,
       ),
@@ -1195,6 +1403,39 @@ class _CanonicalGroupConversationPaneState
       onSend: (text) => _sendComposerMessage(conversation, text),
       onSendWithMode: (text, mode) =>
           _sendComposerMessage(conversation, text, deliveryMode: mode),
+      onCancelQueuedItem: (queueItemId) => widget.conversation.intents.send(
+        CancelQueuedConversationMessage(
+          conversationId: widget.composer.conversationId,
+          queueItemId: queueItemId,
+        ),
+      ),
+      onEditQueuedItem: (queueItemId) {
+        final item = widget.composer.queuedItems
+            .where((entry) => entry.id == queueItemId)
+            .firstOrNull;
+        final replyToId = item?.replyToEventId.trim() ?? '';
+        final restoredReply = replyToId.isEmpty
+            ? null
+            : threadsProjection.refsByEventId[replyToId];
+        setState(() {
+          if (restoredReply != null) {
+            _replyTarget = restoredReply;
+          }
+          _composerFocusRevision += 1;
+        });
+        widget.conversation.intents.send(
+          EditQueuedConversationMessage(
+            conversationId: widget.composer.conversationId,
+            queueItemId: queueItemId,
+          ),
+        );
+      },
+      onSteerQueuedItem: (queueItemId) => widget.conversation.intents.send(
+        SteerQueuedConversationMessage(
+          conversationId: widget.composer.conversationId,
+          queueItemId: queueItemId,
+        ),
+      ),
       onMentionOpen: conversation.group
           ? () => unawaited(_loadMentionRoster())
           : null,
@@ -1275,6 +1516,15 @@ class _CanonicalGroupConversationPaneState
       canonical: canonical,
       focusedRunId: _focusedOverviewRunId,
       focusRevision: _overviewFocusRevision,
+      onFollowUpRun: conversation.group
+          ? (run) => _followUpPrismRun(
+              conversation,
+              run,
+              threadsProjection,
+              allTargets,
+              rosterTargets,
+            )
+          : null,
       onClose: toggleOverview,
     );
     final roomHeader = ValueListenableBuilder<String?>(

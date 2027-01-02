@@ -33,6 +33,7 @@ import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/presentation/conversation/conversation_intent.dart';
+import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 import 'package:presentation_flutter/presentation_flutter.dart';
 
 /// Wraps dispatching a clipboard-image paste intent into the async `Future<bool>`
@@ -72,6 +73,11 @@ class RuntimeMessageComposer extends StatefulWidget {
     this.onSendWithMode,
     this.canSteer = true,
     this.queuedMessages = const [],
+    this.queuedItems = const [],
+    this.focusRequestRevision = 0,
+    this.onCancelQueuedItem,
+    this.onEditQueuedItem,
+    this.onSteerQueuedItem,
     this.onSlashNewConversation,
     this.onCancel,
     this.defaultModel = '',
@@ -123,6 +129,11 @@ class RuntimeMessageComposer extends StatefulWidget {
   onSendWithMode;
   final bool canSteer;
   final List<String> queuedMessages;
+  final List<ComposerQueuedItem> queuedItems;
+  final int focusRequestRevision;
+  final ValueChanged<String>? onCancelQueuedItem;
+  final ValueChanged<String>? onEditQueuedItem;
+  final ValueChanged<String>? onSteerQueuedItem;
   final Future<void> Function()? onCancel;
 
   /// Optional handler for the exact slash-new command submitted alone
@@ -300,6 +311,17 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
     super.didUpdateWidget(oldWidget);
     if (_mentionSelection >= widget.mentionTargets.length) {
       _mentionSelection = 0;
+    }
+    if (widget.queuedItems.isEmpty && widget.queuedMessages.isEmpty) {
+      _queueExpanded = false;
+    }
+    if (widget.focusRequestRevision != oldWidget.focusRequestRevision &&
+        widget.focusRequestRevision > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.enabled) {
+          _focusNode.requestFocus();
+        }
+      });
     }
     // An incoming draft equal to the text already on screen is the owner's
     // echo of this field's own write, or an unrelated parent rebuild: it must
@@ -823,6 +845,35 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
         ],
       ),
     );
+    final effectiveQueuedItems = widget.queuedItems.isNotEmpty
+        ? widget.queuedItems
+        : [
+            for (var i = 0; i < widget.queuedMessages.length; i++)
+              ComposerQueuedItem(
+                id: 'legacy-$i',
+                preview: widget.queuedMessages[i],
+                text: widget.queuedMessages[i],
+              ),
+          ];
+    final hasQueuedItems = effectiveQueuedItems.isNotEmpty;
+    final hasTopAttachments = hasQueuedItems || widget.replyHeader != null;
+    final Widget? embeddedQueueSection = hasQueuedItems
+        ? _ComposerEmbeddedQueueSection(
+            items: effectiveQueuedItems,
+            expanded: _queueExpanded,
+            onToggle: () => setState(() => _queueExpanded = !_queueExpanded),
+            onCancel: widget.onCancelQueuedItem,
+            onEdit: widget.onEditQueuedItem == null
+                ? null
+                : (itemId) {
+                    widget.onEditQueuedItem!(itemId);
+                    if (mounted && widget.enabled) {
+                      _focusNode.requestFocus();
+                    }
+                  },
+            onSteer: widget.onSteerQueuedItem,
+          )
+        : null;
     final fieldBody = floating
         ? LayoutBuilder(
             builder: (context, footerConstraints) => ComposerCompactScope(
@@ -833,6 +884,12 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (embeddedQueueSection != null) ...[
+                      embeddedQueueSection,
+                      const SizedBox(
+                        height: DsComposerQueueSection.headerAfterGap,
+                      ),
+                    ],
                     if (widget.replyHeader != null) ...[
                       widget.replyHeader!,
                       const SizedBox(
@@ -900,16 +957,24 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
           )
         : Padding(
             padding: const EdgeInsets.all(LicoRadius.composerInset),
-            child: widget.replyHeader == null
+            child: !hasTopAttachments
                 ? compactRow
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      widget.replyHeader!,
-                      const SizedBox(
-                        height: DsRuntimeMessageComposer.replyHeaderAfterGap,
-                      ),
+                      if (embeddedQueueSection != null) ...[
+                        embeddedQueueSection,
+                        const SizedBox(
+                          height: DsComposerQueueSection.headerAfterGap,
+                        ),
+                      ],
+                      if (widget.replyHeader != null) ...[
+                        widget.replyHeader!,
+                        const SizedBox(
+                          height: DsRuntimeMessageComposer.replyHeaderAfterGap,
+                        ),
+                      ],
                       compactRow,
                     ],
                   ),
@@ -950,7 +1015,7 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
     );
     final fixedHeight = widget.fixedHeight;
     final field = fixedHeight != null && !floating
-        ? (widget.replyHeader != null
+        ? (hasTopAttachments
               ? ConstrainedBox(
                   constraints: BoxConstraints(minHeight: fixedHeight),
                   child: fieldNotifying,
@@ -1048,16 +1113,6 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                 chinese: strings.isChinese,
                 onForceStop: widget.onForceStop,
               ),
-            ),
-          ],
-          if (widget.queuedMessages.isNotEmpty) ...[
-            _ComposerQueuedMessagesBar(
-              messages: widget.queuedMessages,
-              expanded: _queueExpanded,
-              onToggle: () => setState(() => _queueExpanded = !_queueExpanded),
-            ),
-            const SizedBox(
-              height: DsRuntimeMessageComposer.stopIndicatorAfterGap,
             ),
           ],
           if (floating)
@@ -1679,32 +1734,39 @@ final class _ComposerInFlightPill extends StatelessWidget {
   }
 }
 
-final class _ComposerQueuedMessagesBar extends StatelessWidget {
-  const _ComposerQueuedMessagesBar({
-    required this.messages,
+final class _ComposerEmbeddedQueueSection extends StatelessWidget {
+  const _ComposerEmbeddedQueueSection({
+    required this.items,
     required this.expanded,
     required this.onToggle,
+    this.onCancel,
+    this.onEdit,
+    this.onSteer,
   });
 
-  final List<String> messages;
+  final List<ComposerQueuedItem> items;
   final bool expanded;
   final VoidCallback onToggle;
+  final ValueChanged<String>? onCancel;
+  final ValueChanged<String>? onEdit;
+  final ValueChanged<String>? onSteer;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     final strings = LicoStrings.of(context);
+    final first = items.first;
+    final dividerColor = colors.line.withAlpha(
+      DsComposerQueueSection.dividerAlphaByte,
+    );
     return DecoratedBox(
       key: const Key('agent-conversation-composer-queue-bar'),
-      decoration: continuousHairlineDecoration(
-        color: colors.surfaceRaised.withValues(
-          alpha: colors.isDark
-              ? DsComposerQueuedMessagesBar.darkQueueFillAlpha
-              : DsComposerQueuedMessagesBar.lightQueueFillAlpha,
-        ),
-        stroke: colors.line,
-        borderRadius: BorderRadius.circular(
-          DsComposerQueuedMessagesBar.queueRadius,
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: dividerColor,
+            width: DsComposerQueueSection.dividerHeight,
+          ),
         ),
       ),
       child: Column(
@@ -1714,81 +1776,323 @@ final class _ComposerQueuedMessagesBar extends StatelessWidget {
           InkWell(
             key: const Key('agent-conversation-composer-queue-toggle'),
             borderRadius: BorderRadius.circular(
-              DsComposerQueuedMessagesBar.toggleInkRadius,
+              DsComposerQueueSection.rowRadius,
             ),
             onTap: onToggle,
             child: Padding(
-              padding: DsComposerQueuedMessagesBar.headerPadding,
+              padding: DsComposerQueueSection.headerPadding,
               child: Row(
                 children: [
                   Icon(
                     Icons.schedule_rounded,
-                    size: DsComposerQueuedMessagesBar.scheduleIconSize,
+                    size: DsComposerQueueSection.headerIconSize,
                     color: colors.selectionInk,
                   ),
-                  const SizedBox(width: DsComposerQueuedMessagesBar.countGap),
+                  const SizedBox(width: DsComposerQueueSection.headerGap),
                   Text(
-                    strings.composerQueuedCount(messages.length),
+                    strings.composerQueuedCount(items.length),
                     style: TextStyle(
                       color: colors.text,
-                      fontSize: DsComposerQueuedMessagesBar.countFontSize,
-                      fontWeight: DsComposerQueuedMessagesBar.countFontWeight,
+                      fontSize: DsComposerQueueSection.headerTitleFontSize,
+                      fontWeight: DsComposerQueueSection.headerTitleFontWeight,
                     ),
                   ),
-                  if (!expanded && messages.isNotEmpty) ...[
-                    const SizedBox(
-                      width: DsComposerQueuedMessagesBar.previewGap,
-                    ),
+                  if (!expanded) ...[
+                    if (first.targetLabel.trim().isNotEmpty) ...[
+                      const SizedBox(width: DsComposerQueueSection.headerGap),
+                      _QueueTargetChip(label: first.targetLabel.trim()),
+                    ],
+                    const SizedBox(width: DsComposerQueueSection.headerGap),
                     Expanded(
                       child: Text(
-                        messages.first,
+                        first.preview,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: colors.textMuted,
-                          fontSize: DsComposerQueuedMessagesBar.previewFontSize,
+                          color: colors.textMuted.withAlpha(
+                            DsComposerQueueSection.headerPreviewAlphaByte,
+                          ),
+                          fontSize:
+                              DsComposerQueueSection.headerPreviewFontSize,
                         ),
                       ),
                     ),
                   ] else
                     const Spacer(),
-                  Icon(
-                    expanded
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
-                    size: DsComposerQueuedMessagesBar.disclosureIconSize,
-                    color: colors.textMuted,
+                  AnimatedRotation(
+                    turns: expanded ? 0.5 : 0.0,
+                    duration: context.motion(LicoMotion.short),
+                    curve: LicoMotion.standard,
+                    child: Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: DsComposerQueueSection.chevronSize,
+                      color: colors.textMuted,
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-          if (expanded)
-            Padding(
-              padding: DsComposerQueuedMessagesBar.listPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < messages.length; i++)
-                    Padding(
-                      padding: DsComposerQueuedMessagesBar.expandedItemPadding,
-                      child: Text(
-                        '${i + 1}. ${messages[i]}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.textSecondary,
-                          fontSize:
-                              DsComposerQueuedMessagesBar.expandedItemFontSize,
-                          height: DsComposerQueuedMessagesBar
-                              .expandedItemLineHeight,
-                        ),
+          if (expanded) ...[
+            Divider(
+              height: DsComposerQueueSection.dividerVerticalGap,
+              thickness: DsComposerQueueSection.dividerHeight,
+              color: dividerColor,
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: DsComposerQueueSection.listMaxHeight,
+              ),
+              child: SingleChildScrollView(
+                primary: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      _ComposerQueueItemRow(
+                        index: i,
+                        item: items[i],
+                        onSteer: onSteer,
+                        onEdit: onEdit,
+                        onCancel: onCancel,
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+final class _ComposerQueueItemRow extends StatefulWidget {
+  const _ComposerQueueItemRow({
+    required this.index,
+    required this.item,
+    this.onSteer,
+    this.onEdit,
+    this.onCancel,
+  });
+
+  final int index;
+  final ComposerQueuedItem item;
+  final ValueChanged<String>? onSteer;
+  final ValueChanged<String>? onEdit;
+  final ValueChanged<String>? onCancel;
+
+  @override
+  State<_ComposerQueueItemRow> createState() => _ComposerQueueItemRowState();
+}
+
+class _ComposerQueueItemRowState extends State<_ComposerQueueItemRow> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.licoColors;
+    final strings = LicoStrings.of(context);
+    final item = widget.item;
+    final canSteerItem =
+        item.canSteerNow && !item.hasAttachments && widget.onSteer != null;
+    final hoverFill = _hovered
+        ? colors.text.withAlpha(
+            colors.isDark
+                ? DsComposerQueueSection.rowHoverDarkAlphaByte
+                : DsComposerQueueSection.rowHoverLightAlphaByte,
+          )
+        : Colors.transparent;
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: DecoratedBox(
+        key: Key('agent-conversation-composer-queue-item-${item.id}'),
+        decoration: BoxDecoration(
+          color: hoverFill,
+          borderRadius: BorderRadius.circular(DsComposerQueueSection.rowRadius),
+        ),
+        child: Padding(
+          padding: DsComposerQueueSection.rowPadding,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (item.targetLabel.trim().isNotEmpty) ...[
+                _QueueTargetChip(
+                  key: Key(
+                    'agent-conversation-composer-queue-target-${item.id}',
+                  ),
+                  label: item.targetLabel.trim(),
+                ),
+                const SizedBox(width: DsComposerQueueSection.rowGap),
+              ],
+              Expanded(
+                child: Text(
+                  '${widget.index + 1}. ${item.preview}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.textSecondary,
+                    fontSize: DsComposerQueueSection.previewFontSize,
+                    height: DsComposerQueueSection.previewLineHeight,
+                  ),
+                ),
+              ),
+              if (canSteerItem ||
+                  widget.onEdit != null ||
+                  widget.onCancel != null) ...[
+                const SizedBox(width: DsComposerQueueSection.rowGap),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (canSteerItem)
+                      _QueueRowActionButton(
+                        buttonKey: Key(
+                          'agent-conversation-composer-queue-steer-${item.id}',
+                        ),
+                        icon: Icons.bolt_rounded,
+                        tooltip: strings.composerQueueSteerNow,
+                        accentTint: true,
+                        onTap: () => widget.onSteer!(item.id),
+                      ),
+                    if (canSteerItem &&
+                        (widget.onEdit != null || widget.onCancel != null))
+                      const SizedBox(width: DsComposerQueueSection.actionGap),
+                    if (widget.onEdit != null)
+                      _QueueRowActionButton(
+                        buttonKey: Key(
+                          'agent-conversation-composer-queue-edit-${item.id}',
+                        ),
+                        icon: Icons.edit_outlined,
+                        tooltip: strings.composerQueueEdit,
+                        onTap: () => widget.onEdit!(item.id),
+                      ),
+                    if (widget.onEdit != null && widget.onCancel != null)
+                      const SizedBox(width: DsComposerQueueSection.actionGap),
+                    if (widget.onCancel != null)
+                      _QueueRowActionButton(
+                        buttonKey: Key(
+                          'agent-conversation-composer-queue-cancel-${item.id}',
+                        ),
+                        icon: Icons.close_rounded,
+                        tooltip: strings.composerQueueCancel,
+                        destructive: true,
+                        onTap: () => widget.onCancel!(item.id),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _QueueTargetChip extends StatelessWidget {
+  const _QueueTargetChip({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.licoColors;
+    return DecoratedBox(
+      decoration: continuousHairlineDecoration(
+        color: colors.selectionInk.withAlpha(
+          DsComposerQueueSection.targetBadgeFillAlphaByte,
+        ),
+        stroke: colors.selectionInk.withAlpha(
+          DsComposerQueueSection.targetBadgeBorderAlphaByte,
+        ),
+        borderRadius: BorderRadius.circular(
+          DsComposerQueueSection.targetBadgeRadius,
+        ),
+      ),
+      child: Padding(
+        padding: DsComposerQueueSection.targetBadgePadding,
+        child: Text(
+          '→ $label',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: colors.selectionInk,
+            fontSize: DsComposerQueueSection.targetBadgeFontSize,
+            fontWeight: DsComposerQueueSection.targetBadgeFontWeight,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _QueueRowActionButton extends StatelessWidget {
+  const _QueueRowActionButton({
+    required this.buttonKey,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.accentTint = false,
+    this.destructive = false,
+  });
+
+  final Key buttonKey;
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool accentTint;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.licoColors;
+    final fill = accentTint
+        ? colors.accent.withAlpha(DsComposerQueueSection.steerFillAlphaByte)
+        : destructive
+        ? colors.error.withAlpha(DsComposerQueueSection.cancelHoverAlphaByte)
+        : colors.text.withAlpha(
+            colors.isDark
+                ? DsComposerQueueSection.actionFillDarkAlphaByte
+                : DsComposerQueueSection.actionFillLightAlphaByte,
+          );
+    final fg = accentTint
+        ? (colors.isDark ? colors.accent : colors.primaryStrong)
+        : destructive
+        ? colors.error
+        : colors.textSecondary;
+    return Tooltip(
+      message: tooltip,
+      waitDuration: LicoMotion.tooltipWait,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: buttonKey,
+          borderRadius: BorderRadius.circular(
+            DsComposerQueueSection.actionRadius,
+          ),
+          onTap: onTap,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(
+                DsComposerQueueSection.actionRadius,
+              ),
+            ),
+            child: SizedBox.square(
+              dimension: DsComposerQueueSection.actionButtonSize,
+              child: Center(
+                child: Icon(
+                  icon,
+                  size: DsComposerQueueSection.actionIconSize,
+                  color: fg,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

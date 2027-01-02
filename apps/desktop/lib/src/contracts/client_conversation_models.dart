@@ -240,6 +240,65 @@ final class ClientConversationSummary {
   }
 }
 
+/// One pending queued user post projected authoritatively by `Lico-CLI` from
+/// `conversation.get`, `conversation.dispatch.after-post`, and
+/// `conversation.queue.{list,cancel,steer}`.
+final class ClientConversationQueuedMessage {
+  const ClientConversationQueuedMessage({
+    required this.queueId,
+    required this.eventId,
+    this.turnIds = const [],
+    this.membershipIds = const [],
+    this.agentIds = const [],
+    required this.preview,
+    required this.text,
+    this.hasImages = false,
+    this.threadRootEventId = '',
+    this.replyToEventId = '',
+    this.createdAtUnixMs = 0,
+  });
+
+  factory ClientConversationQueuedMessage.fromJson(Map<String, dynamic> json) {
+    final eventId = (json['eventId'] ?? json['queueId'] ?? '')
+        .toString()
+        .trim();
+    final queueId = (json['queueId'] ?? eventId).toString().trim();
+    final text = (json['text'] ?? '').toString();
+    final rawPreview = (json['preview'] ?? '').toString().trim();
+    final hasImages = json['hasImages'] == true;
+    final preview = rawPreview.isNotEmpty
+        ? rawPreview
+        : text.trim().isNotEmpty
+        ? text.trim()
+        : (hasImages ? '[图片]' : '');
+    return ClientConversationQueuedMessage(
+      queueId: queueId.isNotEmpty ? queueId : eventId,
+      eventId: eventId.isNotEmpty ? eventId : queueId,
+      turnIds: _strings(json['turnIds']),
+      membershipIds: _strings(json['membershipIds']),
+      agentIds: _strings(json['agentIds']),
+      preview: preview,
+      text: text,
+      hasImages: hasImages,
+      threadRootEventId: (json['threadRootEventId'] ?? '').toString().trim(),
+      replyToEventId: (json['replyToEventId'] ?? '').toString().trim(),
+      createdAtUnixMs: _integer(json['createdAtUnixMs']),
+    );
+  }
+
+  final String queueId;
+  final String eventId;
+  final List<String> turnIds;
+  final List<String> membershipIds;
+  final List<String> agentIds;
+  final String preview;
+  final String text;
+  final bool hasImages;
+  final String threadRootEventId;
+  final String replyToEventId;
+  final int createdAtUnixMs;
+}
+
 final class ClientConversation {
   static const defaultRoomTitle = 'Prism';
   static const defaultLocalAgentGroupId = 'lico-group-default';
@@ -259,6 +318,8 @@ final class ClientConversation {
     required this.memberships,
     required this.eventCount,
     this.nativeSessionReferences = const [],
+    this.queuedMessages = const [],
+    this.hasQueuedMessagesSnapshot = false,
   });
 
   factory ClientConversation.fromJson(Map<String, dynamic> json) =>
@@ -281,6 +342,11 @@ final class ClientConversation {
         nativeSessionReferences: _maps(json['nativeSessionReferences'])
             .map(ClientConversationNativeSessionReference.fromJson)
             .toList(growable: false),
+        queuedMessages: _maps(json['queuedMessages'])
+            .map(ClientConversationQueuedMessage.fromJson)
+            .where((item) => item.eventId.isNotEmpty)
+            .toList(growable: false),
+        hasQueuedMessagesSnapshot: json['queuedMessages'] is List,
       );
 
   final String id;
@@ -297,6 +363,8 @@ final class ClientConversation {
   final List<ClientConversationMembership> memberships;
   final int eventCount;
   final List<ClientConversationNativeSessionReference> nativeSessionReferences;
+  final List<ClientConversationQueuedMessage> queuedMessages;
+  final bool hasQueuedMessagesSnapshot;
 
   bool get isDefaultLocalAgentGroup => id == defaultLocalAgentGroupId;
 

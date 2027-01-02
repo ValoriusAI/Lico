@@ -66,7 +66,8 @@ mixin ClientMaintenanceFacade {
 
   Future<void> checkClientUpdateFromGithub({
     String repo = kClientUpdateGithubRepo,
-  }) => clientUpdateController.checkGithub(repo: repo);
+    bool silent = false,
+  }) => clientUpdateController.checkGithub(repo: repo, silent: silent);
 
   Future<void> downloadClientUpdateArtifact({required String sourcePath}) =>
       clientUpdateController.download(sourcePath: sourcePath);

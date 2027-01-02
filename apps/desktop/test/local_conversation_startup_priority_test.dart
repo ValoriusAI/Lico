@@ -141,13 +141,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final hang = Completer<void>();
+    final agentService = AgentService(
+      resolveCliBinary: () async => throw const ProcessException("licoup", []),
+    );
     final controller = ClientController(
       portableData: _UnavailableSavedDataRoot(),
       mobileClientRuntimePlatformOverride: false,
-      agentService: AgentService(
-        resolveCliBinary: () async =>
-            throw const ProcessException("licoup", []),
-      ),
+      agentService: agentService,
       conversationNativePort: _StartupConversationNative(),
     );
     var attempts = 0;
@@ -192,13 +192,13 @@ void main() {
       if (!healthy) throw const ProcessException('licoup', []);
     }
 
+    final agentService = AgentService(
+      resolveCliBinary: () async => throw const ProcessException("licoup", []),
+    );
     final controller = ClientController(
       portableData: _UnavailableSavedDataRoot(),
       mobileClientRuntimePlatformOverride: false,
-      agentService: AgentService(
-        resolveCliBinary: () async =>
-            throw const ProcessException("licoup", []),
-      ),
+      agentService: agentService,
       conversationNativePort: _StartupConversationNative(),
     );
     await tester.pumpWidget(
@@ -262,7 +262,10 @@ void main() {
     expect(tester.element(find.byType(ClientShell)), same(element));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.runAsync(controller.close);
+    await tester.runAsync(() async {
+      await controller.close();
+      await agentService.dispose();
+    });
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   for (final remainsMounted in [true, false]) {

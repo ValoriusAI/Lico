@@ -243,6 +243,11 @@ class _AgentConversationActivePaneState
       onSendWithMode: actions.onSendWithMode,
       canSteer: state.canSteer,
       queuedMessages: state.queuedMessages,
+      queuedItems: state.queuedItems,
+      focusRequestRevision: state.composerFocusRevision,
+      onCancelQueuedItem: actions.onCancelQueuedItem,
+      onEditQueuedItem: actions.onEditQueuedItem,
+      onSteerQueuedItem: actions.onSteerQueuedItem,
       onSlashNewConversation: actions.onNewConversation,
       onCancel: actions.onCancel,
       defaultModel: state.defaultModel,
@@ -406,7 +411,9 @@ class _AgentConversationActivePaneState
             loading: state.loading,
             messagePageLoading: state.messagePageLoading,
             hasEarlierMessages: state.hasEarlierMessages,
-            messagePageError: state.messagePageError,
+            messagePageError: (state.loading || state.messagePageLoading)
+                ? ''
+                : state.messagePageError,
             onLoadEarlier: actions.onLoadEarlierMessages,
             session: state.session,
             target: state.target,
