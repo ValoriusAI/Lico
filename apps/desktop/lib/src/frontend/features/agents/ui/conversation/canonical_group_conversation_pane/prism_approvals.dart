@@ -36,7 +36,7 @@ final class PrismRoomApprovals extends ConsumerWidget {
       for (final run in state.runsById.values)
         if (run.isActive && !run.cancelRequested) ...run.pendingApprovals,
     ];
-    if (waiting.isEmpty) return preceding ?? const SizedBox.shrink();
+    if (waiting.isEmpty && preceding == null) return const SizedBox.shrink();
     return LicoPromptStack(
       label: LicoStrings.of(context).nativeApprovalWaiting,
       children: [

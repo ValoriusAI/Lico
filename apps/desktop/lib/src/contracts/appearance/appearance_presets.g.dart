@@ -250,13 +250,13 @@ const themeDesignParameters = <String, DesignParameter>{
   ),
   "glass.promptAmbient": DesignParameter(
     DesignUnit.color,
-    "#6610131D",
+    "#C2050508",
     token: "glass-prompt-ambient",
     ref: "promptBase.ambientSmoke",
   ),
   "glass.promptFill": DesignParameter(
     DesignUnit.color,
-    "#75111420",
+    "#B8050508",
     token: "glass-prompt-fill",
     ref: "promptBase.smoke",
   ),
@@ -307,7 +307,7 @@ const themeDesignParameters = <String, DesignParameter>{
   ),
   "prompt.ambientFill": DesignParameter(
     DesignUnit.color,
-    "#6610131D",
+    "#C2050508",
     token: "glass-prompt-ambient",
     ref: "glass.promptAmbient",
   ),
@@ -319,19 +319,19 @@ const themeDesignParameters = <String, DesignParameter>{
   ),
   "prompt.darkFill": DesignParameter(
     DesignUnit.color,
-    "#75111420",
+    "#B8050508",
     token: "glass-prompt-fill",
     ref: "glass.promptFill",
   ),
   "promptGlass.fill": DesignParameter(
     DesignUnit.color,
-    "#75111420",
+    "#B8050508",
     token: "glass-prompt-fill",
     ref: "prompt.darkFill",
   ),
   "promptGlass.ambientFill": DesignParameter(
     DesignUnit.color,
-    "#6610131D",
+    "#C2050508",
     token: "glass-prompt-ambient",
     ref: "prompt.ambientFill",
   ),
@@ -355,13 +355,13 @@ const themeDesignParameters = <String, DesignParameter>{
   ),
   "promptContrast.fill": DesignParameter(
     DesignUnit.color,
-    "#75111420",
+    "#B8050508",
     token: "glass-prompt-fill",
     ref: "promptGlass.fill",
   ),
   "promptContrast.ambientFill": DesignParameter(
     DesignUnit.color,
-    "#6610131D",
+    "#C2050508",
     token: "glass-prompt-ambient",
     ref: "promptGlass.ambientFill",
   ),
@@ -401,8 +401,8 @@ const designBindingSources = <String, String>{
   "promptContrast.blur": "components.json",
 };
 const designBindingDefaults = <String, DesignParameter>{
-  "promptBase.ambientSmoke": DesignParameter(DesignUnit.color, "#6610131D"),
-  "promptBase.smoke": DesignParameter(DesignUnit.color, "#75111420"),
+  "promptBase.ambientSmoke": DesignParameter(DesignUnit.color, "#C2050508"),
+  "promptBase.smoke": DesignParameter(DesignUnit.color, "#B8050508"),
 };
 const designOverrideRoles = <String, String>{
   "glass-modal-blur": "glass.modalBlur",

@@ -214,7 +214,7 @@
     "cardBoxShadowBlurRadius": {"type": "blur", "value": 36},
     "cardBoxShadowDarkAlpha": {"type": "alpha", "value": 0.45},
     "cardBoxShadowLightAlpha": {"type": "alpha", "value": 0.18},
-    "darkFill": {"type": "color", "value": "#6E0C0C14"},
+    "darkFill": {"type": "color", "value": "#B2050508"},
     "padding": {"type": "insets", "value": [48, 36, 48, 36]}
   },
   "licoGroupHeader": {

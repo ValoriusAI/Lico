@@ -274,6 +274,10 @@ mixin AgentConversationLiveProjectionController on AgentWorkspaceCoordinator {
     if (failure.isEmpty) {
       settledNativeApprovalTokens.add(request.adapterCallbackTokenRef);
       _removeNativeApprovals({pendingOperationId});
+      conversationStateHolder.resumeWaitingTurn(
+        turnId: request.turnId,
+        agentId: request.agentId,
+      );
     } else if (pendingNativeApprovals.contains(request)) {
       nativeApprovalErrorCode = failure;
     }

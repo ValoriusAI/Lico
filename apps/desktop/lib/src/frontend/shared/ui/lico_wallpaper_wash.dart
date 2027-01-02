@@ -1,7 +1,43 @@
 import 'package:flutter/painting.dart';
 
+import 'package:licoup/src/contracts/presentation/wallpaper_preference.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/theme_colors.dart';
+
+/// Ready-made plain colors. Each preserves its serialized [rgb] id across
+/// themes and pairs a clean light ground with a curated nocturnal [darkRgb]
+/// so dark mode never crushes warm pastels into muddy olive or brown.
+enum WallpaperColorPreset {
+  oat(0xF1E8D9, darkRgb: 0x11100E),
+  apricot(0xF6E3CF, darkRgb: 0x15100D),
+  rose(0xF0DEDB, darkRgb: 0x160D13),
+  taro(0xE6DFF2, darkRgb: 0x110D1D),
+  mist(0xDAE6EF, darkRgb: 0x0B121F),
+  sage(0xDCE7DA, darkRgb: 0x0A1412),
+  stone(0xE4E3E0, darkRgb: 0x0F0F12),
+  slate(0xCDD3DF, darkRgb: 0x0C1018);
+
+  const WallpaperColorPreset(this.rgb, {required this.darkRgb});
+
+  final int rgb;
+  final int darkRgb;
+
+  String get id => WallpaperIds.color(rgb);
+}
+
+/// Resolves a stored 24-bit wallpaper [rgb] for the active [colors] theme,
+/// applying curated nocturnal tones for built-in presets in dark mode and
+/// readability clamping for custom hues.
+Color resolveWallpaperColor(LicoThemeColors colors, int rgb) {
+  if (colors.isDark) {
+    for (final preset in WallpaperColorPreset.values) {
+      if (preset.rgb == rgb) {
+        return readableGround(colors, Color(0xFF000000 | preset.darkRgb));
+      }
+    }
+  }
+  return readableGround(colors, Color(0xFF000000 | rgb));
+}
 
 /// Whether text placed straight on a ground this bright stays readable:
 /// secondary text at 4.5:1 and metadata at 3:1.
@@ -21,7 +57,12 @@ bool _reads(LicoThemeColors colors, double luminance) {
 /// it, else the nearest lightness of the same hue on which it does.
 Color readableGround(LicoThemeColors colors, Color color) {
   if (_reads(colors, color.computeLuminance())) return color;
-  final chosen = HSLColor.fromColor(color);
+  var chosen = HSLColor.fromColor(color);
+  // Warm yellow/orange custom hues turn olive-muddy when darkened at high
+  // saturation; gently damping saturation keeps dark grounds refined.
+  if (colors.isDark && chosen.hue >= 18 && chosen.hue <= 78) {
+    chosen = chosen.withSaturation((chosen.saturation * 0.42).clamp(0.0, 0.30));
+  }
   var fails = chosen.lightness;
   var reads = colors.isDark ? 0.0 : 1.0;
   while ((reads - fails).abs() > 0.004) {

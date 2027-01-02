@@ -86,7 +86,7 @@ String _title(String id) {
     'opencode' => 'OpenCode',
     'openclaw' => 'OpenClaw',
     'hermes' => 'Hermes Agent',
-    'pi' => 'Pi Agent',
+    'pi' => 'Pi',
     'codex' => 'Codex',
     'copilot' => 'GitHub Copilot',
     'deepseek-harness' => 'DeepSeek Harness',

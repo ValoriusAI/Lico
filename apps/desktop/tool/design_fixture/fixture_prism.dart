@@ -32,7 +32,7 @@ final class FixturePrismRoom {
         'id': 'ev-prism-$index',
         'conversationId': fixtureGroupId,
         'sequence': after + index,
-        'authorMembershipId': agentMembershipId('lico-agent'),
+        'authorMembershipId': agentMembershipId('antigravity'),
         'kind': 'availability',
         'correlationId': run,
         'createdAtUnixMs': DateTime.now().millisecondsSinceEpoch,

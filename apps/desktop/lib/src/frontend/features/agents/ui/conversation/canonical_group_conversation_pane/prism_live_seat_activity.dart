@@ -24,6 +24,120 @@ import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.d
 
 import 'dynamic_room_workcard.dart';
 
+/// Deduplicates and normalizes chronological step summaries for live seat cards
+/// and the shared third-column Assistant banner.
+List<String> prismAppendUniqueSteps(
+  Iterable<String> candidates, {
+  int maxItems = 8,
+}) {
+  final out = <String>[];
+  for (final raw in candidates) {
+    final step = redactConversationPaths(raw.trim()).replaceAll('\n', ' ');
+    if (step.isEmpty) continue;
+    if (out.isNotEmpty && out.last == step) continue;
+    if (out.length >= maxItems) out.removeAt(0);
+    out.add(step);
+  }
+  return List<String>.unmodifiable(out);
+}
+
+/// Extracts humanized rolling step summaries from an in-flight local
+/// [MembershipTurnProjection].
+List<String> prismTurnLiveSteps(
+  MembershipTurnProjection turn,
+  LicoStrings strings, {
+  int maxItems = 8,
+}) {
+  if (turn.phase == PersistentTurnPhase.waiting) {
+    return [strings.memberStatusNeedsApproval];
+  }
+  final rawSteps = <String>[];
+  for (final msg in turn.messages) {
+    if (msg.cardType == 'reasoning') {
+      final text = msg.text.trim();
+      rawSteps.add(
+        text.isNotEmpty && text != 'reasoning' && text != 'activity'
+            ? _prismTruncateLiveStep(text)
+            : strings.dynamicRoomLiveThinking,
+      );
+    } else if (msg.cardType == 'tool-call') {
+      final title = msg.cardTitle.trim().isNotEmpty
+          ? msg.cardTitle.trim()
+          : msg.text.trim();
+      rawSteps.add(
+        title.isNotEmpty
+            ? prismHumanizeProgressText(title, strings, rawKind: 'tool')
+            : strings.toolCall,
+      );
+    } else if (!msg.waitingForReply &&
+        msg.role == 'assistant' &&
+        msg.text.trim().isNotEmpty) {
+      rawSteps.add(_prismTruncateLiveStep(msg.text.trim()));
+    }
+  }
+  final unique = prismAppendUniqueSteps(rawSteps, maxItems: maxItems);
+  if (unique.isNotEmpty) return unique;
+  return [strings.dynamicRoomLiveThinking];
+}
+
+/// Extracts humanized rolling step summaries from an unfinalized canonical
+/// conversation message event.
+List<String> prismUnfinalizedEventLiveSteps(
+  ClientConversationEvent ev,
+  LicoStrings strings, {
+  int maxItems = 8,
+}) {
+  final rawSteps = <String>[];
+  for (final part in ev.parts) {
+    switch (part.kind) {
+      case ConversationEventPartKind.metadata:
+        try {
+          final decoded = jsonDecode(part.content);
+          if (decoded is Map) {
+            final stage = (decoded['lifecycle'] ?? '').toString().trim();
+            if (stage == 'responding') {
+              rawSteps.add(strings.dynamicRoomLiveResponding);
+            } else if (stage == 'processing') {
+              rawSteps.add(strings.dynamicRoomLiveThinking);
+            } else if (stage == 'accepted' || stage == 'submitted') {
+              rawSteps.add(
+                strings.isChinese ? '已接收消息，正在启动…' : strings.dynamicRoomWorking,
+              );
+            }
+          }
+        } on Object {
+          // Ignore non-JSON metadata.
+        }
+      case ConversationEventPartKind.reasoning:
+        final text = part.content.trim();
+        rawSteps.add(
+          text.isNotEmpty && text != 'reasoning' && text != 'activity'
+              ? _prismTruncateLiveStep(text)
+              : strings.dynamicRoomLiveThinking,
+        );
+      case ConversationEventPartKind.toolCall:
+        rawSteps.add(
+          prismHumanizeProgressText(part.content, strings, rawKind: 'tool'),
+        );
+      case ConversationEventPartKind.text:
+        if (part.content.trim().isNotEmpty) {
+          rawSteps.add(_prismTruncateLiveStep(part.content.trim()));
+        }
+      default:
+        break;
+    }
+  }
+  final unique = prismAppendUniqueSteps(rawSteps, maxItems: maxItems);
+  if (unique.isNotEmpty) return unique;
+  return [strings.dynamicRoomLiveThinking];
+}
+
+String _prismTruncateLiveStep(String text) {
+  final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (clean.length <= 92) return clean;
+  return '${clean.substring(0, 92)}…';
+}
+
 @immutable
 final class _SeatActivityItem {
   const _SeatActivityItem({
@@ -121,17 +235,7 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
   static List<String> _appendUniqueSteps(
     Iterable<String> candidates, {
     int maxItems = 8,
-  }) {
-    final out = <String>[];
-    for (final raw in candidates) {
-      final step = redactConversationPaths(raw.trim()).replaceAll('\n', ' ');
-      if (step.isEmpty) continue;
-      if (out.isNotEmpty && out.last == step) continue;
-      if (out.length >= maxItems) out.removeAt(0);
-      out.add(step);
-    }
-    return List<String>.unmodifiable(out);
-  }
+  }) => prismAppendUniqueSteps(candidates, maxItems: maxItems);
 
   List<_SeatActivityItem> _resolveActiveSeats(
     LicoStrings strings,
@@ -358,95 +462,12 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
   List<String> _extractTurnSteps(
     MembershipTurnProjection turn,
     LicoStrings strings,
-  ) {
-    if (turn.phase == PersistentTurnPhase.waiting) {
-      return [strings.memberStatusNeedsApproval];
-    }
-    final rawSteps = <String>[];
-    for (final msg in turn.messages) {
-      if (msg.cardType == 'reasoning') {
-        final text = msg.text.trim();
-        rawSteps.add(
-          text.isNotEmpty && text != 'reasoning' && text != 'activity'
-              ? _truncateStep(text)
-              : strings.dynamicRoomLiveThinking,
-        );
-      } else if (msg.cardType == 'tool-call') {
-        final title = msg.cardTitle.trim().isNotEmpty
-            ? msg.cardTitle.trim()
-            : msg.text.trim();
-        rawSteps.add(
-          title.isNotEmpty
-              ? prismHumanizeProgressText(title, strings, rawKind: 'tool')
-              : strings.toolCall,
-        );
-      } else if (!msg.waitingForReply &&
-          msg.role == 'assistant' &&
-          msg.text.trim().isNotEmpty) {
-        rawSteps.add(_truncateStep(msg.text.trim()));
-      }
-    }
-    final unique = _appendUniqueSteps(rawSteps);
-    if (unique.isNotEmpty) return unique;
-    return [strings.dynamicRoomLiveThinking];
-  }
+  ) => prismTurnLiveSteps(turn, strings);
 
   List<String> _extractUnfinalizedEventSteps(
     ClientConversationEvent ev,
     LicoStrings strings,
-  ) {
-    final rawSteps = <String>[];
-    for (final part in ev.parts) {
-      switch (part.kind) {
-        case ConversationEventPartKind.metadata:
-          try {
-            final decoded = jsonDecode(part.content);
-            if (decoded is Map) {
-              final stage = (decoded['lifecycle'] ?? '').toString().trim();
-              if (stage == 'responding') {
-                rawSteps.add(strings.dynamicRoomLiveResponding);
-              } else if (stage == 'processing') {
-                rawSteps.add(strings.dynamicRoomLiveThinking);
-              } else if (stage == 'accepted' || stage == 'submitted') {
-                rawSteps.add(
-                  strings.isChinese
-                      ? '已接收消息，正在启动…'
-                      : strings.dynamicRoomWorking,
-                );
-              }
-            }
-          } on Object {
-            // Ignore non-JSON metadata.
-          }
-        case ConversationEventPartKind.reasoning:
-          final text = part.content.trim();
-          rawSteps.add(
-            text.isNotEmpty && text != 'reasoning' && text != 'activity'
-                ? _truncateStep(text)
-                : strings.dynamicRoomLiveThinking,
-          );
-        case ConversationEventPartKind.toolCall:
-          rawSteps.add(
-            prismHumanizeProgressText(part.content, strings, rawKind: 'tool'),
-          );
-        case ConversationEventPartKind.text:
-          if (part.content.trim().isNotEmpty) {
-            rawSteps.add(_truncateStep(part.content.trim()));
-          }
-        default:
-          break;
-      }
-    }
-    final unique = _appendUniqueSteps(rawSteps);
-    if (unique.isNotEmpty) return unique;
-    return [strings.dynamicRoomLiveThinking];
-  }
-
-  static String _truncateStep(String text) {
-    final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (clean.length <= 92) return clean;
-    return '${clean.substring(0, 92)}…';
-  }
+  ) => prismUnfinalizedEventLiveSteps(ev, strings);
 }
 
 final class _PrismLiveSeatCard extends StatefulWidget {

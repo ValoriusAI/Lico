@@ -159,5 +159,5 @@ final class GlassCatalog {
   };
 
   static const _frozen =
-      '3ceb2a5d70acf2d62304bebc1509d453ae4685c2c9694c7168ce3f8f68bcd228';
+      '9dcaa1d1a62e95ef05f026b19bcc2d8a18a18e7cf3b199cb01cb49d4c50ef7dd';
 }

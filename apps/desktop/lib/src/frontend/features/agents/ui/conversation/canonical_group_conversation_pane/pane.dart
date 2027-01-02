@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
+import 'package:licoup/src/contracts/generated/conversation.g.dart';
 import 'package:licoup/src/contracts/persistent_turn_diagnostic.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
@@ -32,6 +33,7 @@ import 'package:licoup/src/frontend/layout/layout_agents_strategy.dart';
 import 'package:licoup/src/frontend/layout/layout_destination_presentation.dart';
 import 'package:licoup/src/frontend/shared/mascot/self_mascot_identity.dart';
 import 'package:licoup/src/frontend/shared/platform/client_platform.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_icon_button.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
 import 'package:licoup/src/frontend/shared/ui/panel_frame.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
@@ -47,7 +49,6 @@ import 'package:presentation_flutter/presentation_flutter.dart';
 import 'dynamic_room_workcard.dart';
 import 'prism_approvals.dart';
 import 'prism_parallel_overview_pane.dart';
-import 'prism_live_seat_activity.dart';
 import 'room_blackboard.dart';
 
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_header_bar.dart';
@@ -106,6 +107,9 @@ class _CanonicalGroupConversationPaneState
   /// header toggle or the panel's own collapse affordance changes it.
   bool _rosterVisible = false;
   bool _overviewVisible = false;
+  bool _hideWorkcards = false;
+  String? _focusedOverviewRunId;
+  int _overviewFocusRevision = 0;
 
   /// The self avatar identity is shared session state — see
   /// [selfMascotIdentity]; the pane only writes the picker's choice back to
@@ -184,6 +188,7 @@ class _CanonicalGroupConversationPaneState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.canonical.conversationId != widget.canonical.conversationId) {
       _overviewVisible = false;
+      _focusedOverviewRunId = null;
       _rosterGeneration++;
       _rosterLoading = false;
       _roster = const [];
@@ -600,6 +605,104 @@ class _CanonicalGroupConversationPaneState
     );
   }
 
+  void _focusRunInPrismRoom(String runId) {
+    final trimmed = runId.trim();
+    if (trimmed.isEmpty) return;
+    setState(() {
+      _rosterVisible = false;
+      _overviewVisible = true;
+      _focusedOverviewRunId = trimmed;
+      _overviewFocusRevision += 1;
+    });
+  }
+
+  void _focusAgentInPrismRoom(
+    ClientConversation conversation,
+    Iterable<PrismLiveRun> liveRuns,
+    TargetCandidate target,
+  ) {
+    final targetId = target.target.trim();
+    final candidateId = target.id.trim();
+    bool matchesAgent(String agentId) {
+      final id = agentId.trim();
+      if (id.isEmpty) return false;
+      return id == targetId || (candidateId.isNotEmpty && id == candidateId);
+    }
+
+    final assistantMembershipId = conversation.assistantMembershipId.trim();
+    String? matchedRunId;
+    for (final run in liveRuns) {
+      if (!run.isActive || !matchesAgent(run.agentId)) continue;
+      if (run.posture == 'seat' &&
+          assistantMembershipId.isNotEmpty &&
+          run.seatId == assistantMembershipId) {
+        continue;
+      }
+      matchedRunId = run.runId;
+      break;
+    }
+    if (matchedRunId == null) {
+      for (final run in liveRuns) {
+        if (!matchesAgent(run.agentId)) continue;
+        if (run.posture == 'seat' &&
+            assistantMembershipId.isNotEmpty &&
+            run.seatId == assistantMembershipId) {
+          continue;
+        }
+        matchedRunId = run.runId;
+        break;
+      }
+    }
+    final membershipsById = <String, ClientConversationMembership>{
+      for (final m in conversation.activeAgentMemberships) m.id: m,
+    };
+    if (matchedRunId == null &&
+        widget.turns.conversationId == conversation.id) {
+      for (final turn in widget.turns.memberships) {
+        if (turn.phase != PersistentTurnPhase.running &&
+            turn.phase != PersistentTurnPhase.waiting) {
+          continue;
+        }
+        if (assistantMembershipId.isNotEmpty &&
+            turn.membershipId == assistantMembershipId) {
+          continue;
+        }
+        final membership = membershipsById[turn.membershipId];
+        final agentId = membership?.principal.agentId.trim().isNotEmpty == true
+            ? membership!.principal.agentId.trim()
+            : turn.participantAgentId.trim();
+        if (!matchesAgent(agentId)) continue;
+        final id = turn.membershipId.isNotEmpty ? turn.membershipId : agentId;
+        matchedRunId = 'member-turn:$id';
+        break;
+      }
+    }
+    if (matchedRunId == null) {
+      for (final ev in widget.canonical.canonicalEvents.reversed) {
+        if (ev.finalized || ev.kind != ConversationEventKind.message) continue;
+        final membership = membershipsById[ev.authorMembershipId];
+        if (membership == null) continue;
+        if (assistantMembershipId.isNotEmpty &&
+            membership.id == assistantMembershipId) {
+          continue;
+        }
+        if (!matchesAgent(membership.principal.agentId)) continue;
+        matchedRunId = 'member-event:${membership.id}';
+        break;
+      }
+    }
+    setState(() {
+      _rosterVisible = false;
+      _overviewVisible = true;
+      if (matchedRunId != null && matchedRunId.isNotEmpty) {
+        _focusedOverviewRunId = matchedRunId;
+        _overviewFocusRevision += 1;
+      } else {
+        _focusedOverviewRunId = null;
+      }
+    });
+  }
+
   Future<void> _copyText(String text) async {
     widget.conversation.intents.send(CopyConversationText(text));
   }
@@ -700,14 +803,6 @@ class _CanonicalGroupConversationPaneState
       conversation,
       canonical.canonicalEvents,
     );
-    final overview = PrismParallelOverviewPane(
-      key: ValueKey(conversation.id),
-      conversationId: conversation.id,
-      targets: rosterTargets,
-      assistantMembershipId: conversation.assistantMembershipId,
-      handoffPromptsByEventId: handoffPromptsByEventId,
-      onClose: toggleOverview,
-    );
     final memberCount =
         (conversation.localOwnerMembership == null ? 0 : 1) +
         rosterTargets.length;
@@ -722,11 +817,12 @@ class _CanonicalGroupConversationPaneState
     if (assistant != null) {
       for (final run in liveRuns) {
         if (!run.isActive) continue;
-        if (run.seatId == assistant.id ||
-            (assistantAgentId.isNotEmpty && run.agentId == assistantAgentId)) {
-          assistantLiveRun = run;
-          break;
-        }
+        final matchesAssistant =
+            run.seatId == assistant.id ||
+            (assistantAgentId.isNotEmpty && run.agentId == assistantAgentId);
+        if (!matchesAssistant) continue;
+        assistantLiveRun = run;
+        if (run.posture == 'seat') break;
       }
     }
     final assistantStatus = _assistantStatus(
@@ -737,6 +833,13 @@ class _CanonicalGroupConversationPaneState
     final assistantTarget = _assistantTarget(conversation, allTargets);
     final assistantSeat =
         assistantTarget ?? _assistantTarget(conversation, participantTargets);
+    final assistantDisplayName = assistant == null
+        ? ''
+        : assistantSeat != null
+        ? _assistantCapsuleLabel(assistant, assistantSeat)
+        : assistant.principal.displayName.trim().isNotEmpty
+        ? assistant.principal.displayName.trim()
+        : assistant.principal.agentId.trim();
     final paneTarget = participantTargets.isNotEmpty
         ? participantTargets.first
         : assistantTarget ??
@@ -799,10 +902,20 @@ class _CanonicalGroupConversationPaneState
       if (target == null) continue;
       mentionLabels[target.target] = _mentionLabel(membership, target);
     }
+    final rawLiveMessages = _timelineMessages;
+    final visibleSession = _hideWorkcards
+        ? _filterHiddenWorkcardsSession(session)
+        : session;
+    final visibleLiveMessages = _hideWorkcards
+        ? List<AgentConversationMessage>.unmodifiable([
+            for (final message in rawLiveMessages)
+              if (!_isAgentWorkcardOrProcessMessage(message)) message,
+          ])
+        : rawLiveMessages;
     final state = AgentConversationPaneState(
       target: paneTarget,
-      session: session,
-      liveMessages: _timelineMessages,
+      session: visibleSession,
+      liveMessages: visibleLiveMessages,
       recentSessions: const [],
       loading: canonical.phase == PresentationPhase.loading,
       turnActive: _turnActive,
@@ -888,14 +1001,38 @@ class _CanonicalGroupConversationPaneState
         tooltip: strings.configureAssistantTooltip,
         onTap: () => unawaited(_openAssistantConfiguration()),
       ),
-      composerLeading: CanonicalGroupAssistantActions(
-        onArchive: _archiveAndReopen,
-        onDiscardImages:
-            widget.onClearComposerImages ??
-            () => widget.conversation.intents.send(
-              ClearConversationAttachments(widget.composer.conversationId),
+      composerLeading: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CanonicalGroupAssistantActions(
+            onArchive: _archiveAndReopen,
+            onDiscardImages:
+                widget.onClearComposerImages ??
+                () => widget.conversation.intents.send(
+                  ClearConversationAttachments(widget.composer.conversationId),
+                ),
+            showDiscardImages: widget.attachments.attachments.isNotEmpty,
+          ),
+          if (conversation.group) ...[
+            const SizedBox(
+              width: MessagingDesktopMetrics.conversationHeaderCapsuleButtonGap,
             ),
-        showDiscardImages: widget.attachments.attachments.isNotEmpty,
+            LicoIconButton(
+              key: const Key('canonical-group-workcards-toggle'),
+              tooltip: _hideWorkcards
+                  ? strings.showAgentWorkcards
+                  : strings.hideAgentWorkcards,
+              onPressed: () => setState(() => _hideWorkcards = !_hideWorkcards),
+              selected: _hideWorkcards,
+              size: LicoIconButtonSize.compact,
+              icon: Icon(
+                _hideWorkcards
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+              ),
+            ),
+          ],
+        ],
       ),
     );
     final actions = AgentConversationPaneActions(
@@ -997,6 +1134,26 @@ class _CanonicalGroupConversationPaneState
         : redactConversationPaths(
             assistantLiveRun?.latestCommentary.trim() ?? '',
           );
+    final overview = PrismParallelOverviewPane(
+      key: ValueKey(conversation.id),
+      conversationId: conversation.id,
+      targets: rosterTargets,
+      assistantMembershipId: conversation.assistantMembershipId,
+      handoffPromptsByEventId: handoffPromptsByEventId,
+      assistantTarget: assistantSeat,
+      assistantDisplayName: assistantDisplayName,
+      assistantActive: _assistantActive(conversation),
+      assistantStatus: assistantStatus,
+      assistantModel: canonical.assistantModel,
+      assistantReasoningEffort: canonical.assistantReasoningEffort,
+      liveActivitySummary: liveActivitySummary,
+      assistantLiveRun: assistantLiveRun,
+      turns: widget.turns,
+      canonical: canonical,
+      focusedRunId: _focusedOverviewRunId,
+      focusRevision: _overviewFocusRevision,
+      onClose: toggleOverview,
+    );
     final roomHeader = ValueListenableBuilder<String?>(
       valueListenable: selfMascotIdentity,
       builder: (context, mascotId, _) => CanonicalGroupConversationHeader(
@@ -1012,6 +1169,9 @@ class _CanonicalGroupConversationPaneState
         presenceLabel: assistantPresenceLabel,
         overviewVisible: _overviewVisible,
         onToggleOverview: conversation.group ? toggleOverview : null,
+        onSelectAgent: conversation.group
+            ? (target) => _focusAgentInPrismRoom(conversation, liveRuns, target)
+            : null,
         onOpenBoard: conversation.group
             ? () {
                 if (_overviewVisible) toggleOverview();
@@ -1037,7 +1197,7 @@ class _CanonicalGroupConversationPaneState
       actions: actions,
       header: membersSidePanel ? SizedBox(height: headerHeight) : roomHeader,
       topBanner: hasFailureBanner ? _failureCapsule() : null,
-      approvals: _approvals(conversation, participantTargets),
+      approvals: _approvals(conversation),
       framed: false,
       messageScrollController: _messageScrollController,
       onTopChromeExtentChanged: (extent) {
@@ -1244,12 +1404,12 @@ class _CanonicalGroupConversationPaneState
                     ),
                 ],
               );
-              if (!_overviewVisible || !fits) return centerStage;
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: centerStage),
-                  buildResizableOverview(overviewWidth),
+                  if (_overviewVisible && fits)
+                    buildResizableOverview(overviewWidth),
                 ],
               );
             },
@@ -1280,47 +1440,52 @@ class _CanonicalGroupConversationPaneState
             ),
           );
 
-    final continuousBody = ContinuousAssistantHostScope(
-      conversationId: conversation.id,
-      progressByGoalId: continuousAssistantProgressByGoalId(
-        widget.canonical.taskViews,
-      ),
-      onCommand: (intent) => widget.conversation.intents.send(
-        ExecuteContinuousAssistantCommand(
-          conversationId: conversation.id,
-          command: intent.command.wireName,
-          goalId: intent.goalId,
+    final continuousBody = PrismRoomFocusScope(
+      onFocusRun: _focusRunInPrismRoom,
+      child: ContinuousAssistantHostScope(
+        conversationId: conversation.id,
+        progressByGoalId: continuousAssistantProgressByGoalId(
+          widget.canonical.taskViews,
         ),
-      ),
-      onOpenChild: (childId) => widget.conversation.intents.send(
-        SelectCanonicalConversation(childId),
-      ),
-      child: Stack(
-        fit: StackFit.passthrough,
-        clipBehavior: Clip.none,
-        children: [
-          conversationBody,
-          if (isMobile && _overviewVisible)
-            Positioned(
-              top: headerHeight,
-              right: 0,
-              bottom: 0,
-              left: 0,
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: SizedBox(
-                  width: DsCanonicalGroupConversationPane.overviewWidth,
-                  child: overview,
+        onCommand: (intent) => widget.conversation.intents.send(
+          ExecuteContinuousAssistantCommand(
+            conversationId: conversation.id,
+            command: intent.command.wireName,
+            goalId: intent.goalId,
+          ),
+        ),
+        onOpenChild: (childId) => widget.conversation.intents.send(
+          SelectCanonicalConversation(childId),
+        ),
+        child: Stack(
+          fit: StackFit.passthrough,
+          clipBehavior: Clip.none,
+          children: [
+            conversationBody,
+            if (isMobile && _overviewVisible)
+              Positioned(
+                top: headerHeight,
+                right: 0,
+                bottom: 0,
+                left: 0,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: SizedBox(
+                    width: DsCanonicalGroupConversationPane.overviewWidth,
+                    child: overview,
+                  ),
                 ),
               ),
-            ),
-          if (conversation.group)
-            Positioned(
-              top: 0,
-              left: 0,
-              child: _PrismRoomLiveSupervisor(conversationId: conversation.id),
-            ),
-        ],
+            if (conversation.group)
+              Positioned(
+                top: 0,
+                left: 0,
+                child: _PrismRoomLiveSupervisor(
+                  conversationId: conversation.id,
+                ),
+              ),
+          ],
+        ),
       ),
     );
     if (!wrapProviderScope) return continuousBody;
@@ -1394,29 +1559,69 @@ class _CanonicalGroupConversationPaneState
     return true;
   }
 
-  /// Requests from members' own turns and from Prism runs, plus live seat activity.
-  Widget? _approvals(
-    ClientConversation conversation,
-    List<TargetCandidate> participantTargets,
+  bool _isAgentWorkcardOrProcessMessage(AgentConversationMessage message) {
+    if (message.cardType == 'decision-request-card') return false;
+    if (message.workcard != null ||
+        message.cardType == 'dynamic-room.workcard' ||
+        message.cardType == 'availability') {
+      return true;
+    }
+    if (message.layer == AgentConversationSemanticLayer.execution ||
+        message.resolvedLayer == AgentConversationSemanticLayer.execution) {
+      return true;
+    }
+    return false;
+  }
+
+  AgentConversationSession _filterHiddenWorkcardsSession(
+    AgentConversationSession session,
   ) {
+    final filtered = List<AgentConversationMessage>.unmodifiable([
+      for (final message in session.messages)
+        if (!_isAgentWorkcardOrProcessMessage(message)) message,
+    ]);
+    if (filtered.length == session.messages.length) return session;
+    return AgentConversationSession(
+      id: session.id,
+      agentId: session.agentId,
+      title: session.title,
+      createdAt: session.createdAt,
+      updatedAt: session.updatedAt,
+      messages: filtered,
+      semantic: session.semantic,
+      adapterId: session.adapterId,
+      nativeSessionId: session.nativeSessionId,
+      earlierNativeSessionId: session.earlierNativeSessionId,
+      parentSessionId: session.parentSessionId,
+      lineageRootId: session.lineageRootId,
+      sourceKind: session.sourceKind,
+      sourceRevision: session.sourceRevision,
+      importMode: session.importMode,
+      sourceTool: session.sourceTool,
+      sourceClient: session.sourceClient,
+      sourceClientLabel: session.sourceClientLabel,
+      hostApp: session.hostApp,
+      hostAppLabel: session.hostAppLabel,
+      sourceLabel: session.sourceLabel,
+      sourcePath: session.sourcePath,
+      workingDirectory: session.workingDirectory,
+      native: session.native,
+      readOnly: session.readOnly,
+      messageCount: session.messageCount,
+      sourceMessageCount: session.sourceMessageCount,
+      messagePage: session.messagePage,
+      historyTruncated: session.historyTruncated,
+      messageTreeTruncated: session.messageTreeTruncated,
+      running: session.running,
+    );
+  }
+
+  /// Requests from members' own turns and from Prism runs waiting on the user.
+  Widget? _approvals(ClientConversation conversation) {
     if (!conversation.group || !_hasProviders(context)) return widget.approvals;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        PrismRoomLiveActivity(
-          conversation: conversation,
-          canonical: widget.canonical,
-          turns: widget.turns,
-          participantTargets: participantTargets,
-          assistantActive: _assistantActive(conversation),
-          assistantModel: widget.canonical.assistantModel,
-          assistantReasoningEffort: widget.canonical.assistantReasoningEffort,
-        ),
-        PrismRoomApprovals(
-          conversationId: conversation.id,
-          preceding: widget.approvals,
-        ),
-      ],
+    return PrismRoomApprovals(
+      conversationId: conversation.id,
+      preceding: widget.approvals,
     );
   }
 

@@ -21,10 +21,10 @@ const int _now = 1792000000000;
 
 /// The demo roster: the resident assistant plus the five installed agents.
 const List<({String id, String label})> fixtureAgents = [
-  (id: 'lico-agent', label: 'Lico Agent'),
+  (id: 'antigravity', label: 'Antigravity'),
   (id: 'claude-code', label: 'Claude Code'),
   (id: 'codex', label: 'Codex'),
-  (id: 'pi', label: 'Pi Agent'),
+  (id: 'pi', label: 'Pi'),
   (id: 'kimi-code', label: 'Kimi Code'),
   (id: 'opencode', label: 'OpenCode'),
 ];
@@ -188,7 +188,7 @@ Map<String, dynamic> fixtureConversationGet() => {
   'pinned': true,
   'isGroup': true,
   'strategyRevision': 'rev-1',
-  'assistantMembershipId': agentMembershipId('lico-agent'),
+  'assistantMembershipId': agentMembershipId('antigravity'),
   'revision': 3,
   'createdAtUnixMs': _now - 86400000,
   'updatedAtUnixMs': _now,
@@ -234,7 +234,7 @@ final List<Map<String, dynamic>> fixtureGroupEvents = [
   ),
   _textEvent(
     2,
-    agentMembershipId('lico-agent'),
+    agentMembershipId('antigravity'),
     'On it — I will walk the rail tokens and the title row first.',
   ),
   _textEvent(

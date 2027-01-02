@@ -177,6 +177,43 @@ final class ConversationStateHolder extends ApplicationStateOwner {
     publishChange();
   }
 
+  /// Optimistically transitions any active waiting scope matching [turnId]
+  /// (or [agentId] when [turnId] is empty) from
+  /// [ConversationTurnState.waitingForHuman] back to
+  /// [ConversationTurnState.running] after a native approval succeeds, so
+  /// stage rings and Prism Room clear `待审批` immediately before the next
+  /// stdout frame arrives.
+  bool resumeWaitingTurn({required String turnId, String agentId = ''}) {
+    if (_disposed) return false;
+    final targetTurn = turnId.trim();
+    final targetAgent = agentId.trim();
+    var changed = false;
+    for (final scope in _scopes.values) {
+      if (scope.turnState.phase != ConversationTurnState.waitingForHuman) {
+        continue;
+      }
+      final matchesTurn =
+          targetTurn.isNotEmpty &&
+          (scope.process.turnId == targetTurn ||
+              scope.process.executionReference?.turnHandle == targetTurn);
+      final matchesAgent =
+          targetTurn.isEmpty &&
+          targetAgent.isNotEmpty &&
+          scope.process.participantAgentId == targetAgent;
+      if (!matchesTurn && !matchesAgent) continue;
+      scope.turnState = ConversationProjectedTurnState(
+        phase: ConversationTurnState.running,
+        inputEnabled: true,
+        cancelEnabled: scope.turnState.cancelEnabled ?? true,
+      );
+      changed = true;
+    }
+    if (changed) {
+      _publish(immediate: true);
+    }
+    return changed;
+  }
+
   /// Applies one generated, sequence-bound delta to one conversation scope.
   /// Returns false when the delta has no renderable state consequence.
   bool applyDelta(

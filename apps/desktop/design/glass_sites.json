@@ -36,6 +36,7 @@
   "features/agents/ui/conversation/canonical_group_conversation_pane/header.dart:CanonicalGroupConversationHeader._buildHeader -> MessagingConversationOverlayGlass": ["headerCapsule"],
   "features/agents/ui/conversation/canonical_group_conversation_pane/prism_approvals.dart:_PrismRequest.build -> LicoApprovalCard.request": ["prompt"],
   "features/agents/ui/conversation/canonical_group_conversation_pane/prism_live_seat_activity.dart:_PrismLiveSeatCardState.build -> LicoPromptBubble": ["prompt"],
+  "features/agents/ui/conversation/canonical_group_conversation_pane/room_blackboard.dart:_RoomBlackboardDialogState.build -> LicoGlassDialog": ["dialog"],
   "features/agents/ui/conversation/canonical_group_conversation_pane/roster.dart:CanonicalGroupRoster.build -> MessagingHoverPopover": ["forward"],
   "features/agents/ui/conversation/canonical_group_conversation_pane/roster.dart:CanonicalGroupRosterSurface.build -> MessagingConversationOverlayGlass": ["roster"],
   "features/agents/ui/conversation/canonical_group_conversation_pane/strategy.dart:_AssistantActionCircleState.build -> MessagingConversationOverlayGlass": ["conversationStandard"],

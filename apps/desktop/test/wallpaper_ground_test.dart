@@ -113,6 +113,41 @@ void main() {
       expect(near.veil, lessThan(0.25));
       expect(far.veil, greaterThan(near.veil));
     });
+
+    test(
+      'curated wallpaper presets stay readable and dark mode uses nocturnal tones (${brightness.name})',
+      () {
+        for (final preset in WallpaperColorPreset.values) {
+          final resolved = resolveWallpaperColor(colors, preset.rgb);
+          expect(
+            _contrast(colors.textSecondary, resolved),
+            greaterThanOrEqualTo(4.5),
+            reason: preset.name,
+          );
+          expect(
+            _contrast(colors.textMuted, resolved),
+            greaterThanOrEqualTo(3),
+            reason: preset.name,
+          );
+          if (colors.isDark) {
+            expect(
+              resolved.toARGB32() & 0xFFFFFF,
+              preset.darkRgb,
+              reason: preset.name,
+            );
+          }
+        }
+        if (colors.isDark) {
+          // Warm custom yellow/orange hues damp saturation so dark mode never
+          // turns into muddy olive.
+          final warmCustom = readableGround(colors, const Color(0xFFF3CF70));
+          expect(
+            HSLColor.fromColor(warmCustom).saturation,
+            lessThanOrEqualTo(0.32),
+          );
+        }
+      },
+    );
   }
 
   group('video', () {

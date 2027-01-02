@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_glass_dialog.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_icon_button.dart';
 import 'package:licoup/src/frontend/shared/ui/message_markdown.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/presentation/conversation/conversation_binding.dart';
@@ -157,136 +160,194 @@ class _RoomBlackboardDialogState extends State<RoomBlackboardDialog> {
     final assistant =
         board?.updatedByMembershipId != null &&
         board?.updatedByMembershipId == widget.room.assistantMembershipId;
-    return AlertDialog(
+    final actions = <Widget>[
+      if (_conflict || (_failed && !_editing))
+        TextButton(
+          key: const Key('room-board-reload'),
+          onPressed: () => _read(reload: true),
+          child: Text(strings.refresh),
+        ),
+      if (board != null &&
+          widget.room.localOwnerMembership != null &&
+          !_conflict) ...[
+        if (_editing) ...[
+          if (board.content.isNotEmpty)
+            TextButton(
+              key: const Key('room-board-clear'),
+              onPressed: _saving ? null : () => _write(clear: true),
+              child: Text(strings.clearBlackboard),
+            ),
+          TextButton(
+            onPressed: _saving
+                ? null
+                : () => setState(() {
+                    _editing = false;
+                    _invalid = false;
+                    _failed = false;
+                  }),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            key: const Key('room-board-save'),
+            onPressed: _saving ? null : _write,
+            child: Text(strings.save),
+          ),
+        ] else
+          FilledButton(
+            key: const Key('room-board-edit'),
+            onPressed: () => setState(() {
+              _editor.text = board.content;
+              _editing = true;
+            }),
+            child: Text(strings.edit),
+          ),
+      ],
+    ];
+    return LicoGlassDialog(
       key: const Key('room-blackboard'),
-      title: Row(
-        children: [
-          const Icon(
-            Icons.dashboard_customize_outlined,
-            size: DsRoomBlackboardDialog.titleIconSize,
-          ),
-          const SizedBox(width: DsRoomBlackboardDialog.titleGap),
-          Expanded(child: Text(strings.sharedBlackboard)),
-          IconButton(
-            key: const Key('room-board-refresh'),
-            onPressed: _saving ? null : () => _read(reload: true),
-            tooltip: strings.refresh,
-            icon: const Icon(
-              Icons.refresh,
-              size: DsRoomBlackboardDialog.refreshIconSize,
-            ),
-          ),
-          IconButton(
-            onPressed: _saving ? null : () => Navigator.pop(context),
-            tooltip: strings.close,
-            icon: const Icon(
-              Icons.close,
-              size: DsRoomBlackboardDialog.closeIconSize,
-            ),
-          ),
-        ],
-      ),
-      content: SizedBox(
-        width: DsRoomBlackboardDialog.contentWidth,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: DsRoomBlackboardDialog.contentWidth,
+          maxHeight: DsAssistantConfigurationDialog.dialogMaxHeight,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (board != null) ...[
-              Text(
-                strings.boardRevision(board.revision, assistant),
-                style: TextStyle(
-                  fontSize: DsRoomBlackboardDialog.revisionFontSize,
-                  color: colors.textMuted,
-                ),
+            Padding(
+              padding: DsAssistantConfigurationDialog.headerPadding,
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.dashboard_customize_outlined,
+                    size: DsRoomBlackboardDialog.titleIconSize,
+                    color: colors.textSecondary,
+                  ),
+                  const SizedBox(width: DsRoomBlackboardDialog.titleGap),
+                  Expanded(
+                    child: Text(
+                      strings.sharedBlackboard,
+                      style: TextStyle(
+                        color: colors.text,
+                        fontSize: DsAssistantConfigurationDialog.titleFontSize,
+                        fontWeight:
+                            DsAssistantConfigurationDialog.titleFontWeight,
+                      ),
+                    ),
+                  ),
+                  LicoIconButton(
+                    key: const Key('room-board-refresh'),
+                    onPressed: _saving ? null : () => _read(reload: true),
+                    tooltip: strings.refresh,
+                    size: LicoIconButtonSize.compact,
+                    icon: const Icon(
+                      Icons.refresh,
+                      size: DsRoomBlackboardDialog.refreshIconSize,
+                    ),
+                  ),
+                  const SizedBox(width: LicoContentSpacing.inline),
+                  LicoIconButton(
+                    onPressed: _saving ? null : () => Navigator.pop(context),
+                    tooltip: strings.close,
+                    size: LicoIconButtonSize.compact,
+                    icon: const Icon(
+                      Icons.close,
+                      size: DsRoomBlackboardDialog.closeIconSize,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: DsRoomBlackboardDialog.afterRevisionGap),
-              Flexible(
-                child: _editing
-                    ? TextField(
-                        key: const Key('room-board-editor'),
-                        controller: _editor,
-                        autofocus: true,
-                        minLines: 4,
-                        maxLines: 12,
-                        enabled: !_saving,
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
+            ),
+            Divider(
+              height: DsAssistantConfigurationDialog.headerRuleHeight,
+              color: colors.line,
+            ),
+            Flexible(
+              child: Padding(
+                padding: DsAssistantConfigurationDialog.bodyPadding,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (board != null) ...[
+                      Text(
+                        strings.boardRevision(board.revision, assistant),
+                        style: TextStyle(
+                          fontSize: DsRoomBlackboardDialog.revisionFontSize,
+                          color: colors.textMuted,
                         ),
-                      )
-                    : SingleChildScrollView(
-                        child: board.content.isEmpty
-                            ? Text(
-                                strings.emptyBlackboard,
-                                style: TextStyle(color: colors.textMuted),
+                      ),
+                      const SizedBox(
+                        height: DsRoomBlackboardDialog.afterRevisionGap,
+                      ),
+                      Flexible(
+                        child: _editing
+                            ? TextField(
+                                key: const Key('room-board-editor'),
+                                controller: _editor,
+                                autofocus: true,
+                                minLines: 4,
+                                maxLines: 12,
+                                enabled: !_saving,
+                                decoration: const InputDecoration(
+                                  border: OutlineInputBorder(),
+                                ),
                               )
-                            : RoomMarkdown(
-                                data: board.content,
-                                identity:
-                                    'board:${board.conversationId}:${board.revision}',
+                            : SingleChildScrollView(
+                                child: board.content.isEmpty
+                                    ? Text(
+                                        strings.emptyBlackboard,
+                                        style: TextStyle(
+                                          color: colors.textMuted,
+                                        ),
+                                      )
+                                    : RoomMarkdown(
+                                        data: board.content,
+                                        identity:
+                                            'board:${board.conversationId}:${board.revision}',
+                                      ),
                               ),
                       ),
-              ),
-            ] else if (!_failed)
-              const LinearProgressIndicator(),
-            if (_failed || _invalid || _conflict)
-              Padding(
-                padding: DsRoomBlackboardDialog.contentPadding,
-                child: Text(
-                  _conflict
-                      ? strings.boardChanged
-                      : _invalid
-                      ? strings.boardTooLarge
-                      : strings.boardFailed,
-                  style: TextStyle(color: colors.error),
+                    ] else if (!_failed)
+                      const LinearProgressIndicator(),
+                    if (_failed || _invalid || _conflict)
+                      Padding(
+                        padding: DsRoomBlackboardDialog.contentPadding,
+                        child: Text(
+                          _conflict
+                              ? strings.boardChanged
+                              : _invalid
+                              ? strings.boardTooLarge
+                              : strings.boardFailed,
+                          style: TextStyle(color: colors.error),
+                        ),
+                      ),
+                  ],
                 ),
               ),
+            ),
+            if (actions.isNotEmpty) ...[
+              Divider(
+                height: DsAssistantConfigurationDialog.footerRuleHeight,
+                color: colors.line,
+              ),
+              Padding(
+                padding: DsAssistantConfigurationDialog.footerPadding,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    for (var i = 0; i < actions.length; i++) ...[
+                      if (i > 0)
+                        const SizedBox(width: LicoContentSpacing.compact),
+                      actions[i],
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
-      actions: [
-        if (_conflict || (_failed && !_editing))
-          TextButton(
-            key: const Key('room-board-reload'),
-            onPressed: () => _read(reload: true),
-            child: Text(strings.refresh),
-          ),
-        if (board != null &&
-            widget.room.localOwnerMembership != null &&
-            !_conflict) ...[
-          if (_editing) ...[
-            if (board.content.isNotEmpty)
-              TextButton(
-                key: const Key('room-board-clear'),
-                onPressed: _saving ? null : () => _write(clear: true),
-                child: Text(strings.clearBlackboard),
-              ),
-            TextButton(
-              onPressed: _saving
-                  ? null
-                  : () => setState(() {
-                      _editing = false;
-                      _invalid = false;
-                      _failed = false;
-                    }),
-              child: Text(strings.cancel),
-            ),
-            FilledButton(
-              key: const Key('room-board-save'),
-              onPressed: _saving ? null : _write,
-              child: Text(strings.save),
-            ),
-          ] else
-            FilledButton(
-              key: const Key('room-board-edit'),
-              onPressed: () => setState(() {
-                _editor.text = board.content;
-                _editing = true;
-              }),
-              child: Text(strings.edit),
-            ),
-        ],
-      ],
     );
   }
 }

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/shared/ui/loading_effects/loading_loop.dart';
 
 /// A waffle whose nine wells fill with taro cream corner to corner, then empty
@@ -16,6 +15,15 @@ class WaffleLoadingPainter extends LoadingLoopPainter {
     restPhase: 0.34,
   );
 
+  static const Color _darkPlateBase = Color.fromARGB(255, 0x1A, 0x17, 0x2B);
+  static const Color _darkRimBase = Color.fromARGB(255, 0x2A, 0x25, 0x42);
+  static const Color _darkWellBase = Color.fromARGB(255, 0x0C, 0x0A, 0x15);
+  static const Color _darkCellBase = Color.fromARGB(255, 0x6E, 0x56, 0xCF);
+
+  static const Color _lightPlateBase = Color.fromARGB(255, 0xF1, 0xEC, 0xFA);
+  static const Color _lightRimBase = Color.fromARGB(255, 0xDF, 0xD5, 0xF2);
+  static const Color _lightWellBase = Color.fromARGB(255, 0xE1, 0xD8, 0xF3);
+
   @override
   void paint(Canvas canvas, Size size) {
     final side = size.shortestSide;
@@ -26,21 +34,40 @@ class WaffleLoadingPainter extends LoadingLoopPainter {
     final gap = plate ? side * 0.07 : side * 0.1;
     final cell = (side - pad * 2 - gap * 2) / 3;
     final origin = Offset((size.width - side) / 2, (size.height - side) / 2);
+    final isDark = !palette.onLight;
+    final primaryTone = palette.tones[0];
     if (plate) {
+      final plateColor = isDark
+          ? Color.lerp(_darkPlateBase, primaryTone, 0.16)!
+          : Color.lerp(_lightPlateBase, primaryTone, 0.12)!;
+      final rimColor = isDark
+          ? Color.lerp(_darkRimBase, primaryTone, 0.28)!
+          : Color.lerp(_lightRimBase, primaryTone, 0.22)!;
+      final rimStroke = math.max(0.75, side * 0.03);
+      final plateRect = origin & Size.square(side);
+      final plateCorner = Radius.circular(side * 0.24);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(plateRect, plateCorner),
+        Paint()..color = plateColor,
+      );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          origin & Size.square(side),
-          Radius.circular(side * 0.24),
+          plateRect.deflate(rimStroke * 0.5),
+          Radius.circular(math.max(0, side * 0.24 - rimStroke * 0.5)),
         ),
-        Paint()..color = palette.crust,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = rimStroke
+          ..color = rimColor,
       );
     }
-    final well = Paint()
-      ..color = plate
-          ? palette.crustDeep.withValues(
-              alpha: DsWaffleLoadingPainter.plateWellAlpha,
-            )
-          : palette.tones[0].withValues(alpha: palette.tones[0].a * 0.2);
+    final wellColor = plate
+        ? (isDark
+              ? Color.lerp(_darkWellBase, primaryTone, 0.06)!
+              : Color.lerp(_lightWellBase, primaryTone, 0.18)!)
+        : primaryTone.withValues(alpha: primaryTone.a * 0.2);
+    final well = Paint()..color = wellColor;
+    final darkStartCell = Color.lerp(_darkCellBase, primaryTone, 0.45)!;
     for (var row = 0; row < 3; row++) {
       for (var column = 0; column < 3; column++) {
         final rect =
@@ -52,6 +79,11 @@ class WaffleLoadingPainter extends LoadingLoopPainter {
         final diagonal = (row + column) / 4;
         final fill = _fill(diagonal);
         if (fill <= 0) continue;
+        final cellColor = palette.mono
+            ? primaryTone
+            : isDark
+            ? Color.lerp(darkStartCell, palette.tones[2], diagonal)!
+            : Color.lerp(primaryTone, palette.tones[2], diagonal)!;
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromCenter(
@@ -61,10 +93,7 @@ class WaffleLoadingPainter extends LoadingLoopPainter {
             ),
             corner * fill,
           ),
-          Paint()
-            ..color = palette.mono
-                ? palette.tones[0]
-                : Color.lerp(palette.tones[2], palette.tones[0], diagonal)!,
+          Paint()..color = cellColor,
         );
       }
     }

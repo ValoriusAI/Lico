@@ -321,5 +321,9 @@ void main() {
     await pump(tester, wallpapers: const [], canImport: false);
     expect(sources['custom'], findsNothing);
     expect(sources['color'], findsOneWidget);
+    expect(
+      find.byKey(const Key('settings-wallpaper-color-discs')),
+      findsOneWidget,
+    );
   });
 }

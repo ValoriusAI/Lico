@@ -63,7 +63,7 @@ List<CollaborationGraphNode> collabNodesV1({bool shipRevised = false}) => [
     label: '拆分执行计划',
     group: collabPlanGroup,
     roleLabel: 'Lead',
-    agentId: 'lico',
+    agentId: 'antigravity',
   ),
   collabNode(
     'p3',
@@ -111,7 +111,7 @@ List<CollaborationGraphNode> collabNodesV1({bool shipRevised = false}) => [
     label: '连接索引与界面',
     group: collabShipGroup,
     roleLabel: 'Lead',
-    agentId: 'lico',
+    agentId: 'antigravity',
   ),
   collabNode(
     's2',
@@ -127,7 +127,7 @@ List<CollaborationGraphNode> collabNodesV1({bool shipRevised = false}) => [
     label: shipRevised ? '灰度发布与回滚预案' : '交付全局搜索',
     group: collabShipGroup,
     roleLabel: 'Lead',
-    agentId: 'lico',
+    agentId: 'antigravity',
   ),
   collabNode('done', CollaborationNodeKind.terminal, label: 'done'),
 ];

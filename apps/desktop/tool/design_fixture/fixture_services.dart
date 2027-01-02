@@ -200,6 +200,64 @@ final class _FixturePlatformBridge extends RuntimePlatformBridge {
 /// Open attach streams: each turn's initial frames are queued and the stream
 /// stays open so the turns remain live for the fixture's lifetime.
 final List<StreamController<Map<String, dynamic>>> _attachStreams = [];
+final Map<String, List<StreamController<Map<String, dynamic>>>>
+_attachStreamsByTurn = {};
+
+String _fixtureBlackboardContent =
+    '# Design Review Crew · 共享黑板\n\n'
+    '- **目标**：统一暗色玻璃通透黑蒙底与顶部旋转 Logo 状态环。\n'
+    '- **进展**：Claude Code 与 OpenCode 已完成视觉与测试核对；等待 Pi 与 Codex 审批后合入。\n'
+    '- **约定**：审批卡片与弹窗保持清透纯黑蒙底，避免灰紫雾感。';
+int _fixtureBlackboardRevision = 1;
+String _fixtureBlackboardUpdatedBy = agentMembershipId('antigravity');
+int _fixtureBlackboardUpdatedAt = DateTime.now().millisecondsSinceEpoch;
+
+Map<String, dynamic> _fixtureBlackboardRead(Map<String, dynamic> params) {
+  final room = (params['conversationId'] ?? fixtureGroupId).toString();
+  return {
+    'conversationId': room,
+    'content': _fixtureBlackboardContent,
+    'revision': _fixtureBlackboardRevision,
+    'updatedByMembershipId': _fixtureBlackboardUpdatedBy,
+    'updatedAtUnixMs': _fixtureBlackboardUpdatedAt,
+  };
+}
+
+Map<String, dynamic> _fixtureBlackboardWrite(Map<String, dynamic> params) {
+  final room = (params['conversationId'] ?? fixtureGroupId).toString();
+  final clear = params['clear'] == true;
+  _fixtureBlackboardContent = clear ? '' : (params['content'] ?? '').toString();
+  _fixtureBlackboardRevision += 1;
+  _fixtureBlackboardUpdatedBy =
+      (params['authorMembershipId'] ?? ownerMembershipId).toString();
+  _fixtureBlackboardUpdatedAt = DateTime.now().millisecondsSinceEpoch;
+  return _fixtureBlackboardRead({'conversationId': room});
+}
+
+void _emitFixturePiResumed() {
+  final controllers = _attachStreamsByTurn['turn-pi-decision'];
+  if (controllers == null) return;
+  final event = <String, dynamic>{
+    'event': 'agent.turn.processing',
+    'cursor': 3,
+    'turnHandle': 'turn-pi-decision',
+    'conversationId': fixtureGroupId,
+    'membershipId': agentMembershipId('pi'),
+    'sessionId': 'fixture-session-pi',
+    'turnId': 'turn-pi-decision',
+    'payload': {
+      'turnState': {'state': 'running'},
+      'evidenceKind': 'tool',
+      'toolName': 'edit',
+      'text': 'Applying approved Desktop title-row change.',
+    },
+  };
+  for (final controller in controllers) {
+    if (!controller.isClosed) {
+      controller.add(event);
+    }
+  }
+}
 
 Future<Map<String, dynamic>> _fixtureCommand(
   ConversationProtocolMethod method,
@@ -217,6 +275,10 @@ Future<Map<String, dynamic>> _fixtureCommand(
           'conversation.room.run.cancel' when fixturePrismEnabled =>
             fixturePrismRoom.cancel(params),
           'conversation.room.wait' => await _holdRoomWait(params),
+          'conversation.room.blackboard.read' => _fixtureBlackboardRead(params),
+          'conversation.room.blackboard.write' => _fixtureBlackboardWrite(
+            params,
+          ),
           'conversation.list' => fixtureConversationList(),
           'conversation.get' => fixtureConversationGet(),
           'conversation.events.page' => fixtureEventPage(),
@@ -228,10 +290,16 @@ Future<Map<String, dynamic>> _fixtureCommand(
       };
     case ConversationProtocolMethod.agentConversationActive:
       return fixtureActiveTurns();
-    case ConversationProtocolMethod.agentConversationSteer
-        when fixturePrismEnabled &&
-            params['adapterCallbackTokenRef'] == 'fixture-codex-callback':
-      return fixturePrismRoom.steer();
+    case ConversationProtocolMethod.agentConversationSteer:
+      if (fixturePrismEnabled &&
+          params['adapterCallbackTokenRef'] == 'fixture-codex-callback') {
+        return fixturePrismRoom.steer();
+      }
+      if (params['sessionId'] == 'fixture-session-pi' ||
+          params['turnId'] == 'turn-pi-decision') {
+        _emitFixturePiResumed();
+      }
+      return const {'ok': true};
     default:
       return const {'ok': true};
   }
@@ -253,13 +321,13 @@ Stream<Map<String, dynamic>> _fixtureEvents(
   if (method != ConversationProtocolMethod.agentConversationAttach) {
     return const Stream.empty();
   }
+  final turnHandle = (params['turnHandle'] ?? '').toString();
   final controller = StreamController<Map<String, dynamic>>();
   _attachStreams.add(controller);
+  (_attachStreamsByTurn[turnHandle] ??= []).add(controller);
   scheduleMicrotask(() {
     if (controller.isClosed) return;
-    for (final frame in fixtureAttachFrames(
-      (params['turnHandle'] ?? '').toString(),
-    )) {
+    for (final frame in fixtureAttachFrames(turnHandle)) {
       controller.add(frame);
     }
   });

@@ -272,11 +272,16 @@ final class _WorkflowEdgePainter extends CustomPainter {
       ),
       maxLines: 1,
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: DsWorkflowEdgePainter.eventLabelMaxWidth);
-    painter.paint(
-      canvas,
-      Offset(anchor.dx - painter.width / 2, anchor.dy - painter.height / 2),
     );
+    try {
+      painter.layout(maxWidth: DsWorkflowEdgePainter.eventLabelMaxWidth);
+      painter.paint(
+        canvas,
+        Offset(anchor.dx - painter.width / 2, anchor.dy - painter.height / 2),
+      );
+    } finally {
+      painter.dispose();
+    }
   }
 
   void _drawArrow(Canvas canvas, Offset from, Offset to, Paint paint) {

@@ -37,8 +37,6 @@ String agentConversationTargetCompactDisplayName(TargetCandidate target) {
     'kimi-code' => 'Kimi Code',
     'grok' || 'grok-build' || 'xai-grok' => 'Grok Build',
     'command-code' || 'cmdc' => 'Command Code',
-
-    'lico' || 'lico-agent' => 'Lico',
     'openclaw' => 'OpenClaw',
     'opencode' => 'OpenCode',
     'pi' || 'pi-agent' || 'pi-coding-agent' => 'Pi',

@@ -345,11 +345,9 @@ String _prettyPrintModelSlug(String raw) {
   }
   final lower = trimmed.toLowerCase();
   if (lower.startsWith('gpt-')) {
-    final rest = trimmed
-        .substring(4)
-        .split('-')
-        .where((s) => s.isNotEmpty)
-        .toList();
+    final rest = _coalesceModelVersionTokens(
+      trimmed.substring(4).split('-').where((s) => s.isNotEmpty).toList(),
+    );
     if (rest.isEmpty) return 'GPT';
     final first = rest.first;
     final firstIsVersion = RegExp(r'^\d').hasMatch(first);
@@ -358,11 +356,9 @@ String _prettyPrintModelSlug(String raw) {
     return tail.isEmpty ? head : '$head $tail';
   }
   if (lower.startsWith('swe-')) {
-    final rest = trimmed
-        .substring(4)
-        .split('-')
-        .where((s) => s.isNotEmpty)
-        .toList();
+    final rest = _coalesceModelVersionTokens(
+      trimmed.substring(4).split('-').where((s) => s.isNotEmpty).toList(),
+    );
     if (rest.isEmpty) return 'SWE';
     final first = rest.first;
     final firstIsVersion = RegExp(r'^\d').hasMatch(first);
@@ -370,9 +366,46 @@ String _prettyPrintModelSlug(String raw) {
     final tail = rest.skip(1).map(_titleWord).join(' ');
     return tail.isEmpty ? head : '$head $tail';
   }
-  final parts = trimmed.split('-').where((s) => s.isNotEmpty).toList();
+  final parts = _coalesceModelVersionTokens(
+    trimmed.split('-').where((s) => s.isNotEmpty).toList(),
+  );
   if (parts.isEmpty) return trimmed;
   return parts.map(_titleWord).join(' ');
+}
+
+List<String> _coalesceModelVersionTokens(List<String> tokens) {
+  if (tokens.isEmpty) return const [];
+  final trimmed = [...tokens];
+  // Strip trailing 8-digit build date stamps (e.g. `20241022`) when preceded
+  // by model name/version tokens.
+  if (trimmed.length > 1 && RegExp(r'^20\d{6}$').hasMatch(trimmed.last)) {
+    trimmed.removeLast();
+  }
+  final out = <String>[];
+  final majorRe = RegExp(r'^\d+$');
+  final minorRe = RegExp(r'^\d{1,2}[a-z]?$');
+  var index = 0;
+  while (index < trimmed.length) {
+    final current = trimmed[index];
+    final currentNum = int.tryParse(current);
+    final isMajorNumber =
+        majorRe.hasMatch(current) && (currentNum == null || currentNum < 2020);
+    if (isMajorNumber && index + 1 < trimmed.length) {
+      final buffer = StringBuffer(current);
+      var next = index + 1;
+      while (next < trimmed.length && minorRe.hasMatch(trimmed[next])) {
+        buffer.write('.');
+        buffer.write(trimmed[next]);
+        next += 1;
+      }
+      out.add(buffer.toString());
+      index = next;
+    } else {
+      out.add(current);
+      index += 1;
+    }
+  }
+  return out;
 }
 
 String _titleWord(String token) {

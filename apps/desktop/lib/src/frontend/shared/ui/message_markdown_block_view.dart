@@ -58,9 +58,14 @@ List<double> messageMarkdownTableIntrinsicColumnWidths(
           ),
         ),
         textDirection: TextDirection.ltr,
-      )..layout();
-      if (painter.width > widths[column]) {
-        widths[column] = painter.width;
+      );
+      try {
+        painter.layout();
+        if (painter.width > widths[column]) {
+          widths[column] = painter.width;
+        }
+      } finally {
+        painter.dispose();
       }
     }
   }

@@ -210,16 +210,16 @@ void main() {
     (tester) async {
       await _pump(tester, _card(), brightness: Brightness.dark);
       final card = find.byType(LicoApprovalCard);
-      expect(
+      final region = tester.widget<LicoGlassRegion>(
         find.descendant(of: card, matching: find.byType(LicoGlassRegion)),
-        findsOneWidget,
       );
+      expect(region.softens, isFalse);
       final glass = tester.widget<LicoGlass>(
         find.descendant(of: card, matching: find.byType(LicoGlass)),
       );
       expect(glass.readBackdrop, isTrue);
       expect(glass.trackLight, isTrue);
-      expect(glass.ambientFill!.a, lessThan(0.6));
+      expect(glass.ambientFill!.a, inInclusiveRange(0.70, 0.85));
       expect(glass.shadows, isNull);
       await _pump(tester, _card());
       await tester.pumpAndSettle();

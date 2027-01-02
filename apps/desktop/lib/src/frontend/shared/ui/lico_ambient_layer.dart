@@ -31,7 +31,10 @@ final class LicoAmbientLayer extends StatelessWidget {
     if (LicoWallpaperScope.colorOf(context) case final color?) {
       return AnimatedContainer(
         duration: context.motion(LicoMotion.micro),
-        color: readableGround(context.licoColors, color),
+        color: resolveWallpaperColor(
+          context.licoColors,
+          color.toARGB32() & 0xFFFFFF,
+        ),
       );
     }
     return switch (LicoWallpaperScope.ambientEffectOf(context)) {

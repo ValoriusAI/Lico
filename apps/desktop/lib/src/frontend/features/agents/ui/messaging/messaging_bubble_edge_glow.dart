@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
-import 'package:licoup/src/contracts/agent_product_identity.dart';
+import 'package:licoup/src/frontend/shared/ui/agent_brand_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -14,74 +14,59 @@ class MessagingBubbleGlow {
   final Gradient rimGradient;
 }
 
-/// Brand hue for one agent target. Unlisted targets share the default white
-/// light — OpenCode, Codex, Kimi, and Pi are white by contract.
-const Map<String, Color> _agentBubbleGlowColors = {
-  // Claude terracotta orange.
-  'claude-code': DsMessagingBubbleEdgeGlow.claudeCodeColor,
-  // Kilo yellow.
-  'kilo-code': DsMessagingBubbleEdgeGlow.kiloCodeColor,
-  // DeepSeek Harness blue.
-  'deepseek-harness': DsMessagingBubbleEdgeGlow.deepSeekHarnessColor,
-};
-
-/// Multicolor brands light the rim with a rainbow sweep instead of one hue.
-const Set<String> _agentBubbleGlowRainbowKeys = {'copilot', 'antigravity'};
-
-/// Resolve the rim-light palette for one bubble: the agent's brand hue, a
-/// rainbow sweep for multicolor brands, or the default white light.
+/// Resolve the rim-light palette for one bubble from an algorithmically
+/// extracted [AgentBrandPalette] (or cached extraction for [agentKey]),
+/// falling back cleanly to the default white light for own messages or
+/// targets without a resolved palette.
 MessagingBubbleGlow messagingBubbleGlow({
   required bool isDark,
   String agentKey = '',
+  AgentBrandPalette? palette,
 }) {
-  final key = agentKey.trim().toLowerCase();
-  final rainbow = _agentBubbleGlowRainbowKeys.contains(key);
-  final glow = _agentBubbleGlowColors[key] ?? Colors.white;
+  final key = agentKey.trim();
+  final resolved =
+      palette ??
+      (key.isEmpty
+          ? null
+          : listenAgentBrandPaletteByKey(key, isDark: isDark).value);
 
+  if (resolved == null) {
+    return MessagingBubbleGlow(
+      rimGradient: MessagingDesktopMetrics.bubbleEdgeGlowBand(
+        Colors.white,
+        isDark: isDark,
+      ),
+    );
+  }
+  if (resolved.isMultiHue) {
+    final alpha = isDark
+        ? MessagingDesktopMetrics.bubbleEdgeGlowAlphaDark
+        : MessagingDesktopMetrics.bubbleEdgeGlowAlphaLight;
+    return MessagingBubbleGlow(
+      rimGradient: SweepGradient(
+        colors: [for (final stop in resolved.ringStops) stop.withAlpha(alpha)],
+      ),
+    );
+  }
   return MessagingBubbleGlow(
-    rimGradient: rainbow
-        ? SweepGradient(
-            colors: _rainbowColors(
-              isDark
-                  ? MessagingDesktopMetrics.bubbleEdgeGlowAlphaDark
-                  : MessagingDesktopMetrics.bubbleEdgeGlowAlphaLight,
-            ),
-          )
-        : MessagingDesktopMetrics.bubbleEdgeGlowBand(glow, isDark: isDark),
+    rimGradient: MessagingDesktopMetrics.bubbleEdgeGlowBand(
+      resolved.primary,
+      isDark: isDark,
+    ),
   );
 }
 
 /// Glow key for one conversation target, resolved in the same order as the
-/// brand-icon assets (target first, then id). Unlisted targets return the
-/// empty key — the shared white light.
+/// brand-icon assets (`target` first, then `id`). Returns the empty string
+/// when no brand asset resolves (own messages, generic targets).
 String messagingAgentBubbleGlowKey(TargetCandidate? candidate) {
   if (candidate == null) {
     return '';
   }
-  for (final key in [
-    canonicalAgentBrandKey(candidate.target),
-    canonicalAgentBrandKey(candidate.id),
-    candidate.target.trim().toLowerCase(),
-    candidate.id.trim().toLowerCase(),
-  ]) {
-    if (key != null &&
-        (_agentBubbleGlowColors.containsKey(key) ||
-            _agentBubbleGlowRainbowKeys.contains(key))) {
-      return key;
-    }
-  }
-  return '';
+  return resolveAgentBrandKey(candidate.target) ??
+      resolveAgentBrandKey(candidate.id) ??
+      '';
 }
-
-List<Color> _rainbowColors(int alpha) => const [
-  DsMessagingBubbleEdgeGlow.rainbowStartColor,
-  DsMessagingBubbleEdgeGlow.rainbowOrangeColor,
-  DsMessagingBubbleEdgeGlow.rainbowYellowColor,
-  DsMessagingBubbleEdgeGlow.rainbowGreenColor,
-  DsMessagingBubbleEdgeGlow.rainbowBlueColor,
-  DsMessagingBubbleEdgeGlow.rainbowVioletColor,
-  DsMessagingBubbleEdgeGlow.rainbowEndColor,
-].map((color) => color.withAlpha(alpha)).toList(growable: false);
 
 /// Rim-light for conversation bubbles: a thin, bright rim line and nothing
 /// else — no lamp field, no fog. The bubble interior stays unchanged.
@@ -111,21 +96,35 @@ class MessagingBubbleEdgeGlow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.licoColors;
-    final glow = messagingBubbleGlow(isDark: colors.isDark, agentKey: agentKey);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: lit ? 1 : 0, end: lit ? 1 : 0),
-      duration: context.motion(LicoMotion.micro),
-      curve: LicoMotion.standard,
+    final listenable = listenAgentBrandPaletteByKey(
+      agentKey,
+      isDark: colors.isDark,
+    );
+    return ValueListenableBuilder<AgentBrandPalette?>(
+      valueListenable: listenable,
       child: child,
-      builder: (context, opacity, child) => CustomPaint(
-        foregroundPainter: MessagingBubbleEdgeGlowPainter(
-          borderRadius: borderRadius,
-          rimGradient: glow.rimGradient,
-          strokeWidth: MessagingDesktopMetrics.bubbleEdgeRimWidth,
-          opacity: opacity,
-        ),
-        child: child,
-      ),
+      builder: (context, palette, child) {
+        final glow = messagingBubbleGlow(
+          isDark: colors.isDark,
+          agentKey: agentKey,
+          palette: palette,
+        );
+        return TweenAnimationBuilder<double>(
+          tween: Tween(begin: lit ? 1 : 0, end: lit ? 1 : 0),
+          duration: context.motion(LicoMotion.micro),
+          curve: LicoMotion.standard,
+          child: child,
+          builder: (context, opacity, child) => CustomPaint(
+            foregroundPainter: MessagingBubbleEdgeGlowPainter(
+              borderRadius: borderRadius,
+              rimGradient: glow.rimGradient,
+              strokeWidth: MessagingDesktopMetrics.bubbleEdgeRimWidth,
+              opacity: opacity,
+            ),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

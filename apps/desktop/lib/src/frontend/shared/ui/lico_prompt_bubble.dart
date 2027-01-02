@@ -139,6 +139,7 @@ class LicoPromptBubble extends StatelessWidget {
       child: colors.isDark
           ? LicoGlassRegion(
               borderRadius: radius,
+              softens: false,
               child: LicoGlass(
                 borderRadius: radius,
                 size: LicoGlassSize.large,

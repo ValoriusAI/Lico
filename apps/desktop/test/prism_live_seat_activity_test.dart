@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licoup/src/application/features/conversations/client_conversation_controller.dart';
+import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/client_conversation_models.dart';
 import 'package:licoup/src/contracts/conversation_native_port.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
@@ -12,8 +14,13 @@ import 'package:licoup/src/contracts/prism_tree.dart';
 import 'package:licoup/src/presentation/conversation/prism_tree_providers.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane.dart';
+import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane/dynamic_room_stage_bar.dart';
+import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane/dynamic_room_workcard.dart';
+import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane/prism_parallel_overview_pane.dart';
+import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane/strategy.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/layout/layout_agents_strategy.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_glass_dialog.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
 import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
@@ -305,21 +312,34 @@ void main() {
       await pump();
       final overview = find.byKey(const Key('prism-parallel-overview'));
       expect(overview, findsNothing);
-      expect(find.text('7 并行'), findsOneWidget);
-      await tester.tap(find.text('Codex ×7'));
+      expect(find.byKey(const Key('prism-parallel-count')), findsNothing);
+      expect(find.text('7 并行'), findsNothing);
+      final codexRing = find.byKey(const Key('dynamic-room-active-seat-codex'));
+      expect(codexRing, findsOneWidget);
+      expect(
+        find.descendant(of: codexRing, matching: find.text('×7')),
+        findsOneWidget,
+      );
+      await tester.tap(codexRing);
       await pump();
       expect(overview, findsOneWidget);
+      expect(
+        find.descendant(
+          of: overview,
+          matching: find.byKey(const Key('prism-assistant-headline-banner')),
+        ),
+        findsOneWidget,
+      );
       for (final label in [
         '运行中 2',
         '排队 / 等待依赖 2',
         '校验 / 审校 2',
-        '待批 1',
+        '待审批 1',
         '已完成 1',
         'wave-A · 1',
         '直接派发 · 7',
         'task 0',
         'task 1',
-        'task 2',
         'cargo · 42',
       ]) {
         expect(
@@ -328,6 +348,25 @@ void main() {
           reason: label,
         );
       }
+      final overviewScrollable = find.descendant(
+        of: overview,
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.descendant(of: overview, matching: find.text('task 2')),
+        120,
+        scrollable: overviewScrollable,
+      );
+      expect(
+        find.descendant(of: overview, matching: find.text('task 2')),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        find.descendant(of: overview, matching: find.text('task 0')),
+        -120,
+        scrollable: overviewScrollable,
+      );
+      await pump();
       expect(port.treeReads, isEmpty);
       port.emitSnapshot(snapshot(2));
       await pump();
@@ -432,7 +471,7 @@ void main() {
       await tester.tap(find.byKey(const Key('prism-overview-toggle')));
       await pump();
       expect(overview, findsNothing);
-      await tester.tap(find.text('7 并行'));
+      await tester.tap(codexRing);
       await pump();
       expect(overview, findsOneWidget);
       await tester.tap(find.byKey(const Key('canonical-group-members-toggle')));
@@ -443,10 +482,10 @@ void main() {
   );
 
   testWidgets(
-    'Prism room echoes live Assistant seat working behavior across banner, header, stage bar, and capsule, then clears when idle',
+    'Prism room echoes live Assistant seat working behavior in shared panel headline banner, header, stage bar, and capsule without floating above composer, then clears when idle',
     (tester) async {
       final port = _ControllableSeatRunsPort();
-      // 1. Quiet idle baseline: no live banner, no active stage pill, ready status.
+      // 1. Quiet idle baseline: no floating activity above composer, ready status.
       await tester.pumpWidget(_room(tester, port));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('prism-room-live-activity')), findsNothing);
@@ -461,6 +500,20 @@ void main() {
       expect(
         find.byKey(const Key('canonical-group-assistant-working-dot')),
         findsNothing,
+      );
+
+      // Open the third-column shared panel: Assistant Headline Banner starts calm & online.
+      await tester.tap(find.byKey(const Key('prism-overview-toggle')));
+      await tester.pumpAndSettle();
+      final banner = find.byKey(const Key('prism-assistant-headline-banner'));
+      expect(banner, findsOneWidget);
+      expect(
+        find.descendant(of: banner, matching: find.text('助手')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: banner, matching: find.text('在线')),
+        findsOneWidget,
       );
 
       // 2. Host reports live bound seat activity (e.g. background/reactive turn).
@@ -489,10 +542,25 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
 
-      expect(find.byKey(const Key('prism-room-live-activity')), findsOneWidget);
+      // Working status no longer floats above the composer; it updates the pinned banner.
+      expect(find.byKey(const Key('prism-room-live-activity')), findsNothing);
       expect(
-        find.textContaining('执行命令 · Run workspace unit tests'),
-        findsWidgets,
+        find.descendant(of: banner, matching: find.text('工作中')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: banner,
+          matching: find.textContaining('执行命令 · Run workspace unit tests'),
+        ),
+        findsOneWidget,
+      );
+      // Assistant seat run is owned by the headline banner, not duplicated in the card list.
+      expect(
+        find.byKey(
+          const ValueKey('prism-run-seat-live:membership:antigravity'),
+        ),
+        findsNothing,
       );
       expect(
         find.byKey(const Key('dynamic-room-active-seat-antigravity')),
@@ -507,7 +575,7 @@ void main() {
         findsOneWidget,
       );
 
-      // 3. Host settles back to idle: live working banner & stage pill clear cleanly.
+      // 3. Host settles back to idle: banner returns to online & stage pill clears cleanly.
       port.emitSnapshot(
         const PrismRoomRunsSnapshot(
           conversationId: 'lico-group-default',
@@ -522,6 +590,10 @@ void main() {
 
       expect(find.byKey(const Key('prism-room-live-activity')), findsNothing);
       expect(
+        find.descendant(of: banner, matching: find.text('在线')),
+        findsOneWidget,
+      );
+      expect(
         find.byKey(const Key('dynamic-room-active-seat-antigravity')),
         findsNothing,
       );
@@ -533,7 +605,7 @@ void main() {
   );
 
   testWidgets(
-    'Prism room renders rolling subtitles, 3rd-column overview, unified capsules, humanized progress, and tucks handoff prompts into subagent card',
+    'Prism room renders pinned Assistant headline banner, 3rd-column overview, unified capsules, humanized progress, and tucks handoff prompts into subagent card',
     (tester) async {
       final port = _ControllableSeatRunsPort();
       tester.view.devicePixelRatio = 1;
@@ -737,16 +809,15 @@ void main() {
         findsNothing,
       );
 
-      // 2. Bottom active seat card renders rolling subtitles (prior + current)
-      //    and supports on-demand step trail expansion.
-      expect(find.text('读取历史会话上下文'), findsOneWidget);
-      expect(find.textContaining('派发 Prism 并行专员'), findsWidgets);
-      expect(find.text('2 步'), findsOneWidget);
+      // 2. Floating working-status cards do NOT dock above the composer.
+      expect(find.byKey(const Key('prism-room-live-activity')), findsNothing);
 
       // 3. Opening Prism Parallel Overview renders it as a non-overlapping 3rd
-      //    column, hides zero-count phases & empty usage, groups capsules above
-      //    humanized summary (never raw `agent.turn.processing`), and discloses
-      //    the delegated prompt on demand.
+      //    column with the pinned Assistant Headline Banner at the top (showing
+      //    current and prior step without duplicating a seat run card), hides
+      //    zero-count phases & empty usage, groups capsules above humanized
+      //    summary (never raw `agent.turn.processing`), and discloses the
+      //    delegated prompt on demand.
       await tester.tap(find.byKey(const Key('prism-overview-toggle')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -758,15 +829,49 @@ void main() {
       final overviewRect = tester.getRect(overviewFinder);
       expect(overviewRect.left, greaterThanOrEqualTo(mainPaneRect.right - 1.0));
 
-      expect(find.text('运行中 2'), findsOneWidget);
+      final headlineBanner = find.byKey(
+        const Key('prism-assistant-headline-banner'),
+      );
+      expect(headlineBanner, findsOneWidget);
+      expect(
+        find.descendant(of: headlineBanner, matching: find.text('助手')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: headlineBanner, matching: find.text('工作中')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: headlineBanner,
+          matching: find.text('派发 Prism 并行专员'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: headlineBanner, matching: find.text('读取历史会话上下文')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const ValueKey('prism-run-seat-live:membership:antigravity'),
+        ),
+        findsNothing,
+      );
+
+      expect(find.text('运行中 1'), findsOneWidget);
       expect(find.text('排队 / 等待依赖 0'), findsNothing);
       expect(find.text('校验 / 审校 0'), findsNothing);
-      expect(find.text('待批 0'), findsNothing);
+      expect(find.text('待审批 0'), findsNothing);
       expect(find.text('已完成 0'), findsNothing);
       expect(find.byKey(const Key('prism-loaded-usage')), findsNothing);
       expect(find.text('agent.turn.processing'), findsNothing);
 
       final codexCard = find.byKey(const ValueKey('prism-run-summon-codex-1'));
+      expect(
+        tester.getRect(headlineBanner).bottom,
+        lessThanOrEqualTo(tester.getRect(codexCard).top),
+      );
       final capsules = find.byKey(
         const ValueKey('prism-capsules-summon-codex-1'),
       );
@@ -1045,6 +1150,1849 @@ void main() {
       expect(find.textContaining('已确认收到完成回执，无需重复处理。'), findsOneWidget);
       expect(find.textContaining('我先读取两个仓库的提交记录。'), findsOneWidget);
       expect(find.textContaining('核对完毕，两个 PR 均已合并。'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'floating working status never docks above composer while human approval requests remain docked',
+    (tester) async {
+      final port = _ControllableSeatRunsPort();
+      port.snapshot = const PrismRoomRunsSnapshot(
+        conversationId: 'lico-group-default',
+        latestEventSeq: 1,
+        latestProgressSeq: 1,
+        activeCount: 2,
+        runs: [
+          PrismLiveRun(
+            runId: 'seat-live:membership:antigravity',
+            seatId: 'membership:antigravity',
+            agentId: 'antigravity',
+            posture: 'seat',
+            mode: 'live',
+            state: 'running',
+            createdAtUnixMs: 1000,
+            lastProgressSummary: '正在协调专员任务',
+          ),
+          PrismLiveRun(
+            runId: 'summon-codex-approval',
+            agentId: 'codex',
+            posture: 'workcard',
+            state: 'waiting-approval',
+            createdAtUnixMs: 1100,
+            pendingApprovals: [
+              PrismApprovalRequest(
+                runId: 'summon-codex-approval',
+                agentId: 'codex',
+                approvalId: 'req-1',
+                sessionId: 'session',
+                turnId: 'turn',
+                callbackToken: 'tok-1',
+                summary: 'Allow running git status',
+              ),
+            ],
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(_room(tester, port));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byKey(const Key('prism-room-live-activity')), findsNothing);
+      expect(
+        find.byKey(
+          const Key('prism-approval-allow-summon-codex-approval:req-1'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const Key('prism-approval-deny-summon-codex-approval:req-1'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Allow running git status', findRichText: true),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'canonical-group-workcards-toggle hides and restores Agent workcards and execution noise while preserving human bubbles, replies, and decision-request-cards',
+    (tester) async {
+      final port = _ControllableSeatRunsPort();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1040, 960);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(port.dispose);
+
+      final controller = ClientConversationController(native: port.native);
+      addTearDown(controller.dispose);
+      final targets = [
+        TargetCandidate(
+          target: 'antigravity',
+          label: 'Antigravity',
+          kind: 'cli',
+          status: 'detected',
+          configured: true,
+          confidence: 1,
+          binaryPath: '/fixture/antigravity',
+          adapterStatus: 'implemented',
+          adapterCapabilities: const {
+            'conversationDriver': 'implemented',
+            'conversationProtocol': 'fixture',
+            'conversationReadiness': 'ready',
+          },
+        ),
+        TargetCandidate(
+          target: 'codex',
+          label: 'Codex',
+          kind: 'cli',
+          status: 'detected',
+          configured: true,
+          confidence: 1,
+          binaryPath: '/fixture/codex',
+          adapterStatus: 'implemented',
+          adapterCapabilities: const {
+            'conversationDriver': 'implemented',
+            'conversationProtocol': 'fixture',
+            'conversationReadiness': 'ready',
+          },
+        ),
+      ];
+      final fixture = CanonicalGroupBindingFixture(
+        controller: controller,
+        targets: targets,
+      );
+      addTearDown(fixture.close);
+
+      final conversation = ClientConversation.fromJson(const {
+        'id': 'lico-group-default',
+        'title': 'Prism',
+        'isGroup': true,
+        'eventCount': 6,
+        'assistantMembershipId': 'membership:antigravity',
+        'memberships': [
+          {
+            'id': 'membership:owner',
+            'status': 'active',
+            'access': 'owner',
+            'principal': {
+              'id': 'human:local',
+              'kind': 'human',
+              'displayName': 'Owner',
+            },
+          },
+          {
+            'id': 'membership:antigravity',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:antigravity',
+              'kind': 'agent',
+              'displayName': 'Antigravity',
+              'agentId': 'antigravity',
+            },
+          },
+          {
+            'id': 'membership:codex',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:codex',
+              'kind': 'agent',
+              'displayName': 'Codex',
+              'agentId': 'codex',
+            },
+          },
+        ],
+      });
+
+      final events = [
+        ClientConversationEvent.fromJson(const {
+          'id': 'ev-human-1',
+          'conversationId': 'lico-group-default',
+          'sequence': 1,
+          'authorMembershipId': 'membership:owner',
+          'kind': 'message',
+          'finalized': true,
+          'createdAtUnixMs': 1000,
+          'parts': [
+            {
+              'id': 'h1',
+              'ordinal': 0,
+              'kind': 'text',
+              'content': '请核查发布清单',
+              'createdAtUnixMs': 1000,
+            },
+          ],
+        }),
+        ClientConversationEvent.fromJson(const {
+          'id': 'ev-assistant-1',
+          'conversationId': 'lico-group-default',
+          'sequence': 2,
+          'authorMembershipId': 'membership:antigravity',
+          'kind': 'message',
+          'correlationId': 'turn-1',
+          'finalized': true,
+          'createdAtUnixMs': 1100,
+          'parts': [
+            {
+              'id': 'a-tool',
+              'ordinal': 0,
+              'kind': 'tool-call',
+              'content': 'read_release_manifest',
+              'createdAtUnixMs': 1100,
+            },
+            {
+              'id': 'a-text',
+              'ordinal': 1,
+              'kind': 'text',
+              'content': '收到，我已安排专员核查。',
+              'createdAtUnixMs': 1110,
+            },
+          ],
+        }),
+        ClientConversationEvent.fromJson({
+          'id': 'ev-summon-speech',
+          'conversationId': 'lico-group-default',
+          'sequence': 3,
+          'authorMembershipId': 'membership:antigravity',
+          'kind': 'availability',
+          'correlationId': 'summon-1',
+          'finalized': true,
+          'createdAtUnixMs': 1200,
+          'parts': [
+            {
+              'id': 's1',
+              'ordinal': 0,
+              'kind': 'metadata',
+              'content': jsonEncode(const {
+                'kind': 'dynamic-room.summon',
+                'agentId': 'codex',
+                'membershipId': 'membership:codex',
+                'displayName': 'Builder',
+                'posture': 'speech',
+                'summonId': 'summon-1',
+              }),
+              'createdAtUnixMs': 1200,
+            },
+          ],
+        }),
+        ClientConversationEvent.fromJson({
+          'id': 'ev-speech-reply',
+          'conversationId': 'lico-group-default',
+          'sequence': 4,
+          'authorMembershipId': 'membership:codex',
+          'kind': 'message',
+          'correlationId': 'summon-1',
+          'finalized': true,
+          'createdAtUnixMs': 1250,
+          'parts': [
+            {
+              'id': 'sr1',
+              'ordinal': 0,
+              'kind': 'metadata',
+              'content': jsonEncode(const {
+                'kind': 'dynamic-room.specialist-turn',
+                'agentId': 'codex',
+                'membershipId': 'membership:codex',
+                'displayName': 'Builder',
+                'posture': 'speech',
+                'summonId': 'summon-1',
+                'ok': true,
+              }),
+              'createdAtUnixMs': 1250,
+            },
+            {
+              'id': 'sr2',
+              'ordinal': 1,
+              'kind': 'text',
+              'content': 'Builder 发言回复：清单结构无误。',
+              'createdAtUnixMs': 1250,
+            },
+          ],
+        }),
+        ClientConversationEvent.fromJson({
+          'id': 'ev-workcard-1',
+          'conversationId': 'lico-group-default',
+          'sequence': 5,
+          'authorMembershipId': 'membership:codex',
+          'kind': 'message',
+          'correlationId': 'summon-workcard-1',
+          'finalized': true,
+          'createdAtUnixMs': 1300,
+          'parts': [
+            {
+              'id': 'w1',
+              'ordinal': 0,
+              'kind': 'metadata',
+              'content': jsonEncode(const {
+                'kind': 'dynamic-room.specialist-turn',
+                'agentId': 'codex',
+                'membershipId': 'membership:codex',
+                'displayName': 'Builder',
+                'posture': 'workcard',
+                'summonId': 'summon-workcard-1',
+                'ok': true,
+              }),
+              'createdAtUnixMs': 1300,
+            },
+            {
+              'id': 'w2',
+              'ordinal': 1,
+              'kind': 'text',
+              'content': 'Workcard audit completed cleanly',
+              'createdAtUnixMs': 1300,
+            },
+          ],
+        }),
+        ClientConversationEvent.fromJson({
+          'id': 'ev-decision-1',
+          'conversationId': 'lico-group-default',
+          'sequence': 6,
+          'authorMembershipId': 'membership:antigravity',
+          'kind': 'message',
+          'finalized': true,
+          'createdAtUnixMs': 1400,
+          'parts': [
+            {
+              'id': 'd1',
+              'ordinal': 0,
+              'kind': 'metadata',
+              'content': jsonEncode(const {
+                'kind': 'decision_request',
+                'taskId': 'decision-ship-1',
+                'question': '是否立即切入下一阶段发布？',
+                'options': [
+                  {'id': 'ship', 'label': '立即发布'},
+                  {'id': 'hold', 'label': '暂缓发布'},
+                ],
+              }),
+              'createdAtUnixMs': 1400,
+            },
+          ],
+        }),
+      ];
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+          child: MaterialApp(
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
+            locale: const Locale('zh'),
+            supportedLocales: LicoStrings.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: FixtureLayoutPresentationScope(
+                  agents: const FixtureLayoutAgentsPresentation.docked(),
+                  child: LayoutAgentsStrategyScope(
+                    strategy: const AgentsPresentationStrategy.messaging(),
+                    child: Scaffold(
+                      body: CanonicalGroupConversationPane(
+                        framed: false,
+                        conversation: fixture.conversation,
+                        agents: fixture.agents,
+                        canonical: CanonicalConversationProjection(
+                          conversationId: 'lico-group-default',
+                          conversation: conversation,
+                          events: const [],
+                          canonicalEvents: events,
+                          assistantModel: 'gemini-4-carbon-high',
+                          hasEarlier: false,
+                          phase: PresentationPhase.ready,
+                        ),
+                        turns: PersistentTurnProjection(
+                          conversationId: 'lico-group-default',
+                          memberships: [
+                            MembershipTurnProjection(
+                              membershipId: 'membership:codex',
+                              participantAgentId: 'codex',
+                              agentLabel: 'Codex',
+                              phase: PersistentTurnPhase.running,
+                              inputEnabled: false,
+                              liveParts: const [],
+                              messages: const [
+                                AgentConversationMessage(
+                                  id: 'live-tool-1',
+                                  role: 'tool-call',
+                                  cardType: 'tool-call',
+                                  cardTitle: 'live_tool_step',
+                                  text: 'live_tool_step',
+                                  createdAt: '',
+                                  layer:
+                                      AgentConversationSemanticLayer.execution,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        composer: fixture.composer,
+                        attachments: fixture.attachments,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final toggleButton = find.byKey(
+        const Key('canonical-group-workcards-toggle'),
+      );
+      expect(toggleButton, findsOneWidget);
+      // Eye toggle sits in the composer toolbar, keeping the top header clean.
+      expect(
+        find.descendant(
+          of: find.byType(CanonicalGroupConversationHeader),
+          matching: toggleButton,
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('agent-conversation-composer-toolbar')),
+          matching: toggleButton,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: toggleButton,
+          matching: find.byIcon(Icons.visibility_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('隐藏工作卡片'), findsOneWidget);
+      expect(find.byTooltip('棱镜房间'), findsOneWidget);
+      expect(find.byType(DynamicRoomWorkcard), findsOneWidget);
+      expect(find.text('主理人传唤了 Builder 入席发言'), findsOneWidget);
+      expect(find.textContaining('请核查发布清单', findRichText: true), findsWidgets);
+      expect(
+        find.textContaining('收到，我已安排专员核查。', findRichText: true),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining('Builder 发言回复：清单结构无误。', findRichText: true),
+        findsWidgets,
+      );
+      expect(find.textContaining('是否立即切入下一阶段发布？'), findsWidgets);
+
+      // Hide workcards & execution/availability noise in one click.
+      await tester.tap(toggleButton);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: toggleButton,
+          matching: find.byIcon(Icons.visibility_off_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('显示工作卡片'), findsOneWidget);
+      expect(find.byType(DynamicRoomWorkcard), findsNothing);
+      expect(find.text('主理人传唤了 Builder 入席发言'), findsNothing);
+      expect(find.textContaining('live_tool_step'), findsNothing);
+      expect(find.textContaining('请核查发布清单', findRichText: true), findsWidgets);
+      expect(
+        find.textContaining('收到，我已安排专员核查。', findRichText: true),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining('Builder 发言回复：清单结构无误。', findRichText: true),
+        findsWidgets,
+      );
+      expect(find.textContaining('是否立即切入下一阶段发布？'), findsWidgets);
+
+      // Toggle back immediately restores workcards and notices.
+      await tester.tap(toggleButton);
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('隐藏工作卡片'), findsOneWidget);
+      expect(find.byType(DynamicRoomWorkcard), findsOneWidget);
+      expect(find.text('主理人传唤了 Builder 入席发言'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'PrismParallelOverviewPane pins Assistant headline banner and renders unified cards for both Prism runs and active non-Assistant member turns',
+    (tester) async {
+      final port = _ControllableSeatRunsPort();
+      addTearDown(port.dispose);
+      final assistantTarget = TargetCandidate(
+        target: 'antigravity',
+        label: 'Antigravity',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+        modelCatalog: const {
+          'models': [
+            {
+              'id': 'gemini-4-carbon',
+              'displayName': 'Gemini 4 Carbon',
+              'reasoningEfforts': ['high'],
+            },
+          ],
+        },
+      );
+      final codexTarget = TargetCandidate(
+        target: 'codex',
+        label: 'Codex',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+      );
+      final claudeTarget = TargetCandidate(
+        target: 'claude-code',
+        label: 'Claude Code',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+      );
+      final conversation = ClientConversation.fromJson(const {
+        'id': 'room-unified',
+        'title': 'Unified Room',
+        'isGroup': true,
+        'assistantMembershipId': 'membership:antigravity',
+        'memberships': [
+          {
+            'id': 'membership:antigravity',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:antigravity',
+              'kind': 'agent',
+              'displayName': 'Antigravity',
+              'agentId': 'antigravity',
+            },
+          },
+          {
+            'id': 'membership:codex',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:codex',
+              'kind': 'agent',
+              'displayName': 'Codex',
+              'agentId': 'codex',
+            },
+          },
+          {
+            'id': 'membership:claude-code',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:claude-code',
+              'kind': 'agent',
+              'displayName': 'Claude Code',
+              'agentId': 'claude-code',
+            },
+          },
+        ],
+      });
+
+      port.snapshot = const PrismRoomRunsSnapshot(
+        conversationId: 'room-unified',
+        latestEventSeq: 1,
+        latestProgressSeq: 1,
+        activeCount: 2,
+        runs: [
+          PrismLiveRun(
+            runId: 'seat-live:membership:antigravity',
+            seatId: 'membership:antigravity',
+            agentId: 'antigravity',
+            posture: 'seat',
+            state: 'running',
+            model: 'gemini-4-carbon',
+            reasoningEffort: 'high',
+            createdAtUnixMs: 1000,
+            lastProgressSummary: '汇总专员结论中',
+          ),
+          PrismLiveRun(
+            runId: 'summon-codex-1',
+            agentId: 'codex',
+            posture: 'workcard',
+            state: 'running',
+            createdAtUnixMs: 1100,
+            latestCommentary: '审计路由权限中',
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+          child: MaterialApp(
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
+            locale: const Locale('zh'),
+            supportedLocales: LicoStrings.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: Scaffold(
+                  body: SizedBox(
+                    width: 340,
+                    height: 680,
+                    child: PrismParallelOverviewPane(
+                      conversationId: 'room-unified',
+                      targets: [assistantTarget, codexTarget, claudeTarget],
+                      assistantMembershipId: 'membership:antigravity',
+                      assistantTarget: assistantTarget,
+                      assistantDisplayName: 'Antigravity',
+                      assistantActive: true,
+                      assistantStatus: GroupAssistantStatusLight.working,
+                      assistantModel: 'gemini-4-carbon',
+                      assistantReasoningEffort: 'high',
+                      turns: PersistentTurnProjection(
+                        conversationId: 'room-unified',
+                        memberships: [
+                          MembershipTurnProjection(
+                            membershipId: 'membership:claude-code',
+                            participantAgentId: 'claude-code',
+                            agentLabel: 'Claude Code',
+                            phase: PersistentTurnPhase.running,
+                            inputEnabled: false,
+                            liveParts: const [],
+                            messages: const [
+                              AgentConversationMessage(
+                                id: 'claude-step-1',
+                                role: 'assistant',
+                                text: '正在复核前端渲染管线',
+                                createdAt: '',
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      canonical: CanonicalConversationProjection(
+                        conversationId: 'room-unified',
+                        conversation: conversation,
+                        events: const [],
+                        canonicalEvents: const [],
+                        hasEarlier: false,
+                        phase: PresentationPhase.ready,
+                      ),
+                      onClose: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final banner = find.byKey(const Key('prism-assistant-headline-banner'));
+      expect(banner, findsOneWidget);
+      expect(
+        find.descendant(of: banner, matching: find.text('助手')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: banner, matching: find.text('Gemini 4 Carbon')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: banner, matching: find.text('High')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: banner, matching: find.text('工作中')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: banner, matching: find.text('汇总专员结论中')),
+        findsOneWidget,
+      );
+
+      // Duplicate Assistant seat run is excluded from scrollable cards.
+      expect(
+        find.byKey(
+          const ValueKey('prism-run-seat-live:membership:antigravity'),
+        ),
+        findsNothing,
+      );
+
+      // Both the delegated Prism run AND the active non-Assistant member turn
+      // render below the banner in the unified _RunCard format.
+      final codexCard = find.byKey(const ValueKey('prism-run-summon-codex-1'));
+      final claudeCard = find.byKey(
+        const ValueKey('prism-run-member-turn:membership:claude-code'),
+      );
+      expect(codexCard, findsOneWidget);
+      expect(claudeCard, findsOneWidget);
+      expect(
+        find.descendant(of: codexCard, matching: find.text('审计路由权限中')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: claudeCard, matching: find.text('正在复核前端渲染管线')),
+        findsOneWidget,
+      );
+      expect(find.text('运行中 2'), findsOneWidget);
+      expect(
+        tester.getRect(banner).bottom,
+        lessThanOrEqualTo(tester.getRect(codexCard).top),
+      );
+
+      // Verify paused & waiting-approval states on the pinned Assistant banner.
+      Widget buildBannerVariant({
+        required bool active,
+        required GroupAssistantStatusLight status,
+        List<ClientConversationEvent> unfinalizedEvents = const [],
+      }) => ProviderScope(
+        overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+        child: MaterialApp(
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
+          locale: const Locale('zh'),
+          supportedLocales: LicoStrings.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: Scaffold(
+                body: SizedBox(
+                  width: 340,
+                  height: 680,
+                  child: PrismParallelOverviewPane(
+                    conversationId: 'room-unified',
+                    targets: [assistantTarget, codexTarget, claudeTarget],
+                    assistantMembershipId: 'membership:antigravity',
+                    assistantTarget: assistantTarget,
+                    assistantDisplayName: 'Antigravity',
+                    assistantActive: active,
+                    assistantStatus: status,
+                    assistantModel: 'gemini-4-carbon',
+                    assistantReasoningEffort: 'high',
+                    canonical: CanonicalConversationProjection(
+                      conversationId: 'room-unified',
+                      conversation: conversation,
+                      events: const [],
+                      canonicalEvents: unfinalizedEvents,
+                      hasEarlier: false,
+                      phase: PresentationPhase.ready,
+                    ),
+                    onClose: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      port.emitSnapshot(
+        const PrismRoomRunsSnapshot(
+          conversationId: 'room-unified',
+          latestEventSeq: 2,
+          latestProgressSeq: 2,
+          activeCount: 0,
+          runs: [],
+        ),
+      );
+      await tester.pumpWidget(
+        buildBannerVariant(
+          active: true,
+          status: GroupAssistantStatusLight.waiting,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: banner, matching: find.text('待审批')),
+        findsWidgets,
+      );
+
+      await tester.pumpWidget(
+        buildBannerVariant(
+          active: false,
+          status: GroupAssistantStatusLight.paused,
+          unfinalizedEvents: [
+            ClientConversationEvent.fromJson(const {
+              'id': 'ev-unfinalized-claude',
+              'conversationId': 'room-unified',
+              'sequence': 1,
+              'authorMembershipId': 'membership:claude-code',
+              'kind': 'message',
+              'finalized': false,
+              'createdAtUnixMs': 1500,
+              'parts': [
+                {
+                  'id': 'uc1',
+                  'ordinal': 0,
+                  'kind': 'text',
+                  'content': '正在检查未落盘事件流',
+                  'createdAtUnixMs': 1500,
+                },
+              ],
+            }),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: banner, matching: find.text('已暂停')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: banner, matching: find.text('你的助手已暂停')),
+        findsOneWidget,
+      );
+      final unfinalizedCard = find.byKey(
+        const ValueKey('prism-run-member-event:membership:claude-code'),
+      );
+      expect(unfinalizedCard, findsOneWidget);
+      expect(
+        find.descendant(of: unfinalizedCard, matching: find.text('正在检查未落盘事件流')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'CanonicalGroupConversationHeader and DynamicRoomStageBar keep multi-agent pills compact without clipping at 708pt width while preserving full tooltips',
+    (tester) async {
+      final antigravity = TargetCandidate(
+        target: 'antigravity',
+        label: 'Antigravity',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+      );
+      final opencode = TargetCandidate(
+        target: 'opencode',
+        label: 'OpenCode',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+      );
+      final conversation = ClientConversation.fromJson(const {
+        'id': 'room-header-clip',
+        'title': 'Prism 动态房间',
+        'isGroup': true,
+        'assistantMembershipId': 'membership:antigravity',
+      });
+
+      Widget wrapHeader(DynamicRoomStageProjection stage) => MaterialApp(
+        theme: buildLicoTheme(platformBrightness: Brightness.dark)
+            .copyWith(platform: TargetPlatform.macOS),
+        locale: const Locale('zh'),
+        supportedLocales: LicoStrings.supportedLocales,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: FixtureLayoutPresentationScope(
+              agents: const FixtureLayoutAgentsPresentation.docked(),
+              child: Scaffold(
+                body: SizedBox(
+                  width: 708,
+                  child: CanonicalGroupConversationHeader(
+                    conversation: conversation,
+                    rosterVisible: false,
+                    onToggleRoster: () {},
+                    onToggleOverview: () {},
+                    onOpenBoard: () {},
+                    stage: stage,
+                    rosterTargets: [antigravity, opencode],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // Two active single-instance seats at default 708pt header width:
+      // compact mode renders icon + pulsing status dot (no `Antigravity ×1` or
+      // `OpenCode ×1` overflow) while retaining full `$name · $status` tooltip.
+      await tester.pumpWidget(
+        wrapHeader(
+          DynamicRoomStageProjection(
+            activeTargets: [antigravity, opencode],
+            parallelByAgent: const {
+              'antigravity': (count: 1, waiting: 0),
+              'opencode': (count: 1, waiting: 0),
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byTooltip('棱镜房间'), findsOneWidget);
+      expect(
+        find.byKey(const Key('canonical-group-workcards-toggle')),
+        findsNothing,
+      );
+      final stageBar = find.byKey(const Key('dynamic-room-stage-bar'));
+      final pillA = find.byKey(
+        const Key('dynamic-room-active-seat-antigravity'),
+      );
+      final pillB = find.byKey(const Key('dynamic-room-active-seat-opencode'));
+      expect(stageBar, findsOneWidget);
+      expect(pillA, findsOneWidget);
+      expect(pillB, findsOneWidget);
+      expect(find.text('Antigravity ×1'), findsNothing);
+      expect(find.text('OpenCode ×1'), findsNothing);
+      // Circular rings stay compact (~28x28) instead of wide stadium capsules.
+      expect(tester.getSize(pillA).width, lessThanOrEqualTo(32));
+      expect(tester.getSize(pillA).height, lessThanOrEqualTo(32));
+      expect(tester.getSize(pillB).width, lessThanOrEqualTo(32));
+      expect(
+        tester.getRect(pillB).right,
+        lessThanOrEqualTo(
+          tester.getRect(find.byType(DynamicRoomStageBar)).right + 0.5,
+        ),
+      );
+      final tooltipA = tester.widget<Tooltip>(
+        find.descendant(of: pillA, matching: find.byType(Tooltip)),
+      );
+      final tooltipB = tester.widget<Tooltip>(
+        find.descendant(of: pillB, matching: find.byType(Tooltip)),
+      );
+      expect(tooltipA.message, contains('Antigravity'));
+      expect(tooltipB.message, contains('OpenCode'));
+
+      // Compact mode displays `×2` only when a seat has count > 1.
+      await tester.pumpWidget(
+        wrapHeader(
+          DynamicRoomStageProjection(
+            activeTargets: [antigravity, opencode],
+            parallelByAgent: const {
+              'antigravity': (count: 2, waiting: 0),
+              'opencode': (count: 1, waiting: 0),
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(of: pillA, matching: find.text('×2')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: pillB, matching: find.text('×1')),
+        findsNothing,
+      );
+
+      // Verify English overview tooltip ('Prism Room') in floating-capsule header mode.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildLicoTheme(platformBrightness: Brightness.dark)
+              .copyWith(platform: TargetPlatform.macOS),
+          locale: const Locale('en'),
+          supportedLocales: LicoStrings.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: FixtureLayoutPresentationScope(
+                agents: const FixtureLayoutAgentsPresentation(),
+                child: Scaffold(
+                  body: SizedBox(
+                    width: 708,
+                    child: CanonicalGroupConversationHeader(
+                      conversation: conversation,
+                      rosterVisible: false,
+                      onToggleRoster: () {},
+                      onToggleOverview: () {},
+                      onOpenBoard: () {},
+                      stage: DynamicRoomStageProjection(
+                        activeTargets: [antigravity, opencode],
+                        parallelByAgent: const {
+                          'antigravity': (count: 1, waiting: 0),
+                          'opencode': (count: 1, waiting: 0),
+                        },
+                      ),
+                      rosterTargets: [antigravity, opencode],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byTooltip('Prism Room'), findsOneWidget);
+      expect(
+        find.byKey(const Key('canonical-group-workcards-toggle')),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'Prism Room cards default to latest 3 bullet points, expand into scrollable selectable text, and collapse back via explicit collapse button',
+    (tester) async {
+      final port = _ControllableSeatRunsPort();
+      addTearDown(port.dispose);
+      final assistantTarget = TargetCandidate(
+        target: 'antigravity',
+        label: 'Antigravity',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+      );
+      final codexTarget = TargetCandidate(
+        target: 'codex',
+        label: 'Codex',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+      );
+      port.snapshot = const PrismRoomRunsSnapshot(
+        conversationId: 'room-bullets',
+        latestEventSeq: 1,
+        latestProgressSeq: 1,
+        activeCount: 2,
+        runs: [
+          PrismLiveRun(
+            runId: 'seat-live:membership:antigravity',
+            seatId: 'membership:antigravity',
+            agentId: 'antigravity',
+            posture: 'seat',
+            state: 'running',
+            createdAtUnixMs: 1000,
+            commentaryLog: [
+              '主理人步骤 1：收集房间上下文',
+              '主理人步骤 2：拆分子任务',
+              '主理人步骤 3：派发专员执行',
+              '主理人步骤 4：校验中间结果',
+              '主理人步骤 5：整理最终回复',
+            ],
+          ),
+          PrismLiveRun(
+            runId: 'run-bullets',
+            agentId: 'codex',
+            posture: 'workcard',
+            state: 'running',
+            createdAtUnixMs: 1100,
+            commentaryLog: [
+              '步骤 1：扫描仓库结构',
+              '步骤 2：检查路由配置',
+              '步骤 3：比对依赖版本',
+              '步骤 4：执行静态分析',
+              '步骤 5：运行核心回归测试',
+              '步骤 6：汇总最终结论',
+            ],
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+          child: MaterialApp(
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
+            locale: const Locale('zh'),
+            supportedLocales: LicoStrings.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: Scaffold(
+                  body: SizedBox(
+                    width: 340,
+                    height: 700,
+                    child: PrismParallelOverviewPane(
+                      conversationId: 'room-bullets',
+                      targets: [assistantTarget, codexTarget],
+                      assistantMembershipId: 'membership:antigravity',
+                      assistantTarget: assistantTarget,
+                      assistantDisplayName: 'Antigravity',
+                      assistantActive: true,
+                      assistantStatus: GroupAssistantStatusLight.working,
+                      onClose: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('棱镜房间'), findsOneWidget);
+
+      // Subagent workcard defaults to latest 3 bullet points (steps 4..6).
+      final card = find.byKey(const ValueKey('prism-run-run-bullets'));
+      expect(
+        find.descendant(of: card, matching: find.text('步骤 1：扫描仓库结构')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('步骤 2：检查路由配置')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('步骤 3：比对依赖版本')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('步骤 4：执行静态分析')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('步骤 5：运行核心回归测试')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('步骤 6：汇总最终结论')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('•')),
+        findsNWidgets(3),
+      );
+
+      final expandBtn = find.byKey(
+        const Key('prism-bullets-expand-run-bullets'),
+      );
+      expect(expandBtn, findsOneWidget);
+      expect(
+        find.descendant(of: expandBtn, matching: find.text('展开全部 6 条')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: expandBtn,
+          matching: find.byIcon(Icons.keyboard_arrow_down_rounded),
+        ),
+        findsOneWidget,
+      );
+
+      // Expand into scrollable + selectable bullet container with explicit collapse button.
+      await tester.tap(expandBtn);
+      await tester.pumpAndSettle();
+
+      final expandedBox = find.byKey(
+        const Key('prism-bullets-expanded-box-run-bullets'),
+      );
+      expect(expandedBox, findsOneWidget);
+      // Expanded bullet list renders directly on the card surface (no nested box).
+      expect(
+        find.descendant(of: expandedBox, matching: find.byType(DecoratedBox)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: expandedBox, matching: find.byType(SelectionArea)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('prism-bullets-scroll-run-bullets')),
+        findsOneWidget,
+      );
+      for (final step in [
+        '步骤 1：扫描仓库结构',
+        '步骤 2：检查路由配置',
+        '步骤 3：比对依赖版本',
+        '步骤 4：执行静态分析',
+        '步骤 5：运行核心回归测试',
+        '步骤 6：汇总最终结论',
+      ]) {
+        expect(
+          find.descendant(of: expandedBox, matching: find.text(step)),
+          findsOneWidget,
+          reason: step,
+        );
+      }
+      final collapseBtn = find.byKey(
+        const Key('prism-bullets-collapse-run-bullets'),
+      );
+      expect(collapseBtn, findsOneWidget);
+      expect(
+        find.descendant(of: collapseBtn, matching: find.text('收起')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: collapseBtn,
+          matching: find.byIcon(Icons.keyboard_arrow_up_rounded),
+        ),
+        findsOneWidget,
+      );
+
+      // Collapse back to latest 3 bullets.
+      await tester.tap(collapseBtn);
+      await tester.pumpAndSettle();
+
+      expect(expandedBox, findsNothing);
+      expect(
+        find.descendant(of: card, matching: find.text('步骤 1：扫描仓库结构')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('步骤 6：汇总最终结论')),
+        findsOneWidget,
+      );
+      expect(expandBtn, findsOneWidget);
+
+      // Assistant headline banner also defaults to latest 3 bullets & expands/collapses.
+      final banner = find.byKey(const Key('prism-assistant-headline-banner'));
+      expect(
+        find.descendant(of: banner, matching: find.text('主理人步骤 1：收集房间上下文')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: banner, matching: find.text('主理人步骤 5：整理最终回复')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('prism-bullets-expand-assistant')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: banner, matching: find.text('主理人步骤 1：收集房间上下文')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('prism-bullets-collapse-assistant')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: banner, matching: find.text('主理人步骤 1：收集房间上下文')),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'clicking a workcard jump affordance auto-opens Prism Room and scrolls to and highlights the matching run card',
+    (tester) async {
+      final port = _ControllableSeatRunsPort();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1040, 720);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(port.dispose);
+
+      final controller = ClientConversationController(native: port.native);
+      addTearDown(controller.dispose);
+      final targets = [
+        TargetCandidate(
+          target: 'antigravity',
+          label: 'Antigravity',
+          kind: 'cli',
+          status: 'detected',
+          configured: true,
+          confidence: 1,
+          binaryPath: '/fixture/antigravity',
+          adapterStatus: 'implemented',
+          adapterCapabilities: const {
+            'conversationDriver': 'implemented',
+            'conversationProtocol': 'fixture',
+            'conversationReadiness': 'ready',
+          },
+        ),
+        TargetCandidate(
+          target: 'codex',
+          label: 'Codex',
+          kind: 'cli',
+          status: 'detected',
+          configured: true,
+          confidence: 1,
+          binaryPath: '/fixture/codex',
+          adapterStatus: 'implemented',
+          adapterCapabilities: const {
+            'conversationDriver': 'implemented',
+            'conversationProtocol': 'fixture',
+            'conversationReadiness': 'ready',
+          },
+        ),
+      ];
+      final fixture = CanonicalGroupBindingFixture(
+        controller: controller,
+        targets: targets,
+      );
+      addTearDown(fixture.close);
+
+      final conversation = ClientConversation.fromJson(const {
+        'id': 'lico-group-default',
+        'title': 'Prism',
+        'isGroup': true,
+        'eventCount': 1,
+        'assistantMembershipId': 'membership:antigravity',
+        'memberships': [
+          {
+            'id': 'membership:owner',
+            'status': 'active',
+            'access': 'owner',
+            'principal': {
+              'id': 'human:local',
+              'kind': 'human',
+              'displayName': 'Owner',
+            },
+          },
+          {
+            'id': 'membership:antigravity',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:antigravity',
+              'kind': 'agent',
+              'displayName': 'Antigravity',
+              'agentId': 'antigravity',
+            },
+          },
+          {
+            'id': 'membership:codex',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:codex',
+              'kind': 'agent',
+              'displayName': 'Codex',
+              'agentId': 'codex',
+            },
+          },
+        ],
+      });
+
+      final workcardEvent = ClientConversationEvent.fromJson({
+        'id': 'ev-workcard-r7',
+        'conversationId': 'lico-group-default',
+        'sequence': 1,
+        'authorMembershipId': 'membership:codex',
+        'kind': 'message',
+        'correlationId': 'summon-r7',
+        'finalized': true,
+        'createdAtUnixMs': 1300,
+        'parts': [
+          {
+            'id': 'w1',
+            'ordinal': 0,
+            'kind': 'metadata',
+            'content': jsonEncode(const {
+              'kind': 'dynamic-room.specialist-turn',
+              'agentId': 'codex',
+              'membershipId': 'membership:codex',
+              'displayName': 'Codex',
+              'posture': 'workcard',
+              'summonId': 'summon-r7',
+              'runId': 'r7',
+              'ok': true,
+            }),
+            'createdAtUnixMs': 1300,
+          },
+          {
+            'id': 'w2',
+            'ordinal': 1,
+            'kind': 'text',
+            'content': 'Final wave verification finished.',
+            'createdAtUnixMs': 1300,
+          },
+        ],
+      });
+
+      port.snapshot = PrismRoomRunsSnapshot(
+        conversationId: 'lico-group-default',
+        latestEventSeq: 1,
+        latestProgressSeq: 1,
+        activeCount: 1,
+        runs: [
+          for (var i = 0; i < 8; i++)
+            PrismLiveRun(
+              runId: 'r$i',
+              agentId: 'codex',
+              posture: 'workcard',
+              state: i == 7 ? 'completed' : 'running',
+              createdAtUnixMs: 1000 + i * 100,
+              latestCommentary: '专员任务 $i',
+            ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+          child: MaterialApp(
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
+            locale: const Locale('zh'),
+            supportedLocales: LicoStrings.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: FixtureLayoutPresentationScope(
+                  agents: const FixtureLayoutAgentsPresentation.docked(),
+                  child: LayoutAgentsStrategyScope(
+                    strategy: const AgentsPresentationStrategy.messaging(),
+                    child: Scaffold(
+                      body: CanonicalGroupConversationPane(
+                        framed: false,
+                        conversation: fixture.conversation,
+                        agents: fixture.agents,
+                        canonical: CanonicalConversationProjection(
+                          conversationId: 'lico-group-default',
+                          conversation: conversation,
+                          events: const [],
+                          canonicalEvents: [workcardEvent],
+                          assistantModel: 'gemini-4-carbon-high',
+                          hasEarlier: false,
+                          phase: PresentationPhase.ready,
+                        ),
+                        turns: PersistentTurnProjection(
+                          conversationId: 'lico-group-default',
+                          memberships: const [],
+                        ),
+                        composer: fixture.composer,
+                        attachments: fixture.attachments,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final overview = find.byKey(const Key('prism-parallel-overview'));
+      expect(overview, findsNothing);
+
+      final jumpButton = find.byKey(
+        const Key('dynamic-room-workcard-focus-r7'),
+      );
+      expect(jumpButton, findsOneWidget);
+      await tester.tap(jumpButton);
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      // Clicking jump auto-opens 棱镜房间 and scrolls r7 into the visible viewport.
+      expect(overview, findsOneWidget);
+      expect(
+        find.descendant(of: overview, matching: find.text('棱镜房间')),
+        findsOneWidget,
+      );
+      final targetCard = find.byKey(const ValueKey('prism-run-r7'));
+      expect(targetCard, findsOneWidget);
+      final overviewRect = tester.getRect(overview);
+      final cardRect = tester.getRect(targetCard);
+      expect(cardRect.top, greaterThanOrEqualTo(overviewRect.top));
+      expect(cardRect.bottom, lessThanOrEqualTo(overviewRect.bottom + 1.0));
+    },
+  );
+
+  testWidgets(
+    'under sidePanel docked header, clicking an active agent ring opens Prism Room focused on that agent and header toggles work reliably',
+    (tester) async {
+      final port = _ControllableSeatRunsPort();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1040, 720);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(port.dispose);
+
+      final controller = ClientConversationController(native: port.native);
+      addTearDown(controller.dispose);
+      TargetCandidate candidate(String id, String label) => TargetCandidate(
+        target: id,
+        label: label,
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        binaryPath: '/fixture/$id',
+        adapterStatus: 'implemented',
+        adapterCapabilities: const {
+          'conversationDriver': 'implemented',
+          'conversationProtocol': 'fixture',
+          'conversationReadiness': 'ready',
+        },
+      );
+      final targets = [
+        candidate('antigravity', 'Antigravity'),
+        candidate('claude-code', 'Claude Code'),
+        candidate('kimi-code', 'Kimi Code'),
+        candidate('kilo-code', 'Kilo Code'),
+        candidate('codex', 'Codex'),
+        candidate('opencode', 'OpenCode'),
+      ];
+      final fixture = CanonicalGroupBindingFixture(
+        controller: controller,
+        targets: targets,
+      );
+      addTearDown(fixture.close);
+
+      final conversation = ClientConversation.fromJson(const {
+        'id': 'lico-group-default',
+        'title': 'Prism',
+        'isGroup': true,
+        'eventCount': 1,
+        'assistantMembershipId': 'membership:antigravity',
+        'memberships': [
+          {
+            'id': 'membership:owner',
+            'status': 'active',
+            'access': 'owner',
+            'principal': {
+              'id': 'human:local',
+              'kind': 'human',
+              'displayName': 'Owner',
+            },
+          },
+          {
+            'id': 'membership:antigravity',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:antigravity',
+              'kind': 'agent',
+              'displayName': 'Antigravity',
+              'agentId': 'antigravity',
+            },
+          },
+          {
+            'id': 'membership:claude-code',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:claude-code',
+              'kind': 'agent',
+              'displayName': 'Claude Code',
+              'agentId': 'claude-code',
+            },
+          },
+          {
+            'id': 'membership:kimi-code',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:kimi-code',
+              'kind': 'agent',
+              'displayName': 'Kimi Code',
+              'agentId': 'kimi-code',
+            },
+          },
+          {
+            'id': 'membership:kilo-code',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:kilo-code',
+              'kind': 'agent',
+              'displayName': 'Kilo Code',
+              'agentId': 'kilo-code',
+            },
+          },
+          {
+            'id': 'membership:codex',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:codex',
+              'kind': 'agent',
+              'displayName': 'Codex',
+              'agentId': 'codex',
+            },
+          },
+          {
+            'id': 'membership:opencode',
+            'status': 'active',
+            'access': 'member',
+            'principal': {
+              'id': 'agent:opencode',
+              'kind': 'agent',
+              'displayName': 'OpenCode',
+              'agentId': 'opencode',
+            },
+          },
+        ],
+      });
+
+      port.snapshot = const PrismRoomRunsSnapshot(
+        conversationId: 'lico-group-default',
+        latestEventSeq: 1,
+        latestProgressSeq: 1,
+        activeCount: 6,
+        runs: [
+          PrismLiveRun(
+            runId: 'seat-live:membership:antigravity',
+            seatId: 'membership:antigravity',
+            agentId: 'antigravity',
+            posture: 'seat',
+            state: 'running',
+            createdAtUnixMs: 1000,
+            latestCommentary: '协调多专员并行执行',
+          ),
+          PrismLiveRun(
+            runId: 'run-claude',
+            agentId: 'claude-code',
+            posture: 'workcard',
+            state: 'running',
+            createdAtUnixMs: 1100,
+            latestCommentary: '梳理交互边界与文案',
+          ),
+          PrismLiveRun(
+            runId: 'run-kimi',
+            agentId: 'kimi-code',
+            posture: 'workcard',
+            state: 'running',
+            createdAtUnixMs: 1200,
+            latestCommentary: '核查协议字段兼容性',
+          ),
+          PrismLiveRun(
+            runId: 'run-kilo',
+            agentId: 'kilo-code',
+            posture: 'workcard',
+            state: 'running',
+            createdAtUnixMs: 1300,
+            latestCommentary: '检查渲染性能基线',
+          ),
+          PrismLiveRun(
+            runId: 'run-codex',
+            agentId: 'codex',
+            posture: 'workcard',
+            state: 'waiting-approval',
+            createdAtUnixMs: 1400,
+            latestCommentary: '等待确认写入权限',
+          ),
+          PrismLiveRun(
+            runId: 'run-opencode',
+            agentId: 'opencode',
+            posture: 'workcard',
+            state: 'running',
+            createdAtUnixMs: 1500,
+            latestCommentary: '补齐端到端冒烟用例',
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+          child: MaterialApp(
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
+            locale: const Locale('zh'),
+            supportedLocales: LicoStrings.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: FixtureLayoutPresentationScope(
+                  agents: const FixtureLayoutAgentsPresentation.docked(),
+                  child: LayoutAgentsStrategyScope(
+                    strategy: const AgentsPresentationStrategy.messaging(),
+                    child: Scaffold(
+                      body: CanonicalGroupConversationPane(
+                        framed: false,
+                        conversation: fixture.conversation,
+                        agents: fixture.agents,
+                        canonical: CanonicalConversationProjection(
+                          conversationId: 'lico-group-default',
+                          conversation: conversation,
+                          events: const [],
+                          canonicalEvents: const [],
+                          assistantModel: 'gemini-4-carbon-high',
+                          hasEarlier: false,
+                          phase: PresentationPhase.ready,
+                        ),
+                        turns: PersistentTurnProjection(
+                          conversationId: 'lico-group-default',
+                          memberships: const [],
+                        ),
+                        composer: fixture.composer,
+                        attachments: fixture.attachments,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final overview = find.byKey(const Key('prism-parallel-overview'));
+      expect(overview, findsNothing);
+
+      // All 6 compact rings fit cleanly in the docked header stage bar.
+      final opencodeRing = find.byKey(
+        const Key('dynamic-room-active-seat-opencode'),
+      );
+      expect(opencodeRing, findsOneWidget);
+      expect(tester.getSize(opencodeRing).width, lessThanOrEqualTo(32));
+
+      // Tapping OpenCode's ring opens 棱镜房间 and scrolls OpenCode's card into view.
+      await tester.tap(opencodeRing);
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(overview, findsOneWidget);
+      final opencodeCard = find.byKey(const ValueKey('prism-run-run-opencode'));
+      expect(opencodeCard, findsOneWidget);
+      final overviewRect = tester.getRect(overview);
+      final cardRect = tester.getRect(opencodeCard);
+      expect(cardRect.top, greaterThanOrEqualTo(overviewRect.top));
+      expect(cardRect.bottom, lessThanOrEqualTo(overviewRect.bottom + 1.0));
+
+      // Header 棱镜房间 toggle closes and reopens it; parallel count text button is absent.
+      expect(find.byKey(const Key('prism-parallel-count')), findsNothing);
+      await tester.tap(find.byKey(const Key('prism-overview-toggle')));
+      await tester.pumpAndSettle();
+      expect(overview, findsNothing);
+
+      await tester.tap(find.byKey(const Key('prism-overview-toggle')));
+      await tester.pumpAndSettle();
+      expect(overview, findsOneWidget);
+
+      // Shared blackboard dialog uses LicoGlassDialog (no opaque M3 AlertDialog).
+      await tester.tap(find.byKey(const Key('canonical-group-blackboard')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('room-blackboard')), findsOneWidget);
+      expect(find.byType(LicoGlassDialog), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      await tester.tap(find.byTooltip('关闭'));
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'Prism Room filters retired agent runs and renders borderless status with single role chip',
+    (tester) async {
+      final port = _ControllableSeatRunsPort();
+      addTearDown(port.dispose);
+      final assistantTarget = TargetCandidate(
+        target: 'antigravity',
+        label: 'Antigravity',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+      );
+      final claudeTarget = TargetCandidate(
+        target: 'claude-code',
+        label: 'Claude Code',
+        kind: 'cli',
+        status: 'detected',
+        configured: true,
+        confidence: 1,
+        adapterStatus: 'implemented',
+      );
+      port.snapshot = const PrismRoomRunsSnapshot(
+        conversationId: 'room-retired-filter',
+        latestEventSeq: 1,
+        latestProgressSeq: 1,
+        activeCount: 2,
+        runs: [
+          PrismLiveRun(
+            runId: 'run-retired-lico',
+            agentId: 'lico-agent',
+            posture: 'workcard',
+            state: 'running',
+            latestCommentary: 'should never appear',
+          ),
+          PrismLiveRun(
+            runId: 'run-claude-1',
+            agentId: 'claude-code',
+            posture: 'workcard',
+            state: 'running',
+            model: 'claude-opus-4-6',
+            reasoningEffort: 'medium',
+            latestCommentary: '核查完成',
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismRoomRunsPortProvider.overrideWithValue(port)],
+          child: MaterialApp(
+            theme: buildLicoTheme(platformBrightness: Brightness.dark)
+                .copyWith(platform: TargetPlatform.macOS),
+            locale: const Locale('zh'),
+            supportedLocales: LicoStrings.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: Scaffold(
+                  body: SizedBox(
+                    width: 340,
+                    height: 680,
+                    child: PrismParallelOverviewPane(
+                      conversationId: 'room-retired-filter',
+                      targets: [assistantTarget, claudeTarget],
+                      assistantMembershipId: 'membership:antigravity',
+                      assistantTarget: assistantTarget,
+                      assistantDisplayName: 'Antigravity',
+                      assistantActive: true,
+                      assistantStatus: GroupAssistantStatusLight.ready,
+                      onClose: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Retired agent run is filtered out of 棱镜房间.
+      expect(
+        find.byKey(const ValueKey('prism-run-run-retired-lico')),
+        findsNothing,
+      );
+      expect(find.text('should never appear'), findsNothing);
+
+      // Active Claude card renders only 1 boxed role tag inside metadata row.
+      final claudeCard = find.byKey(const ValueKey('prism-run-run-claude-1'));
+      expect(claudeCard, findsOneWidget);
+      final metaRow = find.byKey(const ValueKey('prism-capsules-run-claude-1'));
+      expect(
+        find.descendant(of: metaRow, matching: find.byType(DecoratedBox)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: metaRow, matching: find.text('受邀专员')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: metaRow, matching: find.text('Claude Opus 4.6')),
+        findsOneWidget,
+      );
     },
   );
 }

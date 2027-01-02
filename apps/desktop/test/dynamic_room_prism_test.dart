@@ -182,7 +182,7 @@ void main() {
       room.add('summon');
       await room.show(docked: true, recentMember: true);
       expect(seat, findsOneWidget);
-      expect(recent, findsOneWidget);
+      expect(recent, findsNothing);
       final control = find.byKey(const Key('canonical-group-members-toggle'));
       final panel = find.byKey(const Key('canonical-group-members-panel'));
       final center = tester.getCenter(control);
@@ -665,16 +665,19 @@ void main() {
         findsWidgets,
       );
       expect(seat, findsNothing);
-      expect(recent, findsOneWidget);
-      expect(find.byIcon(Icons.history_rounded), findsOneWidget);
+      expect(recent, findsNothing);
+      expect(find.byIcon(Icons.history_rounded), findsNothing);
       final handle = find.byKey(
         const Key('canonical-group-members-resize-handle'),
       );
+      final membersToggle = find.byKey(
+        const Key('canonical-group-members-toggle'),
+      );
       expect(handle, findsNothing);
-      await tester.tap(recent);
+      await tester.tap(membersToggle);
       await tester.pumpAndSettle();
       expect(handle, findsOneWidget);
-      await tester.tap(recent);
+      await tester.tap(membersToggle);
       await tester.pumpAndSettle();
       expect(handle, findsNothing);
       await room.show(docked: true, chinese: true);
@@ -690,7 +693,7 @@ void main() {
       room.add('summon');
       room.add('specialist-turn', text: 'Single reply.');
       await room.show(connectController: true);
-      expect(recent, findsOneWidget);
+      expect(recent, findsNothing);
       await tester.enterText(find.byType(TextField), 'Continue the plan');
       await tester.pump();
       await tester.tap(
@@ -721,7 +724,7 @@ void main() {
         },
       );
       expect(seat, findsNothing);
-      expect(recent, findsOneWidget);
+      expect(recent, findsNothing);
     },
   );
 
@@ -785,7 +788,7 @@ void main() {
       );
       await room.show();
       expect(seat, findsNothing);
-      expect(recent, findsOneWidget);
+      expect(recent, findsNothing);
       expect(find.text('Stage Workcard'), findsNothing);
       expect(find.text('2 files changed · +1 −2'), findsOneWidget);
       expect(
@@ -849,7 +852,7 @@ void main() {
       );
       await room.show(chinese: true);
       expect(seat, findsNothing);
-      expect(recent, findsOneWidget);
+      expect(recent, findsNothing);
       expect(find.text('主理人已合并沙箱变更（1 个文件）'), findsOneWidget);
       expect(find.text('legacy promotion'), findsNothing);
       expect(find.text('处理失败'), findsOneWidget);
@@ -903,7 +906,8 @@ void main() {
       expect(recent, findsNothing);
       await room.show();
       expect(seat, findsNothing);
-      expect(recent, findsOneWidget);
+      expect(recent, findsNothing);
+      expect(find.byKey(const Key('dynamic-room-stage-bar')), findsNothing);
     },
   );
 

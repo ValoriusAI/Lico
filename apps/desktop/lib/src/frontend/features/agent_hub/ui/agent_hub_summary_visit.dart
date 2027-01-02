@@ -118,8 +118,13 @@ double _measureText(String text, TextStyle style) {
     text: TextSpan(text: text, style: style),
     textDirection: TextDirection.ltr,
     maxLines: 1,
-  )..layout();
-  return painter.width;
+  );
+  try {
+    painter.layout();
+    return painter.width;
+  } finally {
+    painter.dispose();
+  }
 }
 
 _FittedSummary _fitSummary({
@@ -147,15 +152,20 @@ _FittedSummary _fitSummary({
       text: TextSpan(text: shown, style: summaryStyle),
       textDirection: TextDirection.ltr,
       maxLines: maxLines,
-    )..layout(maxWidth: width);
-    if (painter.didExceedMaxLines) {
-      return false;
+    );
+    try {
+      painter.layout(maxWidth: width);
+      if (painter.didExceedMaxLines) {
+        return false;
+      }
+      final metrics = painter.computeLineMetrics();
+      if (metrics.isEmpty) {
+        return reserved <= width;
+      }
+      return metrics.last.width + reserved <= width + 0.5;
+    } finally {
+      painter.dispose();
     }
-    final metrics = painter.computeLineMetrics();
-    if (metrics.isEmpty) {
-      return reserved <= width;
-    }
-    return metrics.last.width + reserved <= width + 0.5;
   }
 
   if (fits(summary, ellipsis: false)) {

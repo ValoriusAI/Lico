@@ -26,6 +26,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
     required this.onToggleRoster,
     this.onOpenBoard,
     this.onToggleOverview,
+    this.onSelectAgent,
     this.overviewVisible = false,
     this.memberCount = 0,
     this.rosterTargets = const [],
@@ -42,6 +43,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
   final VoidCallback onToggleRoster;
   final VoidCallback? onOpenBoard;
   final VoidCallback? onToggleOverview;
+  final ValueChanged<TargetCandidate>? onSelectAgent;
   final bool overviewVisible;
 
   /// Members listed by the roster, the local user included. The flat header
@@ -119,14 +121,16 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
             size: LicoIconButtonSize.compact,
             icon: const Icon(Icons.view_week_outlined),
           );
+    final showStageBar = stage.activeTargets.isNotEmpty;
+    final stageBarMaxWidth = width.isFinite
+        ? (width * 0.45).clamp(0.0, (width - 270).clamp(0.0, 420.0))
+        : 420.0;
     final stageBar = ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: (width * 0.27).clamp(0.0, (width - 230).clamp(0.0, 208.0)),
-      ),
+      constraints: BoxConstraints(maxWidth: stageBarMaxWidth),
       child: DynamicRoomStageBar(
         stage: stage,
         onToggleOverview: onToggleOverview,
-        onTapRecentCast: onToggleRoster,
+        onSelectAgent: onSelectAgent,
       ),
     );
     final avatar = KeyedSubtree(
@@ -147,7 +151,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
         subtitle: subtitle,
         switcherTriggerKey: const Key('canonical-group-switcher-trigger'),
         actions: [
-          if (stage.hasExternalSpecialists) stageBar,
+          if (showStageBar) stageBar,
           ?overviewButton,
           ?boardButton,
           LicoIconButton(
@@ -223,7 +227,7 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: identity),
-            if (stage.hasExternalSpecialists) stageBar,
+            if (showStageBar) stageBar,
             ?overviewButton,
             ?boardButton,
             rosterToggle,
@@ -269,13 +273,18 @@ class CanonicalGroupConversationHeader extends StatelessWidget {
               ),
             ),
           ),
-          if (stage.hasExternalSpecialists) ...[
+          if (showStageBar) ...[
             stageBar,
             const SizedBox(
               width: MessagingDesktopMetrics.conversationHeaderCapsuleButtonGap,
             ),
           ],
-          ?overviewButton,
+          if (overviewButton != null) ...[
+            overviewButton,
+            const SizedBox(
+              width: MessagingDesktopMetrics.conversationHeaderCapsuleButtonGap,
+            ),
+          ],
           if (boardButton != null) ...[
             boardButton,
             const SizedBox(

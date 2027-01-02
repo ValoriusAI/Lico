@@ -249,11 +249,22 @@ final class PrismLiveRun {
       _with(cancelRequested: requested);
 
   /// This run without the requests in [answered], which the host has already
-  /// taken an answer for.
-  PrismLiveRun withoutApprovals(Set<String> answered) {
-    if (!pendingApprovals.any(
+  /// taken an answer for. When [answeredRunIds] includes this run's id and no
+  /// pending approvals remain, a stale `'waiting-approval'` state also settles
+  /// back to `'running'`.
+  PrismLiveRun withoutApprovals(
+    Set<String> answered, {
+    Set<String> answeredRunIds = const {},
+  }) {
+    final removedAny = pendingApprovals.any(
       (item) => answered.contains(item.callbackToken),
-    )) {
+    );
+    if (!removedAny) {
+      if (pendingApprovals.isEmpty &&
+          isWaitingApproval &&
+          answeredRunIds.contains(runId)) {
+        return _with(state: 'running');
+      }
       return this;
     }
     final waiting = List<PrismApprovalRequest>.unmodifiable(

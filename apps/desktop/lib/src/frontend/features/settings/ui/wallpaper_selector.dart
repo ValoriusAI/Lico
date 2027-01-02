@@ -18,6 +18,9 @@ import 'package:licoup/src/frontend/shared/ui/lico_waffle_ground.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_wallpaper_ground.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_wallpaper_wash.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
+
+export 'package:licoup/src/frontend/shared/ui/lico_wallpaper_wash.dart'
+    show WallpaperColorPreset, resolveWallpaperColor;
 import 'package:licoup/src/presentation/settings/settings_binding.dart';
 import 'package:licoup/src/presentation/settings/settings_effect.dart';
 import 'package:licoup/src/presentation/settings/settings_intent.dart';
@@ -36,25 +39,6 @@ Future<String?> _pickWallpaperFile(
 ) async => (await openFile(
   acceptedTypeGroups: [XTypeGroup(label: label, extensions: extensions)],
 ))?.path;
-
-/// Ready-made plain colors. Each keeps its hue in every theme and takes the
-/// lightness that theme's text reads on.
-enum WallpaperColorPreset {
-  oat(0xF1E8D9),
-  apricot(0xF6E3CF),
-  rose(0xF0DEDB),
-  taro(0xE6DFF2),
-  mist(0xDAE6EF),
-  sage(0xDCE7DA),
-  stone(0xE4E3E0),
-  slate(0xCDD3DF);
-
-  const WallpaperColorPreset(this.rgb);
-
-  final int rgb;
-
-  String get id => WallpaperIds.color(rgb);
-}
 
 enum _Source { theme, color, custom }
 
@@ -315,7 +299,9 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
         !WallpaperColorPreset.values.any((preset) => preset.rgb == rgb);
     final open = own || _paletteOpened;
     final chosen = rgb == null ? colors.background : Color(0xFF000000 | rgb);
-    final result = readableGround(colors, chosen);
+    final result = rgb == null
+        ? colors.background
+        : resolveWallpaperColor(colors, rgb);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -339,7 +325,7 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
               LicoColorSwatch(
                 key: Key('settings-wallpaper-${preset.id}'),
                 label: strings.wallpaperColorName(preset.name),
-                color: readableGround(colors, Color(0xFF000000 | preset.rgb)),
+                color: resolveWallpaperColor(colors, preset.rgb),
                 selected: preset.rgb == rgb && !open,
                 onPressed: () => _chooseSwatch(preset.id),
               ),
@@ -488,8 +474,8 @@ class _WallpaperSelectorState extends State<WallpaperSelector> {
 
 const _previewAspect = 16 / 10;
 
-/// The plain color in use, or a run of the ready-made ones while it is the
-/// theme's own.
+/// The plain color in use, or a clean overlapping circular disc composition
+/// while the theme's own ground is active.
 class _ColorPreview extends StatelessWidget {
   const _ColorPreview({required this.id});
 
@@ -498,17 +484,65 @@ class _ColorPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.licoColors;
-    Color shown(int rgb) => readableGround(colors, Color(0xFF000000 | rgb));
     final rgb = WallpaperIds.colorOf(id);
-    if (rgb != null) return ColoredBox(color: shown(rgb));
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final preset in WallpaperColorPreset.values)
-          Expanded(child: ColoredBox(color: shown(preset.rgb))),
-      ],
+    if (rgb != null) {
+      return ColoredBox(color: resolveWallpaperColor(colors, rgb));
+    }
+    return CustomPaint(
+      key: const Key('settings-wallpaper-color-discs'),
+      painter: _ColorDiscsPreviewPainter(
+        ground: colors.background,
+        isDark: colors.isDark,
+      ),
+      child: const SizedBox.expand(),
     );
   }
+}
+
+final class _ColorDiscsPreviewPainter extends CustomPainter {
+  const _ColorDiscsPreviewPainter({required this.ground, required this.isDark});
+
+  final Color ground;
+  final bool isDark;
+
+  static const List<Color> _darkDiscs = <Color>[
+    Color.fromARGB(255, 0x25, 0x4B, 0x82),
+    Color.fromARGB(255, 0x5B, 0x46, 0xA6),
+    Color.fromARGB(255, 0x1F, 0x63, 0x5E),
+    Color.fromARGB(255, 0x6B, 0x33, 0x54),
+  ];
+
+  static const List<Color> _lightDiscs = <Color>[
+    Color.fromARGB(255, 0xCF, 0xC0, 0xF2),
+    Color.fromARGB(255, 0xBE, 0xD9, 0xF2),
+    Color.fromARGB(255, 0xC2, 0xE3, 0xCC),
+    Color.fromARGB(255, 0xF2, 0xC6, 0xCE),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    canvas.drawRect(Offset.zero & size, Paint()..color = ground);
+    final discs = isDark ? _darkDiscs : _lightDiscs;
+    final radius = size.height * 0.34;
+    final step = radius * 1.18;
+    final cutoutRadius = radius + radius * 0.14;
+    final totalSpan = step * (discs.length - 1);
+    final startX = (size.width - totalSpan) / 2;
+    final centerY = size.height / 2;
+    final cutoutPaint = Paint()..color = ground;
+    for (var i = 0; i < discs.length; i++) {
+      final center = Offset(startX + i * step, centerY);
+      if (i > 0) {
+        canvas.drawCircle(center, cutoutRadius, cutoutPaint);
+      }
+      canvas.drawCircle(center, radius, Paint()..color = discs[i]);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ColorDiscsPreviewPainter oldDelegate) =>
+      oldDelegate.ground != ground || oldDelegate.isDark != isDark;
 }
 
 /// The theme's ground at rest, shrunk from a window-sized piece of it.

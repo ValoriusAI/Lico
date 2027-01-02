@@ -304,26 +304,29 @@ mixin ConversationSelectionStore on AgentWorkspaceCoordinator {
   }
 
   /// Lico Agent profile for the selected conversation (`base` or `plan`).
-  /// Empty means the runtime default (base).
+  /// Retired agent products never expose Lico profile controls.
   @override
   String get selectedConversationLicoProfile {
-    final agent = selectedConversationAgent;
-    if (agent == null || agentProductId(agent.target) != 'lico-agent') {
+    if (!selectedConversationSupportsLicoProfile) {
       return '';
     }
+    final agent = selectedConversationAgent!;
     final stored = (conversationLicoProfilesByAgent[agent.target] ?? '').trim();
     return stored == 'plan' ? 'plan' : 'base';
   }
 
-  bool get selectedConversationSupportsLicoProfile =>
-      selectedConversationAgent != null &&
-      agentProductId(selectedConversationAgent!.target) == 'lico-agent';
+  bool get selectedConversationSupportsLicoProfile {
+    final agent = selectedConversationAgent;
+    return agent != null &&
+        !isRetiredAgentProduct(agent.target) &&
+        agentProductId(agent.target) == 'lico-agent';
+  }
 
   void selectConversationLicoProfile(String profile) {
-    final agent = selectedConversationAgent;
-    if (agent == null || agentProductId(agent.target) != 'lico-agent') {
+    if (!selectedConversationSupportsLicoProfile) {
       return;
     }
+    final agent = selectedConversationAgent!;
     final normalized = profile.trim().toLowerCase() == 'plan' ? 'plan' : 'base';
     conversationLicoProfilesByAgent = {
       ...conversationLicoProfilesByAgent,

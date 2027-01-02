@@ -636,24 +636,146 @@ void main() {
       }
 
       LicoGlass slab(Type type) => _slab(tester, find.byType(type));
-      ui.ImageFilter dialogFilter() => tester
-          .widget<BackdropFilter>(
-            find.descendant(
-              of: find.byType(LicoGlassDialog),
-              matching: find.byType(BackdropFilter),
-            ),
-          )
-          .filter!;
+      BackdropFilter dialogBackdrop() => tester.widget<BackdropFilter>(
+        find.descendant(
+          of: find.byType(LicoGlassDialog),
+          matching: find.byType(BackdropFilter),
+        ),
+      );
+      ui.ImageFilter dialogFilter() => dialogBackdrop().filter!;
       await render(true);
       expect(slab(LicoPromptBubble).blurSigma, 12);
       expect(slab(LicoPromptBubble).fill, const Color(0xAE274812));
       expect(slab(MessagingGlassOptionCard).blurSigma, 12);
+      expect(dialogBackdrop().enabled, isFalse);
       expect(dialogFilter(), ui.ImageFilter.blur(sigmaX: 0, sigmaY: 0));
       await render(false);
       expect(slab(LicoPromptBubble).blurSigma, 13);
       expect(slab(LicoPromptBubble).fill, const Color(0x7F213447));
       expect(slab(MessagingGlassOptionCard).blurSigma, 10);
+      expect(dialogBackdrop().enabled, isTrue);
       expect(dialogFilter(), ui.ImageFilter.blur(sigmaX: 21, sigmaY: 21));
+    },
+  );
+
+  testWidgets(
+    'dialog and Apple popup disable BackdropFilter when blur is zero or highContrast is set',
+    (tester) async {
+      const zeroBlur = LayoutGlass(
+        GlassLayout.card,
+        overrides: {
+          'card': {
+            'dialog.blur': 0.0,
+            'applePopup.backdropBlurSigmaX': 0.0,
+            'applePopup.backdropBlurSigmaY': 0.0,
+          },
+        },
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildLicoTheme(),
+          home: Scaffold(
+            body: zeroBlur.wrap(
+              Column(
+                children: [
+                  const SizedBox(
+                    height: 120,
+                    child: LicoGlassDialog(child: Text('ZeroBlurDialog')),
+                  ),
+                  ApplePopupSelect<String>(
+                    value: 'a',
+                    options: const [
+                      ApplePopupSelectOption(value: 'a', label: 'OptA'),
+                      ApplePopupSelectOption(value: 'b', label: 'OptB'),
+                    ],
+                    onChanged: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('OptA'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<BackdropFilter>(
+              find.descendant(
+                of: find.byType(LicoGlassDialog),
+                matching: find.byType(BackdropFilter),
+              ),
+            )
+            .enabled,
+        isFalse,
+      );
+      expect(
+        tester
+            .widget<BackdropFilter>(
+              find.ancestor(
+                of: find.text('OptB'),
+                matching: find.byType(BackdropFilter),
+              ),
+            )
+            .enabled,
+        isFalse,
+      );
+      await tester.tap(find.text('OptB'));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildLicoTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(highContrast: true),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: _card.wrap(
+              Column(
+                children: [
+                  const SizedBox(
+                    height: 120,
+                    child: LicoGlassDialog(child: Text('ContrastDialog')),
+                  ),
+                  ApplePopupSelect<String>(
+                    value: 'a',
+                    options: const [
+                      ApplePopupSelectOption(value: 'a', label: 'OptA'),
+                      ApplePopupSelectOption(value: 'b', label: 'OptB'),
+                    ],
+                    onChanged: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('OptA'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<BackdropFilter>(
+              find.descendant(
+                of: find.byType(LicoGlassDialog),
+                matching: find.byType(BackdropFilter),
+              ),
+            )
+            .enabled,
+        isFalse,
+      );
+      expect(
+        tester
+            .widget<BackdropFilter>(
+              find.ancestor(
+                of: find.text('OptB'),
+                matching: find.byType(BackdropFilter),
+              ),
+            )
+            .enabled,
+        isFalse,
+      );
     },
   );
 

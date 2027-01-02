@@ -577,17 +577,23 @@ class _ApplePopupMenuOverlayState<T> extends State<_ApplePopupMenuOverlay<T>> {
                           ),
                         ),
                       );
+                      final highContrast = MediaQuery.highContrastOf(context);
+                      final sigmaX = slots.value(
+                        'backdropBlurSigmaX',
+                        DsApplePopupMenuOverlay.backdropBlurSigmaX,
+                      );
+                      final sigmaY = slots.value(
+                        'backdropBlurSigmaY',
+                        DsApplePopupMenuOverlay.backdropBlurSigmaY,
+                      );
                       return BackdropFilter(
-                        enabled: widget.colors.isDark,
+                        enabled:
+                            widget.colors.isDark &&
+                            !highContrast &&
+                            (sigmaX > 0 || sigmaY > 0),
                         filter: ImageFilter.blur(
-                          sigmaX: slots.value(
-                            'backdropBlurSigmaX',
-                            DsApplePopupMenuOverlay.backdropBlurSigmaX,
-                          ),
-                          sigmaY: slots.value(
-                            'backdropBlurSigmaY',
-                            DsApplePopupMenuOverlay.backdropBlurSigmaY,
-                          ),
+                          sigmaX: sigmaX,
+                          sigmaY: sigmaY,
                         ),
                         child: menuBody,
                       );

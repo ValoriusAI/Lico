@@ -1,3 +1,4 @@
+import 'package:licoup/src/contracts/agent_product_identity.dart';
 import 'package:licoup/src/contracts/generated/conversation.g.dart';
 
 final class RoomSpecialist {
@@ -302,7 +303,12 @@ final class ClientConversation {
   ClientConversationMembership? get assistantMembership {
     if (assistantMembershipId.isEmpty) return null;
     for (final membership in activeMemberships) {
-      if (membership.id == assistantMembershipId) return membership;
+      if (membership.id != assistantMembershipId) continue;
+      if (membership.principal.kind == ConversationPrincipalKind.agent &&
+          isRetiredAgentProduct(membership.principal.agentId)) {
+        return null;
+      }
+      return membership;
     }
     return null;
   }
@@ -318,7 +324,8 @@ final class ClientConversation {
       activeMemberships
           .where(
             (membership) =>
-                membership.principal.kind == ConversationPrincipalKind.agent,
+                membership.principal.kind == ConversationPrincipalKind.agent &&
+                !isRetiredAgentProduct(membership.principal.agentId),
           )
           .toList(growable: false);
 

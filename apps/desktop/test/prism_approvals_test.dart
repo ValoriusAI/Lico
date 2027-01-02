@@ -294,4 +294,92 @@ void main() {
     );
     expect(trail, findsNothing);
   });
+
+  testWidgets(
+    'resolving a Prism approval preserves preceding approval state without remounting it',
+    (tester) async {
+      final host = _Host(approvals: [_approval('p1', 'Allow Codex edit')]);
+      var precedingMounts = 0;
+      var precedingResolved = false;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prismRoomRunsPortProvider.overrideWithValue(host)],
+          child: MaterialApp(
+            theme: buildLicoTheme(platformBrightness: Brightness.dark),
+            home: Scaffold(
+              body: StatefulBuilder(
+                builder: (context, setState) => PrismRoomApprovals(
+                  conversationId: 'room',
+                  preceding: precedingResolved
+                      ? null
+                      : _MountCountingPrecedingApproval(
+                          key: const ValueKey('preceding-approval'),
+                          onMount: () => precedingMounts += 1,
+                          onAllow: () => setState(() {
+                            precedingResolved = true;
+                          }),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await settle(tester);
+
+      expect(precedingMounts, 1);
+      expect(key('preceding-approval-allow'), findsOneWidget);
+      expect(key('prism-approval-allow-run-1:p1'), findsOneWidget);
+
+      // Resolve the Prism approval first: preceding card must NOT remount.
+      await tester.tap(key('prism-approval-allow-run-1:p1'));
+      await settle(tester);
+
+      expect(host.answers, [('credential-p1', true)]);
+      expect(key('prism-approval-allow-run-1:p1'), findsNothing);
+      expect(key('preceding-approval-allow'), findsOneWidget);
+      expect(precedingMounts, 1);
+
+      // Resolve the surviving preceding approval cleanly right after.
+      await tester.tap(key('preceding-approval-allow'));
+      await settle(tester);
+
+      expect(precedingResolved, isTrue);
+      expect(key('preceding-approval-allow'), findsNothing);
+    },
+  );
+}
+
+final class _MountCountingPrecedingApproval extends StatefulWidget {
+  const _MountCountingPrecedingApproval({
+    super.key,
+    required this.onMount,
+    required this.onAllow,
+  });
+
+  final VoidCallback onMount;
+  final VoidCallback onAllow;
+
+  @override
+  State<_MountCountingPrecedingApproval> createState() =>
+      _MountCountingPrecedingApprovalState();
+}
+
+final class _MountCountingPrecedingApprovalState
+    extends State<_MountCountingPrecedingApproval> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onMount();
+  }
+
+  @override
+  Widget build(BuildContext context) => LicoPromptBubble(
+    child: FilledButton(
+      key: const Key('preceding-approval-allow'),
+      onPressed: widget.onAllow,
+      child: const Text('Allow Pi'),
+    ),
+  );
 }

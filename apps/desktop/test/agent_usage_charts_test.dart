@@ -137,7 +137,7 @@ void main() {
       ('antigravity', 'Antigravity'),
       ('copilot', 'GitHub Copilot'),
       ('factory', 'Factory'),
-      ('pi', 'Pi Agent'),
+      ('pi', 'Pi'),
     ];
     const unavailableAgents = <(String, String)>[
       ('claude-code', 'Claude Code'),

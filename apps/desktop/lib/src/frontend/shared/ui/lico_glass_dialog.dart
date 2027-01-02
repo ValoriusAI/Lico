@@ -88,14 +88,14 @@ class LicoGlassDialog extends StatelessWidget {
     // A modal dialog blocks the scene behind it, so the frosted blur is
     // cheap enough to keep in every layout — this is what makes the glass
     // read as glass over the starfield instead of a flat dark panel.
+    final highContrast = MediaQuery.highContrastOf(context);
+    final blurX = slots.value('blur', context.designStyles.modalBlur);
+    final blurY = slots.value('blur', context.designStyles.modalBlur);
     card = ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
-        enabled: colors.isDark,
-        filter: ImageFilter.blur(
-          sigmaX: slots.value('blur', context.designStyles.modalBlur),
-          sigmaY: slots.value('blur', context.designStyles.modalBlur),
-        ),
+        enabled: colors.isDark && !highContrast && (blurX > 0 || blurY > 0),
+        filter: ImageFilter.blur(sigmaX: blurX, sigmaY: blurY),
         child: card,
       ),
     );

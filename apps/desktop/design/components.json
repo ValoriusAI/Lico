@@ -35,7 +35,7 @@
     "fill": {"type": "color", "ref": "prompt.darkFill"},
     "ambientFill": {"type": "color", "ref": "prompt.ambientFill"},
     "blur": {"type": "blur", "ref": "prompt.blur"},
-    "sheenEnabled": {"type": "flag", "value": true},
+    "sheenEnabled": {"type": "flag", "value": false},
     "sheenStart": {"type": "color", "ref": "promptSheen.start"},
     "sheenMiddle": {"type": "color", "ref": "promptSheen.middle"},
     "sheenEnd": {"type": "color", "ref": "promptSheen.end"},

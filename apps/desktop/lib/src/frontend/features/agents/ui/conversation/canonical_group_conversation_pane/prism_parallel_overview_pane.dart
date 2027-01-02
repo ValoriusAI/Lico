@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
+import 'package:licoup/src/contracts/client_conversation_models.dart';
+import 'package:licoup/src/contracts/generated/conversation.g.dart';
 import 'package:licoup/src/contracts/persistent_turn_diagnostic.dart';
 import 'package:licoup/src/contracts/prism_live_run.dart';
 import 'package:licoup/src/contracts/prism_tree.dart';
@@ -13,13 +17,18 @@ import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_icon_button.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_status_dot.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
+import 'package:licoup/src/presentation/conversation/conversation_projection.dart';
 import 'package:licoup/src/presentation/conversation/prism_room_runs_providers.dart';
 import 'package:licoup/src/presentation/conversation/prism_tree_providers.dart';
 
 import 'dynamic_room_workcard.dart';
 import 'prism_approvals.dart';
 import 'prism_disclosure_header.dart';
+import 'prism_live_seat_activity.dart';
+import 'strategy.dart';
 
 enum _Phase {
   running,
@@ -56,7 +65,7 @@ enum _Phase {
   };
 }
 
-class PrismParallelOverviewPane extends ConsumerWidget {
+class PrismParallelOverviewPane extends ConsumerStatefulWidget {
   const PrismParallelOverviewPane({
     super.key,
     required this.conversationId,
@@ -64,6 +73,18 @@ class PrismParallelOverviewPane extends ConsumerWidget {
     required this.onClose,
     this.assistantMembershipId = '',
     this.handoffPromptsByEventId = const {},
+    this.assistantTarget,
+    this.assistantDisplayName = '',
+    this.assistantActive = true,
+    this.assistantStatus = GroupAssistantStatusLight.ready,
+    this.assistantModel = '',
+    this.assistantReasoningEffort = '',
+    this.liveActivitySummary = '',
+    this.assistantLiveRun,
+    this.turns,
+    this.canonical,
+    this.focusedRunId,
+    this.focusRevision = 0,
   });
 
   final String conversationId;
@@ -71,28 +92,342 @@ class PrismParallelOverviewPane extends ConsumerWidget {
   final VoidCallback onClose;
   final String assistantMembershipId;
   final Map<String, String> handoffPromptsByEventId;
+  final TargetCandidate? assistantTarget;
+  final String assistantDisplayName;
+  final bool assistantActive;
+  final GroupAssistantStatusLight assistantStatus;
+  final String assistantModel;
+  final String assistantReasoningEffort;
+  final String liveActivitySummary;
+  final PrismLiveRun? assistantLiveRun;
+  final PersistentTurnProjection? turns;
+  final CanonicalConversationProjection? canonical;
+  final String? focusedRunId;
+  final int focusRevision;
+
+  @override
+  ConsumerState<PrismParallelOverviewPane> createState() =>
+      _PrismParallelOverviewPaneState();
+}
+
+class _PrismParallelOverviewPaneState
+    extends ConsumerState<PrismParallelOverviewPane> {
+  final Map<String, GlobalKey> _cardKeys = <String, GlobalKey>{};
+  int _handledFocusRevision = -1;
+  String? _highlightedRunId;
+
+  @override
+  void initState() {
+    super.initState();
+    _armFocus(widget.focusedRunId, widget.focusRevision);
+  }
+
+  @override
+  void didUpdateWidget(covariant PrismParallelOverviewPane oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.conversationId != widget.conversationId) {
+      _cardKeys.clear();
+      _handledFocusRevision = -1;
+      _highlightedRunId = null;
+    }
+    if (oldWidget.focusRevision != widget.focusRevision ||
+        oldWidget.focusedRunId != widget.focusedRunId) {
+      _armFocus(widget.focusedRunId, widget.focusRevision);
+    }
+  }
+
+  GlobalKey _cardKeyFor(String runId) =>
+      _cardKeys.putIfAbsent(runId, () => GlobalKey(debugLabel: 'card:$runId'));
+
+  void _armFocus(String? runId, int revision) {
+    final trimmed = runId?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      _highlightedRunId = null;
+      return;
+    }
+    _highlightedRunId = trimmed;
+    _scheduleScrollToFocused(trimmed, revision);
+  }
+
+  void _scheduleScrollToFocused(String runId, int revision) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_handledFocusRevision == revision && _highlightedRunId == runId) {
+        return;
+      }
+      final cardContext = _cardKeys[runId]?.currentContext;
+      if (cardContext == null) return;
+      _handledFocusRevision = revision;
+      unawaited(
+        Scrollable.ensureVisible(
+          cardContext,
+          duration: context.motion(LicoMotion.medium),
+          curve: LicoMotion.standard,
+          alignment: 0.12,
+        ),
+      );
+    });
+  }
 
   String _resolveDelegatedPrompt(PrismLiveRun run) {
     if (run.delegatedPrompt.trim().isNotEmpty) {
       return run.delegatedPrompt.trim();
     }
     for (final eventId in run.sourceEventIds) {
-      final found = handoffPromptsByEventId[eventId]?.trim() ?? '';
+      final found = widget.handoffPromptsByEventId[eventId]?.trim() ?? '';
       if (found.isNotEmpty) return found;
     }
     return '';
   }
 
+  bool _isAssistantSeatRun(PrismLiveRun run) {
+    if (run.posture != 'seat') return false;
+    if (widget.assistantMembershipId.isNotEmpty &&
+        run.seatId == widget.assistantMembershipId) {
+      return true;
+    }
+    final assistantAgentId = widget.assistantTarget?.target.trim() ?? '';
+    if (assistantAgentId.isNotEmpty &&
+        run.seatId.isEmpty &&
+        run.agentId == assistantAgentId) {
+      return true;
+    }
+    return false;
+  }
+
+  PrismLiveRun? _resolveAssistantLiveRun(Map<String, PrismLiveRun> runs) {
+    final explicit = widget.assistantLiveRun;
+    if (explicit != null && !isRetiredAgentProduct(explicit.agentId)) {
+      return explicit;
+    }
+    PrismLiveRun? fallback;
+    for (final run in runs.values) {
+      if (isRetiredAgentProduct(run.agentId)) continue;
+      if (!_isAssistantSeatRun(run)) continue;
+      if (run.isActive) return run;
+      fallback ??= run;
+    }
+    return fallback;
+  }
+
+  List<PrismLiveRun> _resolveActiveMemberTurnRuns({
+    required LicoStrings strings,
+    required Map<String, TargetCandidate> agents,
+    required List<PrismLiveRun> visiblePrismRuns,
+  }) {
+    final memberships = widget.canonical?.conversation?.activeAgentMemberships;
+    final membershipsById = <String, ClientConversationMembership>{
+      if (memberships != null)
+        for (final m in memberships) m.id: m,
+    };
+    final runtimeProfiles = widget.canonical?.participantRuntimeProfiles;
+    final runtimeProfilesByAgent = <String, ({String model, String effort})>{
+      if (runtimeProfiles != null)
+        for (final profile in runtimeProfiles)
+          profile.agentId: (
+            model: profile.model,
+            effort: profile.reasoningEffort,
+          ),
+    };
+    final coveredSeats = <String>{
+      if (widget.assistantMembershipId.isNotEmpty) widget.assistantMembershipId,
+      for (final run in visiblePrismRuns)
+        if (run.isActive && run.seatId.isNotEmpty) run.seatId,
+    };
+    final coveredAgents = <String>{
+      for (final run in visiblePrismRuns)
+        if (run.isActive && run.agentId.isNotEmpty) run.agentId,
+    };
+    final memberRuns = <PrismLiveRun>[];
+
+    String resolveDisplayName(
+      ClientConversationMembership? membership,
+      TargetCandidate? target,
+      String fallback,
+    ) {
+      final memberName = membership?.principal.displayName.trim() ?? '';
+      if (target != null) {
+        return agentProductDisplayName(target.target) ??
+            (memberName.isNotEmpty
+                ? memberName
+                : agentConversationTargetDisplayName(target));
+      }
+      return agentProductDisplayName(fallback) ??
+          (memberName.isNotEmpty ? memberName : fallback);
+    }
+
+    final activeTurns = widget.turns;
+    if (activeTurns != null &&
+        activeTurns.conversationId == widget.conversationId) {
+      for (final turn in activeTurns.memberships) {
+        if (turn.phase != PersistentTurnPhase.running &&
+            turn.phase != PersistentTurnPhase.waiting) {
+          continue;
+        }
+        if (turn.membershipId.isNotEmpty &&
+            coveredSeats.contains(turn.membershipId)) {
+          continue;
+        }
+        final membership = membershipsById[turn.membershipId];
+        final agentId = membership?.principal.agentId.trim().isNotEmpty == true
+            ? membership!.principal.agentId.trim()
+            : turn.participantAgentId.trim();
+        if (agentId.isEmpty ||
+            isRetiredAgentProduct(agentId) ||
+            coveredAgents.contains(agentId)) {
+          continue;
+        }
+        final target = agents[agentId];
+        final profile = runtimeProfilesByAgent[agentId];
+        final steps = prismTurnLiveSteps(turn, strings, maxItems: 50);
+        final id = turn.membershipId.isNotEmpty ? turn.membershipId : agentId;
+        memberRuns.add(
+          PrismLiveRun(
+            runId: 'member-turn:$id',
+            seatId: turn.membershipId,
+            agentId: agentId,
+            displayName: resolveDisplayName(
+              membership,
+              target,
+              turn.agentLabel.trim().isNotEmpty ? turn.agentLabel : agentId,
+            ),
+            posture: 'seat',
+            mode: 'live',
+            state: turn.phase == PersistentTurnPhase.waiting
+                ? 'waiting-approval'
+                : 'running',
+            model: profile?.model ?? '',
+            reasoningEffort: profile?.effort ?? '',
+            latestCommentary: steps.isNotEmpty
+                ? steps.last
+                : strings.dynamicRoomWorking,
+            commentaryLog: steps,
+          ),
+        );
+        if (turn.membershipId.isNotEmpty) coveredSeats.add(turn.membershipId);
+        coveredAgents.add(agentId);
+      }
+    }
+
+    final events = widget.canonical?.canonicalEvents;
+    if (events != null) {
+      for (final ev in events.reversed) {
+        if (ev.finalized || ev.kind != ConversationEventKind.message) continue;
+        final membership = membershipsById[ev.authorMembershipId];
+        if (membership == null) continue;
+        final agentId = membership.principal.agentId.trim();
+        if (agentId.isEmpty ||
+            isRetiredAgentProduct(agentId) ||
+            coveredSeats.contains(membership.id) ||
+            coveredAgents.contains(agentId)) {
+          continue;
+        }
+        final target = agents[agentId];
+        final profile = runtimeProfilesByAgent[agentId];
+        final steps = prismUnfinalizedEventLiveSteps(ev, strings, maxItems: 50);
+        memberRuns.add(
+          PrismLiveRun(
+            runId: 'member-event:${membership.id}',
+            seatId: membership.id,
+            agentId: agentId,
+            displayName: resolveDisplayName(membership, target, agentId),
+            posture: 'seat',
+            mode: 'live',
+            state: 'running',
+            model: ev.runtimeModel.trim().isNotEmpty
+                ? ev.runtimeModel
+                : (profile?.model ?? ''),
+            reasoningEffort: ev.runtimeReasoningEffort.trim().isNotEmpty
+                ? ev.runtimeReasoningEffort
+                : (profile?.effort ?? ''),
+            createdAtUnixMs: ev.createdAtUnixMs,
+            latestCommentary: steps.isNotEmpty
+                ? steps.last
+                : strings.dynamicRoomWorking,
+            commentaryLog: steps,
+          ),
+        );
+        coveredSeats.add(membership.id);
+        coveredAgents.add(agentId);
+      }
+    }
+
+    return memberRuns;
+  }
+
+  MembershipTurnProjection? _findActiveAssistantTurn() {
+    final activeTurns = widget.turns;
+    if (activeTurns == null ||
+        activeTurns.conversationId != widget.conversationId) {
+      return null;
+    }
+    final assistantAgentId = widget.assistantTarget?.target.trim() ?? '';
+    for (final turn in activeTurns.memberships) {
+      if (turn.phase != PersistentTurnPhase.running &&
+          turn.phase != PersistentTurnPhase.waiting) {
+        continue;
+      }
+      if (widget.assistantMembershipId.isNotEmpty &&
+          turn.membershipId == widget.assistantMembershipId) {
+        return turn;
+      }
+      if (widget.assistantMembershipId.isEmpty &&
+          assistantAgentId.isNotEmpty &&
+          turn.participantAgentId.trim() == assistantAgentId) {
+        return turn;
+      }
+    }
+    return null;
+  }
+
+  ClientConversationEvent? _findUnfinalizedAssistantEvent() {
+    if (widget.assistantMembershipId.isEmpty) return null;
+    final events = widget.canonical?.canonicalEvents;
+    if (events == null) return null;
+    for (final ev in events.reversed) {
+      if (ev.finalized || ev.kind != ConversationEventKind.message) continue;
+      if (ev.authorMembershipId == widget.assistantMembershipId) return ev;
+    }
+    return null;
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final strings = LicoStrings.of(context);
     final colors = context.licoColors;
     final runs = ref.watch(
-      prismRoomRunsProvider(conversationId).select((s) => s.runsById),
+      prismRoomRunsProvider(widget.conversationId).select((s) => s.runsById),
     );
+    final agents = {for (final target in widget.targets) target.target: target};
+    final effectiveAssistantRun = _resolveAssistantLiveRun(runs);
+    final hasAssistant =
+        widget.assistantTarget != null ||
+        widget.assistantMembershipId.isNotEmpty ||
+        widget.assistantDisplayName.trim().isNotEmpty ||
+        effectiveAssistantRun != null;
+    final visiblePrismRuns = [
+      for (final run in runs.values)
+        if (!isRetiredAgentProduct(run.agentId) && !_isAssistantSeatRun(run))
+          run,
+    ];
+    final activeMemberRuns = _resolveActiveMemberTurnRuns(
+      strings: strings,
+      agents: agents,
+      visiblePrismRuns: visiblePrismRuns,
+    );
+    final syntheticRunIds = {for (final run in activeMemberRuns) run.runId};
+    final allCardRuns = [...visiblePrismRuns, ...activeMemberRuns];
+
+    final pendingFocusId = widget.focusedRunId?.trim() ?? '';
+    if (pendingFocusId.isNotEmpty &&
+        _handledFocusRevision != widget.focusRevision &&
+        allCardRuns.any((r) => r.runId == pendingFocusId)) {
+      _scheduleScrollToFocused(pendingFocusId, widget.focusRevision);
+    }
+
     final groups = <String, List<PrismLiveRun>>{};
     final counts = <_Phase, int>{};
-    for (final run in runs.values) {
+    for (final run in allCardRuns) {
       (groups[run.groupId.trim()] ??= []).add(run);
       counts.update(_Phase.of(run), (n) => n + 1, ifAbsent: () => 1);
     }
@@ -100,7 +435,15 @@ class PrismParallelOverviewPane extends ConsumerWidget {
       for (final phase in _Phase.values)
         if ((counts[phase] ?? 0) > 0) phase,
     ];
-    final agents = {for (final target in targets) target.target: target};
+    final resolvedAssistantTarget =
+        widget.assistantTarget ??
+        (effectiveAssistantRun != null
+            ? (agents[effectiveAssistantRun.agentId] ??
+                  TargetCandidate.synthesizedHistory(
+                    effectiveAssistantRun.agentId,
+                  ))
+            : null);
+
     return RepaintBoundary(
       key: const Key('prism-parallel-overview'),
       child: Material(
@@ -134,13 +477,33 @@ class PrismParallelOverviewPane extends ConsumerWidget {
                     ),
                     LicoIconButton(
                       tooltip: strings.close,
-                      onPressed: onClose,
+                      onPressed: widget.onClose,
                       size: LicoIconButtonSize.compact,
                       icon: const Icon(Icons.close_rounded),
                     ),
                   ],
                 ),
               ),
+              if (hasAssistant)
+                Padding(
+                  padding: DsPrismParallelOverviewPane.listPadding,
+                  child: _AssistantHeadlineBanner(
+                    conversationId: widget.conversationId,
+                    assistantTarget: resolvedAssistantTarget,
+                    assistantDisplayName: widget.assistantDisplayName,
+                    assistantActive: widget.assistantActive,
+                    assistantStatus: widget.assistantStatus,
+                    assistantModel: widget.assistantModel,
+                    assistantReasoningEffort: widget.assistantReasoningEffort,
+                    liveActivitySummary: widget.liveActivitySummary,
+                    assistantLiveRun: effectiveAssistantRun,
+                    assistantTurn: _findActiveAssistantTurn(),
+                    assistantUnfinalizedEvent: _findUnfinalizedAssistantEvent(),
+                    dispatching:
+                        (widget.canonical?.sending ?? false) ||
+                        (widget.canonical?.dispatchPending ?? false),
+                  ),
+                ),
               if (activePhases.isNotEmpty)
                 Padding(
                   padding: DsPrismParallelOverviewPane.legendPadding,
@@ -184,55 +547,637 @@ class PrismParallelOverviewPane extends ConsumerWidget {
                     ],
                   ),
                 ),
-              _LoadedUsage(conversationId, runs.keys),
+              _LoadedUsage(widget.conversationId, runs.keys),
               Divider(
                 height: DsPrismParallelOverviewPane.dividerHeight,
                 color: colors.line,
               ),
               Expanded(
-                child: runs.isEmpty
+                child: allCardRuns.isEmpty
                     ? Center(
                         child: Text(
                           strings.prismEmpty,
                           style: TextStyle(color: colors.textMuted),
                         ),
                       )
-                    : ListView(
+                    : SingleChildScrollView(
                         primary: false,
                         padding: DsPrismParallelOverviewPane.listPadding,
-                        children: [
-                          for (final group in groups.entries) ...[
-                            Padding(
-                              padding: DsPrismParallelOverviewPane.groupPadding,
-                              child: Text(
-                                '${group.key.isEmpty ? strings.prismDirect : group.key} · ${group.value.length}',
-                                key: ValueKey('prism-group-${group.key}'),
-                                style: TextStyle(
-                                  color: colors.textSecondary,
-                                  fontSize:
-                                      DsPrismParallelOverviewPane.groupFontSize,
-                                  fontWeight: DsPrismParallelOverviewPane
-                                      .groupFontWeight,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final group in groups.entries) ...[
+                              Padding(
+                                padding:
+                                    DsPrismParallelOverviewPane.groupPadding,
+                                child: Text(
+                                  '${group.key.isEmpty ? strings.prismDirect : group.key} · ${group.value.length}',
+                                  key: ValueKey('prism-group-${group.key}'),
+                                  style: TextStyle(
+                                    color: colors.textSecondary,
+                                    fontSize: DsPrismParallelOverviewPane
+                                        .groupFontSize,
+                                    fontWeight: DsPrismParallelOverviewPane
+                                        .groupFontWeight,
+                                  ),
                                 ),
                               ),
-                            ),
-                            for (final run in group.value)
-                              _RunCard(
-                                key: ValueKey('prism-run-${run.runId}'),
-                                conversationId: conversationId,
-                                run: run,
-                                assistantMembershipId: assistantMembershipId,
-                                delegatedPrompt: _resolveDelegatedPrompt(run),
-                                target:
-                                    agents[run.agentId] ??
-                                    TargetCandidate.synthesizedHistory(
-                                      run.agentId,
+                              for (final run in group.value)
+                                KeyedSubtree(
+                                  key: _cardKeyFor(run.runId),
+                                  child: _RunCard(
+                                    key: ValueKey('prism-run-${run.runId}'),
+                                    conversationId: widget.conversationId,
+                                    run: run,
+                                    assistantMembershipId:
+                                        widget.assistantMembershipId,
+                                    delegatedPrompt: _resolveDelegatedPrompt(
+                                      run,
                                     ),
-                              ),
+                                    isPrismBacked: !syntheticRunIds.contains(
+                                      run.runId,
+                                    ),
+                                    focused: run.runId == _highlightedRunId,
+                                    target:
+                                        agents[run.agentId] ??
+                                        TargetCandidate.synthesizedHistory(
+                                          run.agentId,
+                                        ),
+                                  ),
+                                ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+List<String> _prismRunSteps(PrismLiveRun run, LicoStrings strings) {
+  final commentary = redactConversationPaths(run.latestCommentary.trim());
+  final liveProgress = prismLiveProgressSummary(run, strings);
+  return prismAppendUniqueSteps([
+    for (final entry in run.commentaryLog)
+      prismHumanizeProgressText(entry, strings, runId: run.runId),
+    if (commentary.isNotEmpty) commentary,
+    if (liveProgress.isNotEmpty) liveProgress,
+  ], maxItems: 50);
+}
+
+final class _PrismStepBulletsSection extends StatefulWidget {
+  const _PrismStepBulletsSection({
+    required this.id,
+    required this.steps,
+    required this.accentColor,
+    this.tooltipMessage,
+  });
+
+  final String id;
+  final List<String> steps;
+  final Color accentColor;
+  final String? tooltipMessage;
+
+  @override
+  State<_PrismStepBulletsSection> createState() =>
+      _PrismStepBulletsSectionState();
+}
+
+final class _PrismStepBulletsSectionState
+    extends State<_PrismStepBulletsSection> {
+  static const int _collapsedLimit = 3;
+  bool _expanded = false;
+
+  @override
+  void didUpdateWidget(covariant _PrismStepBulletsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_expanded && widget.steps.length <= _collapsedLimit) {
+      _expanded = false;
+    }
+  }
+
+  Widget _bulletRow(
+    BuildContext context, {
+    required String step,
+    required bool isLatest,
+    required bool isFirst,
+    required bool expanded,
+  }) {
+    final colors = context.licoColors;
+    final fontSize = isLatest
+        ? DsRunCard.summaryFontSize
+        : DsRunCard.secondaryStepFontSize;
+    final lineHeight = isLatest
+        ? DsRunCard.summaryLineHeight
+        : DsRunCard.secondaryStepLineHeight;
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '•',
+          style: TextStyle(
+            color: isLatest ? widget.accentColor : colors.textMuted,
+            fontSize: fontSize,
+            height: lineHeight,
+          ),
+        ),
+        const SizedBox(width: DsRunCard.spacing),
+        Expanded(
+          child: Text(
+            step,
+            maxLines: expanded ? null : 2,
+            overflow: expanded ? null : TextOverflow.ellipsis,
+            style: TextStyle(
+              color: isLatest ? colors.text : colors.textSecondary,
+              fontSize: fontSize,
+              height: lineHeight,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (isFirst) return row;
+    return Padding(padding: DsRunCard.secondaryStepPadding, child: row);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.steps.isEmpty) return const SizedBox.shrink();
+    final colors = context.licoColors;
+    final strings = LicoStrings.of(context);
+    final hasMore = widget.steps.length > _collapsedLimit;
+
+    final Widget body;
+    if (_expanded) {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            key: Key('prism-bullets-expanded-box-${widget.id}'),
+            constraints: const BoxConstraints(
+              maxHeight: DsPrismPromptSection.expandedMaxHeight,
+            ),
+            child: SelectionArea(
+              child: SingleChildScrollView(
+                key: Key('prism-bullets-scroll-${widget.id}'),
+                primary: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < widget.steps.length; i++)
+                      _bulletRow(
+                        context,
+                        step: widget.steps[i],
+                        isLatest: i == widget.steps.length - 1,
+                        isFirst: i == 0,
+                        expanded: true,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Padding(
+              padding: DsRunCard.secondaryStepPadding,
+              child: InkWell(
+                key: Key('prism-bullets-collapse-${widget.id}'),
+                borderRadius: BorderRadius.circular(DsRunCard.badgeRadius),
+                onTap: () => setState(() => _expanded = false),
+                child: Padding(
+                  padding: DsRunCard.badgePadding,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.keyboard_arrow_up_rounded,
+                        size: DsPrismDisclosureHeader.disclosureIconSize,
+                        color: colors.textMuted,
+                      ),
+                      const SizedBox(width: DsRunCard.menuGap),
+                      Text(
+                        strings.prismBulletsCollapse,
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: DsRunCard.badgeFontSize,
+                          fontWeight: DsRunCard.badgeFontWeight,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    } else {
+      final visibleSteps = hasMore
+          ? widget.steps.sublist(widget.steps.length - _collapsedLimit)
+          : widget.steps;
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < visibleSteps.length; i++)
+            _bulletRow(
+              context,
+              step: visibleSteps[i],
+              isLatest: i == visibleSteps.length - 1,
+              isFirst: i == 0,
+              expanded: false,
+            ),
+          if (hasMore)
+            Padding(
+              padding: DsRunCard.secondaryStepPadding,
+              child: InkWell(
+                key: Key('prism-bullets-expand-${widget.id}'),
+                borderRadius: BorderRadius.circular(DsRunCard.badgeRadius),
+                onTap: () => setState(() => _expanded = true),
+                child: Padding(
+                  padding: DsRunCard.badgePadding,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: DsPrismDisclosureHeader.disclosureIconSize,
+                        color: colors.textMuted,
+                      ),
+                      const SizedBox(width: DsRunCard.menuGap),
+                      Text(
+                        strings.prismBulletsExpand(widget.steps.length),
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: DsRunCard.badgeFontSize,
+                          fontWeight: DsRunCard.badgeFontWeight,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
+    final tooltip = widget.tooltipMessage?.trim() ?? '';
+    if (tooltip.isEmpty || _expanded) return body;
+    return Tooltip(message: tooltip, child: body);
+  }
+}
+
+Widget _prismRunTag(String text, Color ink) => DecoratedBox(
+  decoration: continuousHairlineDecoration(
+    color: ink.withValues(alpha: DsRunCard.badgeFillAlpha),
+    stroke: ink.withValues(alpha: DsRunCard.badgeStrokeAlpha),
+    borderRadius: BorderRadius.circular(DsRunCard.badgeRadius),
+  ),
+  child: Padding(
+    padding: DsRunCard.badgePadding,
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: ink,
+        fontSize: DsRunCard.badgeFontSize,
+        fontWeight: DsRunCard.badgeFontWeight,
+      ),
+    ),
+  ),
+);
+
+Widget _prismLiveStatusIndicator(
+  String label,
+  Color tone, {
+  required bool pulsing,
+}) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    LicoStatusDot(color: tone, pulsing: pulsing),
+    const SizedBox(width: DsRunCard.spacing),
+    Flexible(
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: tone,
+          fontSize: DsRunCard.badgeFontSize,
+          fontWeight: DsRunCard.badgeFontWeight,
+        ),
+      ),
+    ),
+  ],
+);
+
+Widget _prismMetadataRow({
+  required Key key,
+  required String roleLabel,
+  required Color roleInk,
+  required List<String> metadataParts,
+  required LicoThemeColors colors,
+}) => Wrap(
+  key: key,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  spacing: DsRunCard.spacing,
+  runSpacing: DsRunCard.runSpacing,
+  children: [
+    _prismRunTag(roleLabel, roleInk),
+    for (var i = 0; i < metadataParts.length; i++)
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (i > 0)
+            Text(
+              ' · ',
+              style: TextStyle(
+                color: colors.textMuted,
+                fontSize: DsRunCard.badgeFontSize,
+                fontWeight: DsRunCard.badgeFontWeight,
+              ),
+            ),
+          Flexible(
+            child: Text(
+              metadataParts[i],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: DsRunCard.badgeFontSize,
+                fontWeight: DsRunCard.badgeFontWeight,
+              ),
+            ),
+          ),
+        ],
+      ),
+  ],
+);
+
+final class _AssistantHeadlineBanner extends StatelessWidget {
+  const _AssistantHeadlineBanner({
+    required this.conversationId,
+    required this.assistantTarget,
+    required this.assistantDisplayName,
+    required this.assistantActive,
+    required this.assistantStatus,
+    required this.assistantModel,
+    required this.assistantReasoningEffort,
+    required this.liveActivitySummary,
+    required this.assistantLiveRun,
+    required this.assistantTurn,
+    required this.assistantUnfinalizedEvent,
+    required this.dispatching,
+  });
+
+  final String conversationId;
+  final TargetCandidate? assistantTarget;
+  final String assistantDisplayName;
+  final bool assistantActive;
+  final GroupAssistantStatusLight assistantStatus;
+  final String assistantModel;
+  final String assistantReasoningEffort;
+  final String liveActivitySummary;
+  final PrismLiveRun? assistantLiveRun;
+  final MembershipTurnProjection? assistantTurn;
+  final ClientConversationEvent? assistantUnfinalizedEvent;
+  final bool dispatching;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.licoColors;
+    final strings = LicoStrings.of(context);
+    final liveRun = assistantLiveRun;
+    final waitingApproval =
+        liveRun?.isWaitingApproval == true ||
+        assistantStatus == GroupAssistantStatusLight.waiting ||
+        assistantTurn?.phase == PersistentTurnPhase.waiting;
+    final isRunning =
+        waitingApproval ||
+        liveRun?.isActive == true ||
+        assistantStatus == GroupAssistantStatusLight.working ||
+        assistantTurn?.phase == PersistentTurnPhase.running ||
+        assistantUnfinalizedEvent != null ||
+        (assistantActive && dispatching);
+
+    final (String statusLabel, Color statusTone) = switch (assistantStatus) {
+      _ when waitingApproval => (
+        strings.memberStatusNeedsApproval,
+        colors.warning,
+      ),
+      _ when isRunning => (strings.memberStatusWorking, colors.selectionInk),
+      GroupAssistantStatusLight.paused => (
+        strings.memberStatusPaused,
+        colors.textMuted,
+      ),
+      _ when !assistantActive => (strings.memberStatusPaused, colors.textMuted),
+      GroupAssistantStatusLight.unconfigured => (
+        strings.assistantNeedsConfigurationStatus,
+        colors.textMuted,
+      ),
+      GroupAssistantStatusLight.failure => (
+        strings.agentHubFailed,
+        colors.error,
+      ),
+      _ => (strings.memberStatusOnline, colors.success),
+    };
+
+    final titleText = assistantDisplayName.trim().isNotEmpty
+        ? assistantDisplayName.trim()
+        : assistantTarget != null
+        ? agentConversationTargetDisplayName(assistantTarget!)
+        : strings.memberTagAssistant;
+
+    final startedAtUnixMs = (liveRun?.createdAtUnixMs ?? 0) > 0
+        ? liveRun!.createdAtUnixMs
+        : (assistantUnfinalizedEvent?.createdAtUnixMs ?? 0);
+
+    final rawModel = (liveRun?.model.trim().isNotEmpty == true)
+        ? liveRun!.model
+        : (assistantUnfinalizedEvent?.runtimeModel.trim().isNotEmpty == true)
+        ? assistantUnfinalizedEvent!.runtimeModel
+        : assistantModel;
+    final rawEffort = (liveRun?.reasoningEffort.trim().isNotEmpty == true)
+        ? liveRun!.reasoningEffort
+        : (assistantUnfinalizedEvent?.runtimeReasoningEffort
+                  .trim()
+                  .isNotEmpty ==
+              true)
+        ? assistantUnfinalizedEvent!.runtimeReasoningEffort
+        : assistantReasoningEffort;
+
+    final prettyRuntime = prettyPrintPersistedModelAndEffort(
+      target: assistantTarget,
+      rawModel: rawModel,
+      rawEffort: rawEffort,
+      formatEffort: strings.reasoningEffortOptionLabel,
+    );
+    final modelLabel = prettyRuntime.modelLabel;
+    final effortLabel = prettyRuntime.effortLabel;
+    final showEffort =
+        effortLabel.isNotEmpty &&
+        !modelLabel.toLowerCase().contains('(${effortLabel.toLowerCase()})');
+
+    final process = liveRun?.activeSubprocess ?? const <String, dynamic>{};
+    final processLabel = [
+      process['command'] ?? process['name'],
+      process['pid'],
+    ].nonNulls.join(' · ');
+
+    final steps = <String>[];
+    if (isRunning) {
+      if (liveRun != null) {
+        steps.addAll(_prismRunSteps(liveRun, strings));
+      } else if (assistantTurn != null) {
+        steps.addAll(prismTurnLiveSteps(assistantTurn!, strings, maxItems: 50));
+      } else if (assistantUnfinalizedEvent != null) {
+        steps.addAll(
+          prismUnfinalizedEventLiveSteps(
+            assistantUnfinalizedEvent!,
+            strings,
+            maxItems: 50,
+          ),
+        );
+      } else if (liveActivitySummary.trim().isNotEmpty) {
+        steps.addAll(prismAppendUniqueSteps([liveActivitySummary]));
+      } else if (dispatching) {
+        steps.add(
+          strings.isChinese ? '已收到消息，正在启动…' : strings.dynamicRoomWorking,
+        );
+      }
+    }
+
+    final List<String> runningSteps = isRunning
+        ? (steps.isNotEmpty
+              ? steps
+              : [
+                  waitingApproval
+                      ? strings.memberStatusNeedsApproval
+                      : strings.dynamicRoomWorking,
+                ])
+        : const <String>[];
+    final String idleSummary = isRunning
+        ? ''
+        : (!assistantActive ||
+              assistantStatus == GroupAssistantStatusLight.paused)
+        ? strings.assistantPausedStatus
+        : assistantStatus == GroupAssistantStatusLight.unconfigured
+        ? strings.assistantNeedsConfigurationStatus
+        : strings.dynamicRoomAssistantReadySubtitle;
+
+    return RepaintBoundary(
+      child: Container(
+        key: const Key('prism-assistant-headline-banner'),
+        decoration: continuousHairlineDecoration(
+          color: colors.surface,
+          stroke: isRunning
+              ? statusTone.withValues(alpha: DsRunCard.badgeStrokeAlpha)
+              : colors.line,
+          borderRadius: BorderRadius.circular(DsRunCard.surfaceRadius),
+        ),
+        child: Padding(
+          padding: DsRunCard.contentPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  if (assistantTarget != null)
+                    MessagingAgentAvatar(
+                      target: assistantTarget!,
+                      size: DsRunCard.messagingAgentAvatarSize,
+                      iconSize: DsRunCard.avatarIconSize,
+                    )
+                  else
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      size: DsRunCard.avatarIconSize,
+                      color: colors.accentStrong,
+                    ),
+                  const SizedBox(width: DsRunCard.titleGap),
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      titleText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.text,
+                        fontSize: DsRunCard.titleFontSize,
+                        fontWeight: DsRunCard.titleFontWeight,
+                      ),
+                    ),
+                  ),
+                  if (isRunning && startedAtUnixMs > 0) ...[
+                    RepaintBoundary(
+                      child: PrismElapsedBadge(
+                        createdAtUnixMs: startedAtUnixMs,
+                      ),
+                    ),
+                    const SizedBox(width: DsRunCard.statusGap),
+                  ],
+                  Expanded(
+                    flex: 2,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: _prismLiveStatusIndicator(
+                        statusLabel,
+                        statusTone,
+                        pulsing: isRunning && !waitingApproval,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: DsRunCard.capsulesGap),
+              _prismMetadataRow(
+                key: const Key('prism-assistant-headline-capsules'),
+                roleLabel: strings.memberTagAssistant,
+                roleInk: colors.accentStrong,
+                metadataParts: [
+                  if (modelLabel.isNotEmpty) modelLabel,
+                  if (showEffort) effortLabel,
+                  if (processLabel.isNotEmpty) processLabel,
+                ],
+                colors: colors,
+              ),
+              if (runningSteps.isNotEmpty) ...[
+                const SizedBox(height: DsRunCard.summaryGap),
+                _PrismStepBulletsSection(
+                  id: 'assistant',
+                  steps: runningSteps,
+                  accentColor: statusTone,
+                ),
+              ] else if (idleSummary.isNotEmpty) ...[
+                const SizedBox(height: DsRunCard.summaryGap),
+                Text(
+                  idleSummary,
+                  key: const Key('prism-assistant-headline-summary'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.textMuted,
+                    fontSize: DsRunCard.summaryFontSize,
+                    height: DsRunCard.summaryLineHeight,
+                  ),
+                ),
+              ],
+              if (liveRun != null &&
+                  liveRun.isActive &&
+                  !liveRun.cancelRequested &&
+                  liveRun.pendingApprovals.isNotEmpty)
+                PrismRunApprovals(conversationId: conversationId, run: liveRun),
+              const SizedBox(height: DsRunCard.summaryGap),
             ],
           ),
         ),
@@ -286,12 +1231,16 @@ class _RunCard extends ConsumerStatefulWidget {
     required this.target,
     this.assistantMembershipId = '',
     this.delegatedPrompt = '',
+    this.isPrismBacked = true,
+    this.focused = false,
   });
   final String conversationId;
   final PrismLiveRun run;
   final TargetCandidate target;
   final String assistantMembershipId;
   final String delegatedPrompt;
+  final bool isPrismBacked;
+  final bool focused;
 
   @override
   ConsumerState<_RunCard> createState() => _RunCardState();
@@ -495,19 +1444,11 @@ class _RunCardState extends ConsumerState<_RunCard> {
         effortLabel.isNotEmpty &&
         !modelLabel.toLowerCase().contains('(${effortLabel.toLowerCase()})');
 
-    final commentary = redactConversationPaths(run.latestCommentary.trim());
-    final liveProgress = prismLiveProgressSummary(run, strings);
-    final primarySummary = commentary.isNotEmpty
-        ? commentary
-        : liveProgress.isNotEmpty
-        ? liveProgress
-        : status;
-    final secondaryStep =
-        commentary.isNotEmpty &&
-            liveProgress.isNotEmpty &&
-            liveProgress != commentary
-        ? liveProgress
-        : '';
+    final steps = _prismRunSteps(run, strings);
+    final bulletSteps = [
+      for (final step in steps)
+        if (step != status) step,
+    ];
 
     final agentName = agentConversationTargetDisplayName(widget.target);
     final titleText = run.displayName.isNotEmpty && run.displayName != agentName
@@ -520,33 +1461,12 @@ class _RunCardState extends ConsumerState<_RunCard> {
       process['pid'],
     ].nonNulls.join(' · ');
 
-    Widget tag(String text, Color ink) => DecoratedBox(
-      decoration: continuousHairlineDecoration(
-        color: ink.withValues(alpha: DsRunCard.badgeFillAlpha),
-        stroke: ink.withValues(alpha: DsRunCard.badgeStrokeAlpha),
-        borderRadius: BorderRadius.circular(DsRunCard.badgeRadius),
-      ),
-      child: Padding(
-        padding: DsRunCard.badgePadding,
-        child: Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: ink,
-            fontSize: DsRunCard.badgeFontSize,
-            fontWeight: DsRunCard.badgeFontWeight,
-          ),
-        ),
-      ),
-    );
-
     return RepaintBoundary(
       child: Container(
         margin: DsRunCard.margin,
         decoration: continuousHairlineDecoration(
           color: colors.surface,
-          stroke: colors.line,
+          stroke: widget.focused ? colors.selectionInk : colors.line,
           borderRadius: BorderRadius.circular(DsRunCard.surfaceRadius),
         ),
         child: Column(
@@ -596,11 +1516,20 @@ class _RunCardState extends ConsumerState<_RunCard> {
                         flex: 2,
                         child: Align(
                           alignment: AlignmentDirectional.centerEnd,
-                          child: tag(status, tone),
+                          child: _prismLiveStatusIndicator(
+                            status,
+                            tone,
+                            pulsing:
+                                run.isActive &&
+                                !run.needsAttention &&
+                                !run.isAwaitingDependency,
+                          ),
                         ),
                       ),
-                      if (run.canCancel ||
-                          (run.opId.isNotEmpty && _undone != run.opId)) ...[
+                      if (widget.isPrismBacked &&
+                          (run.canCancel ||
+                              (run.opId.isNotEmpty &&
+                                  _undone != run.opId))) ...[
                         const SizedBox(width: DsRunCard.menuGap),
                         MenuAnchor(
                           key: ValueKey((run.runId, run.opId)),
@@ -675,49 +1604,26 @@ class _RunCardState extends ConsumerState<_RunCard> {
                     ],
                   ),
                   const SizedBox(height: DsRunCard.capsulesGap),
-                  Wrap(
+                  _prismMetadataRow(
                     key: ValueKey('prism-capsules-${run.runId}'),
-                    spacing: DsRunCard.spacing,
-                    runSpacing: DsRunCard.runSpacing,
-                    children: [
-                      tag(roleLabel, roleInk),
-                      if (modelLabel.isNotEmpty)
-                        tag(modelLabel, colors.textSecondary),
-                      if (showEffort) tag(effortLabel, colors.textSecondary),
-                      if (processLabel.isNotEmpty)
-                        tag(processLabel, colors.selectionInk),
+                    roleLabel: roleLabel,
+                    roleInk: roleInk,
+                    metadataParts: [
+                      if (modelLabel.isNotEmpty) modelLabel,
+                      if (showEffort) effortLabel,
+                      if (processLabel.isNotEmpty) processLabel,
                     ],
+                    colors: colors,
                   ),
-                  if (primarySummary != status) ...[
+                  if (bulletSteps.isNotEmpty) ...[
                     const SizedBox(height: DsRunCard.summaryGap),
-                    Tooltip(
-                      message: run.runId,
-                      child: Text(
-                        primarySummary,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.text,
-                          fontSize: DsRunCard.summaryFontSize,
-                          height: DsRunCard.summaryLineHeight,
-                        ),
-                      ),
+                    _PrismStepBulletsSection(
+                      id: run.runId,
+                      steps: bulletSteps,
+                      accentColor: tone,
+                      tooltipMessage: run.runId,
                     ),
                   ],
-                  if (secondaryStep.isNotEmpty)
-                    Padding(
-                      padding: DsRunCard.secondaryStepPadding,
-                      child: Text(
-                        secondaryStep,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.textMuted,
-                          fontSize: DsRunCard.secondaryStepFontSize,
-                          height: DsRunCard.secondaryStepLineHeight,
-                        ),
-                      ),
-                    ),
                   if (run.isActive &&
                       !run.cancelRequested &&
                       run.pendingApprovals.isNotEmpty)
@@ -744,6 +1650,8 @@ class _RunCardState extends ConsumerState<_RunCard> {
                         fontSize: DsRunCard.undoneFontSize,
                       ),
                     ),
+                  if (!widget.isPrismBacked)
+                    const SizedBox(height: DsRunCard.summaryGap),
                 ],
               ),
             ),
@@ -752,10 +1660,11 @@ class _RunCardState extends ConsumerState<_RunCard> {
                 runId: run.runId,
                 prompt: widget.delegatedPrompt.trim(),
               ),
-            PrismActivitySection(
-              conversationId: widget.conversationId,
-              runId: run.runId,
-            ),
+            if (widget.isPrismBacked)
+              PrismActivitySection(
+                conversationId: widget.conversationId,
+                runId: run.runId,
+              ),
           ],
         ),
       ),

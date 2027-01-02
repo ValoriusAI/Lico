@@ -2,16 +2,16 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class DsPromptBase {
-  static const Color smoke = Color(0x75111420);
-  static const Color ambientSmoke = Color(0x6610131D);
+  static const Color smoke = Color(0xB8050508);
+  static const Color ambientSmoke = Color(0xC2050508);
   static const double inlineWidth = 380;
   static const double radius = 16;
   static const double width = 520;
   static const double tileExtent = 34;
   static const double controlRadius = 10;
-  static const Color sheenStart = Color(0x21FFFFFF);
-  static const Color sheenMiddle = Color(0x0DAFB7E3);
-  static const Color sheenEnd = Color(0x147E82A3);
+  static const Color sheenStart = Color(0x00000000);
+  static const Color sheenMiddle = Color(0x00000000);
+  static const Color sheenEnd = Color(0x00000000);
   static const double sheenStop = 0.52;
   static const double waffleGrooveAlpha = 0.145;
   static const double wafflePitch = 9;
@@ -148,7 +148,7 @@ abstract final class DsPromptGlass {
   static const Color fill = DsPrompt.darkFill;
   static const Color ambientFill = DsPrompt.ambientFill;
   static const double blur = DsPrompt.blur;
-  static const bool sheenEnabled = true;
+  static const bool sheenEnabled = false;
   static const Color sheenStart = DsPromptSheen.start;
   static const Color sheenMiddle = DsPromptSheen.middle;
   static const Color sheenEnd = DsPromptSheen.end;
@@ -6977,7 +6977,7 @@ abstract final class DsLicoGlassDialog {
   static const double cardBoxShadowBlurRadius = 36;
   static const double cardBoxShadowDarkAlpha = 0.45;
   static const double cardBoxShadowLightAlpha = 0.18;
-  static const Color darkFill = Color(0x6E0C0C14);
+  static const Color darkFill = Color(0xB2050508);
   static const EdgeInsets padding = EdgeInsets.fromLTRB(48, 36, 48, 36);
 }
 

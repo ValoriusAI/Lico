@@ -90,7 +90,7 @@ void main() {
         'Hermes Agent',
         'OpenClaw',
         'OpenCode',
-        'Pi Agent',
+        'Pi',
         'DeepSeek Harness',
       ]) {
         final color = agentUsageSeriesColor(theme, label);

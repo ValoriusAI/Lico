@@ -28,8 +28,6 @@ void main() {
         'kilo': 'kilo-code',
         'kilo-code': 'kilo-code',
         'kimi-code': 'kimi-code',
-        'lico': 'lico-agent',
-        'lico-agent': 'lico-agent',
         'openclaw': 'openclaw',
         'opencode': 'opencode',
         'pi': 'pi',
@@ -56,7 +54,12 @@ void main() {
 
     test('retired and unknown agents resolve to null', () {
       expect(agentProductDisplayName('cursor'), isNull);
+      expect(agentProductDisplayName('lico-agent'), isNull);
+      expect(agentProductDisplayName('lico'), isNull);
+      expect(agentProductDisplayName('pi'), 'Pi');
       expect(canonicalAgentBrandKey('cursor'), isNull);
+      expect(canonicalAgentBrandKey('lico-agent'), isNull);
+      expect(canonicalAgentBrandKey('lico'), isNull);
       expect(canonicalAgentBrandKey('kimi'), isNull);
       expect(canonicalAgentBrandKey('kimi-desktop'), isNull);
       expect(canonicalAgentBrandKey('unknown-custom-agent'), isNull);

@@ -295,6 +295,11 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
   /// that still names them.
   final Set<String> _answeredApprovals = {};
 
+  /// Run ids whose pending approval has already been answered locally, so a
+  /// stale host poll reporting `state: 'waiting-approval'` with an empty
+  /// `pendingApprovals` list settles to `'running'` instead of lingering.
+  final Set<String> _answeredApprovalRuns = {};
+
   @override
   PrismRoomRunsViewState build() {
     final port = ref.watch(prismRoomRunsPortProvider);
@@ -385,6 +390,14 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
     PrismRoomRunsSnapshot? authoritative;
     if (failure.isEmpty) {
       _answeredApprovals.add(request.callbackToken);
+      final latest = _stagedState ?? state;
+      for (final run in latest.runsById.values) {
+        if (run.pendingApprovals.any(
+          (item) => item.callbackToken == request.callbackToken,
+        )) {
+          _answeredApprovalRuns.add(run.runId);
+        }
+      }
     } else {
       try {
         authoritative = await port.listRuns(room);
@@ -402,7 +415,10 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
       next._with(
         runsById: Map.unmodifiable({
           for (final MapEntry(:key, :value) in next.runsById.entries)
-            key: value.withoutApprovals(_answeredApprovals),
+            key: value.withoutApprovals(
+              _answeredApprovals,
+              answeredRunIds: _answeredApprovalRuns,
+            ),
         }),
         resolvingApprovals: {...next.resolvingApprovals}..remove(request.id),
         approvalFailures: failure.isEmpty || !stillWaiting
@@ -541,7 +557,7 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
       for (final run in snapshot.runs)
         run.runId: _carryDecisions(
           previous.runsById[run.runId],
-          run.withoutApprovals(_answeredApprovals),
+          _stripAnsweredApprovals(run),
         ),
     };
     final stalled = <String>{
@@ -574,10 +590,7 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
       for (final run in result.runs) {
         if (run.runId.isEmpty) continue;
         final prior = map[run.runId];
-        final current = _carryDecisions(
-          prior,
-          run.withoutApprovals(_answeredApprovals),
-        );
+        final current = _carryDecisions(prior, _stripAnsweredApprovals(run));
         final merged = prior != null && prior.cancelRequested && run.isActive
             ? current.withCancelRequested(true)
             : current;
@@ -673,22 +686,28 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
           : (runState != null && runState.isNotEmpty
                 ? runState
                 : existing.state);
-      updated = existing.withRunStatus(
-        agentId: existing.agentId.isNotEmpty ? existing.agentId : agentId,
-        state: nextState,
-        pendingApprovals: nextApprovals,
-        approvalDecisions: mergedDecisions,
+      updated = _stripAnsweredApprovals(
+        existing.withRunStatus(
+          agentId: existing.agentId.isNotEmpty ? existing.agentId : agentId,
+          state: nextState,
+          pendingApprovals: nextApprovals,
+          approvalDecisions: mergedDecisions,
+        ),
       );
       if (updated == existing) return;
     } else {
-      updated = PrismLiveRun(
-        runId: normalizedRunId,
-        agentId: agentId,
-        state: filteredApprovals.isNotEmpty
-            ? 'waiting-approval'
-            : (runState != null && runState.isNotEmpty ? runState : 'running'),
-        pendingApprovals: filteredApprovals,
-        approvalDecisions: mergedDecisions,
+      updated = _stripAnsweredApprovals(
+        PrismLiveRun(
+          runId: normalizedRunId,
+          agentId: agentId,
+          state: filteredApprovals.isNotEmpty
+              ? 'waiting-approval'
+              : (runState != null && runState.isNotEmpty
+                    ? runState
+                    : 'running'),
+          pendingApprovals: filteredApprovals,
+          approvalDecisions: mergedDecisions,
+        ),
       );
     }
     final nextMap = Map<String, PrismLiveRun>.of(current.runsById);
@@ -706,6 +725,17 @@ final class PrismRoomRunsNotifier extends Notifier<PrismRoomRunsViewState> {
       ),
       immediate: true,
     );
+  }
+
+  PrismLiveRun _stripAnsweredApprovals(PrismLiveRun run) {
+    final cleaned = run.withoutApprovals(
+      _answeredApprovals,
+      answeredRunIds: _answeredApprovalRuns,
+    );
+    if (!run.isWaitingApproval || cleaned.pendingApprovals.isNotEmpty) {
+      _answeredApprovalRuns.remove(run.runId);
+    }
+    return cleaned;
   }
 
   /// Keeps what earlier events said about [run] when the host lists it without

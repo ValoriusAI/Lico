@@ -5,36 +5,8 @@ import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 
 import 'package:licoup/src/contracts/agent_product_identity.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
+import 'package:licoup/src/frontend/shared/ui/agent_brand_palette.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
-
-const _agentIconAssets = <String, String>{
-  'lico-agent': 'assets/mascot/expressions/png/neutral.png',
-  'openclaw': 'assets/agent-icons/openclaw.svg',
-  'claude-code': 'assets/agent-icons/claude-code.svg',
-  // ChatGPT blossom mark (no app-icon background).
-  'codex': 'assets/agent-icons/codex-light.svg',
-  'code': 'assets/agent-icons/vscode.png',
-  'vscode': 'assets/agent-icons/vscode.png',
-  // Official Antigravity mark extracted from the local app icon (no squircle).
-  'antigravity': 'assets/agent-icons/antigravity.png',
-  'opencode': 'assets/agent-icons/opencode.svg',
-  'copilot': 'assets/agent-icons/copilot.svg',
-  'kilo-code': 'assets/agent-icons/kilo-code.svg',
-  'deepseek-harness': 'assets/agent-icons/deepseek-harness.svg',
-  'hermes': 'assets/agent-icons/hermes.png',
-  'kimi-code': 'assets/agent-icons/kimi-light.svg',
-  'pi': 'assets/agent-icons/pi.svg',
-  'grok': 'assets/agent-icons/grok.svg',
-  'command-code': 'assets/agent-icons/command-code.svg',
-  'devin': 'assets/agent-icons/devin.svg',
-  'factory': 'assets/agent-icons/factory.svg',
-};
-
-const _agentIconDarkAssets = <String, String>{
-  'codex': 'assets/agent-icons/codex-dark.svg',
-  'kimi-code': 'assets/agent-icons/kimi-dark.svg',
-  'opencode': 'assets/agent-icons/opencode-dark.svg',
-};
 
 class AgentBrandIcon extends StatelessWidget {
   const AgentBrandIcon({
@@ -57,15 +29,10 @@ class AgentBrandIcon extends StatelessWidget {
     final colors = context.licoColors;
     final brightness = Theme.of(context).brightness;
     final key =
-        canonicalAgentBrandKey(target.target) ??
-        canonicalAgentBrandKey(target.id) ??
-        (_agentIconAssets.containsKey(target.target) ? target.target : null) ??
-        (_agentIconAssets.containsKey(target.id) ? target.id : null);
+        resolveAgentBrandKey(target.target) ?? resolveAgentBrandKey(target.id);
     final asset = key == null
         ? null
-        : (brightness == Brightness.dark
-              ? (_agentIconDarkAssets[key] ?? _agentIconAssets[key])
-              : _agentIconAssets[key]);
+        : resolveAgentBrandAsset(key, brightness: brightness);
     return SizedBox(
       width: size,
       height: size,
@@ -90,9 +57,9 @@ class AgentBrandIcon extends StatelessWidget {
                 fit: BoxFit.contain,
                 semanticsLabel:
                     agentProductDisplayName(target.target) ?? target.label,
-                // The GitHub Copilot mark ships monochrome currentColor so it
-                // recolors with the theme; other marks keep brand colors.
-                theme: key == 'copilot' || key == 'devin' || key == 'factory'
+                // Monochrome currentColor marks recolor with the theme; other
+                // marks preserve their brand colors.
+                theme: usesCurrentColorAgentBrandAsset(key!)
                     ? SvgTheme(currentColor: colors.text)
                     : null,
               )

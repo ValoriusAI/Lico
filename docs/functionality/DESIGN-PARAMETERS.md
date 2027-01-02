@@ -45,8 +45,8 @@ Colors use #AARRGGBB. Blur is measured in logical pixels. A change to one export
 | `glass-modal-blur` | blur | 20 | 0…64 | glass.modalBlur, modal.blur |
 | `glass-popover-blur` | blur | 18 | 0…64 | glass.popoverBlur, overlay.frostedBlur |
 | `glass-popover-fill` | color | #6B0A0B10 | #AARRGGBB | glass.popoverFill, overlay.frostedFill |
-| `glass-prompt-ambient` | color | #6610131D | #AARRGGBB | glass.promptAmbient, prompt.ambientFill, promptGlass.ambientFill, promptContrast.ambientFill |
-| `glass-prompt-fill` | color | #75111420 | #AARRGGBB | glass.promptFill, prompt.darkFill, promptGlass.fill, promptContrast.fill |
+| `glass-prompt-ambient` | color | #C2050508 | #AARRGGBB | glass.promptAmbient, prompt.ambientFill, promptGlass.ambientFill, promptContrast.ambientFill |
+| `glass-prompt-fill` | color | #B8050508 | #AARRGGBB | glass.promptFill, prompt.darkFill, promptGlass.fill, promptContrast.fill |
 | `glass-small-blur` | blur | 8 | 0…64 | glass.smallBlur |
 | `glass-standard-blur` | blur | 12 | 0…64 | glass.standardBlur, overlay.standardBlur, prompt.blur, promptGlass.blur, messagingDesktopMetrics.conversationOverlayGlassBlurSigma, promptContrast.blur |
 | `glass-standard-fill` | color | #B807070A | #AARRGGBB | glass.standardFill, overlay.standardFill, messagingDesktopMetrics.conversationOverlayGlassFill |

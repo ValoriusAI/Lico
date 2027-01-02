@@ -44,10 +44,9 @@ String? agentProductDisplayName(String value) {
     'trae' || 'trae-agent' => 'Trae Agent',
     'trae-work' => 'Trae Work',
     'workbuddy' => 'WorkBuddy',
-    'lico-agent' || 'lico' => 'Lico Agent',
     'openclaw' => 'OpenClaw',
     'opencode' => 'OpenCode',
-    'pi' || 'pi-agent' || 'pi-coding-agent' => 'Pi Agent',
+    'pi' || 'pi-agent' || 'pi-coding-agent' => 'Pi',
     _ => null,
   };
 }
@@ -88,7 +87,6 @@ String? canonicalAgentBrandKey(String value) {
     'hermes' || 'hermes-agent' => 'hermes',
     'kilo' || 'kilo-code' => 'kilo-code',
     'kimi-code' => 'kimi-code',
-    'lico' || 'lico-agent' => 'lico-agent',
     'openclaw' => 'openclaw',
     'opencode' => 'opencode',
     'pi' || 'pi-agent' || 'pi-coding-agent' => 'pi',

@@ -169,7 +169,7 @@ void main() {
     expect(styles.promptGlass.fill, const Color(0xBE214384));
     expect(styles.promptContrast.fill, styles.promptGlass.fill);
     expect(styles.promptContrast.sheenEnabled, isFalse);
-    expect(styles.promptGlass.sheenEnabled, isTrue);
+    expect(styles.promptGlass.sheenEnabled, isFalse);
     expect(styles.promptGlass.ambientFill, initial.promptGlass.ambientFill);
     expect(styles.overlayStandardFill, initial.overlayStandardFill);
     expect(

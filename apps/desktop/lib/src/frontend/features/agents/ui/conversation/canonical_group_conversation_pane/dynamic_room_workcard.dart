@@ -29,6 +29,26 @@ import 'prism_approvals.dart';
 import 'prism_disclosure_header.dart';
 import 'room_blackboard.dart';
 
+/// Scopes a callback that opens the third-column Prism Room and focuses a
+/// specific run card when a workcard in the conversation timeline is tapped.
+final class PrismRoomFocusScope extends InheritedWidget {
+  const PrismRoomFocusScope({
+    super.key,
+    required this.onFocusRun,
+    required super.child,
+  });
+
+  final ValueChanged<String> onFocusRun;
+
+  static ValueChanged<String>? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<PrismRoomFocusScope>()
+      ?.onFocusRun;
+
+  @override
+  bool updateShouldNotify(PrismRoomFocusScope oldWidget) =>
+      onFocusRun != oldWidget.onFocusRun;
+}
+
 class DynamicRoomWorkcard extends StatefulWidget {
   const DynamicRoomWorkcard({
     super.key,
@@ -36,6 +56,7 @@ class DynamicRoomWorkcard extends StatefulWidget {
     this.conversationId = '',
     this.target,
     this.initiallyExpanded = true,
+    this.onFocusInPrismRoom,
   });
 
   final AgentConversationMessage message;
@@ -48,6 +69,10 @@ class DynamicRoomWorkcard extends StatefulWidget {
 
   /// Workcards start expanded by default so conclusions are immediately readable.
   final bool initiallyExpanded;
+
+  /// Optional explicit handler to open Prism Room and jump to this card's run.
+  /// Falls back to [PrismRoomFocusScope.maybeOf] when omitted.
+  final ValueChanged<String>? onFocusInPrismRoom;
 
   @override
   State<DynamicRoomWorkcard> createState() => _DynamicRoomWorkcardState();
@@ -388,10 +413,22 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
           ),
       ],
     );
+    final focusInPrismRoom =
+        widget.onFocusInPrismRoom ?? PrismRoomFocusScope.maybeOf(context);
+    final canFocusInPrismRoom = runId.isNotEmpty && focusInPrismRoom != null;
+    void handleHeaderTap() {
+      if (canFocusInPrismRoom) {
+        focusInPrismRoom(runId);
+      }
+      if (hasDetails) {
+        _toggleExpanded();
+      }
+    }
+
     final header = InkWell(
       key: Key('dynamic-room-workcard-toggle-${message.id}'),
       borderRadius: radius,
-      onTap: hasDetails ? _toggleExpanded : null,
+      onTap: (hasDetails || canFocusInPrismRoom) ? handleHeaderTap : null,
       excludeFromSemantics: true,
       child: Padding(
         padding: DsDynamicRoomWorkcard.headerPadding,
@@ -402,10 +439,12 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
                 key: Key('dynamic-room-workcard-semantics-${message.id}'),
                 container: true,
                 excludeSemantics: true,
-                button: hasDetails,
+                button: hasDetails || canFocusInPrismRoom,
                 expanded: hasDetails ? _expanded : null,
                 label: '${message.participantLabel}, $statusTitle',
-                onTap: hasDetails ? _toggleExpanded : null,
+                onTap: (hasDetails || canFocusInPrismRoom)
+                    ? handleHeaderTap
+                    : null,
                 child: Row(
                   children: [
                     AgentBrandIcon(
@@ -427,6 +466,17 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
               const SizedBox(width: DsDynamicRoomWorkcard.cancelGap),
               _cancelButton(context, activeRun, conversationId, runId),
               const SizedBox(width: DsDynamicRoomWorkcard.afterCancelGap),
+            ],
+            if (canFocusInPrismRoom) ...[
+              LicoIconButton(
+                key: Key('dynamic-room-workcard-focus-$runId'),
+                tooltip: strings.prismFocusInRoom,
+                size: LicoIconButtonSize.compact,
+                onPressed: () => focusInPrismRoom(runId),
+                icon: const Icon(Icons.open_in_new_rounded),
+              ),
+              if (hasDetails)
+                const SizedBox(width: DsDynamicRoomWorkcard.statusGap),
             ],
             if (hasDetails)
               AnimatedRotation(
