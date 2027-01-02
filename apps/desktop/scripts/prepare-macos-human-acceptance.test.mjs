@@ -14,6 +14,10 @@ import path from "node:path";
 import test from "node:test";
 
 import {
+  DMG_LAYOUT,
+  renderStarryDmgBackground,
+} from "../../../tools/scripts/macos-release/dmg-layout.mjs";
+import {
   archiveAndCleanClientState,
   isManagedCustodyCliSymlink,
   parseArguments,
@@ -89,10 +93,15 @@ function seedFakeEnvironment(root) {
 }
 
 test("parseArguments applies safe defaults and validates flags", () => {
-  const opts = parseArguments(["--skip-cli-build", "--dry-run", "--restore"], {
-    homeDir: "/virtual/home",
-  });
+  const opts = parseArguments(
+    ["--skip-cli-build", "--skip-flutter-build", "--dmg-only", "--dry-run", "--restore"],
+    {
+      homeDir: "/virtual/home",
+    },
+  );
   assert.equal(opts.skipCliBuild, true);
+  assert.equal(opts.skipFlutterBuild, true);
+  assert.equal(opts.dmgOnly, true);
   assert.equal(opts.dryRun, true);
   assert.equal(opts.restore, "latest");
   assert.equal(opts.outputDir, "/virtual/home/Downloads");
@@ -101,6 +110,25 @@ test("parseArguments applies safe defaults and validates flags", () => {
 
   assert.throws(() => parseArguments(["--dmg-name", "../bad.dmg"]));
   assert.throws(() => parseArguments(["--unknown-flag"]));
+});
+
+test("renderStarryDmgBackground emits a Retina HiDPI TIFF matching DMG_LAYOUT", () => {
+  assert.equal(DMG_LAYOUT.width, 660);
+  assert.equal(DMG_LAYOUT.height, 420);
+  assert.deepEqual(DMG_LAYOUT.appPosition, { x: 185, y: 190 });
+  assert.deepEqual(DMG_LAYOUT.applicationsPosition, { x: 475, y: 190 });
+
+  const root = mkdtempSync(path.join(os.tmpdir(), "lico-dmg-bg-test-"));
+  try {
+    const tiffPath = path.join(root, ".background", "background.tiff");
+    renderStarryDmgBackground(tiffPath, root);
+    const bytes = readFileSync(tiffPath);
+    assert.ok(bytes.length > 20_000, "background.tiff should be a non-empty HiDPI TIFF");
+    const magic = bytes.subarray(0, 2).toString("ascii");
+    assert.ok(magic === "II" || magic === "MM", "background.tiff should have valid TIFF header");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("resolvePinnedFlutterEnv auto-detects build/toolchain/flutter-* and pub-cache", () => {

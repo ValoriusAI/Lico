@@ -48,6 +48,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { stableHashFileSnapshot } from "../../../tools/scripts/lib/client-release-artifact-digest.mjs";
+import { buildStyledMacosDmg } from "../../../tools/scripts/macos-release/dmg-layout.mjs";
 import { cliPrefix, createDesktopTestHomes } from "./desktop-test-environment.mjs";
 import { resolveCliBinary } from "./install-macos-client.mjs";
 import { resolveLocalSigningIdentity } from "./package-client/macos/local-signing-identity.mjs";
@@ -113,6 +114,8 @@ export function parseArguments(argv, { homeDir = os.homedir() } = {}) {
     cliRepo: "",
     cliBin: "",
     skipCliBuild: false,
+    skipFlutterBuild: false,
+    dmgOnly: false,
     outputDir: path.join(homeDir, "Downloads"),
     dmgName: "Lico-macos-arm64.dmg",
     backupRoot: path.join(homeDir, ".lico-acceptance-backups"),
@@ -132,6 +135,10 @@ export function parseArguments(argv, { homeDir = os.homedir() } = {}) {
       options.cliBin = path.resolve(argv[++i]);
     } else if (arg === "--skip-cli-build") {
       options.skipCliBuild = true;
+    } else if (arg === "--skip-flutter-build") {
+      options.skipFlutterBuild = true;
+    } else if (arg === "--dmg-only") {
+      options.dmgOnly = true;
     } else if (arg === "--output-dir" && argv[i + 1]) {
       options.outputDir = path.resolve(argv[++i]);
     } else if (arg === "--dmg-name" && argv[i + 1]) {
@@ -741,20 +748,7 @@ async function buildAndVerifyReleaseDmg(options, env) {
   if (options.cliRepo) cliEnv.LICO_CLI_REPO = options.cliRepo;
   if (options.cliBin) cliEnv.LICO_CLI_BIN = options.cliBin;
 
-  const cliBin = resolveCliBinary({ skipCliBuild: options.skipCliBuild }, cliEnv);
-  const cliStagingDir = stageCliSidecar(cliBin);
-
-  const flutterEnv = {
-    ...resolvePinnedFlutterEnv(repoRoot, cliEnv),
-    LICO_CLI_ARTIFACTS_DIR: cliStagingDir,
-  };
-  delete flutterEnv.LICO_CLIENT_SKIP_XCODE_SIDECAR_BUNDLE;
-
-  runChecked("flutter", ["build", "macos", "--release", "-t", "lib/main.dart"], {
-    cwd: desktopRoot,
-    env: flutterEnv,
-  });
-
+  const flutterEnv = resolvePinnedFlutterEnv(repoRoot, cliEnv);
   const sourceApp = path.join(
     desktopRoot,
     "build",
@@ -764,19 +758,39 @@ async function buildAndVerifyReleaseDmg(options, env) {
     "Release",
     "Lico.app",
   );
+  const reuseExistingReleaseApp =
+    (options.skipFlutterBuild || options.dmgOnly) && existsSync(sourceApp);
+
+  if (!reuseExistingReleaseApp) {
+    const cliBin = resolveCliBinary({ skipCliBuild: options.skipCliBuild }, cliEnv);
+    const cliStagingDir = stageCliSidecar(cliBin);
+    const buildEnv = {
+      ...flutterEnv,
+      LICO_CLI_ARTIFACTS_DIR: cliStagingDir,
+    };
+    delete buildEnv.LICO_CLIENT_SKIP_XCODE_SIDECAR_BUNDLE;
+
+    runChecked("flutter", ["build", "macos", "--release", "-t", "lib/main.dart"], {
+      cwd: desktopRoot,
+      env: buildEnv,
+    });
+  }
+
   if (!existsSync(sourceApp)) {
     throw new Error("Release flutter build did not produce Lico.app");
   }
 
-  stampLocalMacosBundle(sourceApp);
   const signingIdentity = resolveLocalSigningIdentity({
     signIdentity: options.signIdentity,
     environment: flutterEnv,
   });
-  signMacosRunnable(
-    { appPath: sourceApp },
-    { platform: "macos", mode: "release", signIdentity: signingIdentity },
-  );
+  if (!reuseExistingReleaseApp) {
+    stampLocalMacosBundle(sourceApp);
+    signMacosRunnable(
+      { appPath: sourceApp },
+      { platform: "macos", mode: "release", signIdentity: signingIdentity },
+    );
+  }
 
   const acceptanceRoot = path.join(repoRoot, "build", "macos-acceptance");
   mkdirSync(acceptanceRoot, { recursive: true });
@@ -805,23 +819,21 @@ async function buildAndVerifyReleaseDmg(options, env) {
         "LicoUp Privacy Policy.html",
       ],
     ];
+    const hiddenFileNames = [];
     for (const [src, destName] of legalMaterials) {
       if (existsSync(src)) {
         copyFileSync(src, path.join(volumeDir, destName));
+        hiddenFileNames.push(destName);
       }
     }
 
-    runChecked("/usr/bin/hdiutil", [
-      "create",
-      "-volname",
-      "Lico",
-      "-srcfolder",
-      volumeDir,
-      "-ov",
-      "-format",
-      "UDZO",
-      stagedDmg,
-    ]);
+    const layoutInfo = buildStyledMacosDmg({
+      stageDir: volumeDir,
+      outputDmg: stagedDmg,
+      repoRoot,
+      volumeName: "Lico",
+      hiddenFileNames,
+    });
 
     if (signingIdentity !== "-") {
       runChecked("/usr/bin/codesign", [
@@ -882,6 +894,9 @@ async function buildAndVerifyReleaseDmg(options, env) {
       digest: snapshot.digest,
       sizeBytes: snapshot.size,
       signingIdentity: signingIdentity === "-" ? "ad-hoc" : "local-identity",
+      layoutMode: layoutInfo.layoutMode,
+      hasVolumeIcon: layoutInfo.hasVolumeIcon,
+      windowBounds: layoutInfo.windowBounds,
       smoke: "codesign+rpc.ping+conversation.list",
     };
   } finally {
@@ -894,6 +909,8 @@ function printUsage() {
   --cli-repo <dir>          Path to Lico-CLI checkout (sets LICO_CLI_REPO)
   --cli-bin <file>          Path to prebuilt Release lico binary (sets LICO_CLI_BIN)
   --skip-cli-build          Reuse existing Release lico binary
+  --skip-flutter-build      Reuse existing signed Release Lico.app when present
+  --dmg-only                Repackage & verify DMG only (skip Phase 2 uninstall)
   --output-dir <dir>        Destination folder for DMG (default: ~/Downloads)
   --dmg-name <name>         Output DMG filename (default: Lico-macos-arm64.dmg)
   --backup-root <dir>       Backup archive root (default: ~/.lico-acceptance-backups)
@@ -946,6 +963,21 @@ async function main() {
 
   // Phase 1: Build, sign, mount-verify, and deliver DMG BEFORE touching installed Lico.app.
   const artifact = await buildAndVerifyReleaseDmg(options, process.env);
+
+  if (options.dmgOnly) {
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          dmgOnly: true,
+          artifact,
+        },
+        null,
+        2,
+      ),
+    );
+    return;
+  }
 
   // Phase 2: Uninstall installed Lico.app, archive user state (0700), and wipe residue.
   const cleanup = archiveAndCleanClientState({

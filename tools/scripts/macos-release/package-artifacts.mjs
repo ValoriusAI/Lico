@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { resolveContainedExistingPath, stableHashFileSnapshot } from "../lib/client-release-artifact-digest.mjs";
+import { buildStyledMacosDmg } from "./dmg-layout.mjs";
 import { releaseProfile, workspace } from "./profile.mjs";
 
 export function packageArtifacts(argv, root = workspace) {
@@ -49,8 +50,13 @@ export function packageArtifacts(argv, root = workspace) {
         copyFileSync(path.join(root, material.path), path.join(stage, material.publicName));
       }
       execFileSync("/usr/bin/ditto", ["-c", "-k", "--noextattr", "--norsrc", "--keepParent", bundle, path.join(temp, name("update-archive"))]);
-      execFileSync("/usr/bin/hdiutil", ["create", "-volname", "Lico", "-srcfolder", stage, "-ov", "-format", "UDZO",
-        path.join(temp, name("installer"))]);
+      buildStyledMacosDmg({
+        stageDir: stage,
+        outputDmg: path.join(temp, name("installer")),
+        repoRoot: root,
+        volumeName: "Lico",
+        hiddenFileNames: profile.build.materials.map((material) => material.publicName),
+      });
       pending.push("installer", "update-archive");
     }
     for (const [role, sidecar] of [["installer", "installer-digest"], ["update-archive", "update-digest"]]) {
