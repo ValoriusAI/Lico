@@ -236,7 +236,7 @@ final class LlmGatewayCredentialsCard extends StatelessWidget {
         key: const Key('migrate-credentials-dialog'),
         title: Text(chinese ? '迁移旧密钥' : 'Migrate legacy keys'),
         content: Text(
-          chinese ? '本次迁移可能需要在 macOS 提示中输入旧钥匙串密码。无需重新输入 API Key。' : 'macOS may ask for the old keychain password during this one-time migration. You do not need to enter your API keys again.',
+          chinese ? '本次迁移可能需要在 macOS 提示中输入旧钥匙串密码。无需重新输入 API 密钥。' : 'macOS may ask for the old keychain password during this one-time migration. You do not need to enter your API keys again.',
         ),
         actions: [
           TextButton(
@@ -467,7 +467,7 @@ final class _CredentialRow extends StatelessWidget {
     final expired = expires != null && nowEpoch >= expires;
     final authorizeTooltip = !canToggleAuthorization
         ? (chinese
-              ? 'Gateway 运行中才可切换授权'
+              ? '模型网关运行中才可切换授权'
               : 'Toggle authorization only while Gateway is running')
         : credential.authorized
         ? (chinese ? '撤销此密钥授权' : 'Revoke this key authorization')

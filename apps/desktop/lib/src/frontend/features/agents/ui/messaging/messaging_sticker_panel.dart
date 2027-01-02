@@ -223,7 +223,7 @@ class _MessagingStickerPanelState extends State<MessagingStickerPanel> {
                     const SizedBox(width: DsMessagingStickerPanel.emojiTabGap),
                     _StickerTabButton(
                       active: _tab == _StickerTab.emoji,
-                      label: 'Emoji',
+                      label: chinese ? '绘文字' : 'Emoji',
                       leading: Icon(
                         Icons.emoji_emotions_outlined,
                         size: DsMessagingStickerPanel.emojiIconSize,

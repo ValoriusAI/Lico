@@ -649,9 +649,7 @@ class _ComposerRuntimeSelectorPanelState
                   child: _FusionModeToggle(
                     key: const Key('conversation-runtime-fusion-toggle'),
                     active: _fusionMode,
-                    label: strings.isChinese
-                        ? 'Fusion 双模型'
-                        : 'Fusion dual model',
+                    label: strings.isChinese ? '双模型融合' : 'Fusion dual model',
                     onToggle: () => setState(() => _fusionMode = !_fusionMode),
                   ),
                 ),

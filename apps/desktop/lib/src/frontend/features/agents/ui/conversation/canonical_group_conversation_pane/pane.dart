@@ -1495,8 +1495,10 @@ class _CanonicalGroupConversationPaneState
         : prismLiveProgressSummary(assistantLiveRun, strings);
     final liveActivitySummary = humanizedAssistantProgress.isNotEmpty
         ? humanizedAssistantProgress
-        : redactConversationPaths(
-            assistantLiveRun?.latestCommentary.trim() ?? '',
+        : strings.localizeRuntimeProgressText(
+            redactConversationPaths(
+              assistantLiveRun?.latestCommentary.trim() ?? '',
+            ),
           );
     final overview = PrismParallelOverviewPane(
       key: ValueKey(conversation.id),

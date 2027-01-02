@@ -330,7 +330,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           find.text(
-            chinese ? '本次迁移可能需要在 macOS 提示中输入旧钥匙串密码。无需重新输入 API Key。' : 'macOS may ask for the old keychain password during this one-time migration. You do not need to enter your API keys again.',
+            chinese ? '本次迁移可能需要在 macOS 提示中输入旧钥匙串密码。无需重新输入 API 密钥。' : 'macOS may ask for the old keychain password during this one-time migration. You do not need to enter your API keys again.',
           ),
           findsOneWidget,
         );
@@ -839,13 +839,13 @@ void main() {
     expect(field.controller!.text, 'http://127.0.0.1:18080');
 
     await tester.enterText(urlField, 'https://gateway.example.test');
-    await tester.tap(find.byTooltip('保存 Gateway URL'));
+    await tester.tap(find.byTooltip('保存模型网关 URL'));
     await tester.pumpAndSettle();
-    expect(find.text('请输入有效的本地 Gateway URL。'), findsOneWidget);
+    expect(find.text('请输入有效的本地模型网关 URL。'), findsOneWidget);
     expect(settings.writes, isEmpty);
 
     await tester.enterText(urlField, 'http://127.0.0.1:18081');
-    await tester.tap(find.byTooltip('保存 Gateway URL'));
+    await tester.tap(find.byTooltip('保存模型网关 URL'));
     await tester.pumpAndSettle();
     expect(settings.writes.single, {'llmGatewayPort': 18081, 'other': true});
   });
@@ -930,7 +930,7 @@ void main() {
         ]),
       ),
     );
-    expect(find.text('Gateway 已启动。'), findsOneWidget);
+    expect(find.text('模型网关已启动。'), findsOneWidget);
   });
 
   testWidgets('gateway card omits API request statistics', (tester) async {
@@ -1007,7 +1007,7 @@ void main() {
       ),
     );
     expect(find.text('未运行'), findsOneWidget);
-    expect(find.text('Gateway 已停止。'), findsOneWidget);
+    expect(find.text('模型网关已停止。'), findsOneWidget);
   });
 
   testWidgets('a start failure keeps the stopped state with an error', (
@@ -1023,7 +1023,7 @@ void main() {
     await tester.tap(find.byKey(const Key('gateway-service-start')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Gateway 启动失败。'), findsOneWidget);
+    expect(find.text('模型网关启动失败。'), findsOneWidget);
     expect(find.text('未运行'), findsOneWidget);
   });
 
@@ -1037,7 +1037,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('状态未知'), findsOneWidget);
-    expect(find.text('Gateway 状态检测失败。'), findsOneWidget);
+    expect(find.text('模型网关状态检测失败。'), findsOneWidget);
     expect(find.byKey(const Key('gateway-service-start')), findsOneWidget);
   });
 }

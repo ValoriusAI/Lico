@@ -322,7 +322,7 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
     if (missing.isNotEmpty) {
       setState(() {
         _validationError = _copy(
-          '请为每个必需角色选择一个可调用 Agent。',
+          '请为每个必需角色选择一个可调用智能体。',
           'Choose one callable Agent for every required role.',
         );
       });
@@ -512,7 +512,7 @@ final class _AcativaDialogState extends State<_AcativaDialog> {
                     else if (actorSlots == null || actorSlots.isEmpty)
                       Text(
                         _copy(
-                          '当前策略没有需要配置的 Agent 角色。',
+                          '当前策略没有需要配置的智能体角色。',
                           'This strategy has no Agent roles to configure.',
                         ),
                         style: TextStyle(color: colors.textMuted),

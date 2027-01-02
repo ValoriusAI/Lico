@@ -1561,7 +1561,9 @@ class _MessagingCanonicalGroupRow extends StatelessWidget {
                           )
                         else
                           Text(
-                            subtitleLabel ?? strings.groupConversation,
+                            strings.localizeConversationSubtitle(
+                              subtitleLabel ?? strings.groupConversation,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: ramp.descriptor,

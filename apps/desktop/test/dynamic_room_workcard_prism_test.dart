@@ -1160,7 +1160,7 @@ void main() {
       );
       // Global pretty print converts persisted raw model + effort IDs to clean titles.
       expect(find.text('GPT-6.3 Astra'), findsOneWidget);
-      expect(find.text('XHigh'), findsOneWidget);
+      expect(find.text('Extra High'), findsOneWidget);
 
       await _toggleActivity(tester, message.id);
       expect(

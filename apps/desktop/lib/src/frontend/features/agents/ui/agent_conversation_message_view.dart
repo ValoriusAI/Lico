@@ -675,7 +675,11 @@ final class _ConversationEarlierPageRow extends StatelessWidget {
                   Icons.refresh_rounded,
                   size: DsConversationEarlierPageRow.retryIconSize,
                 ),
-                label: Text('History page failed: $errorCode'),
+                label: Text(
+                  LicoStrings.of(context).isChinese
+                      ? '加载更早消息失败：$errorCode'
+                      : 'History page failed: $errorCode',
+                ),
               )
             : const SizedBox.shrink(),
       ),
@@ -992,7 +996,10 @@ class _ConversationArtifactsPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Artifacts', style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              LicoStrings.of(context).isChinese ? '产物' : 'Artifacts',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             const SizedBox(height: DsConversationArtifactsPanel.artifactGap),
             for (final artifact in artifacts)
               Padding(

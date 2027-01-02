@@ -103,7 +103,7 @@ void main() {
     );
     expect(version.data, '0.1.0');
     final channel = find.byKey(const Key('client-update-channel'));
-    expect(tester.widget<Text>(channel).data, 'Nightly');
+    expect(tester.widget<Text>(channel).data, '每日构建');
     expect(_badgeOf(channel), findsOneWidget);
     expect(
       find.ancestor(of: channel, matching: find.byType(InkWell)),

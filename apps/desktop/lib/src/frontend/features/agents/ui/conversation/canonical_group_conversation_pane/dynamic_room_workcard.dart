@@ -292,7 +292,9 @@ class _DynamicRoomWorkcardState extends State<DynamicRoomWorkcard> {
     final commentary =
         activeRun == null || activeRun.pendingApprovals.isNotEmpty
         ? ''
-        : redactConversationPaths(activeRun.latestCommentary.trim());
+        : strings.localizeRuntimeProgressText(
+            redactConversationPaths(activeRun.latestCommentary.trim()),
+          );
     final distinctSummary = summary.isNotEmpty && summary == commentary
         ? ''
         : summary;
@@ -721,7 +723,8 @@ class _PrismCommentaryTimelineSection extends ConsumerWidget {
     final items = liveRun?.commentaryLog ?? const <String>[];
     if (items.isEmpty) return const SizedBox.shrink();
     final colors = context.licoColors;
-    final isZh = LicoStrings.of(context).isChinese;
+    final strings = LicoStrings.of(context);
+    final isZh = strings.isChinese;
     return Column(
       key: Key('prism-commentary-timeline-$runId'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -772,7 +775,9 @@ class _PrismCommentaryTimelineSection extends ConsumerWidget {
                       Expanded(
                         child: Text.rich(
                           _commentaryInlineMarkdownSpan(
-                            redactConversationPaths(items[i]),
+                            strings.localizeRuntimeProgressText(
+                              redactConversationPaths(items[i]),
+                            ),
                             TextStyle(
                               color: i == items.length - 1
                                   ? colors.text
@@ -910,13 +915,15 @@ String prismHumanizeProgressText(
     if (toolMatch != null && summary.toLowerCase().startsWith('tool')) {
       return '${strings.toolCall}: $toolMatch';
     }
-    return redactConversationPaths(summary);
+    return strings.localizeRuntimeProgressText(
+      redactConversationPaths(summary),
+    );
   }
   final progress = '$kind $summary'.toLowerCase();
   if (progress.contains('approval_pending')) {
     return summary.isEmpty || _wireApproval.hasMatch(summary)
         ? strings.dynamicRoomWaitingApproval
-        : redactConversationPaths(summary);
+        : strings.localizeRuntimeProgressText(redactConversationPaths(summary));
   }
 
   // Extract only the tool identifier. Arguments and raw events stay off the card.
@@ -2084,7 +2091,7 @@ class _PrismPlaintextTranscriptSectionState
                           children: [
                             Text(
                               switch (record.kind) {
-                                'user' => zh ? '输入 Prompt' : 'User Prompt',
+                                'user' => zh ? '输入提示词' : 'User Prompt',
                                 'assistant' => zh ? '智能体回复' : 'Assistant',
                                 'tool-call' => zh ? '工具调用' : 'Tool Call',
                                 'tool-result' => zh ? '执行结果' : 'Tool Output',

@@ -97,17 +97,14 @@ class LicoStrings {
       localized('defaultPolicy', isChinese ? '默认策略' : 'Default Policy');
   String get monitoringCharts =>
       localized('monitoringCharts', isChinese ? '监控图表' : 'Monitoring Charts');
-  String get openMonitoring => localized(
-    'openMonitoring',
-    isChinese ? '打开 Token 用量' : 'Open Token Usage',
-  );
+  String get openMonitoring =>
+      localized('openMonitoring', isChinese ? '打开用量统计' : 'Open Token Usage');
   String get tokenUsage =>
-      localized('tokenUsage', isChinese ? 'Token 用量' : 'Token Usage');
-  String get tokenConsumption => localized(
-    'tokenConsumption',
-    isChinese ? 'Token 消耗量' : 'Token Consumption',
-  );
-  String get totalTokens => localized('totalTokens', 'Total');
+      localized('tokenUsage', isChinese ? '用量统计' : 'Token Usage');
+  String get tokenConsumption =>
+      localized('tokenConsumption', isChinese ? '用量消耗' : 'Token Consumption');
+  String get totalTokens =>
+      localized('totalTokens', isChinese ? '总计' : 'Total');
   String get refreshUsage =>
       localized('refreshUsage', isChinese ? '刷新用量' : 'Refresh Usage');
   String get noUsageReportYet => localized(

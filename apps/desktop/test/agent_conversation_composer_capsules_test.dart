@@ -351,7 +351,7 @@ void main() {
       expect(selections, isNotEmpty);
       expect(selections.last, 'xhigh');
       // Four stops means the final label is the fourth tier, never hardcoded.
-      expect(find.text('XHigh'), findsOneWidget);
+      expect(find.text('Extra High'), findsOneWidget);
     });
 
     testWidgets('effort footer hides when the model declares one tier', (
@@ -439,7 +439,7 @@ void main() {
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
     });
 
-    testWidgets('Chinese footer heading with English effort values', (
+    testWidgets('Chinese footer heading with localized Chinese effort values', (
       tester,
     ) async {
       _useComposerPopoverViewport(tester);
@@ -462,7 +462,7 @@ void main() {
       await tester.tap(find.byKey(const Key('conversation-model-button')));
       await tester.pumpAndSettle();
       expect(find.text('思考强度'), findsOneWidget);
-      expect(find.text('High'), findsWidgets);
+      expect(find.text('高'), findsWidgets);
     });
 
     testWidgets('long catalog scrolls inside the model list', (tester) async {

@@ -166,9 +166,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
               ],
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.key_outlined),
-                hintText: chinese
-                    ? '粘贴 BotFather token'
-                    : 'Paste BotFather token',
+                hintText: chinese ? '粘贴 BotFather 令牌' : 'Paste BotFather token',
                 suffixIcon: IconButton(
                   tooltip: _obscureToken
                       ? (chinese ? '显示' : 'Show')
@@ -207,7 +205,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
                   onPressed: _busy || !state.configured
                       ? null
                       : () => widget.intents.send(const ClearTelegramToken()),
-                  child: Text(chinese ? '清除 Token' : 'Clear token'),
+                  child: Text(chinese ? '清除令牌' : 'Clear token'),
                 ),
               ],
             ),
@@ -229,7 +227,7 @@ final class _TelegramChannelCardState extends State<TelegramChannelCard> {
             ),
             const SizedBox(height: DsTelegramChannelCard.instructionsGap),
             Text(
-              chinese ? '在 Telegram 私聊 bot 发送 /start，将配对码填入下方或点击批准。' : 'DM the bot with /start in Telegram, then enter the code below or tap Approve.',
+              chinese ? '在 Telegram 私聊机器人发送 /start，将配对码填入下方或点击批准。' : 'DM the bot with /start in Telegram, then enter the code below or tap Approve.',
               style: TextStyle(color: colors.textMuted),
             ),
             const SizedBox(height: DsTelegramChannelCard.pairingCodeGap),
@@ -345,16 +343,15 @@ String? _telegramMessage(String? code, bool chinese) => switch (code) {
   'telegram_refresh_failed' =>
     chinese ? 'Telegram 通道状态未能载入。' : 'Telegram channel status failed to load.',
   'telegram_token_invalid' =>
-    chinese ? '请输入有效的 BotFather token。' : 'Enter a valid BotFather token.',
+    chinese ? '请输入有效的 BotFather 令牌。' : 'Enter a valid BotFather token.',
   'telegram_token_saved' =>
     chinese
-        ? 'Token 已保存，Gateway 已重新加载通道。'
+        ? '令牌已保存，模型网关已重新加载通道。'
         : 'Token saved; Gateway reloaded the channel.',
-  'telegram_token_save_failed' =>
-    chinese ? 'Token 保存失败。' : 'Failed to save token.',
-  'telegram_token_cleared' => chinese ? 'Token 已清除。' : 'Token cleared.',
+  'telegram_token_save_failed' => chinese ? '令牌保存失败。' : 'Failed to save token.',
+  'telegram_token_cleared' => chinese ? '令牌已清除。' : 'Token cleared.',
   'telegram_token_clear_failed' =>
-    chinese ? 'Token 清除失败。' : 'Failed to clear token.',
+    chinese ? '令牌清除失败。' : 'Failed to clear token.',
   'telegram_pairing_code_required' =>
     chinese ? '请输入配对码。' : 'Enter a pairing code.',
   'telegram_pairing_approved' => chinese ? '已批准配对。' : 'Pairing approved.',

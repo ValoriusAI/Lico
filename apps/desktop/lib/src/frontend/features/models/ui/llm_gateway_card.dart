@@ -137,9 +137,13 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
               children: [
                 const Icon(Icons.lan_outlined),
                 const SizedBox(width: DsLlmGatewayCard.titleGap),
-                Text(
-                  'LLM Gateway',
-                  style: Theme.of(context).textTheme.titleMedium,
+                Expanded(
+                  child: Text(
+                    strings.modelGateway,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
               ],
             ),
@@ -149,7 +153,7 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
               controller: _endpoint,
               enabled: !_busy,
               hintText: GatewayProjection.defaultEndpoint,
-              saveTooltip: chinese ? '保存 Gateway URL' : 'Save Gateway URL',
+              saveTooltip: chinese ? '保存模型网关 URL' : 'Save Gateway URL',
               onSave: () =>
                   widget.intents.send(SaveGatewayEndpoint(_endpoint.text)),
             ),
@@ -258,19 +262,16 @@ final class _LlmGatewayCardState extends State<LlmGatewayCard> {
 
 String? _gatewayMessage(String? code, bool chinese) => switch (code) {
   'invalid_local_gateway_endpoint' =>
-    chinese ? '请输入有效的本地 Gateway URL。' : 'Enter a valid local Gateway URL.',
-  'gateway_endpoint_saved' =>
-    chinese ? 'Gateway URL 已保存。' : 'Gateway URL saved.',
+    chinese ? '请输入有效的本地模型网关 URL。' : 'Enter a valid local Gateway URL.',
+  'gateway_endpoint_saved' => chinese ? '模型网关 URL 已保存。' : 'Gateway URL saved.',
   'gateway_endpoint_save_failed' =>
-    chinese ? 'Gateway URL 未能保存。' : 'Gateway URL was not saved.',
+    chinese ? '模型网关 URL 未能保存。' : 'Gateway URL was not saved.',
   'gateway_status_failed' =>
-    chinese ? 'Gateway 状态检测失败。' : 'Gateway status check failed.',
-  'gateway_started' => chinese ? 'Gateway 已启动。' : 'Gateway started.',
-  'gateway_start_failed' =>
-    chinese ? 'Gateway 启动失败。' : 'Gateway failed to start.',
-  'gateway_stopped' => chinese ? 'Gateway 已停止。' : 'Gateway stopped.',
-  'gateway_stop_failed' =>
-    chinese ? 'Gateway 停止失败。' : 'Gateway failed to stop.',
+    chinese ? '模型网关状态检测失败。' : 'Gateway status check failed.',
+  'gateway_started' => chinese ? '模型网关已启动。' : 'Gateway started.',
+  'gateway_start_failed' => chinese ? '模型网关启动失败。' : 'Gateway failed to start.',
+  'gateway_stopped' => chinese ? '模型网关已停止。' : 'Gateway stopped.',
+  'gateway_stop_failed' => chinese ? '模型网关停止失败。' : 'Gateway failed to stop.',
   _ => null,
 };
 
@@ -296,10 +297,10 @@ final class _GatewayRecoveryNotification extends StatelessWidget {
     final recovering = noticeLabel == 'recovering';
     final message = recovering
         ? (chinese
-              ? 'LLM Gateway 正在自动恢复（$attempt/$maxAttempts）…'
+              ? '模型网关正在自动恢复（$attempt/$maxAttempts）…'
               : 'Recovering LLM Gateway ($attempt/$maxAttempts)…')
         : (chinese
-              ? 'LLM Gateway 自动恢复失败，诊断已记录。'
+              ? '模型网关自动恢复失败，诊断已记录。'
               : 'LLM Gateway recovery failed. Diagnostics recorded.');
     return Semantics(
       liveRegion: true,

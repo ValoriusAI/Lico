@@ -940,7 +940,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('On stage · 1'), findsOneWidget);
-    expect(find.text('Prism dynamic room'), findsOneWidget);
+    expect(find.text('Dynamic collaboration room'), findsOneWidget);
     expect(find.textContaining('1 member'), findsNothing);
   });
 }

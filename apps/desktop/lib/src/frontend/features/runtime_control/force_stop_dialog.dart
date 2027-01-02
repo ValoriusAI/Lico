@@ -54,7 +54,7 @@ class _ForceStopDialogState extends State<ForceStopDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              chinese ? '强制停止会立即终止这个本地 Agent 服务的进程组。' : 'A force stop terminates the process group of this local Agent service immediately.',
+              chinese ? '强制停止会立即终止这个本地智能体服务的进程组。' : 'A force stop terminates the process group of this local Agent service immediately.',
               style: textTheme.bodyMedium?.copyWith(color: colors.text),
             ),
             const SizedBox(height: LicoContentSpacing.compact),

@@ -1041,9 +1041,12 @@ final class GroupThreadNoticeChip extends StatelessWidget {
         ? agentConversationTargetDisplayName(target)
         : notice.authorAgentId;
     final separator = strings.isChinese ? '：' : ': ';
-    final headline = notice.summary.isEmpty
+    final localizedSummary = strings.localizeRuntimeProgressText(
+      notice.summary,
+    );
+    final headline = localizedSummary.isEmpty
         ? '$authorLabel ${strings.threadNoticeRepliedPrefix}'
-        : '$authorLabel ${strings.threadNoticeRepliedPrefix}$separator${notice.summary}';
+        : '$authorLabel ${strings.threadNoticeRepliedPrefix}$separator$localizedSummary';
 
     return Center(
       child: DecoratedBox(

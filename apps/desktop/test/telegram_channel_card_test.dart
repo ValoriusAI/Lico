@@ -99,7 +99,7 @@ void main() {
       ),
       isNotEmpty,
     );
-    expect(find.textContaining('Token 已保存'), findsOneWidget);
+    expect(find.textContaining('令牌已保存'), findsOneWidget);
     lifecycle.dispose();
   });
 

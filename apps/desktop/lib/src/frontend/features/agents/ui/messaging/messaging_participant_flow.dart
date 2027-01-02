@@ -1083,7 +1083,11 @@ final class _MessagingEarlierPageRow extends StatelessWidget {
                   Icons.refresh_rounded,
                   size: DsMessagingEarlierPageRow.retryIconSize,
                 ),
-                label: Text('History page failed: $errorCode'),
+                label: Text(
+                  LicoStrings.of(context).isChinese
+                      ? '加载更早消息失败：$errorCode'
+                      : 'History page failed: $errorCode',
+                ),
               )
             : const SizedBox.shrink(),
       ),

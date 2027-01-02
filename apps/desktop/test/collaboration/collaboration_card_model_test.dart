@@ -37,7 +37,7 @@ void main() {
     ]);
     final ship = models['s1']! as CollaborationStackCardModel;
     expect(ship.steps.map((s) => s.nodeId), ['s1', 's2', 's3']);
-    expect(ship.headLabel, 'Lead 编排');
+    expect(ship.headLabel, '主理人编排');
     expect(models['fork'], isA<CollaborationConnectorModel>());
     expect(models['done'], isA<CollaborationTerminalModel>());
   });

@@ -1396,7 +1396,9 @@ final class _AgentRuntimeAssignmentCascadeCardsState
                   width: DsAgentRuntimeAssignmentCascadeCards.fusionLabelGap,
                 ),
                 Text(
-                  'Fusion 双模型',
+                  LicoStrings.of(context).isChinese
+                      ? '双模型融合'
+                      : 'Fusion dual model',
                   style: TextStyle(
                     fontSize: DsAgentRuntimeAssignmentCascadeCards
                         .fusionToggleFontSize,
@@ -1412,14 +1414,14 @@ final class _AgentRuntimeAssignmentCascadeCardsState
         if (_fusionMode) ...[
           slot(
             key: Key('${widget.keyPrefix}-fusion-lead'),
-            label: '主模型 (Lead)',
+            label: LicoStrings.of(context).isChinese ? '主模型' : 'Lead model',
             value: lead,
             options: leadModels,
             onChanged: (value) => commit(nextLead: value),
           ),
           slot(
             key: Key('${widget.keyPrefix}-fusion-sidekick'),
-            label: '副模型 (Sidekick)',
+            label: LicoStrings.of(context).isChinese ? '副模型' : 'Sidekick model',
             value: sidekick,
             options: sidekickModels,
             onChanged: (value) => commit(nextSidekick: value),

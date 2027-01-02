@@ -545,7 +545,7 @@ void main() {
     );
     await _showModels(tester);
     await _expand(tester, _kimi);
-    expect(find.text('Agent 来源'), findsOneWidget);
+    expect(find.text('智能体来源'), findsOneWidget);
     expect(find.text('思考强度与变体'), findsOneWidget);
     expect(_inVariants(_kimi, '未标注'), findsOneWidget);
   });
@@ -556,7 +556,7 @@ void main() {
       '(${chinese ? 'zh' : 'en'})',
       (tester) async {
         final label = chinese
-            ? '部分 Agent 历史记录读取失败'
+            ? '部分智能体历史记录读取失败'
             : 'Failed to read some Agent history records';
         final unrecognized = chinese
             ? '用量统计存在未识别警告'

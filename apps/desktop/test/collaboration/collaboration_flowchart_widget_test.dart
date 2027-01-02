@@ -117,7 +117,7 @@ void main() {
     await tester.tap(find.byKey(const Key('collab-card-idx')));
     await tester.pump();
     expect(find.byKey(const Key('collab-popover')), findsOneWidget);
-    expect(find.textContaining('Lead 无法判断 · 等待你的决定'), findsOneWidget);
+    expect(find.textContaining('主理人无法判断 · 等待你的决定'), findsOneWidget);
     await tester.tap(find.text('仅索引 50MB 以下'));
     await tester.pump();
     expect(harness.port.sent, hasLength(1));
@@ -137,7 +137,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('collab-banner-proposal')),
-        matching: find.textContaining('Lead 提议更新计划'),
+        matching: find.textContaining('主理人提议更新计划'),
       ),
       findsOneWidget,
     );
@@ -150,7 +150,7 @@ void main() {
     await tester.pump();
     expect(harness.port.sent.last, isA<RejectProposal>());
 
-    await tester.tap(find.text('让 Lead 修改'));
+    await tester.tap(find.text('让主理人修改'));
     await tester.pump();
     await tester.enterText(
       find.byKey(const Key('collab-revise-field')),

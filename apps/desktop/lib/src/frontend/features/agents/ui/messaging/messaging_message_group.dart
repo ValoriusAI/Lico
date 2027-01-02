@@ -994,7 +994,7 @@ class _MessagingAgentBadge extends StatelessWidget {
       'assistant' => strings.assistantBadge,
       'specialist' => strings.dynamicRoomSpecialist,
       'member' || 'peer-agent' => strings.subagentBadge,
-      'main-agent' => 'MAIN AGENT',
+      'main-agent' => strings.mainAgentBadge,
       _ => strings.agentBadge,
     };
     return Container(

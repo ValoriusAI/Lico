@@ -104,7 +104,7 @@ extension LicoStringsLabels on LicoStrings {
   String get updateSourceGithub => isChinese ? 'GitHub 发布源' : 'GitHub releases';
   String get sourceAddress => isChinese ? '源地址' : 'Source address';
   String get channel => isChinese ? '通道' : 'Channel';
-  String get nightlyChannel => isChinese ? 'Nightly' : 'Nightly';
+  String get nightlyChannel => isChinese ? '每日构建' : 'Nightly';
   String get stableChannel => isChinese ? '稳定版' : 'Stable';
   String get availableVersion => isChinese ? '可用版本' : 'Available Version';
   String get clientUpdateAdvanced => isChinese ? '高级' : 'Advanced';
@@ -136,8 +136,7 @@ extension LicoStringsLabels on LicoStrings {
   String get noAgentUsageInLatestDailyBreakdown => isChinese
       ? '最新每日明细中没有智能体用量'
       : 'No agent usage in the latest daily breakdown';
-  String get tokenUsageWindow =>
-      isChinese ? 'Token 用量时间窗口' : 'Token usage window';
+  String get tokenUsageWindow => isChinese ? '用量统计时间窗口' : 'Token usage window';
   String lastDays(int days) => isChinese ? '最近 $days 天' : 'Last $days days';
   String daysShort(int days) => isChinese ? '$days 天' : '${days}d';
   String get customDaysHint => isChinese ? '自定义天数' : 'Custom days';
@@ -195,7 +194,7 @@ extension LicoStringsLabels on LicoStrings {
   String get workflowUnavailable =>
       isChinese ? '工作流报表暂不可用' : 'Workflow report unavailable';
   String dailyTokenUsage(String date) =>
-      isChinese ? '$date 每日 Token 用量' : 'Daily Token Usage · $date';
+      isChinese ? '$date 每日用量' : 'Daily Token Usage · $date';
   String get unknown => isChinese ? '未知' : 'Unknown';
   String targetKindLabel(String value) {
     final normalized = value.trim().toLowerCase();
@@ -416,9 +415,9 @@ extension LicoStringsLabels on LicoStrings {
   String get agentProfileAvatarLabel => isChinese ? '头像' : 'Avatar';
   String get agentProfileAdvancedTitle => isChinese ? '高级选项' : 'Advanced';
   String get agentProfileContextWindow =>
-      isChinese ? '上下文窗口（tokens）' : 'Context window (tokens)';
+      isChinese ? '上下文窗口（词元）' : 'Context window (tokens)';
   String get agentProfileContextWindowHint =>
-      isChinese ? '留空使用 Agent 默认值' : 'Leave empty for the Agent default';
+      isChinese ? '留空使用智能体默认值' : 'Leave empty for the Agent default';
   String get agentProfileDefaultPrompt =>
       isChinese ? '默认提示词' : 'Default prompt';
   String get agentProfileDefaultPromptHint => isChinese
@@ -524,7 +523,7 @@ extension LicoStringsLabels on LicoStrings {
       : '$count nested ${count == 1 ? 'task' : 'tasks'}';
   String get agentProcess => isChinese ? '智能体过程' : 'Agent process';
   String get runtimeUpdateTitle =>
-      isChinese ? 'Agent 正在自动更新' : 'Agent is updating automatically';
+      isChinese ? '智能体正在自动更新' : 'Agent is updating automatically';
   String get runtimeUpdateCompleted => isChinese ? '更新完成' : 'Update completed';
   String get runtimeUpdateInterrupted =>
       isChinese ? '更新中断' : 'Update interrupted';
@@ -566,17 +565,17 @@ extension LicoStringsLabels on LicoStrings {
   String get providerSummary => isChinese ? '提供方摘要' : 'Provider summary';
 
   // Messaging presentation (participant flow, details panel).
-  String get agentBadge => 'AGENT';
-  String get assistantBadge => 'ASSISTANT';
-  String get subagentBadge => 'SUBAGENT';
+  String get agentBadge => isChinese ? '智能体' : 'Agent';
+  String get assistantBadge => isChinese ? '助手' : 'Assistant';
+  String get subagentBadge => isChinese ? '专员' : 'Specialist';
+  String get mainAgentBadge => isChinese ? '主智能体' : 'Main Agent';
   String get assistantActiveTooltip =>
-      isChinese ? '暂停 Assistant 的后续派发' : 'Pause future Assistant dispatch';
+      isChinese ? '暂停助手的后续派发' : 'Pause future Assistant dispatch';
   String get assistantPausedTooltip =>
-      isChinese ? '激活 Assistant' : 'Activate Assistant';
+      isChinese ? '激活助手' : 'Activate Assistant';
   String get configureAssistantTooltip =>
-      isChinese ? '配置 Assistant' : 'Configure Assistant';
-  String get assistantProfileTitle =>
-      isChinese ? 'Assistant 配置' : 'Assistant profile';
+      isChinese ? '配置助手' : 'Configure Assistant';
+  String get assistantProfileTitle => isChinese ? '助手配置' : 'Assistant profile';
   String get assistantPausedStatus =>
       isChinese ? '你的助手已暂停' : 'Your Assistant is paused';
   String get assistantNeedsConfigurationStatus =>
@@ -584,8 +583,8 @@ extension LicoStringsLabels on LicoStrings {
   String get assistantWorkingAloneStatus =>
       isChinese ? '你的助手正在独自工作' : 'Your Assistant is working independently';
   String assistantCoordinatingStatus(int count) => isChinese
-      ? '你的助手正在协调 $count 个 Subagents'
-      : 'Your Assistant is coordinating $count ${count == 1 ? 'Subagent' : 'Subagents'}';
+      ? '你的助手正在协调 $count 位专员'
+      : 'Your Assistant is coordinating $count ${count == 1 ? 'Specialist' : 'Specialists'}';
   String get assistantActionsTooltip =>
       isChinese ? '助手操作' : 'Assistant actions';
   String get archiveGroupConversationTitle =>
@@ -608,11 +607,10 @@ extension LicoStringsLabels on LicoStrings {
       isChinese ? '@ $agent' : 'Mention $agent';
   String get automaticAdaptation => isChinese ? '自动适配' : 'Automatic adaptation';
   String get acativa => 'Acativa';
-  String get prismStrategyTooltip => isChinese
-      ? 'Prism 编排策略（Acativa）'
-      : 'Prism orchestration strategy (Acativa)';
+  String get prismStrategyTooltip =>
+      isChinese ? '棱镜编排策略' : 'Prism orchestration strategy';
   String get dynamicRoomSidebarSubtitle =>
-      isChinese ? 'Prism 动态房间' : 'Prism dynamic room';
+      isChinese ? '动态协作空间' : 'Dynamic collaboration room';
   String get dynamicRoomAssistantReadySubtitle => isChinese
       ? '主理人在线 · 按需传唤专员'
       : 'Assistant online · Summons specialists on demand';
@@ -669,7 +667,7 @@ extension LicoStringsLabels on LicoStrings {
   String get prismFollowUpRun => isChinese ? '插话 / 追问' : 'Steer / follow up';
   String prismUsage(int loaded, String input, String output, String cache) =>
       isChinese
-      ? '已加载 $loaded · Token 入 $input / 出 $output · KV 缓存读取 $cache'
+      ? '已加载 $loaded · 上下文入 $input / 出 $output · 缓存读取 $cache'
       : '$loaded loaded · Tokens in $input / out $output · KV cache reads $cache';
 
   String get dynamicRoomWorking => isChinese ? '执勤中' : 'Working';
@@ -687,15 +685,17 @@ extension LicoStringsLabels on LicoStrings {
       isChinese ? '正在生成回复…' : 'Writing response…';
   String get dynamicRoomLivePreparing =>
       isChinese ? '正在准备执行环境…' : 'Preparing workspace…';
-  String dynamicRoomReasoningEffortLabel(String effort) =>
-      switch (effort.trim().toLowerCase()) {
-        'xhigh' => 'XHigh',
-        'high' => 'High',
-        'medium' => 'Medium',
-        'low' => 'Low',
-        'minimal' => 'Minimal',
-        _ => effort.trim(),
-      };
+  String dynamicRoomReasoningEffortLabel(String effort) => switch (effort
+      .trim()
+      .toLowerCase()) {
+    'xhigh' || 'extra_high' || 'extra high' => isChinese ? '极高' : 'Extra High',
+    'high' => isChinese ? '高' : 'High',
+    'medium' => isChinese ? '中' : 'Medium',
+    'low' => isChinese ? '低' : 'Low',
+    'minimal' => isChinese ? '极简' : 'Minimal',
+    'max' => isChinese ? '最高' : 'Max',
+    _ => effort.trim(),
+  };
   String get selectScannedModel =>
       isChinese ? '选择已扫描的模型（未指定）' : 'Select a scanned model (unspecified)';
   String get sharedBlackboard => isChinese ? '共享黑板' : 'Shared blackboard';
@@ -773,9 +773,9 @@ extension LicoStringsLabels on LicoStrings {
   String get groupConversationName => isChinese ? '群聊名称' : 'Group name';
   String get createGroupConversation => isChinese ? '创建' : 'Create';
   String get selectGroupConversationAgents =>
-      isChinese ? '选择至少一个 Agent' : 'Select at least one Agent';
+      isChinese ? '选择至少一个智能体' : 'Select at least one Agent';
   String get groupConversationNeedsAgent => isChinese
-      ? '至少需要一个可用 Agent 才能创建群聊。'
+      ? '至少需要一个可用智能体才能创建群聊。'
       : 'At least one available Agent is required.';
   String get noGroupConversationsYet => isChinese ? '还没有群聊' : 'No groups yet';
   String groupConversationMemberCount(int count) =>
@@ -980,7 +980,7 @@ extension LicoStringsLabels on LicoStrings {
       isChinese ? '原生智能体报告了错误。' : 'The native agent reported an error.';
   String get nativeEventDetailsHidden =>
       isChinese ? '原生事件详情已隐藏。' : 'Native event details are hidden.';
-  String get fastModeLabel => 'Fast';
+  String get fastModeLabel => isChinese ? '极速' : 'Fast';
   String get currentConversation => isChinese ? '当前对话' : 'Current Conversation';
   String get addDailyConversationAgent => isChinese ? '添加智能体' : 'Add agent';
   String get confirmDailyConversationSelection =>
@@ -992,8 +992,8 @@ extension LicoStringsLabels on LicoStrings {
   String get noReasoningEffortsFound =>
       isChinese ? '未发现思考强度' : 'No Reasoning Efforts Found';
   String get defaultPolicy => isChinese ? '默认策略' : 'Default Policy';
-  String get agentModeLabel => isChinese ? 'Agent' : 'Agent';
-  String get planModeLabel => isChinese ? 'Plan' : 'Plan';
+  String get agentModeLabel => isChinese ? '智能体' : 'Agent';
+  String get planModeLabel => isChinese ? '规划' : 'Plan';
   String get conversationParitySendDisabled =>
       isChinese ? '发送已关闭' : 'Sending disabled';
   String get conversationParityCapabilities =>
@@ -1095,22 +1095,20 @@ extension LicoStringsLabels on LicoStrings {
   String get llmGatewayStart => isChinese ? '启动' : 'Start';
   String get llmGatewayStarting => isChinese ? '启动中…' : 'Starting…';
   String get llmGatewayStop => isChinese ? '停止' : 'Stop';
-  String get llmGatewayStarted =>
-      isChinese ? 'Gateway 已启动。' : 'Gateway started.';
+  String get llmGatewayStarted => isChinese ? '模型网关已启动。' : 'Gateway started.';
   String get llmGatewayStartFailed =>
-      isChinese ? 'Gateway 启动失败。' : 'Gateway failed to start.';
-  String get llmGatewayStopped =>
-      isChinese ? 'Gateway 已停止。' : 'Gateway stopped.';
+      isChinese ? '模型网关启动失败。' : 'Gateway failed to start.';
+  String get llmGatewayStopped => isChinese ? '模型网关已停止。' : 'Gateway stopped.';
   String get llmGatewayStopFailed =>
-      isChinese ? 'Gateway 停止失败。' : 'Gateway failed to stop.';
+      isChinese ? '模型网关停止失败。' : 'Gateway failed to stop.';
   String get llmGatewayNotReadyWaitingForAuthorization => isChinese
-      ? '尚未就绪，点击授权并启动以加载 API Key'
+      ? '尚未就绪，点击授权并启动以加载 API 密钥'
       : 'Not ready; authorize and start to load API keys';
   String get llmGatewayKeysLoadedStartToApply => isChinese
-      ? 'API Key 已加载，点击启动应用到 Gateway'
+      ? 'API 密钥已加载，点击启动应用到模型网关'
       : 'API keys loaded; start to apply them';
   String get llmGatewayKeysLoadedWaitingForService =>
-      isChinese ? 'API Key 已加载，等待服务启动' : 'API keys loaded; waiting for service';
+      isChinese ? 'API 密钥已加载，等待服务启动' : 'API keys loaded; waiting for service';
 
   String get appearanceDayNight => isChinese ? '明暗模式' : 'Brightness';
   String get appearanceDay => isChinese ? '明亮' : 'Light';
@@ -1236,10 +1234,10 @@ extension LicoStringsLabels on LicoStrings {
             'moved there. appearance-variables.json says why.';
 
   String get appearanceForAgents =>
-      isChinese ? '交给 Agent 调整' : 'Let an Agent do it';
+      isChinese ? '交给智能体调整' : 'Let an Agent do it';
 
   String get appearanceForAgentsHint => isChinese
-      ? '这里的每一项都存在文件里，保存就生效。复制说明发给任意 Agent，再说你想要的样子。'
+      ? '这里的每一项都存在文件里，保存就生效。复制说明发给任意智能体，再说你想要的样子。'
       : 'Everything here lives in files and changes as soon as one is saved. '
             'Copy the brief to any Agent and say what you would like.';
 
@@ -1544,7 +1542,7 @@ extension LicoStringsLabels on LicoStrings {
   String permissionModeOptionLabel(String value, String fallback) {
     return switch (value.trim()) {
       'default' => isChinese ? '常规' : 'Default',
-      'plan' => 'Plan',
+      'plan' => isChinese ? '规划' : 'Plan',
       'acceptEdits' || 'accept-edits' => isChinese ? '自动批准编辑' : 'Accept Edits',
       'bypassPermissions' => isChinese ? '跳过权限' : 'Bypass Permissions',
       'dangerously-skip-permissions' => isChinese ? '跳过权限' : 'Skip Permissions',
@@ -1555,9 +1553,9 @@ extension LicoStringsLabels on LicoStrings {
       'smart' => isChinese ? '智能审批' : 'Smart',
       'dangerous' => isChinese ? '完全访问' : 'Dangerous',
       'autonomous' => isChinese ? '自主沙盒' : 'Autonomous',
-      'low' => isChinese ? '低自主 (Low)' : 'Low Autonomy',
-      'medium' => isChinese ? '中自主 (Medium)' : 'Medium Autonomy',
-      'high' => isChinese ? '高自主 (High)' : 'High Autonomy',
+      'low' => isChinese ? '低自主' : 'Low Autonomy',
+      'medium' => isChinese ? '中自主' : 'Medium Autonomy',
+      'high' => isChinese ? '高自主' : 'High Autonomy',
       _ => fallback,
     };
   }
@@ -1599,18 +1597,20 @@ extension LicoStringsLabels on LicoStrings {
   String get reasoningEffort => isChinese ? '思考强度' : 'Reasoning Effort';
   String reasoningEffortOptionLabel(String value, String fallback) {
     return switch (value.trim().toLowerCase()) {
-      '' => 'Auto',
-      'low' => 'Low',
-      'medium' => 'Medium',
-      'high' => 'High',
-      'xhigh' || 'extra_high' || 'extra high' => 'XHigh',
-      'max' => 'Max',
-      'ultra' => 'Ultra',
-      'minimal' => 'Minimal',
-      'none' => 'None',
-      'off' => 'Off',
-      'enabled' => 'Enabled',
-      'disabled' => 'Disabled',
+      '' => isChinese ? '自动' : 'Auto',
+      'low' => isChinese ? '低' : 'Low',
+      'medium' => isChinese ? '中' : 'Medium',
+      'high' => isChinese ? '高' : 'High',
+      'xhigh' ||
+      'extra_high' ||
+      'extra high' => isChinese ? '极高' : 'Extra High',
+      'max' => isChinese ? '最高' : 'Max',
+      'ultra' => isChinese ? '极限' : 'Ultra',
+      'minimal' => isChinese ? '极简' : 'Minimal',
+      'none' => isChinese ? '无' : 'None',
+      'off' => isChinese ? '关闭' : 'Off',
+      'enabled' => isChinese ? '已开启' : 'Enabled',
+      'disabled' => isChinese ? '已关闭' : 'Disabled',
       _ => fallback,
     };
   }
@@ -1622,7 +1622,7 @@ extension LicoStringsLabels on LicoStrings {
   String get pairingCode => isChinese ? '配对码' : 'Pairing Code';
   String get relayStatus => isChinese ? '中转状态' : 'Relay Status';
   String get pairedComputer => isChinese ? '配对电脑' : 'Paired Computer';
-  String get arcDesktop => isChinese ? 'Arc Desktop' : 'Arc Desktop';
+  String get arcDesktop => isChinese ? 'Arc 桌面端' : 'Arc Desktop';
   String get availableAgents => isChinese ? '可用智能体' : 'Available Agents';
   String get desktopAgents => isChinese ? '电脑智能体' : 'Desktop Agents';
   String get secureRelay =>
@@ -1681,13 +1681,13 @@ extension LicoStringsLabels on LicoStrings {
   String get llmGatewayLaunchAtLoginFailed =>
       isChinese ? '开机自启动未能更新。' : 'Launch at login could not be updated.';
   String get llmGatewayLaunchAtLoginHint => isChinese
-      ? '登录后单独启动 Gateway（不加载 API Key；授权仍在应用内完成）'
+      ? '登录后单独启动模型网关（不加载 API 密钥；授权仍在应用内完成）'
       : 'Start the Gateway alone after login (no API keys; authorize in the app)';
   String get llmGatewayLaunchAtLoginUnsupported => isChinese
-      ? '当前系统不支持 Gateway 开机自启动。'
+      ? '当前系统不支持模型网关开机自启动。'
       : 'Launch at login is not supported on this system.';
   String get startupAutostartHint => isChinese
-      ? '登录后自动启动桌面客户端与可选后台进程；Gateway 启动时不加载 API Key。'
+      ? '登录后自动启动桌面客户端与可选后台进程；模型网关启动时不加载 API 密钥。'
       : 'Start the desktop client and optional helpers at login. Gateway starts without API keys.';
   String get startupAutostartLoadFailed =>
       isChinese ? '无法读取自启动状态。' : 'Could not load auto-start status.';
@@ -1738,7 +1738,7 @@ extension LicoStringsLabels on LicoStrings {
   String get startupDesktopClientSection =>
       isChinese ? '桌面客户端' : 'Desktop client';
   String get startupGatewayHint => isChinese
-      ? '登录后单独启动 Gateway（不加载 API Key；授权仍在应用内完成）'
+      ? '登录后单独启动模型网关（不加载 API 密钥；授权仍在应用内完成）'
       : 'Start the Gateway alone after login (no API keys; authorize in the app)';
   String get startupLocalMcpHint => isChinese
       ? '登录时校验打包的本地 MCP 二进制；不会静默安装智能体 MCP'
@@ -1753,7 +1753,7 @@ extension LicoStringsLabels on LicoStrings {
   String get agentHubRefresh => isChinese ? '刷新' : 'Refresh';
   String get pluginManagementRefresh =>
       isChinese ? '刷新插件目录' : 'Refresh plugin catalog';
-  String get agentHubLatest => 'latest';
+  String get agentHubLatest => isChinese ? '最新' : 'latest';
   String get agentHubPackageManager => isChinese ? '包管理器' : 'Package manager';
   String get agentHubVersion => isChinese ? '版本' : 'Version';
   String agentHubUninstallTypeConfirm(String name) =>
@@ -1804,7 +1804,7 @@ extension LicoStringsLabels on LicoStrings {
       isChinese ? '$count 张图片' : '$count photos';
   String get memberSelf => isChinese ? '我' : 'You';
   String get memberTagAssistant => isChinese ? '助手' : 'Assistant';
-  String get memberTagAgent => 'AI';
+  String get memberTagAgent => isChinese ? '智能体' : 'AI';
   String unreadMessagesLabel(int count) =>
       isChinese ? '$count 条未读消息' : '$count unread messages';
   String get memberStatusOnline => isChinese ? '在线' : 'Online';
@@ -1840,7 +1840,7 @@ extension LicoStringsLabels on LicoStrings {
   String get selectionFactsLoading =>
       isChinese ? '正在读取选择依据…' : 'Loading selection facts…';
   String get selectionFactsEmpty => isChinese
-      ? '尚未记录该 Agent 的选择依据。'
+      ? '尚未记录该智能体的选择依据。'
       : 'No selection facts were recorded for this Agent.';
   String get selectionSupport => isChinese ? '支持' : 'Support';
   String get selectionAvailability => isChinese ? '可用性' : 'Availability';
@@ -1856,7 +1856,7 @@ extension LicoStringsLabels on LicoStrings {
   String get selectionPolicyNoSuggestions =>
       isChinese ? '当前没有可采纳的建议。' : 'There is no suggestion to adopt right now.';
   String get selectionPolicyEvaluatorLabel =>
-      isChinese ? '评估 Agent' : 'Evaluating Agent';
+      isChinese ? '评估智能体' : 'Evaluating Agent';
   String get selectionPolicyEvidenceLimitsLabel =>
       isChinese ? '证据范围' : 'Evidence limits';
   String get selectionPolicyRationaleLabel => isChinese ? '理由' : 'Rationale';

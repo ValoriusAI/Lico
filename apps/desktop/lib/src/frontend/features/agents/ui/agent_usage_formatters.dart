@@ -87,14 +87,12 @@ String agentUsageWarningLabel(String value, LicoStrings strings) {
   return switch (value.trim().toLowerCase()) {
     'codex_local_token_event_scan_failed' =>
       strings.isChinese
-          ? 'ChatGPT Token 历史扫描失败'
+          ? 'ChatGPT 用量历史扫描失败'
           : 'ChatGPT token history scan failed',
     'native_history_scan_failed' =>
       strings.isChinese ? '原生历史扫描失败' : 'Native history scan failed',
     'native_usage_source_read_failed' =>
-      strings.isChinese
-          ? '无法读取 Agent 历史用量'
-          : 'Unable to read Agent usage history',
+      strings.isChinese ? '无法读取智能体历史用量' : 'Unable to read Agent usage history',
     'native_usage_source_migration_incomplete' =>
       strings.isChinese ? '部分历史用量无法核实，已保留原有用量' : 'Some historical usage could not be verified; prior usage totals are preserved',
     'native_usage_cache_schema_unsupported' =>
@@ -105,7 +103,7 @@ String agentUsageWarningLabel(String value, LicoStrings strings) {
       strings.isChinese ? '智能体检测失败' : 'Agent detection failed',
     'agent_history_read_failed' =>
       strings.isChinese
-          ? '部分 Agent 历史记录读取失败'
+          ? '部分智能体历史记录读取失败'
           : 'Failed to read some Agent history records',
     _ => strings.isChinese ? '用量统计存在未识别警告' : 'Unrecognized usage warning',
   };
@@ -125,7 +123,7 @@ bool agentUsageWarningIsInternalNoise(String value) {
 
 /// Section captions and the unattributed bucket label for an expanded model.
 String agentUsageSourcesCaption(LicoStrings strings) =>
-    strings.isChinese ? 'Agent 来源' : 'Sources';
+    strings.isChinese ? '智能体来源' : 'Sources';
 
 String agentUsageVariantsCaption(LicoStrings strings) =>
     strings.isChinese ? '思考强度与变体' : 'Effort & variants';

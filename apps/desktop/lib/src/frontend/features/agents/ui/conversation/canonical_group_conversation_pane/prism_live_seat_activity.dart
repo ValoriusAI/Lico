@@ -318,8 +318,8 @@ final class PrismRoomLiveActivity extends ConsumerWidget {
           ? run.reasoningEffort
           : (isAssistant ? assistantReasoningEffort : '');
       final humanizedProgress = prismLiveProgressSummary(run, strings);
-      final latestCommentary = redactConversationPaths(
-        run.latestCommentary.trim(),
+      final latestCommentary = strings.localizeRuntimeProgressText(
+        redactConversationPaths(run.latestCommentary.trim()),
       );
       final summary = humanizedProgress.isNotEmpty
           ? humanizedProgress

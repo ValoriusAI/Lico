@@ -185,7 +185,7 @@ final class _AssistantConfigurationDialogState
     if (!widget.groupSelected || _draft.agentId.trim().isEmpty) {
       setState(() {
         _validationError = _copy(
-          '请为 Assistant 选择一个可调用 Agent。',
+          '请为助手选择一个可调用智能体。',
           'Choose one callable Agent for the Assistant.',
         );
       });

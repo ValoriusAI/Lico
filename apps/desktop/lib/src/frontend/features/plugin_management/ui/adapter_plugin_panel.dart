@@ -74,7 +74,7 @@ final class AdapterPluginPanel extends StatelessWidget {
             icon: Icons.extension_outlined,
             title: strings.pluginsNav,
             message: strings.isChinese
-                ? '此 Agent 尚无可用插件。'
+                ? '此智能体尚无可用插件。'
                 : 'No plugins are available for this Agent.',
           ),
         if (inputs.notice != null)
@@ -332,7 +332,7 @@ final class _PackageFactsRow extends StatelessWidget {
         Text(
           plugin.agentInstallation
               ? (chinese
-                    ? '第三方 Agent 自身的安装由 Agent Hub 负责。'
+                    ? '第三方智能体自身的安装由智能体中心负责。'
                     : 'Installing the third-party Agent itself stays with Agent Hub.')
               : (chinese
                     ? 'Lico 软件包安装：启用、停用与卸载都在此处完成。'

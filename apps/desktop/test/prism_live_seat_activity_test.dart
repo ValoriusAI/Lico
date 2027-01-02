@@ -388,10 +388,7 @@ void main() {
       await tap('prism-activity-disclosure');
       expect(port.treeReads, ['r0']);
       expect(find.text('inspect workspace'), findsOneWidget);
-      expect(
-        find.textContaining('Token 入 120 / 出 30 · KV 缓存读取 48'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('上下文入 120 / 出 30 · 缓存读取 48'), findsOneWidget);
       final live = ProviderScope.containerOf(
         tester.element(overview),
         listen: false,
@@ -842,10 +839,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(
-          of: headlineBanner,
-          matching: find.text('派发 Prism 并行专员'),
-        ),
+        find.descendant(of: headlineBanner, matching: find.text('派发并行专员')),
         findsOneWidget,
       );
       expect(
@@ -884,7 +878,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: capsules, matching: find.text('High')),
+        find.descendant(of: capsules, matching: find.text('高')),
         findsOneWidget,
       );
       final summaryFinder = find.descendant(
@@ -1811,7 +1805,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: banner, matching: find.text('High')),
+        find.descendant(of: banner, matching: find.text('高')),
         findsOneWidget,
       );
       expect(

@@ -622,7 +622,9 @@ class _PrismParallelOverviewPaneState
 }
 
 List<String> _prismRunSteps(PrismLiveRun run, LicoStrings strings) {
-  final commentary = redactConversationPaths(run.latestCommentary.trim());
+  final commentary = strings.localizeRuntimeProgressText(
+    redactConversationPaths(run.latestCommentary.trim()),
+  );
   final liveProgress = prismLiveProgressSummary(run, strings);
   return prismAppendUniqueSteps([
     for (final entry in run.commentaryLog)
@@ -1051,11 +1053,13 @@ final class _AssistantHeadlineBanner extends StatelessWidget {
           ),
         );
       } else if (liveActivitySummary.trim().isNotEmpty) {
-        steps.addAll(prismAppendUniqueSteps([liveActivitySummary]));
-      } else if (dispatching) {
-        steps.add(
-          strings.isChinese ? '已收到消息，正在启动…' : strings.dynamicRoomWorking,
+        steps.addAll(
+          prismAppendUniqueSteps([
+            strings.localizeRuntimeProgressText(liveActivitySummary),
+          ]),
         );
+      } else if (dispatching) {
+        steps.add(strings.localizeRuntimeProgressText('已收到消息，正在启动…'));
       }
     }
 

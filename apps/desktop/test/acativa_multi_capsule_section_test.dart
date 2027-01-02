@@ -158,7 +158,7 @@ void main() {
     },
   );
   testWidgets(
-    'Assistant preserves native model order and English effort labels',
+    'Assistant preserves native model order and localized Chinese effort labels',
     (tester) async {
       await _pumpSection(
         tester,
@@ -199,13 +199,13 @@ void main() {
       final custom = find.text('GPT-7');
       expect(tester.getTopLeft(astra).dy, lessThan(tester.getTopLeft(sol).dy));
       expect(tester.getTopLeft(sol).dy, lessThan(tester.getTopLeft(custom).dy));
-      for (final text in ['Low', 'Medium', 'High', 'XHigh', 'Max']) {
+      for (final text in ['低', '中', '高', '极高', '最高']) {
         expect(find.text(text), findsOneWidget);
       }
       expect(find.textContaining('92'), findsNothing);
       expect(find.textContaining('frontend'), findsNothing);
       expect(find.text('xhigh'), findsNothing);
-      expect(find.text('低'), findsNothing);
+      expect(find.text('Low'), findsNothing);
       await tester.tap(sol);
       await tester.pumpAndSettle();
       expect(

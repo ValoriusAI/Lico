@@ -660,7 +660,7 @@ class _LicoToastNoticesListenerState extends State<LicoToastNoticesListener> {
         showLicoToast(
           context,
           message: chinese
-              ? 'LLM Gateway 正在自动恢复（${notice.recoveryAttempt}/${notice.maxRecoveryAttempts}）…'
+              ? '模型网关正在自动恢复（${notice.recoveryAttempt}/${notice.maxRecoveryAttempts}）…'
               : 'Recovering LLM Gateway '
                     '(${notice.recoveryAttempt}/${notice.maxRecoveryAttempts})…',
           kind: LicoToastKind.info,
@@ -669,7 +669,7 @@ class _LicoToastNoticesListenerState extends State<LicoToastNoticesListener> {
         showLicoToast(
           context,
           message: chinese
-              ? 'LLM Gateway 自动恢复失败，诊断已记录。'
+              ? '模型网关自动恢复失败，诊断已记录。'
               : 'LLM Gateway recovery failed. Diagnostics recorded.',
           kind: LicoToastKind.error,
           icon: Icons.warning_amber_rounded,

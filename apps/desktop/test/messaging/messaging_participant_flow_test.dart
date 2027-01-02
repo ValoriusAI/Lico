@@ -387,7 +387,7 @@ void main() {
     expect(find.text('You'), findsNWidgets(2));
     expect(find.text('Codex'), findsNWidgets(2));
     expect(find.byKey(const Key('messaging-agent-badge')), findsNWidgets(2));
-    expect(find.text('AGENT'), findsNWidgets(2));
+    expect(find.text('Agent'), findsNWidgets(2));
     expect(find.byType(AgentBrandIcon), findsNWidgets(2));
     expect(find.byKey(const Key('messaging-user-avatar')), findsNWidgets(2));
     expect(
@@ -637,8 +637,15 @@ void main() {
         },
       );
 
-      expect(find.text('ASSISTANT'), findsOneWidget);
-      expect(find.text('SUBAGENT'), findsOneWidget);
+      final badges = find.byKey(const Key('messaging-agent-badge'));
+      expect(
+        find.descendant(of: badges, matching: find.text('Assistant')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: badges, matching: find.text('Specialist')),
+        findsOneWidget,
+      );
       expect(find.byType(AgentBrandIcon), findsNWidgets(2));
       expect(find.text('Worker Model · High'), findsOneWidget);
 

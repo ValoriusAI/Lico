@@ -115,8 +115,8 @@ final class _RecommendationWatcherState extends State<_RecommendationWatcher> {
             children: [
               Text(
                 strings.isChinese
-                    ? 'Lico 会为检测到的 Agent 安装以下 Lico 软件包。'
-                          '第三方 Agent 本身的安装由 Agent Hub 负责。'
+                    ? 'Lico 会为检测到的智能体安装以下 Lico 软件包。'
+                          '第三方智能体自身的安装由智能体中心负责。'
                     : 'Lico will install the following Lico packages for '
                           'the detected Agents. Installing the third-party '
                           'Agent itself stays with Agent Hub.',

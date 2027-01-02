@@ -36,7 +36,7 @@ extension LicoStringsCollaboration on LicoStrings {
   String collaborationCaptionCompleted(int head) =>
       isChinese ? '运行完成 · 计划 v$head' : 'Run complete · plan v$head';
   String collaborationCaptionProposal(int number) => isChinese
-      ? 'Lead 提议更新计划至 v$number，等待你审批'
+      ? '主理人提议更新计划至 v$number，等待你审批'
       : 'Lead proposes plan v$number and waits for your review';
   String collaborationCaptionGate(String title) =>
       isChinese ? '等待你对「$title」做出决定' : 'Waiting for your decision on “$title”';
@@ -54,7 +54,7 @@ extension LicoStringsCollaboration on LicoStrings {
         CollaborationNodeStatus.running => isChinese ? '进行中' : 'Running',
         CollaborationNodeStatus.waitingUser => isChinese ? '待你决定' : 'Your call',
         CollaborationNodeStatus.waitingAssistant =>
-          isChinese ? '等待 Lead 决定' : 'Waiting for Lead',
+          isChinese ? '等待主理人决定' : 'Waiting for Lead',
         CollaborationNodeStatus.succeeded => isChinese ? '已完成' : 'Done',
         CollaborationNodeStatus.failed => isChinese ? '失败' : 'Failed',
         CollaborationNodeStatus.retrying => isChinese ? '重试中' : 'Retrying',
@@ -97,10 +97,10 @@ extension LicoStringsCollaboration on LicoStrings {
         (false, false) => 'Done · waiting to merge',
       };
   String get collaborationAssistantApproved =>
-      isChinese ? 'Lead 已代批' : 'Approved by Lead';
+      isChinese ? '主理人已代批' : 'Approved by Lead';
   String get collaborationHeldForPlan =>
       isChinese ? '待计划审批' : 'Held for plan approval';
-  String get collaborationStackHead => isChinese ? 'Lead 编排' : 'Lead sequence';
+  String get collaborationStackHead => isChinese ? '主理人编排' : 'Lead sequence';
   String collaborationStepRole(String role, String agent) => '$role · $agent';
 
   String get collaborationDispatch => isChinese ? '派发' : 'Dispatch';
@@ -128,7 +128,7 @@ extension LicoStringsCollaboration on LicoStrings {
       ? '1 step'
       : '$count steps';
   String collaborationPhaseAgents(int count) => isChinese
-      ? '$count 个执行 Agent'
+      ? '$count 位执行智能体'
       : count == 1
       ? '1 agent'
       : '$count agents';
@@ -146,9 +146,7 @@ extension LicoStringsCollaboration on LicoStrings {
   String get collaborationParticipants => isChinese ? '参与的智能体' : 'Participants';
 
   String collaborationProposalBanner(int number, String reason) {
-    final head = isChinese
-        ? 'Lead 提议更新计划 → v$number'
-        : 'Lead proposes v$number';
+    final head = isChinese ? '主理人提议更新计划 → v$number' : 'Lead proposes v$number';
     return reason.isEmpty ? head : '$head · $reason';
   }
 
@@ -181,9 +179,9 @@ extension LicoStringsCollaboration on LicoStrings {
   String get collaborationApprove => isChinese ? '同意' : 'Approve';
   String get collaborationReject => isChinese ? '拒绝' : 'Reject';
   String get collaborationAskRevise =>
-      isChinese ? '让 Lead 修改' : 'Ask Lead to revise';
+      isChinese ? '让主理人修改' : 'Ask Lead to revise';
   String get collaborationReviseHint =>
-      isChinese ? '告诉 Lead 怎么改…' : 'Tell Lead what to change…';
+      isChinese ? '告诉主理人怎么改…' : 'Tell Lead what to change…';
   String get collaborationSend => isChinese ? '发送' : 'Send';
   String get collaborationCancel => isChinese ? '取消' : 'Cancel';
 
@@ -192,7 +190,7 @@ extension LicoStringsCollaboration on LicoStrings {
       isChinese ? '与上一版对比' : 'Compare with previous';
   String collaborationRevisionAuthor(CollaborationRevisionAuthor author) =>
       switch (author) {
-        CollaborationRevisionAuthor.assistant => 'Lead',
+        CollaborationRevisionAuthor.assistant => isChinese ? '主理人' : 'Lead',
         CollaborationRevisionAuthor.user => isChinese ? '你' : 'You',
       };
   String collaborationRevisionApproval(
@@ -214,13 +212,13 @@ extension LicoStringsCollaboration on LicoStrings {
       isChinese ? '撤销 v$number' : 'Reverts v$number';
 
   String get collaborationEscalatedTitle =>
-      isChinese ? 'Lead 无法判断 · 等待你的决定' : 'Lead cannot decide · your call';
+      isChinese ? '主理人无法判断 · 等待你的决定' : 'Lead cannot decide · your call';
   String get collaborationGateWaiting =>
       isChinese ? '需要你的决定' : 'Needs your decision';
   String collaborationAssistantNote(String note) =>
-      isChinese ? 'Lead：$note' : 'Lead: $note';
+      isChinese ? '主理人：$note' : 'Lead: $note';
   String collaborationAssistantApprovedReason(String reason) =>
-      isChinese ? 'Lead 已代批 · $reason' : 'Approved by Lead · $reason';
+      isChinese ? '主理人已代批 · $reason' : 'Approved by Lead · $reason';
 
   String get collaborationPlanChangePolicy =>
       isChinese ? '计划变更' : 'Plan changes';
@@ -228,7 +226,7 @@ extension LicoStringsCollaboration on LicoStrings {
   String get collaborationPlanChangeAsk => isChinese ? '需要我审批' : 'Ask me first';
   String get collaborationGateReviewPolicy => isChinese ? '审批' : 'Gate review';
   String get collaborationGateReviewAssistant =>
-      isChinese ? 'Lead 自动审阅（无把握时问我）' : 'Lead reviews (escalates when unsure)';
+      isChinese ? '主理人自动审阅（无把握时问我）' : 'Lead reviews (escalates when unsure)';
   String get collaborationGateReviewUser =>
       isChinese ? '全部问我' : 'Always ask me';
 
