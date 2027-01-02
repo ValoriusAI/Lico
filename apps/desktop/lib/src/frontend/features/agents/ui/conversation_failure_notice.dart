@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:licoup/src/frontend/appearance/design_values.g.dart';
 import 'package:licoup/src/frontend/features/agents/ui/conversation/canonical_group_conversation_pane/dynamic_room_workcard.dart';
+import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_message_decorations.dart';
 import 'package:licoup/src/contracts/persistent_turn_diagnostic.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_pane_card.dart';
@@ -104,6 +105,12 @@ class ConversationNotice extends StatelessWidget {
         target: target,
         initiallyExpanded: workcardInitiallyExpanded,
       );
+    }
+    final customNotice = MessagingMessageDecorations.maybeOf(context)
+        ?.noticeBuilder
+        ?.call(context, message);
+    if (customNotice != null) {
+      return customNotice;
     }
     final colors = context.licoColors;
     return Center(

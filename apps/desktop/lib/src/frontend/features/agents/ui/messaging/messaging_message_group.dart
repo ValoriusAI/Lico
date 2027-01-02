@@ -19,7 +19,7 @@ import 'package:licoup/src/frontend/features/agents/ui/agent_render_adapter.dart
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent_avatar.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent_bubble.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_bubble_edge_glow.dart';
-import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_glass_option_card.dart';
+import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_message_decorations.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/prism_decision_request_card.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_sticker_panel.dart';
 import 'package:licoup/src/frontend/shared/mascot/mascot_expression_motion.dart';
@@ -29,7 +29,6 @@ import 'package:licoup/src/frontend/shared/mascot/mascot_catalog.dart';
 import 'package:licoup/src/frontend/shared/ui/continuous_stroke.dart';
 import 'package:licoup/src/frontend/shared/ui/messaging_desktop_tokens.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_content_spacing.dart';
-import 'package:licoup/src/frontend/shared/ui/lico_radius.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 import 'package:licoup/src/frontend/shared/ui/lico_toast.dart';
 import 'package:licoup/src/frontend/shared/ui/theme.dart';
@@ -334,6 +333,7 @@ class _MessagingGroupMessageRow extends StatefulWidget {
 }
 
 class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
+  final FocusNode _executionReturnFocusNode = FocusNode();
   bool _hovered = false;
   bool _focused = false;
 
@@ -341,6 +341,12 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
 
   DateTime? get _messageTime =>
       parseAgentConversationTimestamp(widget.message.createdAt);
+
+  @override
+  void dispose() {
+    _executionReturnFocusNode.dispose();
+    super.dispose();
+  }
 
   Future<void> _copyMessageText(BuildContext context) async {
     final write = widget.onCopyText;
@@ -359,49 +365,75 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
   Future<void> _showMessageMenu(
     BuildContext context,
     TapDownDetails details,
+    MessagingMessageDecorations? decorations,
   ) async {
-    final delete = widget.onDeleteMessage;
-    if (!widget.authorIsUser || delete == null) return;
-    final selected = await showMessagingGlassMenu<String>(
+    final openExecution = widget.authorIsUser
+        ? null
+        : ConversationExecutionScope.maybeOf(context);
+    final canReply =
+        decorations?.onReply != null &&
+        !widget.message.waitingForReply &&
+        widget.message.replyTerminalState == null;
+    final linkedRunId = decorations?.prismRunIdFor?.call(widget.message);
+    await showTelegramMessageContextMenu(
       context: context,
       globalPosition: details.globalPosition,
-      menuKey: const Key('messaging-message-context-menu'),
-      actions: [
-        MessagingGlassMenuAction<String>(
-          value: 'delete',
-          label: LicoStrings.of(context).delete,
-          leading: Icon(
-            Icons.delete_outline_rounded,
-            size: DsMessagingGroupMessageRow.messageMenuIconSize,
-            color: context.licoColors.error,
-          ),
-        ),
-      ],
+      authorIsUser: widget.authorIsUser,
+      text: widget.message.text,
+      images: widget.message.images,
+      onReply: canReply ? () => decorations!.onReply!(widget.message) : null,
+      onCopyText: widget.onCopyText,
+      linkedRunId: linkedRunId,
+      onFocusRun: decorations?.onFocusRun,
+      onOpenExecution: openExecution == null
+          ? null
+          : () => openExecution(
+              context,
+              widget.message,
+              widget.target,
+              _executionReturnFocusNode,
+            ),
+      onDelete: widget.authorIsUser && widget.onDeleteMessage != null
+          ? () => widget.onDeleteMessage!(widget.message.id)
+          : null,
     );
-    if (selected == 'delete') {
-      await delete(widget.message.id);
-    }
   }
 
-  Widget _buildCopyAction(BuildContext context) {
+  Widget _buildActionPill(
+    BuildContext context, {
+    required Key buttonKey,
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
     final colors = context.licoColors;
-    final strings = LicoStrings.of(context);
     return Tooltip(
-      message: strings.conversationCopyMessage,
+      message: tooltip,
       waitDuration: LicoMotion.tooltipWait,
-      child: InkWell(
-        key: const Key('messaging-message-copy-action'),
-        borderRadius: BorderRadius.circular(LicoRadius.chip),
-        onTap: () => _copyMessageText(context),
-        child: Padding(
-          padding: DsMessagingGroupMessageRow.copyActionPadding,
-          child: Icon(
-            Icons.copy_outlined,
-            size: DsMessagingGroupMessageRow.copyActionIconSize,
-            color: colors.textMuted.withAlpha(
-              colors.isDark
-                  ? DsMessagingGroupMessageRow.copyActionDarkAlphaByte
-                  : DsMessagingGroupMessageRow.copyActionLightAlphaByte,
+      child: DecoratedBox(
+        decoration: continuousHairlineDecoration(
+          color: colors.isDark
+              ? colors.background.withValues(
+                  alpha: DsPrismDecisionTrail.lightFillAlpha,
+                )
+              : colors.surfaceLow,
+          borderRadius: BorderRadius.circular(
+            DsConversationNotice.borderRadius,
+          ),
+          stroke: colors.line,
+        ),
+        child: InkWell(
+          key: buttonKey,
+          borderRadius: BorderRadius.circular(
+            DsConversationNotice.borderRadius,
+          ),
+          onTap: onTap,
+          child: Padding(
+            padding: DsDynamicRoomActiveSeatPill.padding,
+            child: Icon(
+              icon,
+              size: DsMessagingGroupMessageRow.copyActionIconSize,
+              color: colors.textSecondary,
             ),
           ),
         ),
@@ -409,18 +441,88 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
     );
   }
 
-  // The hover band lives inside the Stack's own bounds: the padded bubble
-  // reserves the space below itself and the corner actions sit inside it, so
-  // the copy action stays hittable (content overflowing a Stack's bounds is
-  // painted but not hit-testable). Extent = 6 gap + 17 copy box + 2 margin.
-  static const double _hoverBandExtent = 25;
+  Widget _buildCopyAction(BuildContext context) {
+    final strings = LicoStrings.of(context);
+    return _buildActionPill(
+      context,
+      buttonKey: const Key('messaging-message-copy-action'),
+      tooltip: strings.conversationCopyMessage,
+      icon: Icons.copy_outlined,
+      onTap: () => _copyMessageText(context),
+    );
+  }
+
+  Widget _buildReplyAction(BuildContext context, VoidCallback onReply) {
+    final strings = LicoStrings.of(context);
+    return _buildActionPill(
+      context,
+      buttonKey: Key('messaging-message-reply-action-${widget.message.id}'),
+      tooltip: strings.threadReplyAction,
+      icon: Icons.reply_rounded,
+      onTap: onReply,
+    );
+  }
 
   /// Short messages still read as a bubble instead of a cramped chip.
   static const double _bubbleMinWidth =
       DsMessagingGroupMessageRowState.bubbleMinWidth;
 
-  Widget _buildBubbleWithHoverBand(BuildContext context, Widget bubble) {
+  Widget _buildMetaRow(
+    BuildContext context, {
+    required String rawConversationId,
+    required String displayConversationId,
+    required String? timestampLabel,
+  }) {
     final colors = context.licoColors;
+    final metaStyle = TextStyle(
+      color: colors.textMuted.withAlpha(
+        colors.isDark
+            ? DsMessagingGroupMessageRow.metaDarkAlphaByte
+            : DsMessagingGroupMessageRow.metaLightAlphaByte,
+      ),
+      fontSize: DsMessagingGroupMessageRow.metaFontSize,
+      fontWeight: DsMessagingGroupMessageRow.metaFontWeight,
+      height: DsMessagingGroupMessageRow.metaLineHeight,
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxWidth: DsDynamicRoomActiveSeatPill.labelMaxWidth,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (displayConversationId.isNotEmpty) ...[
+            Flexible(
+              child: Tooltip(
+                message: rawConversationId,
+                waitDuration: LicoMotion.tooltipWait,
+                child: Text(
+                  displayConversationId,
+                  key: const Key('messaging-message-hover-conversation-id'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: metaStyle,
+                ),
+              ),
+            ),
+            if (timestampLabel != null)
+              const SizedBox(width: DsMessagingGroupMessageRow.timestampGap),
+          ],
+          if (timestampLabel != null)
+            Text(
+              timestampLabel,
+              key: const Key('messaging-message-hover-timestamp'),
+              style: metaStyle,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget? _buildSideWhisperControls(
+    BuildContext context,
+    MessagingMessageDecorations? decorations,
+  ) {
     final messageTime = _messageTime;
     final timestampLabel = messageTime == null
         ? null
@@ -433,112 +535,50 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
     final showMeta = timestampLabel != null || displayConversationId.isNotEmpty;
     final canCopy =
         widget.onCopyText != null && widget.message.text.trim().isNotEmpty;
-    if (!showMeta && !canCopy && widget.authorIsUser) {
-      return bubble;
-    }
-    final metaStyle = TextStyle(
-      color: colors.textMuted.withAlpha(
-        colors.isDark
-            ? DsMessagingGroupMessageRow.metaDarkAlphaByte
-            : DsMessagingGroupMessageRow.metaLightAlphaByte,
-      ),
-      fontSize: DsMessagingGroupMessageRow.metaFontSize,
-      fontWeight: DsMessagingGroupMessageRow.metaFontWeight,
-      height: DsMessagingGroupMessageRow.metaLineHeight,
-    );
-    final bubbleBand = Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: _hoverBandExtent),
-          child: bubble,
-        ),
-        if (canCopy)
-          Positioned(
-            left: 0,
-            bottom: 0,
-            child: AnimatedOpacity(
-              opacity: _hovered
-                  ? DsMessagingGroupMessageRow.copyHoverOpacity
-                  : DsMessagingGroupMessageRow.copyHiddenOpacity,
-              duration: context.motion(LicoMotion.micro),
-              curve: LicoMotion.standard,
-              child: _buildCopyAction(context),
-            ),
-          ),
-        if (showMeta)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 2,
-            child: AnimatedOpacity(
-              opacity: _hovered
-                  ? DsMessagingGroupMessageRow.metaHoverOpacity
-                  : DsMessagingGroupMessageRow.metaHiddenOpacity,
-              duration: context.motion(LicoMotion.micro),
-              curve: LicoMotion.standard,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  if (displayConversationId.isNotEmpty) ...[
-                    Flexible(
-                      child: Tooltip(
-                        message: rawConversationId,
-                        waitDuration: LicoMotion.tooltipWait,
-                        child: Text(
-                          displayConversationId,
-                          key: const Key(
-                            'messaging-message-hover-conversation-id',
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.right,
-                          style: metaStyle,
-                        ),
-                      ),
-                    ),
-                    if (timestampLabel != null)
-                      const SizedBox(
-                        width: DsMessagingGroupMessageRow.timestampGap,
-                      ),
-                  ],
-                  if (timestampLabel != null)
-                    Text(
-                      timestampLabel,
-                      key: const Key('messaging-message-hover-timestamp'),
-                      style: metaStyle,
-                    ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-    if (widget.authorIsUser) {
-      return bubbleBand;
-    }
-    // The more-actions control rides the bubble's right edge at its top, not
-    // a reserved band above it.
-    return Row(
+    final onReply = decorations?.onReply;
+    final canReply =
+        onReply != null &&
+        !widget.message.waitingForReply &&
+        widget.message.replyTerminalState == null;
+    if (!showMeta && !canCopy && !canReply) return null;
+
+    final actionPills = <Widget>[
+      if (canReply) _buildReplyAction(context, () => onReply(widget.message)),
+      if (canReply && canCopy) const SizedBox(width: LicoContentSpacing.inline),
+      if (canCopy) _buildCopyAction(context),
+    ];
+
+    return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: widget.authorIsUser
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
       children: [
-        Flexible(child: bubbleBand),
-        const SizedBox(width: DsMessagingGroupMessageRow.actionsGap),
-        AnimatedOpacity(
-          opacity: _actionsVisible
-              ? DsMessagingGroupMessageRow.actionsVisibleOpacity
-              : DsMessagingGroupMessageRow.actionsHiddenOpacity,
-          duration: context.motion(LicoMotion.micro),
-          curve: LicoMotion.standard,
-          child: IgnorePointer(
-            ignoring: !_actionsVisible,
-            child: ConversationExecutionMenu(
-              message: widget.message,
-              target: widget.target,
+        if (showMeta)
+          AnimatedOpacity(
+            opacity: _hovered
+                ? DsMessagingGroupMessageRow.metaHoverOpacity
+                : DsMessagingGroupMessageRow.metaHiddenOpacity,
+            duration: context.motion(LicoMotion.micro),
+            curve: LicoMotion.standard,
+            child: _buildMetaRow(
+              context,
+              rawConversationId: rawConversationId,
+              displayConversationId: displayConversationId,
+              timestampLabel: timestampLabel,
             ),
           ),
-        ),
+        if (showMeta && actionPills.isNotEmpty)
+          const SizedBox(height: LicoContentSpacing.inline),
+        if (actionPills.isNotEmpty)
+          AnimatedOpacity(
+            opacity: _actionsVisible
+                ? DsMessagingGroupMessageRow.copyHoverOpacity
+                : DsMessagingGroupMessageRow.copyHiddenOpacity,
+            duration: context.motion(LicoMotion.micro),
+            curve: LicoMotion.standard,
+            child: Row(mainAxisSize: MainAxisSize.min, children: actionPills),
+          ),
       ],
     );
   }
@@ -622,6 +662,22 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
             images: widget.message.images,
             isStreaming: widget.isStreaming,
           );
+    final decorations = MessagingMessageDecorations.maybeOf(context);
+    final inBubbleQuote = decorations?.inBubbleQuoteBuilder?.call(
+      context,
+      widget.message,
+    );
+    final inBubbleFooter = decorations?.inBubbleFooterBuilder?.call(
+      context,
+      widget.message,
+    );
+    final expandedFooter = decorations?.footerBuilder?.call(
+      context,
+      widget.message,
+    );
+    final highlighted =
+        decorations?.isHighlighted?.call(widget.message) ?? false;
+    final anchorKey = decorations?.anchorKeyFor?.call(widget.message);
     final bubbleRadius = widget.authorIsUser
         ? const BorderRadius.only(
             topLeft: Radius.circular(
@@ -639,80 +695,187 @@ class _MessagingGroupMessageRowState extends State<_MessagingGroupMessageRow> {
           )
         : BorderRadius.circular(DsMessagingGroupMessageRow.agentBubbleRadius);
     final bubblePadding = DsMessagingGroupMessageRow.bubblePadding;
+    final linkedRunId = decorations?.prismRunIdFor?.call(widget.message);
+    final canReply =
+        decorations?.onReply != null && !waiting && terminal == null;
+    final bubbleBody = inBubbleQuote == null
+        ? content
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              inBubbleQuote,
+              const SizedBox(height: LicoContentSpacing.compact),
+              content,
+            ],
+          );
+    final interactiveBody = MessageInteractionListener(
+      onDoubleClick:
+          linkedRunId != null &&
+              linkedRunId.isNotEmpty &&
+              decorations?.onFocusRun != null
+          ? () => decorations!.onFocusRun!(linkedRunId)
+          : null,
+      onLongPress: canReply
+          ? () => decorations!.onReply!(widget.message)
+          : null,
+      child: inBubbleFooter != null
+          ? Padding(padding: bubblePadding, child: bubbleBody)
+          : bubbleBody,
+    );
+    final bubbleInterior = inBubbleFooter == null
+        ? interactiveBody
+        : ClipRRect(
+            borderRadius: bubbleRadius,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                interactiveBody,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: colors.line,
+                        width: DsMessagingDesktopMetrics.bubbleEdgeRimWidth,
+                      ),
+                    ),
+                  ),
+                  child: inBubbleFooter,
+                ),
+              ],
+            ),
+          );
+    final effectivePadding = inBubbleFooter != null
+        ? EdgeInsets.zero
+        : bubblePadding;
     // A sticker renders as the bare expression image like the demo
     // transcript: no bubble chrome behind it.
-    final bubble = stickerExpressionId != null
-        ? content
+    final rawBubble = stickerExpressionId != null
+        ? bubbleInterior
         : widget.authorIsUser
         ? MessagingUserBubbleGlass(
             key: const Key('messaging-message-bubble'),
             borderRadius: bubbleRadius,
-            padding: bubblePadding,
+            padding: effectivePadding,
             hovered: _hovered,
-            child: content,
+            child: bubbleInterior,
           )
         : MessagingAgentBubble(
             key: const Key('messaging-message-bubble'),
             borderRadius: bubbleRadius,
-            padding: bubblePadding,
+            padding: effectivePadding,
             hovered: _hovered,
             agentKey: widget.agentKey,
-            child: content,
+            child: bubbleInterior,
           );
+    final contextMenuBubble = GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onSecondaryTapDown: (details) =>
+          _showMessageMenu(context, details, decorations),
+      child: highlighted
+          ? DecoratedBox(
+              decoration: continuousHairlineDecoration(
+                color: colors.selectionInk.withValues(
+                  alpha: DsRunCard.badgeFillAlpha,
+                ),
+                borderRadius: bubbleRadius,
+                stroke: colors.selectionInk.withValues(
+                  alpha: DsDynamicRoomActiveSeatPill.strokeAlpha,
+                ),
+              ),
+              child: rawBubble,
+            )
+          : rawBubble,
+    );
+    final sideWhisper = _buildSideWhisperControls(context, decorations);
     final failed =
         widget.authorIsUser &&
         widget.message.deliveryState ==
             AgentConversationMessageDeliveryState.failed;
-    final userBubble = Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (failed && widget.onRetryMessage != null) ...[
-          _MessagingFailedMessageRetry(
-            messageId: widget.message.id,
-            onRetry: widget.onRetryMessage!,
+    Widget buildAlignedRow(bool allowSideWhisper) {
+      final visibleSideWhisper = allowSideWhisper ? sideWhisper : null;
+      if (widget.authorIsUser) {
+        return Align(
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (failed && widget.onRetryMessage != null) ...[
+                _MessagingFailedMessageRetry(
+                  messageId: widget.message.id,
+                  onRetry: widget.onRetryMessage!,
+                ),
+                const SizedBox(width: DsMessagingGroupMessageRow.retryGap),
+              ],
+              if (visibleSideWhisper != null) ...[
+                visibleSideWhisper,
+                const SizedBox(width: DsMessagingGroupMessageRow.actionsGap),
+              ],
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: _bubbleMinWidth,
+                    maxWidth: widget.adapter.userBubble.maxWidth,
+                  ),
+                  child: contextMenuBubble,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: DsMessagingGroupMessageRow.retryGap),
-        ],
-        Flexible(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: _bubbleMinWidth,
-              maxWidth: widget.adapter.userBubble.maxWidth,
+        );
+      }
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: _bubbleMinWidth),
+                child: contextMenuBubble,
+              ),
             ),
-            child: _buildBubbleWithHoverBand(context, bubble),
-          ),
+            if (visibleSideWhisper != null) ...[
+              const SizedBox(width: DsMessagingGroupMessageRow.actionsGap),
+              visibleSideWhisper,
+            ],
+          ],
         ),
-      ],
-    );
-    return MouseRegion(
+      );
+    }
+
+    final bubbleRegion = MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: FocusableActionDetector(
+        focusNode: _executionReturnFocusNode,
         onShowFocusHighlight: (focused) => setState(() => _focused = focused),
-        child: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onSecondaryTapDown:
-              widget.authorIsUser && widget.onDeleteMessage != null
-              ? (details) => _showMessageMenu(context, details)
-              : null,
-          child: Padding(
-            padding: DsMessagingGroupMessageRow.rowPadding,
-            child: widget.authorIsUser
-                ? Align(alignment: Alignment.centerRight, child: userBubble)
-                : Align(
-                    alignment: Alignment.centerLeft,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: _bubbleMinWidth,
-                      ),
-                      child: _buildBubbleWithHoverBand(context, bubble),
-                    ),
+        child: Padding(
+          padding: DsMessagingGroupMessageRow.rowPadding,
+          child: sideWhisper == null
+              ? buildAlignedRow(false)
+              : LayoutBuilder(
+                  builder: (context, constraints) => buildAlignedRow(
+                    constraints.maxWidth >=
+                        DsMessagingConversationHistoryMenu.width,
                   ),
-          ),
+                ),
         ),
       ),
     );
+    final Widget assembled = expandedFooter == null
+        ? bubbleRegion
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [bubbleRegion, expandedFooter],
+          );
+    return anchorKey == null
+        ? assembled
+        : KeyedSubtree(key: anchorKey, child: assembled);
   }
 }
 

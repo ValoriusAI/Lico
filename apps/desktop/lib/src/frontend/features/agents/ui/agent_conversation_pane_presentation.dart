@@ -64,6 +64,7 @@ final class AgentConversationPaneState {
     this.composerLeading,
     this.composerAssistantCapsule,
     this.composerFieldTrailing,
+    this.composerReplyHeader,
     this.assistantActive = false,
     this.canSteer = true,
     List<String> queuedMessages = const [],
@@ -147,6 +148,10 @@ final class AgentConversationPaneState {
   /// Quiet readout rendered inside the composer before the send action (the
   /// group assistant model readout lives there).
   final Widget? composerFieldTrailing;
+
+  /// Optional Telegram-style quote-reply header embedded inside the composer's
+  /// unified glass capsule directly above the text input.
+  final Widget? composerReplyHeader;
 
   /// Whether the group assistant lane is active; assistant message headers
   /// render the agent's brand mark while active and the sparkles mark while

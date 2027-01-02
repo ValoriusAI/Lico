@@ -259,6 +259,28 @@ void _emitFixturePiResumed() {
   }
 }
 
+Map<String, dynamic> _fixturePostMessage(Map<String, dynamic> params) {
+  final event = fixtureAppendMessageEvent(params);
+  return {
+    'event': event,
+    'directTurns': const <Object>[],
+    'turns': const <Object>[],
+    'dispatchPending': false,
+  };
+}
+
+Map<String, dynamic> _fixtureDispatchAfterPost(Map<String, dynamic> params) => {
+  'event': {'id': (params['eventId'] ?? '').toString()},
+  'directTurns': const <Object>[],
+  'turns': const <Object>[],
+  'dispatchPending': false,
+};
+
+Map<String, dynamic> _fixturePostThreadNotice(Map<String, dynamic> params) {
+  final event = fixtureAppendThreadNoticeEvent(params);
+  return {'event': event};
+}
+
 Future<Map<String, dynamic>> _fixtureCommand(
   ConversationProtocolMethod method,
   Map<String, dynamic> params,
@@ -268,17 +290,22 @@ Future<Map<String, dynamic>> _fixtureCommand(
       return {
         'ok': true,
         'result': switch (params['action']) {
-          'conversation.room.runs.list' when fixturePrismEnabled =>
-            fixturePrismRoom.list(),
+          'conversation.room.runs.list' => fixturePrismRoom.list(
+            includePendingApprovals: fixturePrismEnabled,
+          ),
           'conversation.room.wait' when fixturePrismEnabled =>
             await fixturePrismRoom.wait(params),
-          'conversation.room.run.cancel' when fixturePrismEnabled =>
-            fixturePrismRoom.cancel(params),
+          'conversation.room.run.cancel' => fixturePrismRoom.cancel(params),
           'conversation.room.wait' => await _holdRoomWait(params),
           'conversation.room.blackboard.read' => _fixtureBlackboardRead(params),
           'conversation.room.blackboard.write' => _fixtureBlackboardWrite(
             params,
           ),
+          'conversation.message.post' => _fixturePostMessage(params),
+          'conversation.dispatch.after-post' => _fixtureDispatchAfterPost(
+            params,
+          ),
+          'conversation.thread.notice' => _fixturePostThreadNotice(params),
           'conversation.list' => fixtureConversationList(),
           'conversation.get' => fixtureConversationGet(),
           'conversation.events.page' => fixtureEventPage(),

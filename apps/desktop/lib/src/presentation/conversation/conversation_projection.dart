@@ -291,6 +291,8 @@ final class CanonicalConversationEventProjection {
     this.authorMembershipId = '',
     this.causationId = '',
     this.correlationId = '',
+    this.threadRootEventId = '',
+    this.replyToEventId = '',
     this.createdAtUnixMs = 0,
   }) : parts = immutablePresentationList(parts);
 
@@ -308,6 +310,13 @@ final class CanonicalConversationEventProjection {
   /// the turn handle it correlates to. Both survive projection untouched.
   final String causationId;
   final String correlationId;
+
+  /// Empty for a top-level main-chat message; otherwise the Event rooting the
+  /// Thread this reply belongs to.
+  final String threadRootEventId;
+
+  /// The Event this one quotes, empty when none.
+  final String replyToEventId;
   final int createdAtUnixMs;
   final List<ConversationPartProjection> parts;
   final bool finalized;
@@ -323,6 +332,8 @@ final class CanonicalConversationEventProjection {
           other.authorMembershipId == authorMembershipId &&
           other.causationId == causationId &&
           other.correlationId == correlationId &&
+          other.threadRootEventId == threadRootEventId &&
+          other.replyToEventId == replyToEventId &&
           other.createdAtUnixMs == createdAtUnixMs &&
           samePresentationList(other.parts, parts) &&
           other.finalized == finalized &&
@@ -336,6 +347,8 @@ final class CanonicalConversationEventProjection {
     authorMembershipId,
     causationId,
     correlationId,
+    threadRootEventId,
+    replyToEventId,
     createdAtUnixMs,
     Object.hashAll(parts),
     finalized,

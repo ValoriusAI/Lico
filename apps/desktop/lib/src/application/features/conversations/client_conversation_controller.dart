@@ -1290,6 +1290,43 @@ final class ClientConversationController extends ApplicationStateOwner {
     return value is Map ? _objectMap(value) : null;
   }
 
+  /// Posts a slim main-chat reminder pointing at one reply inside a Thread.
+  /// Returns whether the host accepted it; the reminder is a durable Event and
+  /// enqueues no turn.
+  Future<bool> postThreadNotice({
+    required String targetEventId,
+    String threadRootEventId = '',
+    String summary = '',
+  }) async {
+    final conversation = _selectedConversation;
+    final author = conversation?.localOwnerMembership;
+    final target = targetEventId.trim();
+    if (_disposed || conversation == null || author == null || target.isEmpty) {
+      return false;
+    }
+    try {
+      await _service.execute({
+        'action': 'conversation.thread.notice',
+        'conversationId': conversation.id,
+        'authorMembershipId': author.id,
+        'targetEventId': target,
+        if (threadRootEventId.trim().isNotEmpty)
+          'threadRootEventId': threadRootEventId.trim(),
+        if (summary.trim().isNotEmpty) 'summary': summary.trim(),
+      });
+      await _loadConversation(conversation.id);
+      _publishChange();
+      return true;
+    } on ClientConversationServiceFailure catch (failure) {
+      _recordFailure(
+        'thread-notice',
+        failure.code,
+        conversationId: conversation.id,
+      );
+      return false;
+    }
+  }
+
   Future<bool> postMessage(
     String text, {
     void Function()? onAccepted,
@@ -1298,6 +1335,8 @@ final class ClientConversationController extends ApplicationStateOwner {
     bool suppressAssistant = false,
     String deliveryMode = 'auto',
     List<ConversationAttachment> attachments = const [],
+    String threadRootEventId = '',
+    String replyToEventId = '',
   }) async {
     final conversation = _selectedConversation;
     final content = text.trim();
@@ -1322,6 +1361,10 @@ final class ClientConversationController extends ApplicationStateOwner {
         'conversationId': conversation.id,
         'authorMembershipId': author.id,
         'content': content,
+        if (threadRootEventId.trim().isNotEmpty)
+          'threadRootEventId': threadRootEventId.trim(),
+        if (replyToEventId.trim().isNotEmpty)
+          'replyToEventId': replyToEventId.trim(),
         if (mentions.isNotEmpty)
           'mentions': [for (final mention in mentions) mention.toJson()],
         if (attachments.isNotEmpty)

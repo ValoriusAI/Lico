@@ -69,6 +69,7 @@ List<ConversationTimelineItem> buildConversationTimelineItems(
         message.cardType == 'membership-changed' ||
         message.cardType == 'availability' ||
         message.cardType == 'dynamic-room.workcard' ||
+        message.cardType == 'dynamic-room.thread-notice' ||
         message.cardType == 'conversation-reset';
     if (message.isStructuredEvent && !failure && !notice) continue;
     final identity = message.stableIdentity.trim().isNotEmpty

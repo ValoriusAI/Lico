@@ -50,8 +50,11 @@ import 'dynamic_room_workcard.dart';
 import 'prism_approvals.dart';
 import 'prism_parallel_overview_pane.dart';
 import 'room_blackboard.dart';
+import 'thread_widgets.dart';
 
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_conversation_header_bar.dart';
+import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_message_decorations.dart';
+import 'package:licoup/src/frontend/shared/ui/lico_motion.dart';
 
 /// Canonical Conversation renderer. Durable Events and Parts stay distinct
 /// from native catalog sessions; the live Membership turns only contribute
@@ -110,6 +113,13 @@ class _CanonicalGroupConversationPaneState
   bool _hideWorkcards = false;
   String? _focusedOverviewRunId;
   int _overviewFocusRevision = 0;
+  final Set<String> _expandedThreadRootIds = <String>{};
+  CanonicalGroupMessageRef? _replyTarget;
+  String? _highlightedMessageEventId;
+  Timer? _highlightClearTimer;
+  final Map<String, GlobalKey> _messageAnchorKeys = <String, GlobalKey>{};
+  int _threadDecorationRevision = 0;
+  Map<String, String> _cachedSessionEventIdsByMessageId = const {};
 
   /// The self avatar identity is shared session state — see
   /// [selfMascotIdentity]; the pane only writes the picker's choice back to
@@ -189,6 +199,13 @@ class _CanonicalGroupConversationPaneState
     if (oldWidget.canonical.conversationId != widget.canonical.conversationId) {
       _overviewVisible = false;
       _focusedOverviewRunId = null;
+      _expandedThreadRootIds.clear();
+      _replyTarget = null;
+      _highlightedMessageEventId = null;
+      _highlightClearTimer?.cancel();
+      _highlightClearTimer = null;
+      _messageAnchorKeys.clear();
+      _threadDecorationRevision += 1;
       _rosterGeneration++;
       _rosterLoading = false;
       _roster = const [];
@@ -206,6 +223,8 @@ class _CanonicalGroupConversationPaneState
 
   @override
   void dispose() {
+    _highlightClearTimer?.cancel();
+    _highlightClearTimer = null;
     widget.conversation.intents.send(
       const SetCanonicalConversationSurfaceAttached(false),
     );
@@ -544,6 +563,11 @@ class _CanonicalGroupConversationPaneState
     // An immediate Enter can precede the next frame's composer projection.
     final composer = widget.conversation.composer.current;
     if (composer.conversationId != widget.composer.conversationId) return false;
+    final replyTarget = _replyTarget;
+    final threadRootEventId = replyTarget == null
+        ? ''
+        : replyTarget.resolvedThreadRootId;
+    final replyToEventId = replyTarget?.eventId ?? '';
     widget.conversation.intents.send(
       PostConversationMessage(
         conversationId: widget.composer.conversationId,
@@ -558,8 +582,19 @@ class _CanonicalGroupConversationPaneState
         dispatchCanonical: true,
         suppressAssistant: !assistantActive,
         deliveryMode: deliveryMode,
+        threadRootEventId: threadRootEventId,
+        replyToEventId: replyToEventId,
       ),
     );
+    if (replyTarget != null) {
+      setState(() {
+        _replyTarget = null;
+        if (threadRootEventId.isNotEmpty) {
+          _expandedThreadRootIds.add(threadRootEventId);
+        }
+        _threadDecorationRevision += 1;
+      });
+    }
     return null;
   }
 
@@ -613,6 +648,80 @@ class _CanonicalGroupConversationPaneState
       _overviewVisible = true;
       _focusedOverviewRunId = trimmed;
       _overviewFocusRevision += 1;
+    });
+  }
+
+  GlobalKey _messageAnchorKeyFor(String eventId) =>
+      _messageAnchorKeys.putIfAbsent(
+        eventId,
+        () => GlobalKey(debugLabel: 'group-message:$eventId'),
+      );
+
+  void _toggleThreadExpanded(String rootEventId) {
+    final trimmed = rootEventId.trim();
+    if (trimmed.isEmpty) return;
+    setState(() {
+      if (!_expandedThreadRootIds.remove(trimmed)) {
+        _expandedThreadRootIds.add(trimmed);
+      }
+      _threadDecorationRevision += 1;
+    });
+  }
+
+  void _selectReplyTarget(CanonicalGroupMessageRef target) {
+    setState(() {
+      _replyTarget = target;
+    });
+  }
+
+  void _jumpToMessage(String targetEventId, {String rootEventId = ''}) {
+    final root = rootEventId.trim();
+    final target = targetEventId.trim();
+    if (root.isEmpty && target.isEmpty) return;
+    _highlightClearTimer?.cancel();
+    setState(() {
+      if (root.isNotEmpty) {
+        _expandedThreadRootIds.add(root);
+      }
+      _highlightedMessageEventId = target.isNotEmpty ? target : null;
+      _threadDecorationRevision += 1;
+    });
+    if (target.isNotEmpty) {
+      _scrollToAnchoredMessage(target, remainingAttempts: 2);
+      _highlightClearTimer = Timer(LicoMotion.toastDwell, () {
+        if (!mounted || _highlightedMessageEventId != target) return;
+        setState(() {
+          _highlightedMessageEventId = null;
+          _threadDecorationRevision += 1;
+        });
+      });
+    }
+  }
+
+  void _scrollToAnchoredMessage(
+    String targetEventId, {
+    int remainingAttempts = 1,
+  }) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final anchorContext = _messageAnchorKeys[targetEventId]?.currentContext;
+      if (anchorContext != null) {
+        unawaited(
+          Scrollable.ensureVisible(
+            anchorContext,
+            duration: context.motion(LicoMotion.medium),
+            curve: LicoMotion.decelerate,
+            alignment: 0.35,
+          ),
+        );
+        return;
+      }
+      if (remainingAttempts > 1) {
+        _scrollToAnchoredMessage(
+          targetEventId,
+          remainingAttempts: remainingAttempts - 1,
+        );
+      }
     });
   }
 
@@ -811,6 +920,14 @@ class _CanonicalGroupConversationPaneState
       canonical.canonicalEvents,
       strings,
     );
+    final threadsProjection = conversation.group
+        ? projectCanonicalGroupThreads(
+            conversation,
+            canonical.canonicalEvents,
+            strings,
+            dynamicRoomHistory: canonical.dynamicRoomHistory,
+          )
+        : const CanonicalGroupThreadsProjection();
     final assistant = conversation.assistantMembership;
     final assistantAgentId = assistant?.principal.agentId.trim() ?? '';
     PrismLiveRun? assistantLiveRun;
@@ -1001,6 +1118,12 @@ class _CanonicalGroupConversationPaneState
         tooltip: strings.configureAssistantTooltip,
         onTap: () => unawaited(_openAssistantConfiguration()),
       ),
+      composerReplyHeader: _replyTarget == null
+          ? null
+          : GroupComposerReplyHeader(
+              target: _replyTarget!,
+              onCancel: () => setState(() => _replyTarget = null),
+            ),
       composerLeading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1191,7 +1314,45 @@ class _CanonicalGroupConversationPaneState
       ),
     );
     final headerHeight = messagingConversationHeaderExtentOf(context);
-    final pane = AgentConversationActivePane(
+    final lastMessageIdByEventId = <String, String>{};
+    if (conversation.group) {
+      for (final message in visibleSession.messages) {
+        if (message.layer != AgentConversationSemanticLayer.thread ||
+            message.cardType == 'decision-request-card' ||
+            message.cardType == 'continuity-task-card') {
+          continue;
+        }
+        final sourceEventId =
+            _cachedSessionEventIdsByMessageId[message.id] ??
+            resolveCanonicalGroupSourceEventId(
+              message.id,
+              canonical.canonicalEvents,
+            );
+        lastMessageIdByEventId[sourceEventId] = message.id;
+      }
+    }
+    String sourceEventIdFor(AgentConversationMessage message) =>
+        _cachedSessionEventIdsByMessageId[message.id] ??
+        resolveCanonicalGroupSourceEventId(
+          message.id,
+          canonical.canonicalEvents,
+        );
+    void jumpToReferencedEvent(String targetEventId) {
+      final ref = threadsProjection.refsByEventId[targetEventId];
+      _jumpToMessage(targetEventId, rootEventId: ref?.threadRootEventId ?? '');
+    }
+
+    var liveRunsSignature = 0;
+    for (final run in liveRuns) {
+      liveRunsSignature = Object.hash(
+        liveRunsSignature,
+        run.runId,
+        run.threadRootEventId,
+        run.agentId,
+        run.state,
+      );
+    }
+    final activePane = AgentConversationActivePane(
       key: const Key('canonical-group-conversation-pane'),
       state: state,
       actions: actions,
@@ -1211,6 +1372,146 @@ class _CanonicalGroupConversationPaneState
         }
       },
     );
+    final Widget pane = conversation.group
+        ? MessagingMessageDecorations(
+            stateToken: (
+              _threadDecorationRevision,
+              _hideWorkcards,
+              threadsProjection.signature,
+              liveRunsSignature,
+            ),
+            onReply: (message) {
+              final sourceEventId = sourceEventIdFor(message);
+              final ref =
+                  threadsProjection.refsByEventId[sourceEventId] ??
+                  CanonicalGroupMessageRef(
+                    eventId: sourceEventId,
+                    authorIsUser: message.role.trim().toLowerCase() == 'user',
+                    authorAgentId: message.participantAgentId.trim(),
+                    authorName: message.role.trim().toLowerCase() == 'user'
+                        ? strings.you
+                        : (message.participantLabel.trim().isNotEmpty
+                              ? message.participantLabel.trim()
+                              : message.participantAgentId.trim()),
+                    excerpt: message.text
+                        .replaceAll(RegExp(r'\s+'), ' ')
+                        .trim(),
+                    images: message.images,
+                  );
+              _selectReplyTarget(ref);
+            },
+            prismRunIdFor: (message) => resolveTopLevelMessagePrismRunId(
+              message,
+              sourceEventIdFor(message),
+              liveRuns,
+              assistantMembershipId: conversation.assistantMembershipId,
+            ),
+            onFocusRun: _focusRunInPrismRoom,
+            isHighlighted: (message) {
+              final sourceEventId = sourceEventIdFor(message);
+              return _highlightedMessageEventId == sourceEventId &&
+                  lastMessageIdByEventId[sourceEventId] == message.id;
+            },
+            anchorKeyFor: (message) {
+              final sourceEventId = sourceEventIdFor(message);
+              return lastMessageIdByEventId[sourceEventId] == message.id
+                  ? _messageAnchorKeyFor(sourceEventId)
+                  : null;
+            },
+            inBubbleQuoteBuilder: (context, message) {
+              final sourceEventId = sourceEventIdFor(message);
+              if (lastMessageIdByEventId[sourceEventId] != message.id) {
+                return null;
+              }
+              final replyToId =
+                  threadsProjection.refsByEventId[sourceEventId]?.replyToEventId
+                      .trim() ??
+                  '';
+              if (replyToId.isEmpty) return null;
+              final quoted = threadsProjection.refsByEventId[replyToId];
+              if (quoted == null) return null;
+              return GroupQuoteCallout(
+                key: Key('group-bubble-quote-$sourceEventId'),
+                quoted: quoted,
+                onTap: () => jumpToReferencedEvent(quoted.eventId),
+              );
+            },
+            inBubbleFooterBuilder: (context, message) {
+              final sourceEventId = sourceEventIdFor(message);
+              if (lastMessageIdByEventId[sourceEventId] != message.id) {
+                return null;
+              }
+              final thread = threadsProjection.threadsByRootId[sourceEventId];
+              if (thread == null ||
+                  thread
+                      .visibleReplies(hideWorkcards: _hideWorkcards)
+                      .isEmpty) {
+                return null;
+              }
+              return GroupThreadInBubbleFooter(
+                thread: thread,
+                expanded: _expandedThreadRootIds.contains(sourceEventId),
+                hideWorkcards: _hideWorkcards,
+                rootAuthorIsUser: message.role.trim().toLowerCase() == 'user',
+                rootAuthorAgentId: message.participantAgentId.trim(),
+                targets: rosterTargets,
+                onToggleExpanded: () => _toggleThreadExpanded(sourceEventId),
+              );
+            },
+            footerBuilder: (context, message) {
+              final sourceEventId = sourceEventIdFor(message);
+              if (lastMessageIdByEventId[sourceEventId] != message.id) {
+                return null;
+              }
+              final thread = threadsProjection.threadsByRootId[sourceEventId];
+              if (thread == null ||
+                  thread
+                      .visibleReplies(hideWorkcards: _hideWorkcards)
+                      .isEmpty) {
+                return null;
+              }
+              return GroupThreadRepliesSection(
+                thread: thread,
+                expanded: _expandedThreadRootIds.contains(sourceEventId),
+                hideWorkcards: _hideWorkcards,
+                rootAuthorIsUser: message.role.trim().toLowerCase() == 'user',
+                rootAuthorAgentId: message.participantAgentId.trim(),
+                refsByEventId: threadsProjection.refsByEventId,
+                targets: rosterTargets,
+                liveRuns: liveRuns,
+                assistantMembershipId: conversation.assistantMembershipId,
+                onToggleExpanded: () => _toggleThreadExpanded(sourceEventId),
+                onReplyTo: _selectReplyTarget,
+                onFocusRun: _focusRunInPrismRoom,
+                onJumpToMessage: jumpToReferencedEvent,
+                onCopyText: _copyText,
+                onDeleteReply: (eventId) async => widget.conversation.intents
+                    .send(DeleteCanonicalConversationMessage(eventId)),
+                replyKeyFor: _messageAnchorKeyFor,
+                highlightedReplyEventId: _highlightedMessageEventId,
+              );
+            },
+            noticeBuilder: (context, message) {
+              final notice = CanonicalGroupThreadNotice.fromMessage(message);
+              if (notice == null) return null;
+              final resolvedRoot = notice.threadRootEventId.isNotEmpty
+                  ? notice.threadRootEventId
+                  : (threadsProjection
+                            .refsByEventId[notice.targetEventId]
+                            ?.resolvedThreadRootId ??
+                        '');
+              return GroupThreadNoticeChip(
+                notice: notice,
+                targets: rosterTargets,
+                onJump: () => _jumpToMessage(
+                  notice.targetEventId,
+                  rootEventId: resolvedRoot,
+                ),
+              );
+            },
+            child: activePane,
+          )
+        : activePane;
 
     final strategy = LayoutAgentsStrategyScope.maybeOf(context);
     final isMobile = isMobileClientPlatform(context);
@@ -1533,14 +1834,19 @@ class _CanonicalGroupConversationPaneState
         _cachedSessionTurnHandles.containsAll(activeHandles)) {
       return cached;
     }
+    final eventIdsByMessageId = <String, String>{};
     final session = canonicalGroupConversationSession(
       conversation,
       events,
       strings,
       dynamicRoomHistory: widget.canonical.dynamicRoomHistory,
       activeTurnHandles: activeHandles,
+      outEventIdByMessageId: eventIdsByMessageId,
     );
     _cachedSession = session;
+    _cachedSessionEventIdsByMessageId = Map<String, String>.unmodifiable(
+      eventIdsByMessageId,
+    );
     _cachedSessionConversation = conversation;
     _cachedSessionEvents = events;
     _cachedSessionLocale = strings.locale.languageCode;
@@ -1560,7 +1866,10 @@ class _CanonicalGroupConversationPaneState
   }
 
   bool _isAgentWorkcardOrProcessMessage(AgentConversationMessage message) {
-    if (message.cardType == 'decision-request-card') return false;
+    if (message.cardType == 'decision-request-card' ||
+        message.cardType == 'dynamic-room.thread-notice') {
+      return false;
+    }
     if (message.workcard != null ||
         message.cardType == 'dynamic-room.workcard' ||
         message.cardType == 'availability') {

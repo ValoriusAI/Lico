@@ -11,22 +11,31 @@ const fixturePrismEnabled = bool.fromEnvironment('FIXTURE_PRISM');
 final fixturePrismRoom = FixturePrismRoom();
 
 final class FixturePrismRoom {
-  static const _asking = 'fixture-run-codex';
-  static const _delegated = 'fixture-run-opencode';
+  static const claudeRunId = 'fixture-run-claude';
+  static const kimiRunId = 'fixture-run-kimi';
+  static const codexRunId = 'fixture-run-codex';
+  static const opencodeRunId = 'fixture-run-opencode';
+
+  static const _asking = codexRunId;
+  static const _delegated = opencodeRunId;
 
   final int _started = DateTime.now().millisecondsSinceEpoch;
   int _sequence = 1;
   Completer<void> _changed = Completer();
   final List<Map<String, dynamic>> _decisions = [];
+  final List<Map<String, dynamic>> _progressEvents = [];
   final Set<String> _cancelled = {};
   bool _waiting = true;
   bool _scheduled = false;
 
-  /// The two tasks as the room's history shows them.
+  /// The specialist tasks as the room's history shows them, rooted in the
+  /// demo's M2 Thread so they stay grouped with their specialist replies.
   static List<Map<String, dynamic>> history(int after) => [
     for (final (index, run, agent, name) in [
-      (1, _asking, 'codex', 'Codex'),
-      (2, _delegated, 'opencode', 'OpenCode'),
+      (1, claudeRunId, 'claude-code', 'Claude Code'),
+      (2, kimiRunId, 'kimi-code', 'Kimi Code'),
+      (3, _asking, 'codex', 'Codex'),
+      (4, _delegated, 'opencode', 'OpenCode'),
     ])
       {
         'id': 'ev-prism-$index',
@@ -35,6 +44,7 @@ final class FixturePrismRoom {
         'authorMembershipId': agentMembershipId('antigravity'),
         'kind': 'availability',
         'correlationId': run,
+        'threadRootEventId': fixtureThreadRootEventId,
         'createdAtUnixMs': DateTime.now().millisecondsSinceEpoch,
         'finalized': true,
         'parts': [
@@ -58,24 +68,51 @@ final class FixturePrismRoom {
       },
   ];
 
-  Map<String, dynamic> _run(String id, String agent) {
-    final waiting = id == _asking && _waiting && !_cancelled.contains(id);
+  Map<String, dynamic> _run(
+    String id,
+    String agent, {
+    required String displayName,
+    required String model,
+    required String reasoningEffort,
+    required String delegatedPrompt,
+    required String baseState,
+    required String lastProgressKind,
+    required String lastProgressSummary,
+    required List<String> commentaryLog,
+    required bool includePendingApprovals,
+  }) {
+    final waiting =
+        includePendingApprovals &&
+        id == _asking &&
+        _waiting &&
+        !_cancelled.contains(id);
+    final state = _cancelled.contains(id)
+        ? 'cancelled'
+        : waiting
+        ? 'waiting-approval'
+        : baseState;
     return {
       'runId': id,
       'seatId': agentMembershipId(agent),
       'agentId': agent,
-      'state': _cancelled.contains(id)
-          ? 'cancelled'
-          : waiting
-          ? 'waiting-approval'
-          : 'running',
+      'displayName': displayName,
+      'delegatedPrompt': delegatedPrompt,
+      'sourceEventIds': const [fixtureThreadRootEventId],
+      'threadRootEventId': fixtureThreadRootEventId,
+      'state': state,
       'posture': 'workcard',
       'mode': 'async',
+      'model': model,
+      'reasoningEffort': reasoningEffort,
       'createdAtUnixMs': _started,
       'updatedAtUnixMs': DateTime.now().millisecondsSinceEpoch,
-      'progressEventsCount': _sequence,
-      'lastProgressKind': waiting ? 'approval_pending' : 'tool: read',
-      'lastProgressSummary': waiting ? 'Run the desktop tests' : 'tool: read',
+      'progressEventsCount': _sequence + commentaryLog.length,
+      'lastProgressKind': waiting ? 'approval_pending' : lastProgressKind,
+      'lastProgressSummary': waiting
+          ? 'Run the desktop tests'
+          : lastProgressSummary,
+      'latestCommentary': commentaryLog.last,
+      'commentaryLog': commentaryLog,
       if (waiting)
         'pendingApprovals': [
           {
@@ -95,14 +132,95 @@ final class FixturePrismRoom {
     };
   }
 
-  Map<String, dynamic> list() => {
-    'ok': true,
-    'conversationId': fixtureGroupId,
-    'latestEventSeq': 0,
-    'latestProgressSeq': _sequence,
-    'activeCount': 2 - _cancelled.length,
-    'runs': [_run(_asking, 'codex'), _run(_delegated, 'opencode')],
-  };
+  Map<String, dynamic> list({bool includePendingApprovals = true}) {
+    final runs = [
+      _run(
+        claudeRunId,
+        'claude-code',
+        displayName: 'Claude Code',
+        model: 'claude-sonnet-4-6',
+        reasoningEffort: 'high',
+        delegatedPrompt: '核对暗色玻璃审批卡的纯黑蒙底通透度与滚动亮白文字对比度',
+        baseState: 'completed',
+        lastProgressKind: 'command_execution',
+        lastProgressSummary: '执行 flutter test test/prompt_surface_test.dart',
+        commentaryLog: const [
+          '读取 primitives.json',
+          '读取 lico_prompt_bubble.dart',
+          '修改 primitives.json',
+          '执行 flutter test test/prompt_surface_test.dart',
+        ],
+        includePendingApprovals: includePendingApprovals,
+      ),
+      _run(
+        kimiRunId,
+        'kimi-code',
+        displayName: 'Kimi Code',
+        model: 'kimi-k2.5',
+        reasoningEffort: 'medium',
+        delegatedPrompt: '验证各 Agent Logo 自动提取呼吸环主色算法与辨识度',
+        baseState: 'running',
+        lastProgressKind: 'file_change',
+        lastProgressSummary: '修改 header_stage_bar.dart',
+        commentaryLog: const [
+          '规划：验证全员 Agent Logo 主色提取分布',
+          '读取 agent_avatar_color.dart',
+          '执行 dart test test/agent_avatar_color_test.dart',
+          '修改 header_stage_bar.dart',
+        ],
+        includePendingApprovals: includePendingApprovals,
+      ),
+      _run(
+        codexRunId,
+        'codex',
+        displayName: 'Codex',
+        model: 'gpt-5.4',
+        reasoningEffort: 'high',
+        delegatedPrompt: '落地桌面端布局 token 收口并跑通客户端测试',
+        baseState: 'running',
+        lastProgressKind: 'command_execution',
+        lastProgressSummary: '执行 npm run client:test',
+        commentaryLog: const [
+          '规划：校验讨论串两层扁平归属与布局收口',
+          '读取 prism_live_run.dart',
+          '修改 lico_glass_dialog.dart',
+          '修改 schema.rs',
+          '执行 npm run client:test',
+        ],
+        includePendingApprovals: includePendingApprovals,
+      ),
+      _run(
+        opencodeRunId,
+        'opencode',
+        displayName: 'OpenCode',
+        model: 'gemini-3-pro',
+        reasoningEffort: 'medium',
+        delegatedPrompt: '交叉比对深浅色外观预设与 Agent Hub 卡片一致性',
+        baseState: 'running',
+        lastProgressKind: 'command_execution',
+        lastProgressSummary: '执行 npm run design:check',
+        commentaryLog: const [
+          '读取 starlit-gold.json',
+          '读取 taro-waffle.json',
+          '规划：比对深浅外观预设与 Agent Hub 材质层级',
+          '执行 npm run design:check',
+        ],
+        includePendingApprovals: includePendingApprovals,
+      ),
+    ];
+    final activeCount = runs.where((run) {
+      final state = '${run['state']}';
+      return state != 'completed' && state != 'cancelled';
+    }).length;
+    return {
+      'ok': true,
+      'conversationId': fixtureGroupId,
+      'latestEventSeq': 0,
+      'latestProgressSeq': _sequence,
+      'activeCount': activeCount,
+      'runs': runs,
+    };
+  }
 
   Future<Map<String, dynamic>> wait(Map<String, dynamic> params) async {
     if (!_scheduled) {
@@ -124,13 +242,16 @@ final class FixturePrismRoom {
       ...list(),
       'wakeReason': since < _sequence ? 'progress' : 'timeout',
       'stalledRunIds': const <String>[],
-      'progressEvents': const <Object>[],
+      'progressEvents': [
+        for (final event in _progressEvents)
+          if (((event['progressSeq'] as num?)?.toInt() ?? 0) > since) event,
+      ],
     };
   }
 
   void _settleByAssistant() {
     final now = DateTime.now().millisecondsSinceEpoch;
-    _decisions.add({
+    final decision = {
       'approvalId': 'fixture-opencode-approval',
       'outcome': 'allowed',
       'by': 'assistant',
@@ -141,13 +262,31 @@ final class FixturePrismRoom {
       'feasibility': '只读两份 JSON，几秒内完成；结果不对可以随时让它重看，不会留下改动。',
       'requestedAtUnixMs': now - 2100,
       'decidedAtUnixMs': now,
-    });
-    _advance();
+    };
+    _decisions.add(decision);
+    _recordProgress(
+      runId: _delegated,
+      agentId: 'opencode',
+      model: 'gemini-3-pro',
+      kind: 'tool: read',
+      state: 'running',
+      summary: '读取 taro-waffle.json',
+      timestampUnixMs: now,
+      decision: decision,
+    );
   }
 
   Map<String, dynamic> steer() {
     _waiting = false;
-    _advance();
+    _recordProgress(
+      runId: _asking,
+      agentId: 'codex',
+      model: 'gpt-5.4',
+      kind: 'command_execution',
+      state: 'running',
+      summary: '执行 npm run client:test',
+      timestampUnixMs: DateTime.now().millisecondsSinceEpoch,
+    );
     return const {'ok': true};
   }
 
@@ -155,6 +294,33 @@ final class FixturePrismRoom {
     _cancelled.add('${params['runId']}');
     _advance();
     return {'ok': true, 'runId': params['runId'], 'cancelled': true};
+  }
+
+  void _recordProgress({
+    required String runId,
+    required String agentId,
+    required String model,
+    required String kind,
+    required String state,
+    required String summary,
+    required int timestampUnixMs,
+    Map<String, dynamic>? decision,
+  }) {
+    _sequence += 1;
+    _progressEvents.add({
+      'progressSeq': _sequence,
+      'conversationId': fixtureGroupId,
+      'runId': runId,
+      'agentId': agentId,
+      'model': model,
+      'kind': kind,
+      'state': state,
+      'summary': summary,
+      'timestampUnixMs': timestampUnixMs,
+      'decision': ?decision,
+    });
+    _changed.complete();
+    _changed = Completer();
   }
 
   void _advance() {

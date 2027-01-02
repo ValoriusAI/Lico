@@ -458,6 +458,8 @@ final class ClientConversationEvent {
     required this.kind,
     this.causationId = '',
     this.correlationId = '',
+    this.threadRootEventId = '',
+    this.replyToEventId = '',
     required this.createdAtUnixMs,
     required this.finalized,
     required this.parts,
@@ -475,6 +477,8 @@ final class ClientConversationEvent {
         kind: ConversationEventKind.fromWire(json['kind']),
         causationId: (json['causationId'] ?? '').toString(),
         correlationId: (json['correlationId'] ?? '').toString(),
+        threadRootEventId: (json['threadRootEventId'] ?? '').toString().trim(),
+        replyToEventId: (json['replyToEventId'] ?? '').toString().trim(),
         createdAtUnixMs: _integer(json['createdAtUnixMs']),
         finalized: json['finalized'] == true,
         runtimeModel: (json['runtimeModel'] ?? '').toString().trim(),
@@ -496,6 +500,13 @@ final class ClientConversationEvent {
   final ConversationEventKind kind;
   final String causationId;
   final String correlationId;
+
+  /// Empty for a top-level main-chat message; otherwise the Event that roots
+  /// the Thread this reply belongs to. Independent of [causationId].
+  final String threadRootEventId;
+
+  /// The Event this one quotes (Telegram-style reply), empty when none.
+  final String replyToEventId;
   final int createdAtUnixMs;
   final bool finalized;
   final String runtimeModel;

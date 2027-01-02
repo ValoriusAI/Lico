@@ -37,6 +37,7 @@ final class PrismLiveRun {
     this.decisionTaskId = '',
     this.opId = '',
     this.activeSubprocess = const {},
+    this.threadRootEventId = '',
   });
 
   factory PrismLiveRun.fromJson(Map<String, dynamic> raw) {
@@ -103,6 +104,7 @@ final class PrismLiveRun {
       decisionTaskId: _str(raw['decisionTaskId']),
       opId: _str(raw['opId']),
       activeSubprocess: activeSubMap,
+      threadRootEventId: _str(raw['threadRootEventId']),
     );
   }
 
@@ -137,6 +139,10 @@ final class PrismLiveRun {
   final String opId;
   final Map<String, dynamic> activeSubprocess;
 
+  /// The Assistant bubble whose Thread this run's replies belong to; empty
+  /// when the run is not rooted in a Thread.
+  final String threadRootEventId;
+
   bool get isTerminal => switch (state.trim().toLowerCase()) {
     'completed' ||
     'failed' ||
@@ -168,27 +174,97 @@ final class PrismLiveRun {
 
   bool get canCancel => isActive && !cancelRequested;
 
+  static const int _maxCommentaryLog = 12;
+
+  static const Set<String> _genericProgressPlaceholders = {
+    '正在思考与处理...',
+    '正在思考与分析...',
+    '正在生成回复...',
+    '正在准备执行环境...',
+    '正在调用工具...',
+    '正在规划执行步骤...',
+    '工具调用已完成',
+    '工具执行完成',
+  };
+
+  static bool _isProgrammaticProgressKind(String lowerKind) {
+    if (lowerKind.isEmpty) return false;
+    if (lowerKind.contains('chunk') || lowerKind.contains('delta')) {
+      return false;
+    }
+    if (lowerKind == 'agent.message.completed' ||
+        lowerKind == 'agent.turn.processing' ||
+        lowerKind == 'command_execution' ||
+        lowerKind == 'file_change' ||
+        lowerKind == 'web_search' ||
+        lowerKind == 'mcp_tool_call' ||
+        lowerKind == 'item.started' ||
+        lowerKind == 'item.completed' ||
+        lowerKind == 'todo' ||
+        lowerKind == 'todo_write' ||
+        lowerKind == 'update_steps' ||
+        lowerKind == 'update_focus' ||
+        lowerKind == 'focus') {
+      return true;
+    }
+    if (lowerKind == 'tool' ||
+        lowerKind.startsWith('tool:') ||
+        lowerKind.startsWith('tool.') ||
+        lowerKind.contains('tool')) {
+      return true;
+    }
+    if (lowerKind == 'plan' ||
+        lowerKind.startsWith('plan:') ||
+        lowerKind.startsWith('plan.') ||
+        lowerKind.contains('plan') ||
+        lowerKind == 'step' ||
+        lowerKind.startsWith('step:') ||
+        lowerKind.startsWith('step.')) {
+      return true;
+    }
+    return false;
+  }
+
+  static String? _commentaryEntryFor(PrismProgressEvent event) {
+    final summary = event.summary.trim();
+    if (summary.isEmpty ||
+        summary.contains('(+') ||
+        _genericProgressPlaceholders.contains(summary)) {
+      return null;
+    }
+    final lowerKind = event.kind.trim().toLowerCase();
+    if (!_isProgrammaticProgressKind(lowerKind)) {
+      return null;
+    }
+    return summary;
+  }
+
   PrismLiveRun applyProgress(PrismProgressEvent event) {
     final nextCancel =
         cancelRequested ||
         event.kind == 'cancel_requested' ||
         event.state == 'cancelled';
+    final lowerKind = event.kind.trim().toLowerCase();
+    final trimmedSummary = event.summary.trim();
     final isCompletedCommentary =
-        event.kind.trim().toLowerCase() == 'agent.message.completed' &&
-        event.summary.trim().isNotEmpty &&
-        !event.summary.contains('(+');
+        lowerKind == 'agent.message.completed' &&
+        trimmedSummary.isNotEmpty &&
+        !trimmedSummary.contains('(+');
     final nextCommentary = isCompletedCommentary
-        ? event.summary.trim()
+        ? trimmedSummary
         : latestCommentary;
+    final commentaryEntry = _commentaryEntryFor(event);
     final nextCommentaryLog =
-        isCompletedCommentary &&
-            (commentaryLog.isEmpty || commentaryLog.last != nextCommentary)
+        commentaryEntry != null &&
+            (commentaryLog.isEmpty || commentaryLog.last != commentaryEntry)
         ? List<String>.unmodifiable([
-            if (commentaryLog.length >= 12)
-              ...commentaryLog.skip(commentaryLog.length - 11)
+            if (commentaryLog.length >= _maxCommentaryLog)
+              ...commentaryLog.skip(
+                commentaryLog.length - (_maxCommentaryLog - 1),
+              )
             else
               ...commentaryLog,
-            nextCommentary,
+            commentaryEntry,
           ])
         : commentaryLog;
     return PrismLiveRun(
@@ -230,6 +306,7 @@ final class PrismLiveRun {
       decisionTaskId: decisionTaskId,
       opId: opId,
       activeSubprocess: activeSubprocess,
+      threadRootEventId: threadRootEventId,
     );
   }
 
@@ -314,6 +391,7 @@ final class PrismLiveRun {
     decisionTaskId: decisionTaskId,
     opId: opId,
     activeSubprocess: activeSubprocess,
+    threadRootEventId: threadRootEventId,
   );
 
   @override
@@ -346,6 +424,7 @@ final class PrismLiveRun {
           other.groupId == groupId &&
           other.decisionTaskId == decisionTaskId &&
           other.opId == opId &&
+          other.threadRootEventId == threadRootEventId &&
           mapEquals(other.activeSubprocess, activeSubprocess);
 
   @override
@@ -376,6 +455,7 @@ final class PrismLiveRun {
     groupId,
     decisionTaskId,
     opId,
+    threadRootEventId,
     Object.hashAllUnordered(
       activeSubprocess.entries.map((e) => Object.hash(e.key, e.value)),
     ),

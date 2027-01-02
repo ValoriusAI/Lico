@@ -4,10 +4,12 @@
 /// interactive design lab; nothing here is a real user, agent or transcript.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:licoup/src/contracts/target_candidate.dart';
 
+import 'fixture_preview_png.dart';
 import 'fixture_prism.dart';
 
 var _fixtureSeq = 0;
@@ -163,6 +165,23 @@ List<Map<String, dynamic>> fixtureMemberships() => [
     ),
 ];
 
+/// The Assistant bubble that roots the demo's M2 multi-agent Thread.
+const String fixtureThreadRootEventId = 'ev-4';
+
+/// Codex's reply inside the Thread, referenced by both the human quote-reply
+/// and the top-level `dynamic-room.thread-notice` jump reminder.
+const String fixtureCodexThreadReplyEventId = 'ev-7';
+
+/// Claude Code's reply inside the Thread, carrying both text and a dark-mode
+/// approval card preview PNG attachment.
+const String fixtureThreadPhotoReplyEventId = 'ev-5';
+
+/// Top-level Photo-only message so right-clicking Photo vs Text bubbles and
+/// photo thumbnail quote-replies can be demonstrated directly on first paint.
+const String fixtureTopLevelPhotoEventId = 'ev-11';
+
+int _fixtureGroupRevision = 3;
+
 /// `conversation.list` result: one pinned local group holding the roster.
 List<Map<String, dynamic>> fixtureConversationList() => [
   {
@@ -171,10 +190,10 @@ List<Map<String, dynamic>> fixtureConversationList() => [
     'archived': false,
     'pinned': true,
     'isGroup': true,
-    'revision': 3,
+    'revision': _fixtureGroupRevision,
     'updatedAtUnixMs': _now,
     'membershipCount': fixtureAgents.length + 1,
-    'eventCount': fixtureGroupEvents.length,
+    'eventCount': _fixtureVisibleEvents().length,
     'memberAgentIds': [for (final agent in fixtureAgents) agent.id],
     'hasLocalOwner': true,
   },
@@ -189,94 +208,305 @@ Map<String, dynamic> fixtureConversationGet() => {
   'isGroup': true,
   'strategyRevision': 'rev-1',
   'assistantMembershipId': agentMembershipId('antigravity'),
-  'revision': 3,
+  'revision': _fixtureGroupRevision,
   'createdAtUnixMs': _now - 86400000,
   'updatedAtUnixMs': _now,
   'memberships': fixtureMemberships(),
-  'eventCount': fixtureGroupEvents.length,
+  'eventCount': _fixtureVisibleEvents().length,
   'nativeSessionReferences': const <Object>[],
   'taskViews': const <Object>[],
 };
 
+Map<String, dynamic> _imagePart(
+  String eventId,
+  int ordinal,
+  FixturePreviewVariant variant,
+  int timestamp,
+) {
+  final preview = fixturePreviewPng(variant);
+  return {
+    'id': '$eventId-p${ordinal + 1}',
+    'eventId': eventId,
+    'ordinal': ordinal,
+    'kind': 'image',
+    'content': jsonEncode({
+      'mediaType': 'image/png',
+      'name': preview.name,
+      'data': preview.base64,
+      'dataUrl': preview.dataUrl,
+      if (preview.filePath.isNotEmpty) 'path': preview.filePath,
+    }),
+    'createdAtUnixMs': timestamp,
+  };
+}
+
 Map<String, dynamic> _textEvent(
   int sequence,
   String authorMembershipId,
-  String text,
-) => {
-  'id': 'ev-$sequence',
-  'conversationId': fixtureGroupId,
-  'sequence': sequence,
-  'authorMembershipId': authorMembershipId,
-  'kind': 'message',
-  'createdAtUnixMs': _now - (fixtureGroupEventsTotal - sequence) * 60000,
-  'finalized': true,
-  'parts': [
-    {
-      'id': 'ev-$sequence-p1',
-      'eventId': 'ev-$sequence',
-      'ordinal': 0,
-      'kind': 'text',
-      'content': text,
-      'createdAtUnixMs': _now - (fixtureGroupEventsTotal - sequence) * 60000,
-    },
-  ],
-};
+  String text, {
+  String correlationId = '',
+  String threadRootEventId = '',
+  String replyToEventId = '',
+  FixturePreviewVariant? imageVariant,
+  int? createdAtUnixMs,
+}) {
+  final timestamp =
+      createdAtUnixMs ?? _now - (fixtureGroupEventsTotal - sequence) * 60000;
+  final eventId = 'ev-$sequence';
+  final parts = <Map<String, dynamic>>[
+    if (text.isNotEmpty)
+      {
+        'id': '$eventId-p1',
+        'eventId': eventId,
+        'ordinal': 0,
+        'kind': 'text',
+        'content': text,
+        'createdAtUnixMs': timestamp,
+      },
+    if (imageVariant != null)
+      _imagePart(eventId, text.isNotEmpty ? 1 : 0, imageVariant, timestamp),
+  ];
+  return {
+    'id': eventId,
+    'conversationId': fixtureGroupId,
+    'sequence': sequence,
+    'authorMembershipId': authorMembershipId,
+    'kind': 'message',
+    if (correlationId.isNotEmpty) 'correlationId': correlationId,
+    if (threadRootEventId.isNotEmpty) 'threadRootEventId': threadRootEventId,
+    if (replyToEventId.isNotEmpty) 'replyToEventId': replyToEventId,
+    'createdAtUnixMs': timestamp,
+    'finalized': true,
+    'parts': parts,
+  };
+}
 
-const int fixtureGroupEventsTotal = 8;
+Map<String, dynamic> _threadNoticeEvent(
+  int sequence, {
+  required String authorMembershipId,
+  required String threadRootEventId,
+  required String targetEventId,
+  required String summary,
+  int? createdAtUnixMs,
+}) {
+  final timestamp =
+      createdAtUnixMs ?? _now - (fixtureGroupEventsTotal - sequence) * 60000;
+  return {
+    'id': 'ev-$sequence',
+    'conversationId': fixtureGroupId,
+    'sequence': sequence,
+    'authorMembershipId': authorMembershipId,
+    'kind': 'message',
+    'createdAtUnixMs': timestamp,
+    'finalized': true,
+    'parts': [
+      {
+        'id': 'ev-$sequence-p1',
+        'eventId': 'ev-$sequence',
+        'ordinal': 0,
+        'kind': 'metadata',
+        'content': jsonEncode({
+          'kind': 'dynamic-room.thread-notice',
+          'threadRootEventId': threadRootEventId,
+          'targetEventId': targetEventId,
+          'summary': summary,
+        }),
+        'createdAtUnixMs': timestamp,
+      },
+    ],
+  };
+}
 
-/// Mixed user/agent transcript including the `[sticker:…]` inline message.
-final List<Map<String, dynamic>> fixtureGroupEvents = [
-  _textEvent(
-    1,
-    ownerMembershipId,
-    'Team, compare the Dashboard rail and the Desktop work area against the '
-    'design lab and report anything off-spec.',
-  ),
+const int fixtureGroupEventsTotal = 11;
+
+/// Fresh copy of the seeded M2 Thread demo transcript:
+/// 1-2: direct human Q -> direct Assistant answer (top-level, no Thread).
+/// 3-4: multi-agent human request -> Assistant kickoff bubble (Thread root).
+/// 5-9: specialist replies (1:1 linked to PrismLiveRuns via correlationId,
+///      including a dark preview photo attachment on ev-5) + one human
+///      quote-reply inside the Thread.
+/// 10:  top-level `dynamic-room.thread-notice` jump reminder from Codex.
+/// 11:  top-level photo-only message for Photo vs Text context-menu & reply
+///      thumbnail verification.
+List<Map<String, dynamic>> fixtureInitialGroupEvents() => [
+  _textEvent(1, ownerMembershipId, '现在的 Dashboard 左侧导航栏宽度是按最新版规范收窄到 72px 了吗？'),
   _textEvent(
     2,
     agentMembershipId('antigravity'),
-    'On it — I will walk the rail tokens and the title row first.',
+    '是的，当前 Dashboard 导航栏已固定为 72px，头像 40px、按钮 44px（圆角 14px），与设计稿完全一致。',
   ),
   _textEvent(
     3,
-    agentMembershipId('claude-code'),
-    'The rail currently measures 88px; the approved spec pins it at 72px '
-    'with a 40px avatar and 44px buttons.',
+    ownerMembershipId,
+    '好，那把群聊审批卡的暗色玻璃通透度、Agent 头像呼吸环主色提取，以及 Thread 跟进面板的桌面端适配一起核对并推进一下。',
   ),
-  _textEvent(4, ownerMembershipId, '[sticker:lico-celebrate]'),
+  _textEvent(
+    4,
+    agentMembershipId('antigravity'),
+    '收到，我开始安排各位专员并行处理，并在这个 Thread 里跟进具体进展与结果：\n'
+    '- **Claude Code**：核对暗色玻璃审批卡的纯黑蒙底通透度与对比度\n'
+    '- **Kimi Code**：验证从各 Agent Logo 自动提取呼吸环主色的算法分布\n'
+    '- **Codex**：落地桌面端布局 token 收口并跑通客户端测试\n'
+    '- **OpenCode**：交叉比对深浅色外观预设与 Agent Hub 卡片一致性',
+  ),
   _textEvent(
     5,
-    agentMembershipId('codex'),
-    'Drafted the token revert: rail 72, avatar 40, buttons 44 radius 14, '
-    'icons 22.',
+    agentMembershipId('claude-code'),
+    '已完成暗色审批卡与弹窗蒙底核对：移除灰紫雾感，将 `promptBase.ambientSmoke` 收口为清透深黑蒙底，实测滚动亮白消息从下方穿过时不再发生文字串扰。',
+    correlationId: FixturePrismRoom.claudeRunId,
+    threadRootEventId: fixtureThreadRootEventId,
+    imageVariant: FixturePreviewVariant.approvalCardDark,
   ),
   _textEvent(
     6,
     agentMembershipId('kimi-code'),
-    'Cross-checking the Desktop dock while the collaboration run replans '
-    'the index task.',
+    'Logo 主色提取算法已在全员图标上完成采样：滤除近白/近灰底色后，Antigravity、Claude Code、Codex、Pi、Kimi Code 与 OpenCode 的呼吸环主色辨识度均达标。',
+    correlationId: FixturePrismRoom.kimiRunId,
+    threadRootEventId: fixtureThreadRootEventId,
   ),
-  // A short owner message late in the transcript keeps the lavender user
-  // bubble on the first screen for design review; an agent reply follows.
-  _textEvent(7, ownerMembershipId, 'Looks right — proceed with the rail fix.'),
+  _textEvent(
+    7,
+    agentMembershipId('codex'),
+    '已完成桌面端布局 token 修订：导航栏 72px、按钮 44px（圆角 14px），审批卡在 `blur <= 0` 与高对比度下会跳过离屏图层。准备运行 `client:test` 确认无回归。',
+    correlationId: FixturePrismRoom.codexRunId,
+    threadRootEventId: fixtureThreadRootEventId,
+  ),
   _textEvent(
     8,
+    ownerMembershipId,
+    '方向都对了，Codex 跑测试时顺手把 Thread 跳转提醒的边界用例也带上。',
+    threadRootEventId: fixtureThreadRootEventId,
+    replyToEventId: fixtureCodexThreadReplyEventId,
+  ),
+  _textEvent(
+    9,
     agentMembershipId('opencode'),
-    'Agent Hub tiles are consistent with the demo roster.',
+    '已完成 Starlit Gold 与 Taro Waffle 两套外观预设的主题配置比对，Agent Hub 卡片与桌面端工作区材质层次在深浅色下均保持一致。',
+    correlationId: FixturePrismRoom.opencodeRunId,
+    threadRootEventId: fixtureThreadRootEventId,
+  ),
+  _threadNoticeEvent(
+    10,
+    authorMembershipId: agentMembershipId('codex'),
+    threadRootEventId: fixtureThreadRootEventId,
+    targetEventId: fixtureCodexThreadReplyEventId,
+    summary: 'Codex 已完成桌面端布局 token 修订，等待运行 client:test 的审批',
+  ),
+  _textEvent(
+    11,
+    ownerMembershipId,
+    '',
+    imageVariant: FixturePreviewVariant.dashboardRail,
   ),
 ];
 
-/// `conversation.events.page` result for the group.
-Map<String, dynamic> fixtureEventPage() => {
-  'events': [
+/// Mutable in-memory transcript for the design fixture group.
+final List<Map<String, dynamic>> fixtureGroupEvents =
+    fixtureInitialGroupEvents();
+
+/// Restores [fixtureGroupEvents] to its initial deterministic M2 snapshot.
+void resetFixtureGroupEvents() {
+  fixtureGroupEvents
+    ..clear()
+    ..addAll(fixtureInitialGroupEvents());
+  _fixtureGroupRevision = 3;
+}
+
+int _nextFixtureEventSequence() {
+  var maxSeq = 0;
+  for (final event in _fixtureVisibleEvents()) {
+    final seq = (event['sequence'] as num?)?.toInt() ?? 0;
+    if (seq > maxSeq) maxSeq = seq;
+  }
+  return maxSeq + 1;
+}
+
+String _resolveFixtureThreadRoot(String explicitRoot, String anchorEventId) {
+  final root = explicitRoot.trim();
+  if (root.isNotEmpty) return root;
+  final anchor = anchorEventId.trim();
+  if (anchor.isEmpty) return '';
+  for (final event in fixtureGroupEvents) {
+    if ((event['id'] ?? '').toString() == anchor) {
+      final existingRoot = (event['threadRootEventId'] ?? '').toString().trim();
+      return existingRoot.isNotEmpty ? existingRoot : anchor;
+    }
+  }
+  return anchor;
+}
+
+/// Appends one finalized text message event to [fixtureGroupEvents] in memory.
+Map<String, dynamic> fixtureAppendMessageEvent(Map<String, dynamic> params) {
+  final sequence = _nextFixtureEventSequence();
+  final author = (params['authorMembershipId'] ?? '').toString().trim();
+  final content = (params['content'] ?? '').toString();
+  final replyTo = (params['replyToEventId'] ?? '').toString().trim();
+  final threadRoot = _resolveFixtureThreadRoot(
+    (params['threadRootEventId'] ?? '').toString(),
+    replyTo,
+  );
+  final event = _textEvent(
+    sequence,
+    author.isNotEmpty ? author : ownerMembershipId,
+    content,
+    threadRootEventId: threadRoot,
+    replyToEventId: replyTo,
+    createdAtUnixMs: _now + sequence * 1000,
+  );
+  fixtureGroupEvents.add(event);
+  _fixtureGroupRevision += 1;
+  return event;
+}
+
+/// Appends one top-level `dynamic-room.thread-notice` reminder event in memory.
+Map<String, dynamic> fixtureAppendThreadNoticeEvent(
+  Map<String, dynamic> params,
+) {
+  final sequence = _nextFixtureEventSequence();
+  final author = (params['authorMembershipId'] ?? '').toString().trim();
+  final targetEventId = (params['targetEventId'] ?? '').toString().trim();
+  final threadRoot = _resolveFixtureThreadRoot(
+    (params['threadRootEventId'] ?? '').toString(),
+    targetEventId,
+  );
+  final summary = (params['summary'] ?? '').toString().trim();
+  final event = _threadNoticeEvent(
+    sequence,
+    authorMembershipId: author.isNotEmpty ? author : ownerMembershipId,
+    threadRootEventId: threadRoot,
+    targetEventId: targetEventId,
+    summary: summary,
+    createdAtUnixMs: _now + sequence * 1000,
+  );
+  fixtureGroupEvents.add(event);
+  _fixtureGroupRevision += 1;
+  return event;
+}
+
+List<Map<String, dynamic>> _fixtureVisibleEvents() {
+  final events = <Map<String, dynamic>>[
     ...fixtureGroupEvents,
     if (fixturePrismEnabled)
       ...FixturePrismRoom.history(fixtureGroupEventsTotal),
-  ],
-  'nextCursor': '',
-  'totalCount': fixtureGroupEvents.length,
-  'hasEarlier': false,
-};
+  ];
+  events.sort(
+    (a, b) => ((a['sequence'] as num?)?.toInt() ?? 0).compareTo(
+      (b['sequence'] as num?)?.toInt() ?? 0,
+    ),
+  );
+  return events;
+}
+
+/// `conversation.events.page` result for the group.
+Map<String, dynamic> fixtureEventPage() {
+  final events = _fixtureVisibleEvents();
+  return {
+    'events': events,
+    'nextCursor': '',
+    'totalCount': events.length,
+    'hasEarlier': false,
+  };
+}
 
 /// `conversation.active` result: one running turn and one turn parked on a
 /// human decision, so the roster shows working and needs-approval states.

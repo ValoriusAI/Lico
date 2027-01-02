@@ -1,3 +1,6 @@
+import 'package:flutter/gestures.dart';
+import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent_bubble.dart';
+
 import 'support/agents_workspace_test_harness.dart';
 
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_message_view.dart';
@@ -151,10 +154,17 @@ void registerAgentsWorkspaceStateScenarios() {
       // earlier user row may be outside this small viewport's lazy range.
       expect(find.text('The build is still running'), findsOneWidget);
       expect(find.text('Inspecting build status'), findsNothing);
+      await tester.tap(
+        find.byType(MessagingAgentBubble).first,
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
       expect(
-        find.byKey(const Key('conversation-execution-menu')),
+        find.byKey(const Key('messaging-glass-menu-execution')),
         findsOneWidget,
       );
+      await tester.tapAt(Offset.zero);
+      await tester.pump(const Duration(milliseconds: 200));
       final transcript = tester.widget<ListView>(
         find.descendant(
           of: find.byType(AgentConversationMessageList),

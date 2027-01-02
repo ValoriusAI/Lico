@@ -1198,7 +1198,8 @@
     "mobileClientPadding": {"type": "insets", "value": [12, 10, 12, 12]},
     "stopPadding": {"type": "insets", "value": [4, 0, 0, 6]},
     "capsuleTopInset": {"type": "px", "value": 8},
-    "desktopInlinePadding": {"type": "insets", "value": [12, 8, 12, 10]}
+    "desktopInlinePadding": {"type": "insets", "value": [12, 8, 12, 10]},
+    "replyHeaderAfterGap": {"type": "px", "value": 8}
   },
   "runtimeModelSelect": {
     "maxWidth": {"type": "px", "value": 240},

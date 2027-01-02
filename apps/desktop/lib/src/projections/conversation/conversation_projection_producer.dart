@@ -864,6 +864,8 @@ CanonicalConversationProjection _readCanonical(
           authorMembershipId: event.authorMembershipId,
           causationId: event.causationId,
           correlationId: event.correlationId,
+          threadRootEventId: event.threadRootEventId,
+          replyToEventId: event.replyToEventId,
           createdAtUnixMs: event.createdAtUnixMs,
           parts: [
             for (final part in event.parts)

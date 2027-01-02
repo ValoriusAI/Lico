@@ -471,6 +471,7 @@ AgentConversationSession canonicalGroupConversationSession(
   LicoStrings strings, {
   DynamicRoomHistory? dynamicRoomHistory,
   Set<String> activeTurnHandles = const <String>{},
+  Map<String, String>? outEventIdByMessageId,
 }) {
   final history = dynamicRoomHistory ?? DynamicRoomHistory(events);
   final memberships = {
@@ -502,10 +503,72 @@ AgentConversationSession canonicalGroupConversationSession(
     }
   }
   final messages = <AgentConversationMessage>[];
+  void addMessage(AgentConversationMessage message, String sourceEventId) {
+    messages.add(message);
+    if (outEventIdByMessageId != null) {
+      outEventIdByMessageId[message.id] = sourceEventId;
+    }
+  }
+
   for (final event in events) {
+    // Thread replies render inline under their Thread root, never as top-level
+    // bubbles in the main chat timeline.
+    if (event.threadRootEventId.trim().isNotEmpty) {
+      continue;
+    }
+    final threadNotice = _threadNoticeMetadata(event);
+    if (threadNotice != null) {
+      final author = memberships[event.authorMembershipId];
+      final user = author?.principal.kind == ConversationPrincipalKind.human;
+      final agentId = user
+          ? ''
+          : (author?.principal.agentId.trim().isNotEmpty == true
+                ? author!.principal.agentId.trim()
+                : threadNotice.agentId);
+      final displayName = user
+          ? strings.you
+          : (author?.principal.displayName.trim().isNotEmpty == true
+                ? author!.principal.displayName.trim()
+                : threadNotice.authorName.isNotEmpty
+                ? threadNotice.authorName
+                : agentId);
+      final fallbackText = _plainEventText(event);
+      final summary = threadNotice.summary.isNotEmpty
+          ? threadNotice.summary
+          : fallbackText;
+      final payload = <String, dynamic>{
+        'threadRootEventId': threadNotice.threadRootEventId,
+        'targetEventId': threadNotice.targetEventId,
+        'summary': summary,
+        'authorIsUser': user,
+        if (agentId.isNotEmpty) 'agentId': agentId,
+        if (displayName.isNotEmpty) 'authorName': displayName,
+      };
+      addMessage(
+        AgentConversationMessage(
+          id: event.id,
+          stableIdentity: event.id,
+          role: 'event',
+          cardType: 'dynamic-room.thread-notice',
+          createdAt: _iso(event.createdAtUnixMs),
+          text: jsonEncode(payload),
+          participantAgentId: agentId,
+          participantLabel: displayName,
+        ),
+        event.id,
+      );
+      continue;
+    }
     final metadata = history.metadataFor(event.id);
     if (metadata != null) {
-      messages.addAll(_dynamicRoomMessages(event, metadata, history, strings));
+      for (final msg in _dynamicRoomMessages(
+        event,
+        metadata,
+        history,
+        strings,
+      )) {
+        addMessage(msg, event.id);
+      }
       continue;
     }
     if (event.kind == ConversationEventKind.message &&
@@ -520,7 +583,7 @@ AgentConversationSession canonicalGroupConversationSession(
         membershipsByPrincipal: membershipsByPrincipal,
         strings: strings,
       );
-      messages.add(
+      addMessage(
         AgentConversationMessage(
           id: event.id,
           role: 'event',
@@ -531,6 +594,7 @@ AgentConversationSession canonicalGroupConversationSession(
           cardTitle: presentation.title,
           stableIdentity: event.id,
         ),
+        event.id,
       );
       continue;
     }
@@ -554,7 +618,7 @@ AgentConversationSession canonicalGroupConversationSession(
           if (resolved.note.isNotEmpty) 'resolvedNote': resolved.note,
         },
       };
-      messages.add(
+      addMessage(
         AgentConversationMessage(
           id: event.id,
           role: user ? 'user' : 'assistant',
@@ -575,6 +639,7 @@ AgentConversationSession canonicalGroupConversationSession(
           runtimeReasoningEffort: user ? '' : event.runtimeReasoningEffort,
           runtimePermissionMode: user ? '' : event.runtimePermissionMode,
         ),
+        event.id,
       );
       continue;
     }
@@ -631,7 +696,7 @@ AgentConversationSession canonicalGroupConversationSession(
       final identity = textFlush == 0
           ? (executionReference == null ? event.id : '$correlationId-assistant')
           : '${event.id}:text:$textFlush';
-      messages.add(
+      addMessage(
         AgentConversationMessage(
           id: identity,
           role: user ? 'user' : 'assistant',
@@ -657,6 +722,7 @@ AgentConversationSession canonicalGroupConversationSession(
               ? AgentConversationMessageDeliveryState.failed
               : AgentConversationMessageDeliveryState.ordinary,
         ),
+        event.id,
       );
       emittedThreadTexts.add(text.trim());
       textChunks.clear();
@@ -773,7 +839,7 @@ AgentConversationSession canonicalGroupConversationSession(
           : presentation.cardType == 'lifecycle'
           ? '$turnIdentity-lifecycle'
           : '$turnIdentity-process-${processIndex++}';
-      messages.add(
+      addMessage(
         AgentConversationMessage(
           id: eventPart.id.isEmpty
               ? '${event.id}:${eventPart.ordinal}'
@@ -808,6 +874,7 @@ AgentConversationSession canonicalGroupConversationSession(
               ? AgentConversationMessageDeliveryState.failed
               : AgentConversationMessageDeliveryState.ordinary,
         ),
+        event.id,
       );
     }
     flushText();
@@ -819,7 +886,7 @@ AgentConversationSession canonicalGroupConversationSession(
       );
       if (!alreadyEmitted && normalized.isNotEmpty) {
         const identity = ':completed-reply';
-        messages.add(
+        addMessage(
           AgentConversationMessage(
             id: '${event.id}$identity',
             role: 'assistant',
@@ -835,6 +902,7 @@ AgentConversationSession canonicalGroupConversationSession(
             runtimePermissionMode: event.runtimePermissionMode,
             executionReference: executionReference,
           ),
+          event.id,
         );
         textFlush += 1;
       }
@@ -847,7 +915,7 @@ AgentConversationSession canonicalGroupConversationSession(
       final identity = executionReference == null
           ? event.id
           : '$correlationId-assistant';
-      messages.add(
+      addMessage(
         AgentConversationMessage(
           id: identity,
           role: 'assistant',
@@ -863,6 +931,7 @@ AgentConversationSession canonicalGroupConversationSession(
           executionReference: executionReference,
           replyTerminalState: terminalState,
         ),
+        event.id,
       );
     }
     if (!user &&
@@ -873,7 +942,7 @@ AgentConversationSession canonicalGroupConversationSession(
       final identity = executionReference == null
           ? '${event.id}:waiting'
           : '$correlationId-assistant';
-      messages.add(
+      addMessage(
         AgentConversationMessage(
           id: identity,
           role: 'assistant',
@@ -890,13 +959,14 @@ AgentConversationSession canonicalGroupConversationSession(
           executionReference: executionReference,
           waitingForReply: true,
         ),
+        event.id,
       );
     }
     if (pendingImages.isNotEmpty) {
       final identity = executionReference == null
           ? event.id
           : '$correlationId-assistant';
-      messages.add(
+      addMessage(
         AgentConversationMessage(
           id: identity,
           role: user ? 'user' : 'assistant',
@@ -919,6 +989,7 @@ AgentConversationSession canonicalGroupConversationSession(
           runtimePermissionMode: user ? '' : event.runtimePermissionMode,
           executionReference: executionReference,
         ),
+        event.id,
       );
       pendingImages.clear();
     }
@@ -956,14 +1027,555 @@ String resolveCanonicalGroupSourceEventId(
   for (final event in events) {
     if (event.id == trimmed) return event.id;
   }
-  final separator = trimmed.indexOf(':text:');
-  if (separator > 0) {
-    final base = trimmed.substring(0, separator);
-    for (final event in events) {
-      if (event.id == base) return event.id;
+  for (final suffix in const [':text:', ':completed-reply', ':waiting']) {
+    final separator = trimmed.indexOf(suffix);
+    if (separator > 0) {
+      final base = trimmed.substring(0, separator);
+      for (final event in events) {
+        if (event.id == base) return event.id;
+      }
+    }
+  }
+  const assistantSuffix = '-assistant';
+  if (trimmed.endsWith(assistantSuffix)) {
+    final correlation = trimmed.substring(
+      0,
+      trimmed.length - assistantSuffix.length,
+    );
+    if (correlation.isNotEmpty) {
+      for (final event in events) {
+        if (event.correlationId.trim() == correlation) return event.id;
+      }
     }
   }
   return messageId;
+}
+
+/// Lightweight reference to any canonical group message (top-level or Thread
+/// reply) for Telegram-style quote-replies and quote previews.
+final class CanonicalGroupMessageRef {
+  const CanonicalGroupMessageRef({
+    required this.eventId,
+    this.threadRootEventId = '',
+    this.replyToEventId = '',
+    required this.authorIsUser,
+    this.authorAgentId = '',
+    required this.authorName,
+    required this.excerpt,
+    this.images = const <AgentConversationImageAttachment>[],
+  });
+
+  final String eventId;
+  final String threadRootEventId;
+  final String replyToEventId;
+  final bool authorIsUser;
+  final String authorAgentId;
+  final String authorName;
+  final String excerpt;
+  final List<AgentConversationImageAttachment> images;
+
+  /// The Thread root targeted when replying to this message.
+  String get resolvedThreadRootId =>
+      threadRootEventId.trim().isNotEmpty ? threadRootEventId.trim() : eventId;
+}
+
+/// Parsed payload for a top-level `dynamic-room.thread-notice` jump reminder.
+final class CanonicalGroupThreadNotice {
+  const CanonicalGroupThreadNotice({
+    required this.eventId,
+    required this.threadRootEventId,
+    required this.targetEventId,
+    required this.summary,
+    required this.authorIsUser,
+    required this.authorAgentId,
+    required this.authorName,
+  });
+
+  final String eventId;
+  final String threadRootEventId;
+  final String targetEventId;
+  final String summary;
+  final bool authorIsUser;
+  final String authorAgentId;
+  final String authorName;
+
+  static CanonicalGroupThreadNotice? fromMessage(
+    AgentConversationMessage message,
+  ) {
+    if (message.cardType != 'dynamic-room.thread-notice') return null;
+    try {
+      final decoded = jsonDecode(message.text);
+      if (decoded is! Map) return null;
+      final rootId = (decoded['threadRootEventId'] ?? '').toString().trim();
+      final targetId = (decoded['targetEventId'] ?? '').toString().trim();
+      if (rootId.isEmpty && targetId.isEmpty) return null;
+      return CanonicalGroupThreadNotice(
+        eventId: message.id,
+        threadRootEventId: rootId,
+        targetEventId: targetId,
+        summary: (decoded['summary'] ?? '').toString().trim(),
+        authorIsUser: decoded['authorIsUser'] == true,
+        authorAgentId: (decoded['agentId'] ?? message.participantAgentId)
+            .toString()
+            .trim(),
+        authorName: (decoded['authorName'] ?? message.participantLabel)
+            .toString()
+            .trim(),
+      );
+    } on Object {
+      return null;
+    }
+  }
+}
+
+/// One reply item inside a group conversation Thread.
+final class CanonicalGroupThreadReply {
+  const CanonicalGroupThreadReply({
+    required this.eventId,
+    required this.threadRootEventId,
+    this.replyToEventId = '',
+    required this.authorIsUser,
+    this.authorAgentId = '',
+    required this.authorName,
+    this.authorRole = '',
+    required this.text,
+    required this.createdAtUnixMs,
+    this.correlationId = '',
+    this.explicitRunId = '',
+    this.isWorkcard = false,
+    this.cardTitle = '',
+    this.cardSubtitle = '',
+    this.waitingForReply = false,
+    this.images = const <AgentConversationImageAttachment>[],
+  });
+
+  final String eventId;
+  final String threadRootEventId;
+  final String replyToEventId;
+  final bool authorIsUser;
+  final String authorAgentId;
+  final String authorName;
+  final String authorRole;
+  final String text;
+  final int createdAtUnixMs;
+  final String correlationId;
+
+  /// Explicit Prism run ID carried via workcard or metadata (`runId`).
+  final String explicitRunId;
+
+  /// Whether this entry is a workcard/summon/execution entry that hides when
+  /// the user toggles `canonical-group-workcards-toggle`.
+  final bool isWorkcard;
+  final String cardTitle;
+  final String cardSubtitle;
+  final bool waitingForReply;
+  final List<AgentConversationImageAttachment> images;
+
+  CanonicalGroupMessageRef toMessageRef() => CanonicalGroupMessageRef(
+    eventId: eventId,
+    threadRootEventId: threadRootEventId,
+    replyToEventId: replyToEventId,
+    authorIsUser: authorIsUser,
+    authorAgentId: authorAgentId,
+    authorName: authorName,
+    excerpt: _singleLineExcerpt(text.isNotEmpty ? text : cardSubtitle),
+    images: images,
+  );
+}
+
+typedef CanonicalGroupThreadReplier = ({
+  bool isUser,
+  String agentId,
+  String displayName,
+});
+
+/// All replies belonging to one top-level Thread root event.
+final class CanonicalGroupThreadProjection {
+  const CanonicalGroupThreadProjection({
+    required this.rootEventId,
+    required this.replies,
+  });
+
+  final String rootEventId;
+  final List<CanonicalGroupThreadReply> replies;
+
+  List<CanonicalGroupThreadReply> visibleReplies({
+    required bool hideWorkcards,
+  }) => hideWorkcards
+      ? [
+          for (final reply in replies)
+            if (!reply.isWorkcard) reply,
+        ]
+      : replies;
+
+  List<CanonicalGroupThreadReplier> replierIdentities({
+    required bool hideWorkcards,
+  }) {
+    final seen = <String>{};
+    final result = <CanonicalGroupThreadReplier>[];
+    for (final reply in visibleReplies(hideWorkcards: hideWorkcards)) {
+      final key = reply.authorIsUser
+          ? 'user'
+          : (reply.authorAgentId.isNotEmpty
+                ? 'agent:${reply.authorAgentId}'
+                : 'name:${reply.authorName}');
+      if (seen.add(key)) {
+        result.add((
+          isUser: reply.authorIsUser,
+          agentId: reply.authorAgentId,
+          displayName: reply.authorName,
+        ));
+      }
+    }
+    return result;
+  }
+
+  int latestReplyUnixMs({required bool hideWorkcards}) {
+    var latest = 0;
+    for (final reply in visibleReplies(hideWorkcards: hideWorkcards)) {
+      if (reply.createdAtUnixMs > latest) latest = reply.createdAtUnixMs;
+    }
+    return latest;
+  }
+}
+
+/// Complete Thread & quote-reference index derived from a canonical room's
+/// loaded events.
+final class CanonicalGroupThreadsProjection {
+  const CanonicalGroupThreadsProjection({
+    this.threadsByRootId = const {},
+    this.refsByEventId = const {},
+    this.signature = 0,
+  });
+
+  final Map<String, CanonicalGroupThreadProjection> threadsByRootId;
+  final Map<String, CanonicalGroupMessageRef> refsByEventId;
+  final int signature;
+}
+
+CanonicalGroupThreadsProjection projectCanonicalGroupThreads(
+  ClientConversation conversation,
+  List<ClientConversationEvent> events,
+  LicoStrings strings, {
+  DynamicRoomHistory? dynamicRoomHistory,
+}) {
+  final history = dynamicRoomHistory ?? DynamicRoomHistory(events);
+  final memberships = {
+    for (final membership in conversation.memberships)
+      membership.id: membership,
+  };
+  final refsByEventId = <String, CanonicalGroupMessageRef>{};
+  final repliesByRoot = <String, List<CanonicalGroupThreadReply>>{};
+  var sigHash = 0;
+
+  for (final event in events) {
+    if (_threadNoticeMetadata(event) != null) continue;
+    if (event.kind == ConversationEventKind.message &&
+        event.parts.any((part) => _decisionResponseMetadata(part) != null)) {
+      continue;
+    }
+    final author = memberships[event.authorMembershipId];
+    final isUser = author?.principal.kind == ConversationPrincipalKind.human;
+    if (!isUser && isCanonicalHandoffPromptEvent(event)) continue;
+
+    final metadata = history.metadataFor(event.id);
+    final rootId = event.threadRootEventId.trim();
+    final replyToId = event.replyToEventId.trim();
+    final correlationId = event.correlationId.trim();
+
+    if (metadata != null) {
+      final projected = _dynamicRoomMessages(
+        event,
+        metadata,
+        history,
+        strings,
+      ).toList(growable: false);
+      if (projected.isEmpty) continue;
+      final kind = metadata['kind'];
+      final posture = metadata['posture'];
+      final isSpeech = kind != DynamicRoomHistory.summon && posture == 'speech';
+      final explicitRunId = history.prismRunIdFor(metadata) ?? '';
+      final primary = projected.last;
+      final agentId = primary.participantAgentId.trim().isNotEmpty
+          ? primary.participantAgentId.trim()
+          : (author?.principal.agentId.trim() ?? '');
+      final displayName = primary.participantLabel.trim().isNotEmpty
+          ? primary.participantLabel.trim()
+          : (author?.principal.displayName.trim().isNotEmpty == true
+                ? author!.principal.displayName.trim()
+                : agentId);
+      final bodyText = primary.text.trim();
+      final excerpt = _singleLineExcerpt(
+        bodyText.isNotEmpty
+            ? bodyText
+            : primary.cardSubtitle.trim().isNotEmpty
+            ? primary.cardSubtitle.trim()
+            : primary.cardTitle.trim(),
+      );
+      final images = _eventImageAttachments(event);
+      refsByEventId[event.id] = CanonicalGroupMessageRef(
+        eventId: event.id,
+        threadRootEventId: rootId,
+        replyToEventId: replyToId,
+        authorIsUser: false,
+        authorAgentId: agentId,
+        authorName: displayName,
+        excerpt: excerpt,
+        images: images,
+      );
+      if (rootId.isNotEmpty) {
+        final reply = CanonicalGroupThreadReply(
+          eventId: event.id,
+          threadRootEventId: rootId,
+          replyToEventId: replyToId,
+          authorIsUser: false,
+          authorAgentId: agentId,
+          authorName: displayName,
+          authorRole: 'specialist',
+          text: bodyText,
+          createdAtUnixMs: event.createdAtUnixMs,
+          correlationId: correlationId,
+          explicitRunId: explicitRunId,
+          isWorkcard: !isSpeech,
+          cardTitle: primary.cardTitle,
+          cardSubtitle: primary.cardSubtitle,
+          images: images,
+        );
+        (repliesByRoot[rootId] ??= <CanonicalGroupThreadReply>[]).add(reply);
+        sigHash = Object.hash(
+          sigHash,
+          event.id,
+          rootId,
+          replyToId,
+          bodyText.length,
+          explicitRunId,
+          reply.isWorkcard,
+          images.length,
+        );
+      }
+      continue;
+    }
+
+    if (event.kind != ConversationEventKind.message) continue;
+
+    final agentId = isUser ? '' : (author?.principal.agentId.trim() ?? '');
+    final displayName = isUser
+        ? strings.you
+        : (author?.principal.displayName.trim().isNotEmpty == true
+              ? author!.principal.displayName.trim()
+              : (agentProductDisplayName(agentId) ?? agentId));
+    final authorRole = isUser
+        ? ''
+        : (author != null && author.id == conversation.assistantMembershipId
+              ? 'assistant'
+              : 'member');
+    final plainText = _plainEventText(event);
+    final images = _eventImageAttachments(event);
+    final explicitRunId = _explicitRunIdFromEvent(event);
+    final excerpt = _singleLineExcerpt(plainText);
+    refsByEventId[event.id] = CanonicalGroupMessageRef(
+      eventId: event.id,
+      threadRootEventId: rootId,
+      replyToEventId: replyToId,
+      authorIsUser: isUser,
+      authorAgentId: agentId,
+      authorName: displayName,
+      excerpt: excerpt,
+      images: images,
+    );
+
+    if (rootId.isEmpty) continue;
+    final waiting =
+        !isUser && !event.finalized && plainText.isEmpty && images.isEmpty;
+    if (plainText.isEmpty && images.isEmpty && !waiting) continue;
+    final reply = CanonicalGroupThreadReply(
+      eventId: event.id,
+      threadRootEventId: rootId,
+      replyToEventId: replyToId,
+      authorIsUser: isUser,
+      authorAgentId: agentId,
+      authorName: displayName,
+      authorRole: authorRole,
+      text: plainText,
+      createdAtUnixMs: event.createdAtUnixMs,
+      correlationId: correlationId,
+      explicitRunId: explicitRunId,
+      isWorkcard: false,
+      waitingForReply: waiting,
+      images: images,
+    );
+    (repliesByRoot[rootId] ??= <CanonicalGroupThreadReply>[]).add(reply);
+    sigHash = Object.hash(
+      sigHash,
+      event.id,
+      rootId,
+      replyToId,
+      plainText.length,
+      event.finalized,
+      explicitRunId,
+      images.length,
+    );
+  }
+
+  final threadsByRootId = <String, CanonicalGroupThreadProjection>{
+    for (final entry in repliesByRoot.entries)
+      entry.key: CanonicalGroupThreadProjection(
+        rootEventId: entry.key,
+        replies: List<CanonicalGroupThreadReply>.unmodifiable(entry.value),
+      ),
+  };
+  return CanonicalGroupThreadsProjection(
+    threadsByRootId: Map<String, CanonicalGroupThreadProjection>.unmodifiable(
+      threadsByRootId,
+    ),
+    refsByEventId: Map<String, CanonicalGroupMessageRef>.unmodifiable(
+      refsByEventId,
+    ),
+    signature: sigHash,
+  );
+}
+
+/// Resolves the 1:1 `PrismLiveRun.runId` associated with a Thread reply, or
+/// null when the reply does not correspond to a Prism Room card.
+String? resolveThreadReplyPrismRunId(
+  CanonicalGroupThreadReply reply,
+  Iterable<PrismLiveRun> liveRuns, {
+  String assistantMembershipId = '',
+}) {
+  if (reply.authorIsUser) return null;
+  final explicit = reply.explicitRunId.trim();
+  if (explicit.isNotEmpty) {
+    for (final run in liveRuns) {
+      if (run.runId == explicit) return run.runId;
+    }
+    return explicit;
+  }
+  final correlation = reply.correlationId.trim();
+  if (correlation.isNotEmpty) {
+    for (final run in liveRuns) {
+      if (run.runId == correlation) return run.runId;
+    }
+  }
+  final agentId = reply.authorAgentId.trim();
+  final rootId = reply.threadRootEventId.trim();
+  if (agentId.isEmpty || rootId.isEmpty) return null;
+  final brand = canonicalAgentBrandKey(agentId);
+  PrismLiveRun? fallback;
+  for (final run in liveRuns) {
+    if (run.threadRootEventId.trim() != rootId) continue;
+    if (run.posture == 'seat' &&
+        assistantMembershipId.isNotEmpty &&
+        run.seatId == assistantMembershipId) {
+      continue;
+    }
+    final runAgent = run.agentId.trim();
+    final agentMatches =
+        runAgent == agentId ||
+        (brand != null && canonicalAgentBrandKey(runAgent) == brand);
+    if (!agentMatches) continue;
+    if (run.isActive) return run.runId;
+    fallback ??= run;
+  }
+  return fallback?.runId;
+}
+
+({
+  String threadRootEventId,
+  String targetEventId,
+  String summary,
+  String agentId,
+  String authorName,
+})?
+_threadNoticeMetadata(ClientConversationEvent event) {
+  for (final part in event.parts) {
+    if (part.kind != ConversationEventPartKind.metadata) continue;
+    try {
+      final decoded = jsonDecode(part.content);
+      if (decoded is! Map || decoded['kind'] != 'dynamic-room.thread-notice') {
+        continue;
+      }
+      final rootId = (decoded['threadRootEventId'] ?? '').toString().trim();
+      final targetId = (decoded['targetEventId'] ?? '').toString().trim();
+      if (rootId.isEmpty && targetId.isEmpty) continue;
+      return (
+        threadRootEventId: rootId,
+        targetEventId: targetId,
+        summary: (decoded['summary'] ?? '').toString().trim(),
+        agentId: (decoded['agentId'] ?? '').toString().trim(),
+        authorName: (decoded['displayName'] ?? decoded['authorName'] ?? '')
+            .toString()
+            .trim(),
+      );
+    } on Object {
+      // Ignore non-JSON metadata.
+    }
+  }
+  return null;
+}
+
+String _explicitRunIdFromEvent(ClientConversationEvent event) {
+  for (final part in event.parts) {
+    if (part.kind != ConversationEventPartKind.metadata) continue;
+    try {
+      final decoded = jsonDecode(part.content);
+      if (decoded is! Map) continue;
+      final candidate = (decoded['runId'] ?? decoded['prismRunId'] ?? '')
+          .toString()
+          .trim();
+      if (candidate.isNotEmpty) return candidate;
+    } on Object {
+      // Ignore non-JSON metadata.
+    }
+  }
+  return '';
+}
+
+String _plainEventText(ClientConversationEvent event) {
+  final buffer = StringBuffer();
+  String? completedReplayText;
+  for (final part in event.parts) {
+    if (part.kind == ConversationEventPartKind.text) {
+      buffer.write(part.content);
+      continue;
+    }
+    if (part.kind == ConversationEventPartKind.metadata) {
+      try {
+        final decoded = jsonDecode(part.content);
+        if (decoded is Map &&
+            decoded['event'] == 'agent.message.completed' &&
+            decoded['payload'] is Map) {
+          final rawText = (decoded['payload'] as Map)['text'];
+          if (rawText is String && rawText.trim().isNotEmpty) {
+            var resolved = rawText;
+            if (rawText.trimLeft().startsWith('{')) {
+              try {
+                final inner = jsonDecode(rawText);
+                if (inner is Map) {
+                  final nested = inner['replyText'] ?? inner['reply_text'];
+                  resolved = nested is String ? nested : '';
+                }
+              } on Object {
+                resolved = '';
+              }
+            }
+            if (resolved.trim().isNotEmpty) {
+              completedReplayText = resolved.trim();
+            }
+          }
+        }
+      } on Object {
+        // Ignore non-JSON metadata.
+      }
+    }
+  }
+  final direct = buffer.toString().trim();
+  if (direct.isNotEmpty) return direct;
+  return completedReplayText ?? '';
+}
+
+String _singleLineExcerpt(String raw) {
+  final normalized = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+  return normalized;
 }
 
 /// Live PersistentTurn frames may still carry the submitted-user-message
@@ -1102,19 +1714,93 @@ String? _canonicalMessageUnit(ClientConversationEventPart part) {
   }
 }
 
+/// Resolves the 1:1 `PrismLiveRun.runId` bound to a top-level Agent bubble, or
+/// null when the bubble is not linked to a Prism Room card.
+String? resolveTopLevelMessagePrismRunId(
+  AgentConversationMessage message,
+  String sourceEventId,
+  Iterable<PrismLiveRun> liveRuns, {
+  String assistantMembershipId = '',
+}) {
+  if (message.role.trim().toLowerCase() == 'user') return null;
+  final explicit = message.prismRunId?.trim() ?? '';
+  if (explicit.isNotEmpty) return explicit;
+  final handle = message.executionReference?.turnHandle.trim() ?? '';
+  if (handle.isNotEmpty) {
+    for (final run in liveRuns) {
+      if (run.runId == handle) return run.runId;
+    }
+  }
+  final eventId = sourceEventId.trim();
+  if (eventId.isNotEmpty) {
+    for (final run in liveRuns) {
+      if (run.posture == 'seat' &&
+          assistantMembershipId.isNotEmpty &&
+          run.seatId == assistantMembershipId) {
+        continue;
+      }
+      if (run.sourceEventIds.contains(eventId)) return run.runId;
+    }
+  }
+  return null;
+}
+
+List<AgentConversationImageAttachment> _eventImageAttachments(
+  ClientConversationEvent event,
+) {
+  final attachments = <AgentConversationImageAttachment>[];
+  for (final part in event.parts) {
+    if (part.kind != ConversationEventPartKind.image) continue;
+    final parsed = _canonicalGroupImageAttachment(part);
+    if (parsed != null) attachments.add(parsed);
+  }
+  return List<AgentConversationImageAttachment>.unmodifiable(attachments);
+}
+
 /// Decode one image Event Part's content into the typed message attachment.
-/// Returns null for malformed content so the caller keeps the generic card
-/// fallback, mirroring the store's tolerant reader.
+/// Supports inline `dataUrl` (`data:image/...;base64,...`), raw `dataBase64`/
+/// `data`, and local file `path`/`filePath`. Returns null for malformed
+/// content so the caller keeps the generic card fallback.
 AgentConversationImageAttachment? _canonicalGroupImageAttachment(
   ClientConversationEventPart part,
 ) {
   try {
     final decoded = jsonDecode(part.content);
     if (decoded is! Map) return null;
-    final path = (decoded['path'] ?? '').toString().trim();
-    if (path.isEmpty) return null;
+    final path = (decoded['path'] ?? decoded['filePath'] ?? '')
+        .toString()
+        .trim();
+    var mediaType = (decoded['mediaType'] ?? decoded['mimeType'] ?? '')
+        .toString()
+        .trim();
+    var dataBase64 = (decoded['dataBase64'] ?? decoded['data'] ?? '')
+        .toString()
+        .trim();
+    final dataUrl = (decoded['dataUrl'] ?? decoded['url'] ?? '')
+        .toString()
+        .trim();
+    final rawInline = dataBase64.startsWith('data:')
+        ? dataBase64
+        : dataUrl.startsWith('data:')
+        ? dataUrl
+        : '';
+    if (rawInline.isNotEmpty) {
+      final comma = rawInline.indexOf(',');
+      if (comma > 0) {
+        final header = rawInline.substring(5, comma);
+        final semi = header.indexOf(';');
+        final parsedMime = (semi > 0 ? header.substring(0, semi) : header)
+            .trim();
+        if (mediaType.isEmpty && parsedMime.isNotEmpty) {
+          mediaType = parsedMime;
+        }
+        dataBase64 = rawInline.substring(comma + 1).trim();
+      }
+    }
+    if (path.isEmpty && dataBase64.isEmpty) return null;
     return AgentConversationImageAttachment(
-      mediaType: (decoded['mediaType'] ?? '').toString().trim(),
+      mediaType: mediaType.isEmpty ? 'image/png' : mediaType,
+      dataBase64: dataBase64,
       filePath: path,
       name: (decoded['name'] ?? '').toString().trim(),
     );

@@ -271,6 +271,7 @@ class _AgentConversationActivePaneState
       onMentionSelected: actions.onMentionSelected,
       leading: state.composerLeading,
       fieldTrailing: state.composerFieldTrailing,
+      replyHeader: state.composerReplyHeader,
       workStopStage: workStopStage,
       workStopDiagnosticReference: workStopDiagnosticReference,
       onForceStop: onForceStop,

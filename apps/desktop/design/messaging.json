@@ -341,6 +341,16 @@
     "spacing": {"type": "px", "value": 10},
     "labelGap": {"type": "px", "value": 5}
   },
+  "messagingContextMenu": {
+    "shortcutFontSize": {"type": "sp", "value": 11.5},
+    "shortcutFontWeight": {"type": "weight", "value": 500},
+    "shortcutAlphaByte": {"type": "byte", "value": 150},
+    "shortcutGap": {"type": "px", "value": 14},
+    "dividerHeight": {"type": "px", "value": 1},
+    "dividerVerticalPadding": {"type": "px", "value": 4},
+    "dividerHorizontalPadding": {"type": "px", "value": 10},
+    "dividerAlphaByte": {"type": "byte", "value": 90}
+  },
   "messagingGlassMenuItem": {
     "disabledLabelAlphaByte": {"type": "byte", "value": 140},
     "denseFontSize": {"type": "sp", "value": 12.5},

@@ -286,6 +286,8 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
         :final suppressAssistant,
         :final deliveryMode,
         :final mentions,
+        :final threadRootEventId,
+        :final replyToEventId,
       ):
         _post(
           conversationId,
@@ -295,6 +297,33 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
           deliveryMode,
           mentions,
           trace,
+          threadRootEventId: threadRootEventId,
+          replyToEventId: replyToEventId,
+        );
+      case PostThreadNotice(
+        :final conversationId,
+        :final targetEventId,
+        :final threadRootEventId,
+        :final summary,
+      ):
+        _run(
+          () async {
+            final owner = _controller.clientConversationController;
+            final selected = owner.selectedConversationId;
+            if (selected.isEmpty ||
+                (conversationId != selected &&
+                    conversationId != 'group:$selected')) {
+              return;
+            }
+            await owner.postThreadNotice(
+              targetEventId: targetEventId,
+              threadRootEventId: threadRootEventId,
+              summary: summary,
+            );
+          },
+          trace,
+          stage: 'thread-notice',
+          conversationId: conversationId,
         );
       case UpdateConversationDraft(
         :final conversationId,
@@ -766,8 +795,10 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
     bool suppressAssistant,
     ConversationDeliveryMode deliveryMode,
     List<RoomMention> mentions,
-    TraceContext? trace,
-  ) {
+    TraceContext? trace, {
+    String threadRootEventId = '',
+    String replyToEventId = '',
+  }) {
     final signals = _controller.conversationPresentationSignals;
     final canonicalId =
         _controller.clientConversationController.selectedConversationId;
@@ -826,6 +857,8 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
                   suppressAssistant: suppressAssistant,
                   deliveryMode: deliveryMode.name,
                   attachments: attachments,
+                  threadRootEventId: threadRootEventId,
+                  replyToEventId: replyToEventId,
                   onAccepted: accepted,
                 )
               : await _controller.sendConversationMessage(

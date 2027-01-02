@@ -18,6 +18,7 @@ import 'package:licoup/src/contracts/agent_conversation_models.dart';
 import 'package:licoup/src/contracts/agent_dispatch_lane.dart';
 import 'package:licoup/src/contracts/target_candidate.dart';
 import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_timeline.dart';
+import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent_bubble.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_participant_flow.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/layout/layout_agents_strategy.dart';
@@ -350,10 +351,17 @@ void main() {
           );
       expect(after.id, before.id);
       expect(after.executionReference, before.executionReference);
+      await tester.tap(
+        find.byType(MessagingAgentBubble).first,
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
       expect(
-        find.byKey(const Key('conversation-execution-menu')),
+        find.byKey(const Key('messaging-glass-menu-execution')),
         findsOneWidget,
       );
+      await tester.tapAt(Offset.zero);
+      await tester.pump(const Duration(milliseconds: 200));
       expect(tester.takeException(), isNull);
       controller.dispose();
     },

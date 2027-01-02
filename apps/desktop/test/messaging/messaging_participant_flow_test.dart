@@ -485,28 +485,29 @@ void main() {
       // hover meta never widens the group and pushes the bubble off it.
       final agentGroup = find.byKey(const Key('messaging-agent-message-group'));
       final userGroup = find.byKey(const Key('messaging-user-message-group'));
+      final agentBubble = find.descendant(of: agentGroup, matching: bubbles);
+      final userBubble = find.descendant(of: userGroup, matching: bubbles);
+      final agentCopy = find.descendant(of: agentGroup, matching: copyActions);
+      final userCopy = find.descendant(of: userGroup, matching: copyActions);
+      final agentBubbleRect = tester.getRect(agentBubble);
+      final userBubbleRect = tester.getRect(userBubble);
+      final agentCopyRect = tester.getRect(agentCopy);
+      final userCopyRect = tester.getRect(userCopy);
       expect(
-        tester.getRect(find.descendant(of: agentGroup, matching: bubbles)).left,
+        agentBubbleRect.left,
         closeTo(tester.getRect(agentGroup).left, 0.1),
       );
       expect(
-        tester.getRect(find.descendant(of: userGroup, matching: bubbles)).right,
+        userBubbleRect.right,
         closeTo(tester.getRect(userGroup).right, 0.1),
       );
-      for (var index = 0; index < 2; index += 1) {
-        final bubbleRect = tester.getRect(bubbles.at(index));
-        final copyRect = tester.getRect(copyActions.at(index));
-        final timestampRect = tester.getRect(timestamps.at(index));
-        // Copy sits under the bubble's bottom-left corner with a clear gap.
-        expect(copyRect.left, closeTo(bubbleRect.left, 0.1));
-        expect(copyRect.top, greaterThanOrEqualTo(bubbleRect.bottom + 4));
-        expect(copyRect.bottom, lessThanOrEqualTo(bubbleRect.bottom + 26));
-        // The timestamp mirrors it at the bottom-right corner.
-        expect(timestampRect.right, closeTo(bubbleRect.right, 0.5));
-        expect(timestampRect.top, greaterThanOrEqualTo(bubbleRect.bottom - 1));
-      }
-      // The corner copy action stays tappable (it lives inside the hover
-      // band's layout bounds, not in painted-only overflow).
+      // Side-edge whisper action pills hug the outer side edge near the bottom
+      // of each bubble without adding dead vertical space underneath.
+      expect(agentCopyRect.left, greaterThan(agentBubbleRect.right));
+      expect(agentCopyRect.bottom, closeTo(agentBubbleRect.bottom, 1.5));
+      expect(userCopyRect.right, lessThan(userBubbleRect.left));
+      expect(userCopyRect.bottom, closeTo(userBubbleRect.bottom, 1.5));
+      // Both side-edge copy pills stay tappable.
       for (var index = 0; index < 2; index += 1) {
         await tester.tap(copyActions.at(index));
       }
@@ -789,12 +790,15 @@ void main() {
       final bubbleBottomRight = bubbleBox.localToGlobal(
         Offset(bubbleBox.size.width, bubbleBox.size.height),
       );
+      final timestampTopLeft = timestampBox.localToGlobal(Offset.zero);
       final timestampBottomRight = timestampBox.localToGlobal(
         Offset(timestampBox.size.width, timestampBox.size.height),
       );
-      expect(timestampBox.size.width, lessThanOrEqualTo(bubbleBox.size.width));
-      expect(timestampBottomRight.dx, closeTo(bubbleBottomRight.dx, 1));
-      expect(timestampBottomRight.dy, greaterThan(bubbleBottomRight.dy));
+      expect(timestampTopLeft.dx, greaterThan(bubbleBottomRight.dx));
+      expect(
+        timestampBottomRight.dy,
+        lessThanOrEqualTo(bubbleBottomRight.dy + 1),
+      );
 
       await hoverGesture.moveTo(const Offset(-1, -1));
       await tester.pump();

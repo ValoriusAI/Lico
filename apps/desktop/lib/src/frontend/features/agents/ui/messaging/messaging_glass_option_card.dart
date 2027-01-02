@@ -59,25 +59,39 @@ class MessagingGlassMenuItem extends StatelessWidget {
     required this.label,
     this.leading,
     this.trailing,
+    this.shortcut,
     this.onTap,
     this.selected = false,
     this.dense = false,
     this.enabled = true,
+    this.destructive = false,
   });
 
   final String label;
   final Widget? leading;
   final Widget? trailing;
+  final String? shortcut;
   final VoidCallback? onTap;
   final bool selected;
   final bool dense;
   final bool enabled;
+  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.licoColors;
     final height = dense ? 32.0 : 36.0;
     final horizontal = dense ? 10.0 : 12.0;
+    final baseLabelColor = destructive ? colors.error : colors.text;
+    final labelColor = enabled
+        ? baseLabelColor
+        : (destructive ? colors.error : colors.textMuted).withAlpha(
+            DsMessagingGlassMenuItem.disabledLabelAlphaByte,
+          );
+    final leadingIconColor = destructive
+        ? labelColor
+        : (enabled ? colors.textMuted : labelColor);
+    final shortcutText = shortcut?.trim() ?? '';
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -89,7 +103,10 @@ class MessagingGlassMenuItem extends StatelessWidget {
             child: Row(
               children: [
                 if (leading != null) ...[
-                  leading!,
+                  IconTheme.merge(
+                    data: IconThemeData(color: leadingIconColor),
+                    child: leading!,
+                  ),
                   SizedBox(
                     width: dense
                         ? DsMessagingGlassMenuItem.denseLeadingGap
@@ -102,11 +119,7 @@ class MessagingGlassMenuItem extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: enabled
-                          ? colors.text
-                          : colors.textMuted.withAlpha(
-                              DsMessagingGlassMenuItem.disabledLabelAlphaByte,
-                            ),
+                      color: labelColor,
                       fontSize: dense
                           ? DsMessagingGlassMenuItem.denseFontSize
                           : DsMessagingGlassMenuItem.regularFontSize,
@@ -119,6 +132,20 @@ class MessagingGlassMenuItem extends StatelessWidget {
                 if (trailing != null) ...[
                   const SizedBox(width: DsMessagingGlassMenuItem.trailingGap),
                   trailing!,
+                ] else if (shortcutText.isNotEmpty) ...[
+                  const SizedBox(width: DsMessagingContextMenu.shortcutGap),
+                  Text(
+                    shortcutText,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      color: (destructive ? colors.error : colors.textMuted)
+                          .withAlpha(DsMessagingContextMenu.shortcutAlphaByte),
+                      fontSize: DsMessagingContextMenu.shortcutFontSize,
+                      fontWeight: DsMessagingContextMenu.shortcutFontWeight,
+                      fontFamily: 'Geist Mono',
+                    ),
+                  ),
                 ] else if (selected)
                   Icon(
                     Icons.check_rounded,
@@ -141,13 +168,19 @@ final class MessagingGlassMenuAction<T> {
     required this.value,
     required this.label,
     this.leading,
+    this.shortcut,
     this.enabled = true,
+    this.destructive = false,
+    this.dividerBefore = false,
   });
 
   final T value;
   final String label;
   final Widget? leading;
+  final String? shortcut;
   final bool enabled;
+  final bool destructive;
+  final bool dividerBefore;
 }
 
 /// Show a glass floating context menu at [globalPosition], matching the
@@ -216,8 +249,16 @@ final class _MessagingGlassMenuRoute<T> extends PopupRoute<T> {
     final size = media.size;
     final padding = media.padding;
     const estimatedRow = 36.0;
+    final dividerCount = actions.indexed
+        .where((entry) => entry.$1 > 0 && entry.$2.dividerBefore)
+        .length;
+    final dividerExtent =
+        DsMessagingContextMenu.dividerHeight +
+        DsMessagingContextMenu.dividerVerticalPadding * 2;
     final estimatedHeight =
-        12.0 + actions.length * estimatedRow; // card padding + rows
+        12.0 +
+        actions.length * estimatedRow +
+        dividerCount * dividerExtent; // card padding + rows + dividers
     final left = globalPosition.dx
         .clamp(padding.left + 8, size.width - padding.right - minWidth - 8)
         .toDouble();
@@ -253,16 +294,37 @@ final class _MessagingGlassMenuRoute<T> extends PopupRoute<T> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final action in actions)
+                for (var index = 0; index < actions.length; index++) ...[
+                  if (index > 0 && actions[index].dividerBefore)
+                    Padding(
+                      key: Key('messaging-glass-menu-divider-$index'),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: DsMessagingContextMenu.dividerVerticalPadding,
+                        horizontal:
+                            DsMessagingContextMenu.dividerHorizontalPadding,
+                      ),
+                      child: ColoredBox(
+                        color: context.licoColors.line.withAlpha(
+                          DsMessagingContextMenu.dividerAlphaByte,
+                        ),
+                        child: const SizedBox(
+                          height: DsMessagingContextMenu.dividerHeight,
+                          width: double.infinity,
+                        ),
+                      ),
+                    ),
                   MessagingGlassMenuItem(
-                    key: Key('messaging-glass-menu-${action.value}'),
-                    label: action.label,
-                    leading: action.leading,
-                    enabled: action.enabled,
-                    onTap: action.enabled
-                        ? () => Navigator.of(context).pop(action.value)
+                    key: Key('messaging-glass-menu-${actions[index].value}'),
+                    label: actions[index].label,
+                    leading: actions[index].leading,
+                    shortcut: actions[index].shortcut,
+                    enabled: actions[index].enabled,
+                    destructive: actions[index].destructive,
+                    onTap: actions[index].enabled
+                        ? () => Navigator.of(context).pop(actions[index].value)
                         : null,
                   ),
+                ],
               ],
             ),
           ),

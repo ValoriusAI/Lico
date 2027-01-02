@@ -92,6 +92,7 @@ class RuntimeMessageComposer extends StatefulWidget {
     this.refreshingMentions = const {},
     this.leading,
     this.fieldTrailing,
+    this.replyHeader,
     this.outerPadding,
     this.fixedHeight,
     this.workStopStage = WorkStopStage.idle,
@@ -174,6 +175,10 @@ class RuntimeMessageComposer extends StatefulWidget {
   /// Optional quiet readout before the send action (for example the assistant
   /// model readout), placed in the floating toolbar or beside a compact field.
   final Widget? fieldTrailing;
+
+  /// Optional reply preview header embedded inside the composer's glass
+  /// container directly above the text input (Telegram-style unified input).
+  final Widget? replyHeader;
 
   /// Outer padding around the whole composer. Null keeps the built-in
   /// insets; hosts that position the composer precisely (the Desktop bottom
@@ -787,6 +792,37 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
           : null,
       tooltip: canCancel ? strings.cancel : strings.send,
     );
+    final compactRow = IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: widget.fixedHeight != null
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: SizedBox(
+              height: double.infinity,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: DsRuntimeMessageComposer.inlineInputPadding,
+                  child: textInput,
+                ),
+              ),
+            ),
+          ),
+          if (widget.fieldTrailing != null)
+            widget.fixedHeight != null
+                ? widget.fieldTrailing!
+                : Align(
+                    alignment: Alignment.bottomCenter,
+                    child: widget.fieldTrailing!,
+                  ),
+          const SizedBox(width: LicoContentSpacing.compact),
+          ?inFlightActions,
+          send,
+        ],
+      ),
+    );
     final fieldBody = floating
         ? LayoutBuilder(
             builder: (context, footerConstraints) => ComposerCompactScope(
@@ -797,6 +833,12 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (widget.replyHeader != null) ...[
+                      widget.replyHeader!,
+                      const SizedBox(
+                        height: DsRuntimeMessageComposer.replyHeaderAfterGap,
+                      ),
+                    ],
                     Padding(
                       padding: DsRuntimeMessageComposer.floatingInputPadding,
                       child: textInput,
@@ -858,37 +900,19 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
           )
         : Padding(
             padding: const EdgeInsets.all(LicoRadius.composerInset),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: widget.fixedHeight != null
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: double.infinity,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: DsRuntimeMessageComposer.inlineInputPadding,
-                          child: textInput,
-                        ),
+            child: widget.replyHeader == null
+                ? compactRow
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      widget.replyHeader!,
+                      const SizedBox(
+                        height: DsRuntimeMessageComposer.replyHeaderAfterGap,
                       ),
-                    ),
+                      compactRow,
+                    ],
                   ),
-                  if (widget.fieldTrailing != null)
-                    widget.fixedHeight != null
-                        ? widget.fieldTrailing!
-                        : Align(
-                            alignment: Alignment.bottomCenter,
-                            child: widget.fieldTrailing!,
-                          ),
-                  const SizedBox(width: LicoContentSpacing.compact),
-                  ?inFlightActions,
-                  send,
-                ],
-              ),
-            ),
           );
     final radius = BorderRadius.circular(
       floating
@@ -926,7 +950,12 @@ class _RuntimeMessageComposerState extends State<RuntimeMessageComposer> {
     );
     final fixedHeight = widget.fixedHeight;
     final field = fixedHeight != null && !floating
-        ? SizedBox(height: fixedHeight, child: fieldNotifying)
+        ? (widget.replyHeader != null
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: fixedHeight),
+                  child: fieldNotifying,
+                )
+              : SizedBox(height: fixedHeight, child: fieldNotifying))
         : fieldNotifying;
     final mentionSuggestions = _mentionSuggestions;
     return Padding(

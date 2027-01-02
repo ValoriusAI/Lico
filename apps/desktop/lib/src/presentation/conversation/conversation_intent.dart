@@ -155,6 +155,8 @@ final class PostConversationMessage extends ConversationIntent {
     this.dispatchCanonical = true,
     this.suppressAssistant = false,
     this.deliveryMode = ConversationDeliveryMode.auto,
+    this.threadRootEventId = '',
+    this.replyToEventId = '',
     super.trace,
   }) : mentions = List.unmodifiable(mentions),
        addressedMembershipIds = List<String>.unmodifiable(
@@ -171,6 +173,29 @@ final class PostConversationMessage extends ConversationIntent {
   /// The Event still persists and independently bound Flywheel routing remains.
   final bool suppressAssistant;
   final ConversationDeliveryMode deliveryMode;
+
+  /// The Thread root this post belongs to; empty posts a top-level message.
+  final String threadRootEventId;
+
+  /// The Event this post quotes (Telegram-style reply); empty when none.
+  final String replyToEventId;
+}
+
+/// Posts a slim main-chat reminder that points at one reply inside a Thread
+/// (`conversation.thread.notice`).
+final class PostThreadNotice extends ConversationIntent {
+  const PostThreadNotice({
+    required this.conversationId,
+    required this.targetEventId,
+    this.threadRootEventId = '',
+    this.summary = '',
+    super.trace,
+  });
+
+  final String conversationId;
+  final String targetEventId;
+  final String threadRootEventId;
+  final String summary;
 }
 
 final class UpdateConversationDraft extends ConversationIntent {

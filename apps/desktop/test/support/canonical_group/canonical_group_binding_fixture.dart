@@ -1080,6 +1080,18 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
       ):
         fixture.lastPost = intent;
         unawaited(_post(content, dispatchCanonical, suppressAssistant, intent));
+      case PostThreadNotice(
+        :final targetEventId,
+        :final threadRootEventId,
+        :final summary,
+      ):
+        unawaited(
+          controller.postThreadNotice(
+            targetEventId: targetEventId,
+            threadRootEventId: threadRootEventId,
+            summary: summary,
+          ),
+        );
       case UpdateConversationDraft(
         :final draft,
         :final conversationId,
@@ -1269,6 +1281,8 @@ final class _ConversationIntents implements IntentSink<ConversationIntent> {
     final posted = await fixture.controller.postMessage(
       content,
       mentions: (intent as PostConversationMessage).mentions,
+      threadRootEventId: intent.threadRootEventId,
+      replyToEventId: intent.replyToEventId,
       onAccepted: () =>
           fixture._drafts.replaceComposerDraft(intent.conversationId, ''),
       dispatch: dispatchCanonical,

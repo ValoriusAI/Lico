@@ -1779,6 +1779,25 @@ extension LicoStringsLabels on LicoStrings {
   String get hideGroupMembers => isChinese ? '隐藏成员' : 'Hide members';
   String get hideAgentWorkcards => isChinese ? '隐藏工作卡片' : 'Hide workcards';
   String get showAgentWorkcards => isChinese ? '显示工作卡片' : 'Show workcards';
+  String threadReplyCount(int count) =>
+      isChinese ? '$count 条回复' : '$count ${count == 1 ? 'reply' : 'replies'}';
+  String get threadCollapse => isChinese ? '收起' : 'Collapse';
+  String get threadReplyAction => isChinese ? '回复' : 'Reply';
+  String get threadNoticeRepliedPrefix =>
+      isChinese ? '在讨论串中回复了' : 'replied in thread';
+  String get threadNoticeView => isChinese ? '查看' : 'View';
+  String threadReplyingTo(String author) =>
+      isChinese ? '正在回复 $author' : 'Replying to $author';
+  String threadReplyHeaderPrefix(String author) =>
+      isChinese ? '回复 $author' : 'Reply to $author';
+  String get threadReplyCopyText => isChinese ? '复制文本' : 'Copy text';
+  String get threadReplyCopyImage => isChinese ? '复制图片' : 'Copy image';
+  String get threadReplySaveImageAs => isChinese ? '图片另存为…' : 'Save image as…';
+  String get threadReplySaveAllImagesAs =>
+      isChinese ? '保存全部图片…' : 'Save all images…';
+  String get threadReplyPhotoLabel => isChinese ? '图片' : 'Photo';
+  String threadReplyPhotosCount(int count) =>
+      isChinese ? '$count 张图片' : '$count photos';
   String get memberSelf => isChinese ? '我' : 'You';
   String get memberTagAssistant => isChinese ? '助手' : 'Assistant';
   String get memberTagAgent => 'AI';

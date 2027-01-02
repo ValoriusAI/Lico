@@ -5899,6 +5899,7 @@ abstract final class DsRuntimeMessageComposer {
     12,
     10,
   );
+  static const double replyHeaderAfterGap = 8;
 }
 
 abstract final class DsRuntimeModelSelect {
@@ -6392,6 +6393,17 @@ abstract final class DsMessagingFoldedOlderHistoryRow {
   static const double iconSize = 15;
   static const double spacing = 10;
   static const double labelGap = 5;
+}
+
+abstract final class DsMessagingContextMenu {
+  static const double shortcutFontSize = 11.5;
+  static const FontWeight shortcutFontWeight = FontWeight.w500;
+  static const int shortcutAlphaByte = 150;
+  static const double shortcutGap = 14;
+  static const double dividerHeight = 1;
+  static const double dividerVerticalPadding = 4;
+  static const double dividerHorizontalPadding = 10;
+  static const int dividerAlphaByte = 90;
 }
 
 abstract final class DsMessagingGlassMenuItem {

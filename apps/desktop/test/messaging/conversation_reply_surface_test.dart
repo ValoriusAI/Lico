@@ -31,6 +31,7 @@ import 'package:licoup/src/frontend/features/agents/ui/agent_conversation_pane.d
 import 'package:licoup/src/frontend/features/agents/ui/conversation_execution_binding_viewer.dart';
 import 'package:licoup/src/frontend/features/agents/ui/execution_process/conversation_execution_viewer.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent_avatar.dart';
+import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_agent_bubble.dart';
 import 'package:licoup/src/frontend/features/agents/ui/messaging/messaging_message_group.dart';
 import 'package:licoup/src/frontend/l10n/lico_strings.dart';
 import 'package:licoup/src/frontend/layout/layout_agents_strategy.dart';
@@ -305,10 +306,17 @@ void main() {
           }),
           findsOneWidget,
         );
-        expect(
-          find.byKey(const Key('conversation-execution-menu')),
-          findsWidgets,
+        await tester.tap(
+          find.byType(MessagingAgentBubble).first,
+          buttons: kSecondaryMouseButton,
         );
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(
+          find.byKey(const Key('messaging-glass-menu-execution')),
+          findsOneWidget,
+        );
+        await tester.tapAt(Offset.zero);
+        await tester.pump(const Duration(milliseconds: 200));
         holder.dispose();
       }
     },
@@ -333,19 +341,12 @@ void main() {
       );
       addTearDown(state.dispose);
       await _pumpPane(tester, state, reader: reader);
-      // The overflow control only appears while the message group is
-      // hovered or focused.
-      final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(hover.removePointer);
-      await hover.moveTo(
-        tester.getCenter(
-          find.byKey(const Key('messaging-agent-message-group')),
-        ),
+      await tester.tap(
+        find.byType(MessagingAgentBubble).first,
+        buttons: kSecondaryMouseButton,
       );
-      await tester.pump(const Duration(milliseconds: 120));
-      await tester.tap(find.byKey(const Key('conversation-execution-menu')));
       await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(find.byIcon(Icons.visibility_outlined));
+      await tester.tap(find.byKey(const Key('messaging-glass-menu-execution')));
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.byType(ConversationExecutionViewer), findsOneWidget);
       expect(reader.reference, isNull);
@@ -368,18 +369,24 @@ void main() {
       );
       addTearDown(state.dispose);
       await _pumpPane(tester, state, reader: reader);
+      final bubbleFinder = find.byType(MessagingAgentBubble);
       final returnFocus = tester
-          .widget<IconButton>(
-            find.byKey(const Key('conversation-execution-menu')),
+          .widget<FocusableActionDetector>(
+            find
+                .ancestor(
+                  of: bubbleFinder,
+                  matching: find.byType(FocusableActionDetector),
+                )
+                .first,
           )
           .focusNode!;
-      returnFocus.requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.tap(bubbleFinder, buttons: kSecondaryMouseButton);
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(
+        find.byKey(const Key('messaging-glass-menu-execution')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('messaging-glass-menu-execution')));
       await tester.pump(const Duration(milliseconds: 250));
       expect(reader.reference, _reference);
       expect(find.byType(ConversationExecutionViewer), findsOneWidget);
